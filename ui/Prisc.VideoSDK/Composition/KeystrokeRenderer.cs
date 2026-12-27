@@ -38,6 +38,39 @@ namespace Prisc.VideoSDK.Composition
     /// </summary>
     internal static class KeystrokeRenderer
     {
+        // Preserve the OS default when it really supports both the Latin key legends and Russian
+        // typed text. On some installations the default family resolves to a zero-glyph face (or
+        // one without Cyrillic). Measure and draw with the same validated family, once resolved.
+        private static readonly Lazy<string> KeyboardFontFamily = new(() =>
+        {
+            using var preferred = SKTypeface.CreateDefault();
+            if (SupportsKeyboardSample(preferred))
+                return null;
+
+            foreach (var family in new[] { "Segoe UI", "Arial", "DejaVu Sans", "Noto Sans", "Liberation Sans" })
+            {
+                using var candidate = SKTypeface.FromFamilyName(family);
+                if (SupportsKeyboardSample(candidate))
+                    return candidate.FamilyName;
+            }
+            using var matched = SKFontManager.Default.MatchCharacter('Ж');
+            return SupportsKeyboardSample(matched) ? matched.FamilyName : null;
+        });
+
+        private static bool SupportsKeyboardSample(SKTypeface face)
+        {
+            if (face == null || face.GlyphCount <= 0)
+                return false;
+            foreach (var glyph in face.GetGlyphs("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789"))
+                if (glyph == 0) return false;
+            return true;
+        }
+
+        internal static SKTypeface CreateKeyboardTypeface() =>
+            KeyboardFontFamily.Value is { } family
+                ? SKTypeface.FromFamilyName(family) ?? SKTypeface.CreateDefault()
+                : SKTypeface.CreateDefault();
+
         /// <summary>Row animation length when a transition animates but carries no
         /// duration.</summary>
         internal const int DefaultRowMs = 250;
@@ -112,7 +145,7 @@ namespace Prisc.VideoSDK.Composition
                 return;
 
             look = (look ?? KeystrokeStyles.Resolve((KeyboardContent)null)).Clamped();
-            using var typeface = SKTypeface.CreateDefault();
+            using var typeface = CreateKeyboardTypeface();
             using var font = new SKFont(typeface, fontPx) { Subpixel = true };
             var metrics = new KeyboardMetrics(fontPx, font.Spacing);
             using var caps = new Keycap(typeface, fontPx, metrics.RowHeight, look);
@@ -440,7 +473,7 @@ namespace Prisc.VideoSDK.Composition
                 return SKSize.Empty;
 
             look = (look ?? KeystrokeStyles.Resolve((KeyboardContent)null)).Clamped();
-            using var typeface = SKTypeface.CreateDefault();
+            using var typeface = CreateKeyboardTypeface();
             using var font = new SKFont(typeface, fontPx) { Subpixel = true };
             var metrics = new KeyboardMetrics(fontPx, font.Spacing);
             using var caps = new Keycap(typeface, fontPx, metrics.RowHeight, look);
@@ -459,7 +492,7 @@ namespace Prisc.VideoSDK.Composition
                 return;
 
             look = (look ?? KeystrokeStyles.Resolve((KeyboardContent)null)).Clamped();
-            using var typeface = SKTypeface.CreateDefault();
+            using var typeface = CreateKeyboardTypeface();
             using var font = new SKFont(typeface, fontPx) { Subpixel = true };
             var metrics = new KeyboardMetrics(fontPx, font.Spacing);
             using var caps = new Keycap(typeface, fontPx, metrics.RowHeight, look);

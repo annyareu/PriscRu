@@ -828,7 +828,7 @@ namespace Prisc.VideoSDK.Composition
             if (fontPx <= 0)
                 return 0;
 
-            using var typeface = SKTypeface.CreateDefault();
+            using var typeface = KeystrokeRenderer.CreateKeyboardTypeface();
             using var font = new SKFont(typeface, fontPx) { Subpixel = true };
             return new KeystrokeRenderer.KeyboardMetrics(fontPx, font.Spacing).BlockHeight(rows);
         }

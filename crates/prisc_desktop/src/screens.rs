@@ -72,7 +72,7 @@ pub struct OsError {
 
 impl std::fmt::Display for OsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{} (code {})", self.message, self.code)
+        f.write_str(&prisc_shared::ui_format!("{} (code {})", "{} (код {})", self.message, self.code))
     }
 }
 
@@ -194,7 +194,7 @@ mod imp {
     pub(super) fn list() -> Result<Vec<Screen>, OsError> {
         let monitors = monitors().map_err(|e| OsError {
             code: i64::from(e.code().0),
-            message: format!("EnumDisplayMonitors failed: {}", e.message()),
+            message: prisc_shared::ui_format!("EnumDisplayMonitors failed: {}", "Ошибка EnumDisplayMonitors: {}", e.message()),
         })?;
         Ok(monitors.iter().map(describe).collect())
     }
@@ -290,7 +290,7 @@ mod imp {
     pub(super) fn list() -> Result<Vec<Screen>, OsError> {
         let displays = active_displays().map_err(|e| OsError {
             code: i64::from(e.0),
-            message: format!("CGGetActiveDisplayList failed ({e:?})"),
+            message: prisc_shared::ui_format!("CGGetActiveDisplayList failed ({e:?})", "Ошибка CGGetActiveDisplayList ({e:?})"),
         })?;
         Ok(displays.iter().map(describe).collect())
     }
@@ -362,6 +362,13 @@ mod imp {
 mod tests {
     use super::*;
     use prisc_shared::geometry::RectExt;
+
+    #[test]
+    fn os_error_code_label_follows_ui_language() {
+        let error = OsError { code: 5, message: "GetDC".into() }.to_string();
+        let expected = if prisc_shared::language::current().is_russian() { "GetDC (код 5)" } else { "GetDC (code 5)" };
+        assert_eq!(error, expected);
+    }
 
     fn screen(id: u64, x: i32, y: i32, w: i32, h: i32, primary: bool) -> Screen {
         Screen {

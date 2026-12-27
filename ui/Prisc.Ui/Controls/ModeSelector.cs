@@ -564,7 +564,7 @@ namespace Prisc.UI.Controls
             var feature = FeatureName;
             _eyebrow.Text = feature?.ToUpperInvariant();
             _eyebrow.IsVisible = !String.IsNullOrEmpty(feature);
-            AutomationProperties.SetName(_chips, String.IsNullOrEmpty(feature) ? "Mode" : feature);
+            AutomationProperties.SetName(_chips, String.IsNullOrEmpty(feature) ? Prisc.Localization.Loc.T("Ui_Mode_5e23ec6a") : feature);
         }
 
         // ---- attachment ----

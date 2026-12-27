@@ -67,19 +67,11 @@ pub fn accelerator_char(logical: &str, physical: PhysicalKey) -> Option<char> {
     })
 }
 
-/// Show both markings of the same physical key in the Russian UI. This is
-/// presentation only; English accelerator identities are never looked up by
-/// localized words or Unicode byte offsets.
-pub fn key_legend(key: &str, language: UiLanguage) -> &str {
-    if language != UiLanguage::Russian { return key; }
-    match key {
-        "A" => "A/Ф", "B" => "B/И", "C" => "C/С", "D" => "D/В", "E" => "E/У",
-        "F" => "F/А", "G" => "G/П", "H" => "H/Р", "I" => "I/Ш", "J" => "J/О",
-        "K" => "K/Л", "L" => "L/Д", "M" => "M/Ь", "N" => "N/Т", "O" => "O/Щ",
-        "P" => "P/З", "Q" => "Q/Й", "R" => "R/К", "S" => "S/Ы", "T" => "T/Е",
-        "U" => "U/Г", "V" => "V/М", "W" => "W/Ц", "X" => "X/Ч", "Y" => "Y/Н", "Z" => "Z/Я",
-        _ => key,
-    }
+/// Keep the physical, Latin accelerator legend in every UI language.
+/// The Cyrillic keyboard layout is supported by `accelerator_char`, not by
+/// extra display characters. Captions are localized independently.
+pub fn key_legend(key: &str, _language: UiLanguage) -> &str {
+    key
 }
 
 pub fn words(n: usize) -> &'static str {
@@ -105,7 +97,11 @@ mod tests {
         assert_eq!(accelerator_char("Q", code(KeyCode::KeyA)), Some('q')); // AZERTY
         assert_eq!(accelerator_char("ч", code(KeyCode::KeyX)), Some('x'));
         assert_eq!(accelerator_char("!", code(KeyCode::KeyX)), Some('!'));
-        assert_eq!(key_legend("E", UiLanguage::Russian), "E/У");
+        for language in [UiLanguage::English, UiLanguage::Russian] {
+            for key in ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "Shift", "Ctrl+C", "Esc", "Enter"] {
+                assert_eq!(key_legend(key, language), key);
+            }
+        }
     }
     #[test]
     fn russian_word_count_and_scoped_locale() {

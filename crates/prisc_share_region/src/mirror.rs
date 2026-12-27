@@ -280,7 +280,7 @@ impl Mirror {
         // rather than a half-applied move that has to be unwound.
         let plan = match region::plan_region(region, &self.monitors) {
             Ok(p) => p,
-            Err(e) => return Err(format!("move rejected: {e}")),
+            Err(e) => return Err(prisc_ipc::ui_format!("move rejected: {e}", "Не удалось переместить область: {e}")),
         };
 
         // Canvas first: reset_video is safe HERE, unlike in prisc_recorder —

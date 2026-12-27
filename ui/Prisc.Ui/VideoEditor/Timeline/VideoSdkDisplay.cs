@@ -10,6 +10,85 @@ namespace Prisc.UI.VideoEditor.Timeline
     {
         private const string CursorNote = "The pasted cursor shows only over a clip of its recording.";
 
+        /// <summary>Localize SDK-generated track names at the inspector boundary. Imported
+        /// filenames and arbitrary renamed tracks are presentation data, not UI labels; preserve
+        /// them. Legacy projects have no generated-name flag, so recognize only the exact known
+        /// names consistent with their content, never rewrite the model or source filename.</summary>
+        public static string TrackName(Prisc.VideoSDK.Model.Track track, Prisc.VideoSDK.Model.Item item,
+            Prisc.VideoSDK.Model.Project project)
+        {
+            var original = track?.Name ?? "";
+            if (item?.Content == null || String.IsNullOrEmpty(original))
+                return original;
+            var name = original;
+            var copies = 0;
+            while (name.EndsWith(" copy", StringComparison.Ordinal))
+            {
+                name = name[..^5];
+                copies++;
+            }
+            // A media import derives its track name from the file's basename, optionally with
+            // a stream number. Do not mistake a real file named Audio or Screen for a default.
+            if (item.Content is Prisc.VideoSDK.Model.MediaContent media)
+            {
+                var source = project?.Sources?.Find(s => s.Id == media.SourceId);
+                var baseName = System.IO.Path.GetFileNameWithoutExtension(source?.Path);
+                if (!String.IsNullOrEmpty(baseName) &&
+                    (name == baseName || Regex.IsMatch(name, "^" + Regex.Escape(baseName) + @" [0-9]+$")))
+                    return original;
+            }
+
+            var translated = (name, item.Content) switch
+            {
+                ("Cursor", Prisc.VideoSDK.Model.CursorContent) => Loc.T("VideoExtra_Cursor_2239943"),
+                ("Keys", Prisc.VideoSDK.Model.KeyboardContent) => Loc.T("VideoExtra_Keys_e5651c6"),
+                ("Background", Prisc.VideoSDK.Model.BackgroundContent) => Loc.T("Ui_Background_ea2b8a87"),
+                ("Speed", Prisc.VideoSDK.Model.SpeedContent) => Loc.T("Ui_Speed_c372fee9"),
+                ("Zoom", Prisc.VideoSDK.Model.ZoomContent) => Loc.T("VideoExtra_Zoom_9b3cbed"),
+                ("Overlay", Prisc.VideoSDK.Model.TextContent or Prisc.VideoSDK.Model.ImageContent
+                    or Prisc.VideoSDK.Model.ShapeContent or Prisc.VideoSDK.Model.ObscureContent) => UiCorrectionText.T("TrackOverlay"),
+                ("Screen", Prisc.VideoSDK.Model.MediaContent) when track.Kind == Prisc.VideoSDK.Model.TrackKind.Video => UiCorrectionText.T("TrackScreen"),
+                ("Webcam", Prisc.VideoSDK.Model.MediaContent) when track.Kind == Prisc.VideoSDK.Model.TrackKind.Video => Loc.T("Ui_Webcam_0edcc541"),
+                ("Voice", Prisc.VideoSDK.Model.MediaContent { SpeedWarpExempt: true }) => UiCorrectionText.T("TrackVoice"),
+                ("Audio", Prisc.VideoSDK.Model.MediaContent) when track.Kind == Prisc.VideoSDK.Model.TrackKind.Audio => Loc.T("VideoExtra_Audio_acdac20"),
+                ("System Audio", Prisc.VideoSDK.Model.MediaContent) when track.Kind == Prisc.VideoSDK.Model.TrackKind.Audio => UiCorrectionText.T("TrackSystemAudio"),
+                ("Microphone", Prisc.VideoSDK.Model.MediaContent) when track.Kind == Prisc.VideoSDK.Model.TrackKind.Audio => UiCorrectionText.T("TrackMic"),
+                _ => null,
+            };
+            if (translated == null && item.Content is Prisc.VideoSDK.Model.MediaContent && track.Kind == Prisc.VideoSDK.Model.TrackKind.Audio)
+            {
+                var match = Regex.Match(name, @"^Audio ([0-9]+)$", RegexOptions.CultureInvariant);
+                if (match.Success)
+                    translated = UiCorrectionText.T("TrackAudioNumber", match.Groups[1].Value);
+            }
+            if (translated == null)
+                return original;
+            while (copies-- > 0)
+                translated = UiCorrectionText.T("TrackCopy", translated);
+            return translated;
+        }
+
+        /// <summary>Two app-authored display-only notes returned by the SDK's relink operation.
+        /// The editor model and raw SDK diagnostics remain unchanged. No general translation of
+        /// error text, filenames or other messages: only these exact generated templates.</summary>
+        public static string RelinkNote(string text)
+        {
+            if (String.IsNullOrEmpty(text) || Loc.CurrentUICulture.TwoLetterISOLanguageName != "ru")
+                return text;
+            var rules = new[]
+            {
+                (Pattern: @"^The new file has no (Video|Audio) stream at index (-?[0-9]+); keeping the original description\.$", Key: "RelinkMissingStream"),
+                (Pattern: @"^The new file has an extra (Video|Audio) stream at index (-?[0-9]+)\.$", Key: "RelinkExtraStream"),
+            };
+            foreach (var (pattern, key) in rules)
+            {
+                var match = Regex.Match(text, pattern, RegexOptions.CultureInvariant);
+                if (match.Success)
+                    return UiCorrectionText.T(key, UiCorrectionText.T(match.Groups[1].Value == "Video" ? "RelinkVideo" : "RelinkAudio"), match.Groups[2].Value);
+            }
+            return text;
+        }
+
         public static string Status(string text)
         {
             if (String.IsNullOrEmpty(text))

@@ -72,7 +72,7 @@ pub fn from_wire(inbound: Inbound<wire::Command>) -> Command {
 /// negative virtual-desktop origins); a side below the floor is not a region.
 fn validate_region(region: wire::Rect) -> Result<Rect, String> {
     if region.w < MIN_SIDE || region.h < MIN_SIDE {
-        return Err(format!("move: W and H must be >= {MIN_SIDE}"));
+        return Err(prisc_ipc::ui_format!("move: W and H must be >= {MIN_SIDE}", "Перемещение: ширина и высота должны быть не меньше {MIN_SIDE}"));
     }
     Ok(Rect {
         x: region.x,

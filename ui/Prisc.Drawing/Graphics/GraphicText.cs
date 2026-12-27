@@ -120,6 +120,7 @@ namespace Prisc.Drawing.Graphics
         }
 
         private double _wrapWidth; // persisted by GraphicsSerializer; absent from old JSON -> 0
+        private double _paddingScale = 1; // corner scaling also scales the inset; old JSON -> 1
         private string _body;
         private string _fontName = "Segoe UI";
         private double _fontSize = 12;
@@ -181,6 +182,7 @@ namespace Prisc.Drawing.Graphics
             map[nameof(Body)] = text;
             map[nameof(FontName)] = text;
             map[nameof(WrapWidth)] = text;
+            map[nameof(Padding)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry;
             map[nameof(FontSize)] = text;
             map[nameof(FontStyle)] = text;
             map[nameof(FontWeight)] = text;
@@ -188,18 +190,118 @@ namespace Prisc.Drawing.Graphics
             map[nameof(Foreground)] = InvalidationAspects.Text;
         }
 
-        // Keep the original rotation tracker as handle 1. The side trackers map onto
-        // GraphicRectangle's horizontal resize cursors, including at a rotated angle.
-        internal override int HandleCount => 3;
+        // Preserve the familiar right/left width and rotation trackers. The four corners
+        // scale text, wrapping width and inset together, just like a proportional transform.
+        internal override int HandleCount => 7;
 
-        internal override Point GetHandle(int handleNumber, DpiScale uiscale)
+        private static int RectangleHandle(int handleNumber) => handleNumber switch
         {
-            return base.GetHandle(handleNumber switch { 1 => 9, 2 => 4, 3 => 8, _ => 0 }, uiscale);
+            1 => 9, 2 => 4, 3 => 8, 4 => 1, 5 => 3, 6 => 5, 7 => 7, _ => 0,
+        };
+
+        internal override Point GetHandle(int handleNumber, DpiScale uiscale) =>
+            base.GetHandle(RectangleHandle(handleNumber), uiscale);
+
+        internal override Cursor GetHandleCursor(int handleNumber) =>
+            base.GetHandleCursor(RectangleHandle(handleNumber));
+
+        internal override int MakeHitTest(Point point, DpiScale uiscale)
+        {
+            // A small single-line text can have overlapping tracker squares at high DPI.
+            // Pick the nearest center, rather than always letting a side tracker mask a corner.
+            if (ShowsHandles && !Editing)
+            {
+                var local = UnapplyRotation(point);
+                var nearest = -1;
+                var best = double.PositiveInfinity;
+                for (int i = 1; i <= HandleCount; i++)
+                {
+                    if (!GetHandleRectangle(i, uiscale).Contains(local))
+                        continue;
+                    var d = local - GetHandle(i, uiscale);
+                    var distance = d.X * d.X + d.Y * d.Y;
+                    if (distance < best)
+                    {
+                        best = distance;
+                        nearest = i;
+                    }
+                }
+                if (nearest > 0)
+                    return nearest;
+            }
+            return Contains(point) ? 0 : -1;
         }
 
-        internal override Cursor GetHandleCursor(int handleNumber)
+        // FontDialog's existing limits. Clamp the scale, not each dimension independently,
+        // so the frame and font stay in proportion at the limits as well.
+        internal const double MinCornerFontSize = 8;
+        internal const double MaxCornerFontSize = 64;
+
+        internal sealed record CornerResize(int Handle, Point Anchor, Vector Diagonal,
+            Vector PressOffset, double Font, double Wrap, double PaddingScale, double? NoteScale);
+
+        private Point OppositeCorner(int handle) => handle switch
         {
-            return base.GetHandleCursor(handleNumber switch { 1 => 9, 2 => 4, 3 => 8, _ => 0 });
+            4 => new Point(Right, Bottom), 5 => new Point(Left, Bottom),
+            6 => new Point(Left, Top), 7 => new Point(Right, Top),
+            _ => throw new ArgumentOutOfRangeException(nameof(handle)),
+        };
+
+        // Snapshot once per pointer gesture. Computing the factor from the original diagonal
+        // prevents accumulated shape/font rounding, and lets the user reverse out of a clamp.
+        // Preserve where inside the tracker the mouse was pressed to avoid a first-move jump.
+        internal CornerResize BeginCornerResize(int handle, Point pressed, DpiScale dpi)
+        {
+            if (handle is < 4 or > 7 || handle > HandleCount)
+                return null;
+            var corner = ApplyRotation(GetHandle(handle, dpi));
+            var anchor = ApplyRotation(OppositeCorner(handle));
+            var diagonal = corner - anchor;
+            if (!double.IsFinite(diagonal.X) || !double.IsFinite(diagonal.Y)
+                || (diagonal.X == 0 && diagonal.Y == 0))
+                return null;
+            return new CornerResize(handle, anchor, diagonal, pressed - corner, FontSize,
+                WrapWidth, _paddingScale, (this as GraphicStickyNote)?.Scale);
+        }
+
+        internal void MoveCornerTo(Point point, CornerResize drag)
+        {
+            var delta = point - drag.PressOffset - drag.Anchor;
+            var d = drag.Diagonal;
+            // Project the pointer onto the original, rotated diagonal. The opposite corner
+            // is the fixed reference point; crossing it shrinks to the non-flipping minimum.
+            var factor = (delta.X * d.X + delta.Y * d.Y) / (d.X * d.X + d.Y * d.Y);
+            if (!double.IsFinite(factor))
+                return;
+
+            if (this is GraphicStickyNote note && drag.NoteScale is double noteScale)
+            {
+                // The note's own Scale already scales its entire square, inset and fit font.
+                note.Scale = Math.Clamp(noteScale * factor, GraphicStickyNote.MinScale, GraphicStickyNote.MaxScale);
+            }
+            else
+            {
+                if (!double.IsFinite(drag.Font) || drag.Font <= 0)
+                    return;
+                // An older document may contain a font size outside the current dialog's range;
+                // leave its current size legal until the user drags towards the supported range.
+                var min = Math.Min(MinCornerFontSize, drag.Font) / drag.Font;
+                var max = Math.Max(MaxCornerFontSize, drag.Font) / drag.Font;
+                if (drag.Wrap > 0)
+                    min = Math.Max(min, Math.Min(24, drag.Wrap) / drag.Wrap);
+                factor = Math.Clamp(factor, min, max);
+
+                Set(ref _fontSize, drag.Font * factor, nameof(FontSize));
+                Set(ref _wrapWidth, drag.Wrap * factor, nameof(WrapWidth));
+                Set(ref _paddingScale, drag.PaddingScale * factor, nameof(Padding));
+                Normalize();
+            }
+
+            // Text layout normalizes around its rotated top-left, so correct the translation
+            // after measuring and keep the original opposing corner pinned for every move.
+            var after = ApplyRotation(OppositeCorner(drag.Handle));
+            Move(drag.Anchor.X - after.X, drag.Anchor.Y - after.Y);
+            RenderCache.Clear(InvalidationAspects.Bounds);
         }
 
         internal override void MoveHandleTo(Point point, int handleNumber)
@@ -207,6 +309,16 @@ namespace Prisc.Drawing.Graphics
             if (handleNumber == 1)
             {
                 base.MoveHandleTo(point, 9);
+                return;
+            }
+
+            if (handleNumber is >= 4 and <= 7)
+            {
+                // Non-pointer callers get the same transform from the current state.
+                var dpi = new DpiScale(1, 1);
+                var drag = BeginCornerResize(handleNumber, ApplyRotation(GetHandle(handleNumber, dpi)), dpi);
+                if (drag != null)
+                    MoveCornerTo(point, drag);
                 return;
             }
 
@@ -242,8 +354,8 @@ namespace Prisc.Drawing.Graphics
                 {
                     DrawRotationTracker(context, new Point(Right, ((Bottom - Top) / 2) + Top), GetHandleRectangle(1, uiscale), uiscale);
                     DrawDashedBorder(context, UnrotatedBounds);
-                    DrawSingleTracker(context, 2, uiscale);
-                    DrawSingleTracker(context, 3, uiscale);
+                    for (int i = 2; i <= HandleCount; i++)
+                        DrawSingleTracker(context, i, uiscale);
                 }
             }
         }
@@ -264,7 +376,7 @@ namespace Prisc.Drawing.Graphics
         internal virtual bool ShadowIncludesText => true;
 
         /// <summary>Inset of the body from the bounds, where the in-place editor sits.</summary>
-        internal double Padding => HasFill ? TextPadding : PlainTextPadding;
+        internal double Padding => (HasFill ? TextPadding : PlainTextPadding) * _paddingScale;
 
         protected virtual void DrawObjectImpl(DrawingContext context, bool showText)
         {

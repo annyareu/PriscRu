@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Avalonia.VisualTree;
+using Prisc.Localization;
 using Prisc.VideoSDK.Composition;
 using Prisc.VideoSDK.Model;
 using SkiaSharp;
@@ -73,6 +75,21 @@ namespace Prisc.UI.Controls
             set => SetValue(SampleProperty, value);
         }
 
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            Loc.CultureChanged += OnCultureChanged;
+            InvalidateVisual();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            Loc.CultureChanged -= OnCultureChanged;
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        private void OnCultureChanged(object sender, EventArgs e) => InvalidateVisual();
+
         public override void Render(DrawingContext context)
         {
             var bounds = new Rect(Bounds.Size);
@@ -81,19 +98,23 @@ namespace Prisc.UI.Controls
 
             // a fresh instance for this pass alone, so nothing can change under the render thread
             var look = KeystrokeStyles.Resolve(StyleName, ThemeName, CustomLook);
-            context.Custom(new TileDrawOperation(bounds, look, Sample));
+            // Capture the display locale on the UI thread, not in the Skia render thread.
+            context.Custom(new TileDrawOperation(bounds, look, Sample,
+                Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru"));
         }
 
         private sealed class TileDrawOperation : ICustomDrawOperation
         {
             private readonly KeystrokeLook _look;
             private readonly KeystrokeTileSample _sample;
+            private readonly bool _russian;
 
-            public TileDrawOperation(Rect bounds, KeystrokeLook look, KeystrokeTileSample sample)
+            public TileDrawOperation(Rect bounds, KeystrokeLook look, KeystrokeTileSample sample, bool russian)
             {
                 Bounds = bounds;
                 _look = look;
                 _sample = sample;
+                _russian = russian;
             }
 
             public Rect Bounds { get; }
@@ -120,7 +141,7 @@ namespace Prisc.UI.Controls
                     return;
 
                 KeystrokeStyleTile.Draw(canvas,
-                    SKRect.Create(0, 0, (float)Bounds.Width, (float)Bounds.Height), _look, _sample);
+                    SKRect.Create(0, 0, (float)Bounds.Width, (float)Bounds.Height), _look, _sample, _russian);
             }
         }
     }
@@ -159,12 +180,20 @@ namespace Prisc.UI.Controls
         /// <summary>The theme tile's typed word.</summary>
         public const string ThemeTyped = "a";
 
+        // Only the illustrative typed text is language-dependent. Physical key legends stay Latin
+        // even in Russian (A is the same key that produces ф with the Russian keyboard layout).
+        internal static string TypedSample(KeystrokeTileSample sample, bool russian) => sample switch
+        {
+            KeystrokeTileSample.Theme => russian ? "ф" : ThemeTyped,
+            _ => russian ? "Да" : KeystrokePreview.DefaultTyped,
+        };
+
         /// <summary>The largest font the sample is fitted at, in tile pixels: a wide tile must not
         /// blow it up past the sizes the overlay is ever read at in a sidebar.</summary>
         public const float MaxFontPx = 24;
 
         /// <summary>Draws the plate filling <paramref name="bounds"/> and the sample inside it.</summary>
-        public static void Draw(SKCanvas canvas, SKRect bounds, KeystrokeLook look, KeystrokeTileSample sample)
+        public static void Draw(SKCanvas canvas, SKRect bounds, KeystrokeLook look, KeystrokeTileSample sample, bool russian = false)
         {
             if (canvas == null || bounds.Width <= 0 || bounds.Height <= 0)
                 return;
@@ -177,9 +206,9 @@ namespace Prisc.UI.Controls
                 return;
 
             if (sample == KeystrokeTileSample.Theme)
-                KeystrokePreview.Draw(canvas, box, look, ThemeKeys, ThemeTyped, chord: false, maxFontPx: MaxFontPx);
+                KeystrokePreview.Draw(canvas, box, look, ThemeKeys, TypedSample(sample, russian), chord: false, maxFontPx: MaxFontPx);
             else
-                KeystrokePreview.Draw(canvas, box, look, StyleKeys, KeystrokePreview.DefaultTyped, chord: false, maxFontPx: MaxFontPx);
+                KeystrokePreview.Draw(canvas, box, look, StyleKeys, TypedSample(sample, russian), chord: false, maxFontPx: MaxFontPx);
         }
 
         /// <summary>Where on the plate the sample is fitted: inset by a share of the plate's height,

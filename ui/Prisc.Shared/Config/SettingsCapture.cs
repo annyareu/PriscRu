@@ -148,7 +148,7 @@ namespace Prisc.Config
 
         [Category("Behavior")]
         [DisplayName("Tips overlay")]
-        [Description("Tips shown when the capture overlay opens. Press T to cycle.")]
+        [Description("Tips shown when the capture overlay opens. Before capturing, press T to cycle.")]
         public CapturerTipsMode TipsMode
         {
             get => _tipsMode;

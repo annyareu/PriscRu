@@ -183,6 +183,7 @@ const SHOW_GATE_TIMEOUT: Duration = Duration::from_secs(5);
 pub enum CycleAction {
     Edit,
     Upload,
+    Telegram,
     SelectColor,
     Video,
     /// `--share` mode: the picked region was handed to the shell to mirror
@@ -1567,20 +1568,19 @@ impl App {
                     }
                 }
             }
-            Command::Edit | Command::Upload => {
-                // EDIT and UPLOAD write the same session payload for the
-                // shell (CAPTURE_PROTOCOL.md); UPLOAD adds the action.txt
-                // marker so the shell uploads instead of opening the
-                // editor. Without a --session-dir there is no shell
+            Command::Edit | Command::Upload | Command::Telegram => {
+                // EDIT, UPLOAD and TELEGRAM write the same session payload
+                // for the shell. The latter two have an action.txt marker
+                // instructing the shell which action the user requested. Without a --session-dir there is no shell
                 // listening — ignore.
                 let Some(session_dir) = cycle.settings.session_dir.clone() else {
                     log::info!("command {:?} ignored: no --session-dir provided", command);
                     return;
                 };
-                let (action, cycle_action) = if command == Command::Upload {
-                    (SessionAction::Upload, CycleAction::Upload)
-                } else {
-                    (SessionAction::Edit, CycleAction::Edit)
+                let (action, cycle_action) = match command {
+                    Command::Upload => (SessionAction::Upload, CycleAction::Upload),
+                    Command::Telegram => (SessionAction::Telegram, CycleAction::Telegram),
+                    _ => (SessionAction::Edit, CycleAction::Edit),
                 };
                 hide_overlay_for_action(&self.windows);
                 let result = match (cycle.input.selection, cycle.desktop_buffer.as_deref()) {

@@ -41,6 +41,8 @@ const OCR_TEXT_FILE: &str = "ocr.txt";
 pub enum SessionAction {
     Edit,
     Upload,
+    /// Pass the finished image to Telegram Desktop via the shell.
+    Telegram,
     /// COPY already put the image on the clipboard: the shell only records
     /// the capture in Recents.
     Copy,
@@ -56,6 +58,7 @@ impl SessionAction {
         match self {
             SessionAction::Edit => None,
             SessionAction::Upload => Some("upload\n"),
+            SessionAction::Telegram => Some("telegram\n"),
             SessionAction::Copy => Some("copy\n"),
             SessionAction::Save => Some("save\n"),
         }
@@ -794,6 +797,7 @@ mod tests {
     fn session_action_markers() {
         assert_eq!(SessionAction::Edit.marker(), None);
         assert_eq!(SessionAction::Upload.marker(), Some("upload\n"));
+        assert_eq!(SessionAction::Telegram.marker(), Some("telegram\n"));
         assert_eq!(SessionAction::Copy.marker(), Some("copy\n"));
         assert_eq!(SessionAction::Save.marker(), Some("save\n"));
     }

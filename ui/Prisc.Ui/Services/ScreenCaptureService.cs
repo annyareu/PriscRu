@@ -218,6 +218,9 @@ namespace Prisc.UI
                 case CaptureAction.Upload:
                     await UploadManager.UploadSession(result.Session);
                     break;
+                case CaptureAction.Telegram:
+                    await Services.TelegramShare.ShareCapturedImageAsync(null, result.Session);
+                    break;
                 case CaptureAction.Copy:
                 case CaptureAction.Save:
                     // done inside the capturer; registering the session for Recents was all
@@ -519,6 +522,7 @@ namespace Prisc.UI
     {
         Edit,
         Upload,
+        Telegram,
         /// <summary>The capturer already copied the image; the session is only recorded.</summary>
         Copy,
         /// <summary>The capturer already saved the image; the session is only recorded.</summary>
@@ -575,6 +579,70 @@ namespace Prisc.UI
     /// </summary>
     public static class CaptureSessionDispatcher
     {
+        private const string TelegramConsumedMarker = ".telegram-action-consumed";
+
+        /// <summary>Consume only an explicit Telegram action written by the
+        /// capture helper, once, before the local client hand-off. A duplicate
+        /// finish signal cannot launch it twice or fall back into Edit.</summary>
+        public static bool TryConsumeTelegramCaptureAction(string sessionDir)
+        {
+            var action = Path.Combine(sessionDir, "action.txt");
+            var consumed = Path.Combine(sessionDir, TelegramConsumedMarker);
+            try
+            {
+                if (File.Exists(consumed) || !File.Exists(action))
+                    return false;
+                // Windows requires every concurrent reader to permit rename.
+                // Otherwise a competing reader's open handle can block the
+                // winner's atomic move with a sharing violation.
+                using (var stream = new FileStream(action, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+                using (var reader = new StreamReader(stream))
+                {
+                    if (ParseSessionAction(reader.ReadToEnd().Trim()) != CaptureAction.Telegram)
+                        return false;
+                }
+                File.Move(action, consumed);
+                return true;
+            }
+            catch (IOException) when (File.Exists(consumed) || !File.Exists(action))
+            {
+                return false;
+            }
+        }
+
+        private static string ReadCaptureActionMarker(string actionPath)
+        {
+            if (!File.Exists(actionPath))
+                return null;
+            using var stream = new FileStream(actionPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd();
+        }
+
+        // Separate the marker-read boundary so duplicate-notification races
+        // can be verified without registering sessions or launching a client.
+        internal static bool TryReadUnconsumedCaptureAction(string sessionDir,
+            Func<string, string> readMarker, out string action)
+        {
+            action = null;
+            var consumedPath = Path.Combine(sessionDir, TelegramConsumedMarker);
+            if (File.Exists(consumedPath))
+                return false;
+            try
+            {
+                action = readMarker(Path.Combine(sessionDir, "action.txt"))?.Trim();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Failed to read capture action file: " + ex);
+                SentryConfig.CaptureHandled(ex, "capture.read-action-file");
+            }
+
+            // Another completion can atomically move action.txt between our
+            // initial check and read. Never mistake its absence for Edit.
+            return !File.Exists(consumedPath);
+        }
+
         /// <summary>
         /// Inspects <paramref name="sessionDir"/> after the capture process has exited.
         /// If session.json exists the capture succeeded: the session is loaded (and registered
@@ -591,18 +659,8 @@ namespace Prisc.UI
         /// </summary>
         public static CaptureResult ProcessFinishedSession(string sessionDir)
         {
-            string action = null;
-            try
-            {
-                var actionPath = Path.Combine(sessionDir, "action.txt");
-                if (File.Exists(actionPath))
-                    action = File.ReadAllText(actionPath).Trim();
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("Failed to read capture action file: " + ex);
-                SentryConfig.CaptureHandled(ex, "capture.read-action-file");
-            }
+            if (!TryReadUnconsumedCaptureAction(sessionDir, ReadCaptureActionMarker, out var action))
+                return null;
 
             var jsonPath = Path.Combine(sessionDir, "session.json");
             if (File.Exists(jsonPath))
@@ -621,7 +679,10 @@ namespace Prisc.UI
                     // place "Save a copy of every screenshot" needs (issue #186).
                     ScreenshotCopy.SaveIfEnabled(session);
 
-                    return new CaptureResult { Action = ParseSessionAction(action), Session = session };
+                    var requested = ParseSessionAction(action);
+                    if (requested == CaptureAction.Telegram && !TryConsumeTelegramCaptureAction(sessionDir))
+                        return null;
+                    return new CaptureResult { Action = requested, Session = session };
                 }
 
                 Debug.WriteLine("session.json exists but the session could not be loaded: " + jsonPath);
@@ -803,6 +864,8 @@ namespace Prisc.UI
         {
             if (String.Equals(action, "upload", StringComparison.OrdinalIgnoreCase))
                 return CaptureAction.Upload;
+            if (String.Equals(action, "telegram", StringComparison.OrdinalIgnoreCase))
+                return CaptureAction.Telegram;
             if (String.Equals(action, "copy", StringComparison.OrdinalIgnoreCase))
                 return CaptureAction.Copy;
             if (String.Equals(action, "save", StringComparison.OrdinalIgnoreCase))

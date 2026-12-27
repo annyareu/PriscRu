@@ -54,6 +54,7 @@ macro_rules! svg {
 
 /// Paper-plane "send" mark for the UPLOAD button (24-unit canvas, white).
 pub const UPLOAD: Svg = svg!("upload.svg");
+pub const TELEGRAM: Svg = svg!("telegram.svg");
 pub const EDIT: Svg = svg!("edit_image.svg");
 pub const VIDEO: Svg = svg!("video_camera.svg");
 pub const SHARE: Svg = svg!("share.svg");
@@ -78,6 +79,7 @@ pub const PRISC_LOGO: Svg = svg!("prisc-logo.svg");
 /// Every mark the tray can draw, button icons and the emblem alike.
 pub const ALL: &[&Svg] = &[
     &UPLOAD,
+    &TELEGRAM,
     &EDIT,
     &VIDEO,
     &SHARE,

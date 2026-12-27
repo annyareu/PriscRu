@@ -197,7 +197,7 @@
             <TabStripItem AutomationProperties.Name="{loc:T Ui_Image_1aa4cb0b}">
                 <StackPanel Spacing="3">
                     <Image Width="30" Height="30" HorizontalAlignment="Center" Source="{DynamicResource ColorDialogRailIconImage}" />
-                    <TextBlock HorizontalAlignment="Center" Text="{loc:T Ui_Image_1aa4cb0b}" />
+                    <TextBlock HorizontalAlignment="Center" Text="{loc:T Ui_ColorRailImage_short}" />
                 </StackPanel>
             </TabStripItem>
             <TabStripItem AutomationProperties.Name="{loc:T Ui_Palette_85794eff}">
@@ -256,16 +256,19 @@
                             Orientation="Horizontal"
                             Spacing="8">
                     <controls:AcceleratedButton x:Name="btnOK"
+                                                Accelerator="O"
                                                 MinWidth="80"
                                                 HorizontalContentAlignment="Center"
                                                 Classes="Primary"
                                                 Content="{loc:T Ui_OK_c758dc39}"
                                                 Theme="{StaticResource SolidButton}" />
                     <controls:AcceleratedButton x:Name="btnCancel"
+                                                Accelerator="C"
                                                 MinWidth="80"
                                                 HorizontalContentAlignment="Center"
                                                 Content="{loc:T Ui_Cancel_4ce3f598}" />
                     <controls:AcceleratedButton x:Name="btnClose"
+                                                Accelerator="C"
                                                 MinWidth="80"
                                                 HorizontalContentAlignment="Center"
                                                 Content="{loc:T Ui_Close_29b7344a}" />

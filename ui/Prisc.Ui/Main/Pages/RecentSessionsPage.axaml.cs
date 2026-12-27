@@ -731,6 +731,18 @@ namespace Prisc.UI
                 SessionManager.Current.CopySession(session);
         }
 
+        private async void TelegramItemClicked(object sender, RoutedEventArgs e)
+        {
+            var session = GetSessionFromEvent(sender);
+            if (session == null)
+                return;
+            var host = TopLevel.GetTopLevel(this) as Window;
+            if (!session.IsVideo && EditorWindow.FindWindowForSession(session) is EditorWindow editor)
+                await editor.ShareCurrentToTelegramAsync(host);
+            else
+                await TelegramShare.ShareSessionAsync(host, session);
+        }
+
         private async void UploadItemClicked(object sender, RoutedEventArgs e)
         {
             var session = GetSessionFromEvent(sender);

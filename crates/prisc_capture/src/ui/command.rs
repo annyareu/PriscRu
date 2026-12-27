@@ -48,6 +48,8 @@ pub enum Command {
     ScrollBack,
     /// Copy the selection to the clipboard.
     Copy,
+    /// Hand a captured PNG to the shell for local Telegram Desktop sharing.
+    Telegram,
     /// Save the selection to a file.
     Save,
     /// Report the pixel color under the cursor to the shell (H in

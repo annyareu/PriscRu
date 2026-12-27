@@ -92,8 +92,9 @@ three beats (a kind change, another kind change, then two handle drags), so it r
   spanning the whole recording (with motion / click blips and key blips); Background under Screen,
   because the video block composites bottom up and a backdrop draws behind the recording; imported
   audio in the audio block under Audio.
-- A row name that does not fit the 34px header column is condensed rather than left to spill over the
-  items next to it (`fitted_text`); "Background" is the only one so far that needs it.
+- The English header column is 34px; Russian uses 60px so long translated row names stay legible
+  at 1x, with the remaining time axis scaled to the same 12 seconds. `fitted_text` is the fallback
+  for labels that cannot fit. Key legends remain the same physical Latin key labels in both locales.
 - Item labels use the editor's own formats: `200%` (zoom), `2x` (speed), `photo.png`, `clip`,
   `music`, `Hello!`, `Cursor`, `Keys`, the obscure mode (`Mosaic`, `Blur`, `Blackout`) and the shape
   kind (`Rectangle`, `Star`, `Arrow`).
@@ -167,7 +168,7 @@ three beats (a kind change, another kind change, then two handle drags), so it r
   row or the item is special, only the way it gets there.
 - `track-obscure.gif`: an Obscure row appears above Screen and a box pops in at the default spot
   (centred, a third of the canvas each way) over a contact card the recording carries for the
-  occasion, a teal avatar and a bold `Jane Doe`. The box fades in as a mosaic, then the sweep
+  occasion, a teal avatar and a bold `Jane Doe` (`Анна` in Russian, fitted inside the obscured region). The box fades in as a mosaic, then the sweep
   crossfades it to a blur and then a blackout (a slate badge over the box and the item label name
   the mode), and it fades out as the playhead leaves the item. The box is painted from the
   recording's own pixels the way `FrameComposer.DrawObscure` does it: cell averages blown back up

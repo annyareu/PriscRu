@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using Prisc.Localization;
 using Prisc.UI.Converters;
 using Prisc.Util;
 
@@ -235,7 +236,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
         private RadioButton CreatePresetButton(HarmonyPreset preset)
         {
-            var name = ColorHarmony.DisplayName(preset);
+            var name = UiCorrectionText.Translate(ColorHarmony.DisplayName(preset));
             var button = new RadioButton
             {
                 Content = new HarmonyGlyph
@@ -269,8 +270,8 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
             harmonyLabel.Inlines = new InlineCollection
             {
-                new Run("Harmony · "),
-                new Run(ColorHarmony.DisplayName(Preset))
+                new Run(Loc.T("Ui_Harmony_ccfe55df") + " · "),
+                new Run(UiCorrectionText.Translate(ColorHarmony.DisplayName(Preset)))
                 {
                     FontWeight = FontWeight.SemiBold,
                     [!TextElement.ForegroundProperty] = new DynamicResourceExtension("ColorDialogTextBrush"),

@@ -1,112 +1,102 @@
-"""Text: click to place, type "Hello!", Enter commits, then drag the green handle to rotate."""
+"""Text: click the empty field, type, Enter commits, then drag a corner to scale frame and font."""
 from common import *
 
 WORD = "Hello!"
-# The flyout shows the GIF at 1x (252x144), where the family's 11 px F_TEXT is too small to read as
-# typed words, so the text is set large: the editor's font size is a setting (Size in the bar), and
-# this is what a comfortable one looks like at the miniature's zoom.
-F_BIG = font(22)
-PAD = 4                          # GraphicText.PlainTextPadding (no fill)
-PRESS = (96, 58)                 # the box's top-left: ToolText puts Left/Top on the press point
-REST = (112, 118)                # where the hand drifts while typing, clear of the text
-ROT = 9.0                        # degrees, clockwise on screen: the handle is dragged down
-CARET_W = 1.5                    # the edit caret, a touch wider than 1 px to survive the 1x display
-
-
-def _metrics(word):
-    asc, desc = F_BIG.getmetrics()
-    return F_BIG.getlength(word) / SS, (asc + desc) / SS
+FONT_SIZE = 12.5
+PAD = 4                        # GraphicText.PlainTextPadding
+PRESS = (48, 56)               # ToolText anchors the top-left at the click
+REST = (92, 116)
+SCALE = 1.42
+CARET_W = 1.5
 
 
 def frames(word=WORD):
     sb = Storyboard()
-    sb.add("open", OPEN)        # 0-2
-    sb.add("press", 2)          # 3-4
-    sb.add("release", 1)        # 5: the edit box opens
-    sb.add("type", 12)          # 6-17: one character every 2 frames
-    sb.add("enter", 5)          # 18-22: Enter pops (21-23) and fades (24-25)
-    sb.add("hold1", 4)          # 23-26
-    sb.add("travel", 6)         # 27-32: to the rotation handle
-    sb.add("press2", 2)         # 33-34
-    sb.add("rotate", 8)         # 35-42
-    sb.add("release2", 2)       # 43-44
-    sb.add("hold", 6)           # 45-50
+    sb.add("open", OPEN)
+    sb.add("press", 2)
+    sb.add("release", 1)
+    sb.add("type", 12)
+    sb.add("enter", 5)
+    sb.add("hold1", 4)
+    sb.add("travel", 6)
+    sb.add("press2", 2)
+    sb.add("scale", 8)
+    sb.add("release2", 2)
+    sb.add("hold", 6)
     out = []
 
-    tw, lh = _metrics(word)
-    origin = (PRESS[0] + PAD, PRESS[1] + PAD)
-    box = (PRESS[0], PRESS[1], PRESS[0] + tw + 2 * PAD, PRESS[1] + lh + 2 * PAD)
-    center = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
-    handle0 = (box[2] + 18, center[1])
-    committed = sb.start("enter")
+    def metrics(scale):
+        f = font(FONT_SIZE * scale)
+        asc, desc = f.getmetrics()
+        # Nine em wrapping width is the initial explicit wrap width in ToolText.
+        width = (FONT_SIZE * 9 + 2 * PAD) * scale
+        height = (asc + desc) / SS + 2 * PAD * scale
+        return f, (PRESS[0], PRESS[1], PRESS[0] + width, PRESS[1] + height)
 
+    _, initial = metrics(1)
+    _, final = metrics(SCALE)
+    corner0, corner1 = initial[2:], final[2:]
+    committed = sb.start("enter")
     for i in range(sb.total):
         name, t, k = sb.at(i)
         img, d = new_frame()
-
-        # --- the rotation for this frame (the handle swings down about the box centre)
-        if i < sb.start("rotate"):
-            angle = 0.0
-        elif sb.during(i, "rotate"):
-            angle = ROT * ease_out(t)
+        if sb.during(i, "scale"):
+            scale = lerp(1, SCALE, ease_out(t))
         else:
-            angle = ROT
-        handle = rotate(handle0, center, angle)
-
-        # --- how much has been typed
+            scale = SCALE if i >= sb.start("release2") else 1
+        f, box = metrics(scale)
+        origin = (PRESS[0] + PAD * scale, PRESS[1] + PAD * scale)
+        center = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
         if i < sb.start("type"):
             typed = ""
         elif sb.during(i, "type"):
-            typed = word[:min(len(word), (k + 1) // 2)]   # first key on 10, last on 20
+            typed = word[:min(len(word), (k + 1) // 2)]
         else:
             typed = word
         editing = sb.start("release") <= i < committed
 
-        # --- cursor position and kind
         pressed = False
         if i < sb.start("press"):
             pos, kind = PRESS, "text"
         elif sb.during(i, "press"):
             pos, kind, pressed = PRESS, "text", True
         elif sb.during(i, "release"):
-            pos, kind = PRESS, "default"     # reverted to Selection on release
+            pos, kind = PRESS, "default"
         elif i < sb.start("travel"):
-            # the hand drifts off the text as typing starts, so the caret and the letters stay clear
             pos, kind = travel(PRESS, REST, (i - sb.start("type") + 1) / 5, arc=3), "default"
         elif sb.during(i, "travel"):
-            pos, kind = travel(REST, handle0, t), ("rotate" if t >= 1 else "default")
+            pos, kind = travel(REST, corner0, t), ("size27" if t >= 1 else "default")
         elif sb.during(i, "press2"):
-            pos, kind, pressed = handle0, "rotate", True
-        elif sb.during(i, "rotate"):
-            pos, kind, pressed = handle, "rotate", True
+            pos, kind, pressed = corner0, "size27", True
+        elif sb.during(i, "scale"):
+            pos, kind, pressed = box[2:], "size27", True
         else:
-            pos, kind = handle, "rotate"
+            pos, kind = corner1, "size27"
 
-        # --- ink: the text (no fill, so no shadow), with the blinking caret while editing
+        if editing:
+            # The editor's minimum draft height has room for two lines before any text is typed.
+            draft = (box[0], box[1], box[2], max(box[3], box[1] + 2.3 * FONT_SIZE + 2 * PAD))
+            rect(d, draft, outline=ACCENT, width=0.75)
         if editing or i >= committed:
-            ink_text(img, origin, typed, font=F_BIG, angle=angle, center=center)
+            ink_text(img, origin, typed, font=f)
         if editing and blink(i - sb.start("release")):
-            # TODO(hoist): a caret width for ink_text; its 1 px bar is too thin beside a 22 px face
-            cx = origin[0] + F_BIG.getlength(typed) / SS + 0.6
-            rect(d, (cx, origin[1] - 1, cx + CARET_W, origin[1] + lh + 1), fill=INK)
+            cx = origin[0] + f.getlength(typed) / SS + 0.6
+            rect(d, (cx, origin[1] - 1, cx + CARET_W, box[3] - PAD + 1), fill=INK)
 
-        # --- chrome: hidden while editing, dashed border + rotation handle once committed
         if i >= committed:
-            dashed_border(d, box, angle)
-            rotation_handle(d, (box[2], center[1]), center, angle)
-
-        # --- Enter mini keycap
-        if i >= committed:
+            # The side-middle tracks change wrapping width; four corners scale the font and box.
+            dashed_border(d, box)
+            rotation_handle(d, (box[2], center[1]), center)
+            for point in [(box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3]),
+                          (box[0], center[1]), (box[2], center[1])]:
+                handle_ring(d, *point)
             t_in = clamp01((i - committed) / 2)
             t_out = clamp01((i - committed - 2) / 2) if i > committed + 2 else 0.0
             mini_keycap_pop(d, "Enter", t_in, t_out)
 
-        # --- press pulses
-        for beat, at in (("press", PRESS), ("release", PRESS), ("press2", handle0),
-                         ("release2", rotate(handle0, center, ROT))):
+        for beat, at in (("press", PRESS), ("release", PRESS), ("press2", corner0), ("release2", corner1)):
             if i >= sb.start(beat):
                 press_pulse(d, at[0], at[1], (i - sb.start(beat)) / 4)
-
         cursor(img, pos[0], pos[1], kind, pressed=pressed)
         out.append(Frame(img))
     return out

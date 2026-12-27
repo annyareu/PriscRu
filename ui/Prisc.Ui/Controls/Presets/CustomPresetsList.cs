@@ -310,7 +310,7 @@ namespace Prisc.UI.Controls.Presets
                 var headerGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto") };
                 headerGrid.Children.Add(_title);
                 if (builtIn)
-                    headerGrid.Children.Add(Tag("Built-in"));
+                    headerGrid.Children.Add(Tag(UiCorrectionText.T("PresetBuiltIn")));
                 Grid.SetColumn(_summary, 2);
                 headerGrid.Children.Add(_summary);
 

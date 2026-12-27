@@ -46,15 +46,19 @@ namespace Prisc.UI.Controls
     /// <summary>One style or theme tile: the wire id and its menu label.</summary>
     public sealed class KeystrokeStyleOption
     {
-        public KeystrokeStyleOption(string value, string label)
+        public KeystrokeStyleOption(string value, string labelKey)
         {
             Value = value;
-            Label = label;
+            _labelKey = labelKey;
         }
 
         public string Value { get; }
 
-        public string Label { get; }
+        private readonly string _labelKey;
+
+        // The static tile identities are shared by all pickers, but their display language is
+        // evaluated when the picker is rendered, not frozen at first access.
+        public string Label => Prisc.Localization.UiCorrectionText.T(_labelKey);
 
         public override string ToString() => Label;
     }
@@ -75,12 +79,12 @@ namespace Prisc.UI.Controls
     {
         /// <summary>The four style tiles, in the 2x2 picker's reading order.</summary>
         public static readonly IReadOnlyList<KeystrokeStyleOption> StyleOptions = KeystrokeStyles.Styles
-            .Select(s => new KeystrokeStyleOption(s, Prisc.Localization.Loc.Translate(KeystrokeStyles.StyleDisplayName(s))))
+            .Select(s => new KeystrokeStyleOption(s, "KeyStyle_" + s))
             .ToArray();
 
         /// <summary>The theme tiles, in menu order.</summary>
         public static readonly IReadOnlyList<KeystrokeStyleOption> ThemeOptions = KeystrokeStyles.Themes
-            .Select(t => new KeystrokeStyleOption(t, Prisc.Localization.Loc.Translate(KeystrokeStyles.ThemeDisplayName(t))))
+            .Select(t => new KeystrokeStyleOption(t, "KeyTheme_" + t))
             .ToArray();
 
         private readonly IKeystrokeStyleHost _host;

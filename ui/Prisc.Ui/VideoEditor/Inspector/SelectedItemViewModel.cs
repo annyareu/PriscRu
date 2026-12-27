@@ -3819,7 +3819,7 @@ namespace Prisc.UI.VideoEditor.Inspector
                 Set(ref _showTrackHidden, item != null && !isAudio, nameof(ShowTrackHidden));
                 Set(ref _showTrackMuted, isAudio, nameof(ShowTrackMuted));
 
-                Set(ref _subjectName, track?.Name ?? "", nameof(SubjectName));
+                Set(ref _subjectName, VideoSdkDisplay.TrackName(track, item, _session?.Project), nameof(SubjectName));
                 Set(ref _subjectKind, DescribeContent(item, isAudio), nameof(SubjectKind));
 
                 Set(ref _trackHidden, track?.Hidden ?? false, nameof(TrackHidden));

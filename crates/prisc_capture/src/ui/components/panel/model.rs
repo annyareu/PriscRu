@@ -309,7 +309,7 @@ pub struct ButtonDef {
 /// The capture-mode panel buttons in strip order, cut by
 /// [`NORMAL_GROUPS`] into three groups.
 ///
-/// The primary group (accent) is the four actions that finish the capture
+/// The primary group (accent) is the five actions that finish the capture
 /// with the image in hand. The second group is the hand-offs: UPLOAD puts
 /// the capture somewhere else, SHARE and SCROLL give the region to a live
 /// helper, OCR swaps the strip for a second round of decisions, SEARCH
@@ -321,22 +321,23 @@ pub struct ButtonDef {
 ///   1: Video  — V   (0x56)
 ///   2: Copy   — C   (0x43)
 ///   3: Save   — S   (0x53)
-///   4: Upload — U   (0x55)
-///   5: Share  — H   (0x48), underlined on the second char because every
+///   4: Telegram — T
+///   5: Upload — U   (0x55)
+///   6: Share  — H   (0x48), underlined on the second char because every
 ///      other letter of Share is spoken for (S=Save, A/R/E=Edit, Reset).
 ///      'h' is also the pre-capture color-sampler key, which does not
 ///      collide: that branch only runs while nothing is captured, and the
 ///      panel — and therefore this lookup — only exists once something is.
-///   6: Scroll — L   (0x4C), underlined on the fifth char because
+///   7: Scroll — L   (0x4C), underlined on the fifth char because
 ///      S, C and R already belong to Save, Copy and Reset
-///   7: OCR    — O   (0x4F)
-///   8: Search — A   (0x41), underlined on the third char: S, E, R and C
+///   8: OCR    — O   (0x4F)
+///   9: Search — A   (0x41), underlined on the third char: S, E, R and C
 ///      all belong to Save, Edit, Reset and Copy, which leaves A and H,
 ///      and H is Share's. The OCR strip's own SEARCH keeps its S — the
 ///      two strips are never on screen together, and the lookup is scoped
 ///      to one set.
-///   9: Reset  — R   (0x52)
-///  10: Exit   — X   (0x58), underlined on the second char
+///  10: Reset  — R   (0x52)
+///  11: Exit   — X   (0x58), underlined on the second char
 const NORMAL_DEFS: &[ButtonDef] = &[
     ButtonDef {
         command: Command::Edit,
@@ -377,6 +378,16 @@ const NORMAL_DEFS: &[ButtonDef] = &[
         icon: &super::assets::SAVE,
         tip: "Save image to a file",
         tip_ru: "Сохранить изображение в файл",
+    },
+    ButtonDef {
+        command: Command::Telegram,
+        label: "Telegram",
+        underline_idx: 0,
+        label_ru: "В Telegram",
+        accel: 't',
+        icon: &super::assets::TELEGRAM,
+        tip: "Send image to Telegram",
+        tip_ru: "Отправить изображение в Telegram",
     },
     ButtonDef {
         command: Command::Upload,
@@ -450,7 +461,7 @@ const NORMAL_DEFS: &[ButtonDef] = &[
     },
 ];
 
-/// [Edit Video Copy Save] [Upload Share Scroll OCR Search] [Reset Exit].
+/// [Edit Video Copy Save Telegram] [Upload Share Scroll OCR Search] [Reset Exit].
 ///
 /// The double-height layout ([`PanelLayout::Double`]) reads this table by
 /// TONE, not by position: the accent run and any grey run attached to it
@@ -471,7 +482,7 @@ const NORMAL_DEFS: &[ButtonDef] = &[
 const NORMAL_GROUPS: &[ButtonGroup] = &[
     ButtonGroup {
         tone: GroupTone::Primary,
-        len: 4,
+        len: 5,
     },
     ButtonGroup {
         tone: GroupTone::Bare,
@@ -764,6 +775,8 @@ mod tests {
         let all = PanelFeatures::ALL;
         assert_eq!(lookup_command_by_key(PanelButtonSet::Ocr, all, 'e'), None);
         assert_eq!(lookup_command_by_key(PanelButtonSet::Ocr, all, 'l'), None);
+        assert_eq!(lookup_command_by_key(PanelButtonSet::Ocr, all, 't'), None);
+        assert_eq!(lookup_command_by_key(PanelButtonSet::Normal, all, 'T'), Some(Command::Telegram));
         assert_eq!(lookup_command_by_key(PanelButtonSet::Normal, all, 'b'), None);
         // The shared letters must still resolve — to *this* set's command.
         assert_eq!(lookup_command_by_key(PanelButtonSet::Ocr, all, 'c'), Some(Command::OcrCopy));
@@ -800,6 +813,7 @@ mod tests {
                 ('e', Command::Edit),
                 ('c', Command::Copy),
                 ('s', Command::Save),
+                ('t', Command::Telegram),
                 ('r', Command::Reset),
                 ('x', Command::Exit),
             ] {
@@ -895,7 +909,7 @@ mod tests {
             .collect();
         assert_eq!(
             normal,
-            ["Edit", "Video", "Copy", "Save", "Upload", "Share", "Scroll", "OCR", "Search", "Reset", "Exit"]
+            ["Edit", "Video", "Copy", "Save", "Telegram", "Upload", "Share", "Scroll", "OCR", "Search", "Reset", "Exit"]
         );
         let ocr: Vec<&str> = PanelButtonSet::Ocr
             .defs()
@@ -938,7 +952,7 @@ mod tests {
         assert_eq!(
             labels(PanelButtonSet::Normal),
             vec![
-                (GroupTone::Primary, vec!["Edit", "Video", "Copy", "Save"]),
+                (GroupTone::Primary, vec!["Edit", "Video", "Copy", "Save", "Telegram"]),
                 (GroupTone::Bare, vec!["Upload", "Share", "Scroll", "OCR", "Search"]),
                 (GroupTone::Bare, vec!["Reset", "Exit"]),
             ]

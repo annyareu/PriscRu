@@ -598,10 +598,10 @@
     <value>Щёлкните, чтобы поставить следующий номер. Не отпуская кнопку, перетащите, чтобы добавить стрелку.</value>
   </data>
   <data name="Ui_ClickToStickANoteThenTypeIntoItEnterCommitsAndSh_ffa6d699" xml:space="preserve">
-    <value>Щёлкните для заметки и введите текст. Enter завершает ввод, Shift+Enter — новая строка.</value>
+    <value>Щёлкните для заметки и введите текст. Enter завершает ввод, Shift+Enter — новая строка. Потяните за угол, чтобы изменить размер заметки вместе со шрифтом.</value>
   </data>
   <data name="Ui_ClickWhereTheTextShouldGoThenTypeEnterCommitsAnd_c4657f78" xml:space="preserve">
-    <value>Щёлкните в нужном месте и введите текст. Enter завершает ввод, Shift+Enter — новая строка.</value>
+    <value>Щёлкните в нужном месте и введите текст. Enter завершает ввод, Shift+Enter — новая строка. Угловые маркеры масштабируют текст и рамку; боковые меняют ширину.</value>
   </data>
   <data name="Ui_Close_29b7344a" xml:space="preserve">
     <value>_Закрыть</value>
@@ -1127,6 +1127,9 @@
   </data>
   <data name="Ui_IfThisIsTrueTheCaptureWindowWillTryToDetectAndHi_5e658038" xml:space="preserve">
     <value>Обнаруживать и подсвечивать окна при наведении курсора в режиме захвата.</value>
+  </data>
+  <data name="Ui_ColorRailImage_short" xml:space="preserve">
+    <value>Картинка</value>
   </data>
   <data name="Ui_Image_1aa4cb0b" xml:space="preserve">
     <value>Изображение</value>
@@ -2044,7 +2047,7 @@
     <value>Подсказки при захвате</value>
   </data>
   <data name="Ui_TipsShownWhenTheCaptureOverlayOpensPressTToCycle_53a1dd0e" xml:space="preserve">
-    <value>Подсказки при открытии области захвата. Нажмите T для переключения.</value>
+    <value>Подсказки при открытии области захвата. До захвата нажимайте T, чтобы переключить подсказки.</value>
   </data>
   <data name="Ui_ToClosestPalette_8622c799" xml:space="preserve">
     <value>К ближайшей палитре</value>
@@ -2130,6 +2133,28 @@
   <data name="Ui_UploadRightClickToChooseUploadDestination_f28501ab" xml:space="preserve">
     <value>Загрузить
 Правая кнопка — выбрать сервис.</value>
+  </data>
+  <data name="Telegram_Send" xml:space="preserve">
+    <value>Отправить в Telegram</value>
+  </data>
+  <data name="Telegram_RenderSend" xml:space="preserve">
+    <value>Создать видео и отправить в Telegram</value>
+  </data>
+  <data name="Telegram_StillImageName" xml:space="preserve">
+    <value>Снимок</value>
+  </data>
+  <data name="Telegram_NoFile" xml:space="preserve">
+    <value>Нет готового файла для отправки в Telegram. Сначала сохраните изображение или создайте видео.</value>
+  </data>
+  <data name="Telegram_ChooseRecipient" xml:space="preserve">
+    <value>Telegram Desktop запущен с выбранным файлом. Выберите чат и подтвердите отправку в Telegram.</value>
+  </data>
+  <data name="Telegram_ManualPaste" xml:space="preserve">
+    <value>Не удалось открыть Telegram Desktop напрямую. Файл скопирован в буфер обмена. Откройте Telegram, выберите чат, нажмите Ctrl+V и подтвердите отправку.</value>
+  </data>
+  <data name="Telegram_ManualAttach" xml:space="preserve">
+    <value>Не удалось открыть Telegram Desktop и скопировать файл. Откройте Telegram и прикрепите этот файл вручную:
+{0}</value>
   </data>
   <data name="Ui_Upload_0b13e21c" xml:space="preserve">
     <value>_Загрузить</value>
@@ -2752,7 +2777,7 @@
     <value>Вставить по указателю</value>
   </data>
   <data name="VideoExtra_Pause_Space_dbb9efe" xml:space="preserve">
-    <value>Пауза (пробел)</value>
+    <value>Пауза (Space)</value>
   </data>
   <data name="VideoExtra_Placement_locked_can_t_move_on_the_preview_can_still_a1c3bdb" xml:space="preserve">
     <value>Положение заблокировано: перемещение в предпросмотре запрещено, но можно перемещать во времени. Измените в свойствах дорожки.</value>
@@ -2761,7 +2786,7 @@
     <value>Воспроизведение/пауза</value>
   </data>
   <data name="VideoExtra_Play_Space_26d55d6" xml:space="preserve">
-    <value>Воспроизвести (пробел)</value>
+    <value>Воспроизвести (Space)</value>
   </data>
   <data name="VideoExtra_Point_f79a284" xml:space="preserve">
     <value>Точка</value>

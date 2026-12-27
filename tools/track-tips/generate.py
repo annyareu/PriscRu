@@ -49,7 +49,7 @@ RU = {
     "Voice": "Голос", "Obscure": "Скрытие", "Mosaic": "Мозаика",
     "Blur": "Размытие", "Blackout": "Зачернение", "Shape": "Фигура",
     "Rectangle": "Прямоугольник", "Star": "Звезда", "Arrow": "Стрелка",
-    "Jane Doe": "Анна Иванова",
+    "Jane Doe": "Анна",
 }
 
 
@@ -276,6 +276,8 @@ def canvas_pt(rx, ry):
 # ---------------------------------------------------------------------------- timeline
 TL_TOP = PREV_H
 HEADER_W = 34
+# In ru the old 34px header squeezed "Изображение" to a barely readable strip.
+# Widen the Russian thumbnail header while retaining the same time range and canvas.
 RULER_H = 9
 GAP = 2
 TL_X0 = HEADER_W            # where time 0 sits (x of the first ruler label)
@@ -286,6 +288,14 @@ R_VIDEO, R_AUDIO, R_CARD = 17, 11, 9
 # Row kinds: (name, height, fill)
 ROW_SCREEN = ("Screen", R_VIDEO, ACCENT)
 ROW_AUDIO = ("Audio", R_AUDIO, AUDIO)
+
+
+def configure_timeline_locale(language):
+    global LANG, HEADER_W, TL_X0, PX_PER_SEC
+    LANG = language
+    HEADER_W = 60 if language == "ru" else 34
+    TL_X0 = HEADER_W
+    PX_PER_SEC = (LW - HEADER_W - 2) / 12
 
 
 def x_of_sec(s):
@@ -693,7 +703,7 @@ def gif_zoom():
 def gif_speed():
     frames = []
     x_start, x_i0, x_i1, x_end = x_of_sec(0.6), x_of_sec(ITEM_T0), x_of_sec(ITEM_T1), x_of_sec(11.4)
-    v = 3.9   # px per frame at 1x
+    v = 3.9 * PX_PER_SEC / 18   # same time per frame even with a wider localized header
     holds = N_HOLD0 + N_POP
     xs, spins, x, spin = [], [], x_start, 0.0
     while x < x_end:
@@ -742,7 +752,7 @@ def gif_speed():
             # the 2x badge sits just left of the watch
             bx, by = wx - wr - 4, wy
             rrect(d, (bx - 19, by - 5.5, bx, by + 5.5), 3, fill=SPEED_KIND)
-            text(d, (bx - 9.5, by + 0.4), "2x", F_BADGE, (255, 255, 255), anchor="mm")
+            text(d, (bx - 9.5, by + 0.4), "2×" if LANG == "ru" else "2x", F_BADGE, (255, 255, 255), anchor="mm")
         tl = Timeline()
         new_row = dict(name="Speed", h=R_CARD, fill=SPEED_KIND, block="speed", grow=min(1.0, pop * 1.4),
                        items=[(x_i0, x_i1, "2×", None, pop)])
@@ -1144,7 +1154,10 @@ def obscure_desktop():
     d.ellipse((P(ax - ar), P(ay - ar), P(ax + ar), P(ay + ar)), fill=(40, 168, 150))
     d.ellipse((P(ax - 2.4), P(ay - 3.8), P(ax + 2.4), P(ay + 1.0)), fill=(214, 246, 238))
     d.pieslice((P(ax - 4.6), P(ay + 1.4), P(ax + 4.6), P(ay + 10.6)), start=180, end=360, fill=(214, 246, 238))
-    d.text((P(cx - 5.5), P(cy - 4)), tr("Jane Doe"), font=F_SECRET, fill=(28, 30, 40), anchor="lm")
+    if LANG == "ru":
+        fitted_text(d, cx - 5.5, cy - 4, "Jane Doe", F_SECRET, (28, 30, 40), 23.5)
+    else:
+        d.text((P(cx - 5.5), P(cy - 4)), "Jane Doe", font=F_SECRET, fill=(28, 30, 40), anchor="lm")
     d.rounded_rectangle((P(cx - 5.5), P(cy + 1.4), P(cx + 18), P(cy + 3.6)), radius=P(1.1), fill=(66, 122, 236))
     d.rounded_rectangle((P(cx - 5.5), P(cy + 6), P(cx + 11), P(cy + 8.2)), radius=P(1.1), fill=(170, 174, 186))
     return img
@@ -1658,6 +1671,7 @@ def main(argv):
         else:
             only.append(a)
             i += 1
+    configure_timeline_locale(LANG)
     out = out or (DEFAULT_OUT if LANG == "en" else os.path.join(DEFAULT_OUT, LANG))
     os.makedirs(out, exist_ok=True)
     produced = {}

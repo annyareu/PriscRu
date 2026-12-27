@@ -500,7 +500,7 @@ namespace Prisc.UI.Config
                         return ColorTextHelper.GetHex((Color)s.Get(StyleValue.Color));
                     case Skill.Fill:
                         return _skills.HasFlag(Skill.AutoFill) && s.Get(StyleValue.AutoFill) is true
-                            ? "auto"
+                            ? Loc.T("Ui_Auto_02862497").ToLowerInvariant()
                             : ColorTextHelper.GetHex((Color)s.Get(StyleValue.Fill));
                     case Skill.Stroke:
                         return $"{s.Get(StyleValue.Stroke):0.#} px";
@@ -508,23 +508,23 @@ namespace Prisc.UI.Config
                     {
                         var text = $"{s.Get(StyleValue.FontFamily)} {s.Get(StyleValue.FontSize):0.#}";
                         if (s.Get(StyleValue.FontWeight) is FontWeight weight && weight != FontWeight.Normal)
-                            text += " " + weight.ToString().ToLowerInvariant();
+                            text += " " + UiCorrectionText.EnumLabel(weight).ToLowerInvariant();
                         if (s.Get(StyleValue.FontStyle) is FontStyle style && style != FontStyle.Normal)
-                            text += " " + style.ToString().ToLowerInvariant();
+                            text += " " + UiCorrectionText.EnumLabel(style).ToLowerInvariant();
                         return text;
                     }
                     case Skill.FontFamily:
                         return (string)s.Get(StyleValue.FontFamily);
                     case Skill.Scale:
-                        return $"{s.Get(StyleValue.Scale):0.##}× size";
+                        return UiCorrectionText.T("StyleScale", $"{s.Get(StyleValue.Scale):0.##}");
                     case Skill.BlurRadius:
                         return Prisc.Localization.Loc.T("SettingsExtra_1f2f597ebba2", s.Get(StyleValue.BlurRadius));
                     case Skill.Radius:
                         return Prisc.Localization.Loc.T("SettingsExtra_fb36ca752d11", s.Get(StyleValue.CornerRadius));
                     case Skill.DashStyle:
-                        return s.Get(StyleValue.DashStyle).ToString()!.ToLowerInvariant();
+                        return UiCorrectionText.EnumLabel((LineDashStyle)s.Get(StyleValue.DashStyle)).ToLowerInvariant();
                     case Skill.ObscureMode:
-                        return s.Get(StyleValue.ObscureMode).ToString()!.ToLowerInvariant();
+                        return UiCorrectionText.EnumLabel((ObscureMode)s.Get(StyleValue.ObscureMode)).ToLowerInvariant();
                     default:
                         return Loc.Translate(field.Label);
                 }

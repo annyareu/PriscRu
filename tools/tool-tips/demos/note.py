@@ -54,12 +54,15 @@ def frames(text1=TEXT1, text2=TEXT2):
                         caret=i >= sb.start("press2") + 2 and blink(i - sb.start("press2") - 2), scale=s2)
 
         # --- chrome: note 1 is selected from the commit until the next note's click unselects it
-        # (a note has no resize handles: the dashed border and the rotation handle only)
+        # A note has its proportional-resize corners and side handles plus rotation.
         if sb.start("enter") <= i < sb.start("press2"):
             h = SIDE / 2
             box = (NOTE1[0] - h, NOTE1[1] - h, NOTE1[0] + h, NOTE1[1] + h)
             dashed_border(d, box, ANGLE1)
             rotation_handle(d, (box[2], NOTE1[1]), NOTE1, ANGLE1)
+            for point in [(box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3]),
+                          (box[0], NOTE1[1]), (box[2], NOTE1[1])]:
+                handle_ring(d, *rotate(point, NOTE1, ANGLE1))
 
         # --- Enter mini keycap
         if sb.start("enter") <= i < sb.start("key2"):

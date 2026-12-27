@@ -200,7 +200,7 @@ pub fn run(out: PathBuf) -> anyhow::Result<()> {
     let _ = OUT_PATH.set(out.clone());
     install_panic_reporter();
 
-    let request = read_request().context("reading the OCR request from stdin")?;
+    let request = read_request().context(prisc_ipc::language::text("reading the OCR request from stdin", "чтение запроса OCR из stdin"))?;
     log::info!("recognizing {}x{} at {:?}", request.width, request.height, request.origin);
 
     // A recognition that runs and fails is part of the answer, not a failure
@@ -212,8 +212,8 @@ pub fn run(out: PathBuf) -> anyhow::Result<()> {
         log::warn!("recognition failed: {e:?}");
     }
 
-    let json = serde_json::to_vec(&response).context("serializing the OCR response")?;
-    std::fs::write(&out, &json).with_context(|| format!("writing the OCR response to {}", out.display()))?;
+    let json = serde_json::to_vec(&response).context(prisc_ipc::language::text("serializing the OCR response", "подготовка ответа OCR"))?;
+    std::fs::write(&out, &json).with_context(|| prisc_ipc::ui_format!("writing the OCR response to {}", "запись ответа OCR в {}", out.display()))?;
     Ok(())
 }
 
@@ -256,18 +256,18 @@ fn read_request() -> anyhow::Result<OcrRequest> {
     let mut line = String::new();
     let read = stdin
         .read_line(&mut line)
-        .context("reading the request header line")?;
+        .context(prisc_ipc::language::text("reading the request header line", "чтение заголовка запроса"))?;
     if read == 0 {
-        bail!("stdin closed before the request header arrived");
+        bail!("{}", prisc_ipc::language::text("stdin closed before the request header arrived", "Поток stdin закрылся до получения заголовка запроса"));
     }
-    let header: RequestHeader = serde_json::from_str(line.trim_end()).with_context(|| format!("parsing the request header {line:?}"))?;
+    let header: RequestHeader = serde_json::from_str(line.trim_end()).with_context(|| prisc_ipc::ui_format!("parsing the request header {line:?}", "разбор заголовка запроса {line:?}"))?;
 
     // read_to_end on the same BufReader, which drains what the header read
     // already buffered before touching the pipe again.
     let mut bgra = Vec::with_capacity(header.payload_len());
     stdin
         .read_to_end(&mut bgra)
-        .context("reading the pixel payload")?;
+        .context(prisc_ipc::language::text("reading the pixel payload", "чтение пикселей изображения"))?;
     if bgra.len() != header.payload_len() {
         bail!(
             "pixel payload is {} bytes, expected {} for {}x{}",
@@ -669,10 +669,10 @@ fn detect(session: &mut Session, img: &Bgra<'_>) -> anyhow::Result<Vec<DetBox>> 
 
     let outputs = session
         .run(ort::inputs!["x" => Tensor::from_array((vec![1usize, 3, ph, pw], input))?])
-        .context("running the detector")?;
+        .context(prisc_ipc::language::text("running the detector", "обнаружение текста"))?;
     let (shape, prob) = outputs["fetch_name_0"]
         .try_extract_tensor::<f32>()
-        .context("extracting the detector output")?;
+        .context(prisc_ipc::language::text("extracting the detector output", "получение результата обнаружения текста"))?;
     let dims: Vec<usize> = shape.iter().map(|&d| d as usize).collect();
     anyhow::ensure!(
         dims.len() == 4 && dims[0] == 1 && dims[1] == 1 && dims[2] * dims[3] == prob.len(),
@@ -985,10 +985,10 @@ fn infer_batch(rec: &mut Recognizer, crops: &[&RgbaImage]) -> anyhow::Result<Vec
     let outputs = rec
         .session
         .run(ort::inputs!["x" => Tensor::from_array((vec![crops.len(), 3, h, wmax], input))?])
-        .context("running the recognizer")?;
+        .context(prisc_ipc::language::text("running the recognizer", "распознавание текста"))?;
     let (shape, probs) = outputs["fetch_name_0"]
         .try_extract_tensor::<f32>()
-        .context("extracting the recognizer output")?;
+        .context(prisc_ipc::language::text("extracting the recognizer output", "получение результата распознавания текста"))?;
     let dims: Vec<usize> = shape.iter().map(|&d| d as usize).collect();
     anyhow::ensure!(
         dims.len() == 3 && dims[0] == crops.len() && dims[2] == rec.charset.len() && dims[0] * dims[1] * dims[2] == probs.len(),

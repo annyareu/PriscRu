@@ -1261,8 +1261,8 @@ mod tests {
         ..PanelFeatures::ALL
     };
 
-    /// A switch set whose first row is comfortably the shorter, so RESET
-    /// is lifted up beside the accent run.
+    /// A switch set with one fewer labelled finishing action. Telegram's
+    /// label may still make this row longer than the seven tiles.
     const SHORT_FIRST_ROW: PanelFeatures = PanelFeatures {
         video: false,
         ..PanelFeatures::ALL
@@ -1474,10 +1474,22 @@ mod tests {
                 assert!(screen.contains(first.center()), "first action remains on screen at {dpi}");
                 assert_eq!(h.press(&p, first.center()).clicked, Some(crate::ui::command::Command::Edit));
                 let def = &PanelButtonSet::Normal.defs()[0];
-                assert_eq!(widgets::underlined_label(def).text, "Редактор E/У");
-                assert_eq!(widgets::tip_job(def).text, "Открыть редактор изображений (E/У)");
-                let tile = widgets::key_hint_button(def, egui::Id::unique("dual"), Vec2::ZERO, ACCENT, tokens::HOVER_VEIL_PRIMARY);
-                assert_eq!(tile.text.text(), "E\nУ");
+                assert_eq!(widgets::underlined_label(def).text, "Редактор E");
+                assert_eq!(widgets::tip_job(def).text, "Открыть редактор изображений (E)");
+                let tile = widgets::key_hint_button(def, egui::Id::unique("latin_only"), Vec2::ZERO, ACCENT, tokens::HOVER_VEIL_PRIMARY);
+                assert_eq!(tile.text.text(), "E");
+                // Every action caption and tooltip must expose only the Latin accelerator;
+                // the key tile must never contain a second (Cyrillic) line.
+                for set in [PanelButtonSet::Normal, PanelButtonSet::Ocr, PanelButtonSet::ScrollPick] {
+                    for (_, def) in set.visible_defs(PanelFeatures::ALL) {
+                        let key = def.accel_key().to_ascii_uppercase().to_string();
+                        assert_eq!(widgets::underlined_label(def).text,
+                            format!("{} {key}", def.label_ru));
+                        assert!(widgets::tip_job(def).text.ends_with(&format!("({key})")));
+                        let tile = widgets::key_hint_button(def, egui::Id::unique("keys"), Vec2::ZERO, ACCENT, tokens::HOVER_VEIL_PRIMARY);
+                        assert_eq!(tile.text.text(), key);
+                    }
+                }
                 assert!(widgets::readout_job(Readout::Words(22)).text.contains("слова"));
                 for set in [PanelButtonSet::Ocr, PanelButtonSet::ScrollPick] {
                     let mut h = Harness::new(mon);
@@ -1605,45 +1617,28 @@ mod tests {
         let (top, bottom): (Vec<Rect>, Vec<Rect>) = rects
             .iter()
             .partition(|r| r.top() < area.center().y);
-        assert_eq!(
-            top.len(),
-            5,
-            "the accent row holds the four finishing actions and the promoted way out"
-        );
-        assert_eq!(bottom.len(), 6, "the second row holds the five hand-offs and the last way out");
-
-        // Every accent button is wider than a bare tile: it carries a
-        // label, not a letter. Every other button is a tile.
-        let (finishers, promoted) = top.split_at(4);
-        assert!(
-            finishers
-                .iter()
-                .all(|r| r.width() > tokens::KEY_TILE + 0.5),
-            "{top:?}"
-        );
-        assert!((promoted[0].width() - tokens::KEY_TILE).abs() <= 0.5, "{top:?}");
-        assert!(
-            bottom
-                .iter()
-                .all(|r| (r.width() - tokens::KEY_TILE).abs() <= 0.5),
-            "{bottom:?}"
-        );
-
-        // The head column: both rows start past the emblem, at the same x,
-        // one whole button's room (a tile and a gap) in from the padding.
-        assert!((top[0].left() - bottom[0].left()).abs() <= 0.5, "{:?} {:?}", top[0], bottom[0]);
+        // A fifth, labelled Telegram action can make the upper row the
+        // longer one. Promotion depends on its measured width compared
+        // to the seven natural tiles and their one inter-cluster gap.
+        let (finishers, promoted) = top.split_at(5);
+        assert!(finishers.iter().all(|r| r.width() > tokens::KEY_TILE + 0.5), "{top:?}");
+        let primary_width: f32 = finishers.iter().map(|r| r.width()).sum();
+        let promote = primary_width < 7.0 * tokens::KEY_TILE + tokens::GAP;
+        assert_eq!(promoted.len(), usize::from(promote), "{top:?}");
+        assert_eq!(bottom.len(), if promote { 6 } else { 7 }, "{bottom:?}");
+        assert!(bottom.iter().all(|r| (r.width() - tokens::KEY_TILE).abs() <= 0.5));
+        assert!((top[0].left() - bottom[0].left()).abs() <= 0.5);
         let head = area.left() + tokens::PAD + tokens::EMBLEM_SLOT + tokens::GAP;
-        assert!((top[0].left() - head).abs() <= 0.5, "{:?} in {area:?}", top[0]);
-        // The hand-offs are flush, then a hole, then the ways out end on
-        // the tray's right padding, one above the other.
-        let ways_out = [promoted[0], bottom[5]];
-        for r in ways_out {
-            assert!((r.right() - (area.right() - tokens::PAD)).abs() <= 0.5, "{r:?} in {area:?}");
+        assert!((top[0].left() - head).abs() <= 0.5);
+        let exit = bottom.last().unwrap();
+        assert!((exit.right() - (area.right() - tokens::PAD)).abs() <= 0.5);
+        if promote {
+            assert!((promoted[0].width() - tokens::KEY_TILE).abs() <= 0.5);
+            assert!((promoted[0].right() - exit.right()).abs() <= 0.5);
         }
-        assert!(
-            ways_out[1].left() - bottom[4].right() > tokens::GAP,
-            "the ways out are pushed away from the hand-offs: {bottom:?}"
-        );
+        let ways_start = bottom[5];
+        assert!(ways_start.left() - bottom[4].right() > tokens::GAP);
+
         // UPLOAD leads the hand-offs, as a tile.
         let upload = bottom[0];
         assert!((upload.width() - tokens::KEY_TILE).abs() <= 0.5, "{upload:?}");
@@ -1680,8 +1675,8 @@ mod tests {
                 .then(a.left().total_cmp(&b.left()))
         });
         assert_eq!(h.analytic(&p).0.axis(), Axis::Column);
-        assert_eq!(rects.len(), 11);
-        let (primary, secondary) = rects.split_at(4);
+        assert_eq!(rects.len(), 12);
+        let (primary, secondary) = rects.split_at(5);
         for r in primary {
             assert!((r.width() - inner).abs() <= 0.5, "a primary button spans the tray: {r:?}");
         }
@@ -1748,7 +1743,7 @@ mod tests {
 
         // Which puts the emblem's centre on the first tile column's, since
         // both are the middle of the same cell.
-        let first_tile = rects[4];
+        let first_tile = rects[5];
         let emblem_centre = area.left() + tokens::PAD + cell / 2.0;
         assert!(
             (first_tile.center().x - emblem_centre).abs() <= 0.5,
@@ -1783,9 +1778,9 @@ mod tests {
                 .total_cmp(&b.top())
                 .then(a.left().total_cmp(&b.left()))
         });
-        // Four labels, then [Upload Share] [Scroll OCR] [Search], the rule,
+        // Five labels, then [Upload Share] [Scroll OCR] [Search], the rule,
         // then [Reset Exit].
-        let grid = &rects[4..];
+        let grid = &rects[5..];
         assert_eq!(grid.len(), 7);
         // Flush inside the hand-offs...
         assert!((grid[2].top() - grid[1].bottom()).abs() <= 0.5, "{grid:?}");
@@ -1869,12 +1864,11 @@ mod tests {
         assert!(cell + 0.01 >= want, "a {cell} pt cell cannot hold a {want} pt tile");
     }
 
-    /// With VIDEO off the accent row has only EDIT, COPY and SAVE on it
-    /// and comes up shorter than the row beneath, leaving a bite out of
-    /// the tray's top right corner. RESET moves up into it, flush right
-    /// and straight above EXIT, and the two rows end together.
+    /// With VIDEO off, the remaining labelled actions may be shorter
+    /// than the second row. Test the width-dependent RESET placement,
+    /// including the changed label count when Telegram is present.
     #[test]
-    fn a_short_accent_row_lifts_the_first_way_out_up_beside_it() {
+    fn video_hidden_uses_width_dependent_reset_placement() {
         let mon = hd(1.0);
         let mut h = Harness::new(mon);
         let p = inputs(PanelButtonSet::Normal, SHORT_FIRST_ROW, ButtonStyle::KeyHint, row_selection(), mon);
@@ -1893,22 +1887,27 @@ mod tests {
         let (top, bottom): (Vec<Rect>, Vec<Rect>) = rects
             .iter()
             .partition(|r| r.top() < area.center().y);
-        // Edit, Copy, Save + the lifted Reset; the five hand-offs + Exit.
-        assert_eq!((top.len(), bottom.len()), (4, 6), "{top:?} / {bottom:?}");
-        let lifted = top.last().expect("the lifted tile");
+        // Four labelled actions remain (Edit, Copy, Save, Telegram).
+        // Even with Video hidden their labels can outgrow the natural
+        // seven-tile second row. The placement rule must follow width,
+        // not an assumed three-button count.
+        let (finishers, promoted) = top.split_at(4);
+        assert!(finishers.iter().all(|r| r.width() > tokens::KEY_TILE));
+        let width: f32 = finishers.iter().map(|r| r.width()).sum();
+        let promote = width < 7.0 * tokens::KEY_TILE + tokens::GAP;
+        assert_eq!(promoted.len(), usize::from(promote), "{top:?} / {bottom:?}");
+        assert_eq!(bottom.len(), if promote { 6 } else { 7 });
         let exit = bottom.last().expect("Exit");
-        assert!(
-            (lifted.width() - tokens::KEY_TILE).abs() <= 0.5,
-            "the lifted button is a tile, not a label: {lifted:?}"
-        );
-        // Both rows end on the tray's right padding, and the two ways out
-        // stack.
+        let reset = if promote { promoted[0] } else { bottom[5] };
         let right = area.right() - tokens::PAD;
-        assert!((lifted.right() - right).abs() <= 0.5, "{lifted:?} in {area:?}");
-        assert!((exit.right() - right).abs() <= 0.5, "{exit:?} in {area:?}");
-        assert!((lifted.left() - exit.left()).abs() <= 0.5, "{lifted:?} above {exit:?}");
-        // And it is really RESET that moved, not EXIT.
-        let out = h.press(&p, lifted.center());
+        assert!((exit.right() - right).abs() <= 0.5);
+        assert!((reset.width() - tokens::KEY_TILE).abs() <= 0.5);
+        if promote {
+            assert!((reset.left() - exit.left()).abs() <= 0.5);
+        } else {
+            assert!((reset.right() - exit.left()).abs() <= 0.5);
+        }
+        let out = h.press(&p, reset.center());
         assert_eq!(out.clicked, Some(Command::Reset), "{out:?}");
     }
 
@@ -1949,7 +1948,7 @@ mod tests {
             .filter(|r| r.height() <= tokens::DOUBLE_ROW + 0.5)
             .count();
         assert_eq!(h.analytic(&p).0.axis(), Axis::Column);
-        assert_eq!(rows, 10, "three labels and the seven-button grid, ungrouped");
+        assert_eq!(rows, 11, "four labels and the seven-button grid, ungrouped");
     }
 
     /// Switching every optional button off may not leave a hole where a
@@ -2186,7 +2185,7 @@ mod tests {
             .filter(|r| r.height() <= tokens::DOUBLE_ROW + 0.5 && r.top() < area.center().y)
             .collect();
         top.sort_by(|a, b| a.left().total_cmp(&b.left()));
-        assert_eq!(top.len(), 4, "Edit Video Copy Save: {top:?}");
+        assert_eq!(top.len(), 5, "Edit Video Copy Save Telegram: {top:?}");
         for pair in top.windows(2) {
             assert!(
                 (pair[1].left() - pair[0].right()).abs() <= 0.5,
@@ -2201,6 +2200,40 @@ mod tests {
         );
         let out = h.press(&p, top[2].center());
         assert_eq!(out.clicked, Some(Command::Copy), "{out:?}");
+    }
+
+    #[test]
+    fn telegram_is_a_clickable_capture_finisher_in_both_languages() {
+        use crate::language::{with_test_language, UiLanguage};
+        for language in [UiLanguage::English, UiLanguage::Russian] {
+            with_test_language(language, || {
+                for dpi in DPIS {
+                    let mon = hd(dpi);
+                    let mut h = Harness::new(mon);
+                    // Hide all optional hand-offs: Telegram remains visible,
+                    // separately from the Uploads setting.
+                    let features = PanelFeatures {
+                        upload: false,
+                        share: false,
+                        scroll_capture: false,
+                        ocr: false,
+                        image_search: false,
+                        ..PanelFeatures::ALL
+                    };
+                    let p = inputs(PanelButtonSet::Normal, features, ButtonStyle::KeyHint, row_selection(), mon);
+                    h.run(&p, None);
+                    let area = h.area_rect();
+                    let mut top: Vec<Rect> = h.interactive_rects().into_iter()
+                        .filter(|r| r.height() <= tokens::DOUBLE_ROW + 0.5 && r.top() < area.center().y
+                            && r.width() > tokens::KEY_TILE + 0.5)
+                        .collect();
+                    top.sort_by(|a,b| a.left().total_cmp(&b.left()));
+                    assert_eq!(top.len(), 5, "all finishing actions at {dpi}");
+                    assert!(h.ctx.viewport_rect().contains(top[4].center()));
+                    assert_eq!(h.press(&p, top[4].center()).clicked, Some(Command::Telegram));
+                }
+            });
+        }
     }
 
     #[test]

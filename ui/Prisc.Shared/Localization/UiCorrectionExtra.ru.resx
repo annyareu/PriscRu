@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ModeMirror" xml:space="preserve">
+    <value>Показывает выбранную часть экрана в отдельном окне, которое можно демонстрировать в приложении для встреч.</value>
+  </data>
+  <data name="ModeMirrorOff" xml:space="preserve">
+    <value>Полностью отключает демонстрацию области.</value>
+  </data>
+  <data name="ModeRecordStudio" xml:space="preserve">
+    <value>Записывает экран, каждое звуковое устройство и веб-камеру отдельными дорожками.</value>
+  </data>
+  <data name="ModeRecordInstant" xml:space="preserve">
+    <value>Записывает сразу в один видеофайл, готовый к отправке.</value>
+  </data>
+  <data name="ModeRecordOff" xml:space="preserve">
+    <value>Полностью отключает запись экрана и видеоредактор.</value>
+  </data>
+  <data name="ModeUpload" xml:space="preserve">
+    <value>Загружает снимки, записи и файлы в выбранные ниже сервисы.</value>
+  </data>
+  <data name="ModeUploadOff" xml:space="preserve">
+    <value>Полностью отключает загрузку файлов.</value>
+  </data>
+  <data name="ModeDraw" xml:space="preserve">
+    <value>Рисуйте поверх экрана из меню трея, горячей клавишей, во время записи или демонстрации области.</value>
+  </data>
+  <data name="ModeDrawOff" xml:space="preserve">
+    <value>Полностью отключает рисование поверх экрана.</value>
+  </data>
+  <data name="HarmonyAnalogous" xml:space="preserve">
+    <value>Аналоговая</value>
+  </data>
+  <data name="HarmonyMonochromatic" xml:space="preserve">
+    <value>Монохромная</value>
+  </data>
+  <data name="HarmonyTriad" xml:space="preserve">
+    <value>Триада</value>
+  </data>
+  <data name="HarmonyComplementary" xml:space="preserve">
+    <value>Комплементарная</value>
+  </data>
+  <data name="HarmonySplitComplementary" xml:space="preserve">
+    <value>Раздельно-комплементарная</value>
+  </data>
+  <data name="HarmonySquare" xml:space="preserve">
+    <value>Квадратная</value>
+  </data>
+  <data name="HarmonyCompound" xml:space="preserve">
+    <value>Составная</value>
+  </data>
+  <data name="HarmonyShades" xml:space="preserve">
+    <value>Оттенки</value>
+  </data>
+  <data name="MissingLocate" xml:space="preserve">
+    <value>Найти…</value>
+  </data>
+  <data name="MissingRemove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="MissingSkip" xml:space="preserve">
+    <value>Пропустить</value>
+  </data>
+  <data name="GifCreateFail" xml:space="preserve">
+    <value>Не удалось создать GIF</value>
+  </data>
+  <data name="FilenameExample" xml:space="preserve">
+    <value>Пример: {0}.{1}</value>
+  </data>
+  <data name="GapSeconds" xml:space="preserve">
+    <value>{0} с</value>
+  </data>
+  <data name="TrackScreen" xml:space="preserve">
+    <value>Экран</value>
+  </data>
+  <data name="TrackVoice" xml:space="preserve">
+    <value>Голос</value>
+  </data>
+  <data name="TrackOverlay" xml:space="preserve">
+    <value>Наложение</value>
+  </data>
+  <data name="TrackAudioNumber" xml:space="preserve">
+    <value>Аудио {0}</value>
+  </data>
+  <data name="TrackCopy" xml:space="preserve">
+    <value>{0} (копия)</value>
+  </data>
+  <data name="TrackSystemAudio" xml:space="preserve">
+    <value>Системный звук</value>
+  </data>
+  <data name="TrackMic" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="WeightExtraLight" xml:space="preserve">
+    <value>сверхлёгкий</value>
+  </data>
+  <data name="WeightSemiLight" xml:space="preserve">
+    <value>полулёгкий</value>
+  </data>
+  <data name="WeightExtraBold" xml:space="preserve">
+    <value>сверхжирный</value>
+  </data>
+  <data name="WeightExtraBlack" xml:space="preserve">
+    <value>сверхтяжёлый</value>
+  </data>
+  <data name="StyleScale" xml:space="preserve">
+    <value>{0}× размер</value>
+  </data>
+  <data name="StyleDashSolid" xml:space="preserve">
+    <value>Сплошная</value>
+  </data>
+  <data name="StyleDashDashed" xml:space="preserve">
+    <value>Штриховая</value>
+  </data>
+  <data name="StyleDashDotted" xml:space="preserve">
+    <value>Пунктирная</value>
+  </data>
+  <data name="StyleObscureSolid" xml:space="preserve">
+    <value>Закрашивание</value>
+  </data>
+  <data name="RelinkMissingStream" xml:space="preserve">
+    <value>В новом файле отсутствует {0} с индексом {1}; сохранено исходное описание.</value>
+  </data>
+  <data name="RelinkExtraStream" xml:space="preserve">
+    <value>В новом файле есть дополнительный {0} с индексом {1}.</value>
+  </data>
+  <data name="RelinkVideo" xml:space="preserve">
+    <value>видеопоток</value>
+  </data>
+  <data name="RelinkAudio" xml:space="preserve">
+    <value>аудиопоток</value>
+  </data>
+  <data name="CaptureHints" xml:space="preserve">
+    <value>Краткие</value>
+  </data>
+  <data name="CaptureTips" xml:space="preserve">
+    <value>Подробные</value>
+  </data>
+  <data name="CaptureTipsOff" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>Секунды</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>Минуты</value>
+  </data>
+  <data name="TimeHours" xml:space="preserve">
+    <value>Часы</value>
+  </data>
+  <data name="TimeDays" xml:space="preserve">
+    <value>Дни</value>
+  </data>
+  <data name="TimeWeeks" xml:space="preserve">
+    <value>Недели</value>
+  </data>
+  <data name="TimeMonths" xml:space="preserve">
+    <value>Месяцы</value>
+  </data>
+  <data name="TimeYears" xml:space="preserve">
+    <value>Годы</value>
+  </data>
+  <data name="CameraNone" xml:space="preserve">
+    <value>(нет камеры)</value>
+  </data>
+  <data name="PresetBuiltIn" xml:space="preserve">
+    <value>Встроенный</value>
+  </data>
+  <data name="KeyStyle_default" xml:space="preserve">
+    <value>Обычный</value>
+  </data>
+  <data name="KeyStyle_laptop" xml:space="preserve">
+    <value>Ноутбук</value>
+  </data>
+  <data name="KeyStyle_simple" xml:space="preserve">
+    <value>Простой</value>
+  </data>
+  <data name="KeyStyle_custom" xml:space="preserve">
+    <value>Свой</value>
+  </data>
+  <data name="KeyTheme_dark" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="KeyTheme_light" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="KeyTheme_pink" xml:space="preserve">
+    <value>Розовая</value>
+  </data>
+  <data name="KeyTheme_red" xml:space="preserve">
+    <value>Красная</value>
+  </data>
+  <data name="KeyTheme_blue" xml:space="preserve">
+    <value>Синяя</value>
+  </data>
+  <data name="KeyTheme_green" xml:space="preserve">
+    <value>Зелёная</value>
+  </data>
+  <data name="KeyTheme_purple" xml:space="preserve">
+    <value>Фиолетовая</value>
+  </data>
+  <data name="KeyTheme_yellow" xml:space="preserve">
+    <value>Жёлтая</value>
+  </data>
+  <data name="KeyTheme_teal" xml:space="preserve">
+    <value>Бирюзовая</value>
+  </data>
+</root>

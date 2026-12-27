@@ -128,6 +128,7 @@ dropped settings cannot be lost.
 |---|---|---|
 | EDIT | `desktop.png`, `cropped.png`, [`cursor.png`], `session.json` | none (any stale marker from a failed retry is deleted) |
 | UPLOAD | same as EDIT + `action.txt` | `upload` |
+| TELEGRAM | same as EDIT + `action.txt`; shell hands the local PNG to Telegram Desktop. The T key is scoped to the captured selection panel, not the pre-capture tips toggle. | `telegram` |
 | SELECT-COLOR | `action.txt` only | `select-color #RRGGBB` |
 | VIDEO | `cropped.png` (poster frame), `action.txt` | `video X,Y,W,H [R]` |
 | SCROLL | `action.txt` only | `scroll X,Y,W,H PX,PY HWND` |
@@ -155,8 +156,8 @@ File contents:
 completion signal, so readers must wait for process exit and then key off
 these files:
 
-1. EDIT/UPLOAD/COPY/SAVE: the three PNGs are written first (in parallel), then
-   `action.txt` is written (upload/copy/save) or removed (edit), then **`session.json`
+1. EDIT/UPLOAD/TELEGRAM/COPY/SAVE: the three PNGs are written first (in parallel), then
+   `action.txt` is written (upload/telegram/copy/save) or removed (edit), then **`session.json`
    strictly last**. `session.json` present = capture succeeded.
 2. VIDEO: `cropped.png` first, then **`action.txt` last**. Its appearance is
    the completion signal; no `desktop.png`, no `session.json` (the session is

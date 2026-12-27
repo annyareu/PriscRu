@@ -660,7 +660,7 @@ namespace Prisc.UI.Config
                 var pdUnit = pd.GetChildProperties().OfType<PropertyDescriptor>().FirstOrDefault(t => t.Name == nameof(TimeOption.Unit));
                 var ctNum = child.SimpleControlBinding(new ScrollableUrsaSpinner { MinWidth = 120, Minimum = 1, Step = 1, FormatString = "0", SnapToWholeNumber = true },
                                                        pdNum, ScrollableUrsaSpinner.ValueProperty, new NumericTypeConverter());
-                var ctUnit = child.ComboSelectBinding(() => Enum.GetValues(pdUnit.PropertyType), pdUnit, null, false);
+                var ctUnit = child.ComboSelectBinding(() => Enum.GetValues(pdUnit.PropertyType), pdUnit, GetEnumDisplayString, false);
                 return StackCtrl(ctNum, ctUnit);
             }
 
@@ -685,7 +685,7 @@ namespace Prisc.UI.Config
 
             var selector = new ModeSelector
             {
-                FeatureName = GetFirstAttributeOrDefault<ModeSelectorAttribute>(pd)?.Feature,
+                FeatureName = Loc.Translate(GetFirstAttributeOrDefault<ModeSelectorAttribute>(pd)?.Feature),
             };
 
             foreach (var value in Enum.GetValues(pd.PropertyType))
@@ -700,7 +700,7 @@ namespace Prisc.UI.Config
                 {
                     Value = value,
                     Title = GetEnumDisplayString(value),
-                    Caption = caption,
+                    Caption = UiCorrectionText.Translate(caption),
                     // a key that does not resolve is not an error worth throwing over: the
                     // selector draws the title's initial in the disc instead.
                     Icon = ModeSelector.FindIcon(iconKey),
@@ -755,7 +755,7 @@ namespace Prisc.UI.Config
                 if (name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
                     return Prisc.Localization.Loc.T("SettingsExtra_8b6ee9387e68");
 
-                return $"Example: {name}.{extension}";
+                return UiCorrectionText.T("FilenameExample", name, extension);
             }
             catch
             {
@@ -801,7 +801,7 @@ namespace Prisc.UI.Config
             }
             catch {; }
 
-            return Loc.Translate(arg.ToString());
+            return arg is Enum e ? UiCorrectionText.EnumLabel(e) : Loc.Translate(arg.ToString());
         }
 
         Binding CreateBinding(string bindingPath, IValueConverter converter = null)
@@ -973,7 +973,7 @@ namespace Prisc.UI.Config
 
             List<CameraDeviceInfo> BuildItems(List<CameraDeviceInfo> cameras)
             {
-                var items = new List<CameraDeviceInfo> { new CameraDeviceInfo(NoneId, "(none)") };
+                var items = new List<CameraDeviceInfo> { new CameraDeviceInfo(NoneId, UiCorrectionText.T("CameraNone")) };
                 items.AddRange(cameras);
 
                 var current = pd.GetValue(_obj) as string;

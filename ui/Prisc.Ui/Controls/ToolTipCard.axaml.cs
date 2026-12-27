@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.VisualTree;
+using Prisc.Localization;
 
 namespace Prisc.UI.Controls
 {
@@ -37,6 +39,16 @@ namespace Prisc.UI.Controls
         /// <summary>The demo GIF's resource uri (see <see cref="DemoUri"/>); null hides the demo frame.</summary>
         public static readonly StyledProperty<Uri> DemoSourceProperty =
             AvaloniaProperty.Register<ToolTipCard, Uri>(nameof(DemoSource));
+
+        // The image editor assigns a stable demo ID, never a translated filename.
+        public static readonly StyledProperty<string> ImageDemoNameProperty =
+            AvaloniaProperty.Register<ToolTipCard, string>(nameof(ImageDemoName));
+
+        public string ImageDemoName
+        {
+            get => GetValue(ImageDemoNameProperty);
+            set => SetValue(ImageDemoNameProperty, value);
+        }
 
         /// <summary>Why the button is disabled right now; null or empty hides the footer.</summary>
         public static readonly StyledProperty<string> DisabledReasonProperty =
@@ -94,9 +106,38 @@ namespace Prisc.UI.Controls
         public static Uri DemoUri(string folder, string stem) =>
             new Uri("avares://Prisc.Ui/Assets/" + folder + "/" + stem + ".gif");
 
+        /// <summary>Choose the explicitly reviewed localized image demos. Other image demos contain
+        /// only graphics, numeric readouts or physical Latin key legends and are shared.</summary>
+        public static Uri ImageDemoUri(string name) => String.IsNullOrEmpty(name) ? null :
+            DemoUri("ToolTips", "tool-" + name +
+                (Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" && name is ("text" or "note") ? "_ru" : ""));
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            Loc.CultureChanged += OnImageDemoCultureChanged;
+            UpdateImageDemo();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            Loc.CultureChanged -= OnImageDemoCultureChanged;
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        private void OnImageDemoCultureChanged(object sender, EventArgs e) => UpdateImageDemo();
+
+        private void UpdateImageDemo()
+        {
+            if (!String.IsNullOrEmpty(ImageDemoName))
+                DemoSource = ImageDemoUri(ImageDemoName);
+        }
+
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+            if (change.Property == ImageDemoNameProperty)
+                DemoSource = ImageDemoUri(ImageDemoName);
             if (change.Property == HeaderProperty || change.Property == DescriptionProperty
                 || change.Property == BulletsProperty || change.Property == ShortcutProperty || change.Property == DemoSourceProperty
                 || change.Property == DisabledReasonProperty)

@@ -172,6 +172,46 @@ namespace Prisc.Ui.Tests
             }
         }
 
+        [Fact]
+        public void RussianPickerTilesRenderCyrillicSampleWordsButNeverTranslateKeycaps()
+        {
+            Assert.Equal(new[] { "Ctrl" }, KeystrokeStyleTile.StyleKeys);
+            Assert.Equal(new[] { "A" }, KeystrokeStyleTile.ThemeKeys);
+            Assert.Equal("Да", KeystrokeStyleTile.TypedSample(KeystrokeTileSample.Style, true));
+            Assert.Equal("ф", KeystrokeStyleTile.TypedSample(KeystrokeTileSample.Theme, true));
+            Assert.Equal("Hi", KeystrokeStyleTile.TypedSample(KeystrokeTileSample.Style, false));
+            Assert.Equal("a", KeystrokeStyleTile.TypedSample(KeystrokeTileSample.Theme, false));
+
+            foreach (var sample in new[] { KeystrokeTileSample.Style, KeystrokeTileSample.Theme })
+            {
+                // The exact drawing operation the picker uses must produce different pixels.
+                using var english = new SKBitmap(124, 48);
+                using var russian = new SKBitmap(124, 48);
+                var look = KeystrokeStyles.Preset(KeystrokeStyles.Default, KeystrokeStyles.Light);
+                using (var canvas = new SKCanvas(english))
+                    KeystrokeStyleTile.Draw(canvas, SKRect.Create(124, 48), look, sample, false);
+                using (var canvas = new SKCanvas(russian))
+                    KeystrokeStyleTile.Draw(canvas, SKRect.Create(124, 48), look, sample, true);
+                var dir = Environment.GetEnvironmentVariable("PRISC_LOCALIZED_TILE_REVIEW");
+                if (!String.IsNullOrEmpty(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                    foreach (var (bitmap, locale) in new[] { (english, "en"), (russian, "ru") })
+                    {
+                        using var image = SKImage.FromBitmap(bitmap);
+                        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+                        using var output = File.Create(Path.Combine(dir, $"tile-{sample}-{locale}.png"));
+                        data.SaveTo(output);
+                    }
+                }
+                bool differs = false;
+                for (int x = 0; x < english.Width && !differs; x++)
+                for (int y = 0; y < english.Height && !differs; y++)
+                    if (english.GetPixel(x, y) != russian.GetPixel(x, y)) { differs = true; break; }
+                Assert.True(differs, sample.ToString());
+            }
+        }
+
         /// <summary>
         /// Not an assertion: renders the picker's tiles at the inspector's narrowest sizes (a 300 px
         /// sidebar: 124x48 style previews, 78x28 theme previews), at 1x and 2x, into

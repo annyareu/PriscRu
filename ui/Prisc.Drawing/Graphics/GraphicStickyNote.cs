@@ -15,7 +15,7 @@ namespace Prisc.Drawing.Graphics
     /// A square sticky note that lays itself out: the body is centered and wrapped, drawn as large
     /// as fits (up to a cap), and only once it has shrunk to the smallest comfortable size does the
     /// note grow to make room. The note is never smaller than its default square and never
-    /// anything but square; side resize handles change <see cref="Scale"/>, which multiplies
+    /// anything but square; side and corner resize handles change <see cref="Scale"/>, which multiplies
     /// every layout constant (the default square, the inset and font size limits) at once.
     ///
     /// The paper color cycles per note, and the text is a deep shade of the paper's own hue. Each

@@ -84,9 +84,7 @@ impl StackedButton {
 pub fn key_hint_button(def: &ButtonDef, id: Id, min_size: Vec2, base: Color32, veil: f32) -> StackedButton {
     let language = crate::language::current();
     let latin = def.accel_key().to_ascii_uppercase().to_string();
-    // The compact tile has room vertically, not horizontally: stack both
-    // physical markings, preserving the original tile width and hitbox.
-    let legend = crate::language::key_legend(&latin, language).replace('/', "\n");
+    let legend = crate::language::key_legend(&latin, language);
     let letter = RichText::new(legend)
     .text_style(TextStyle::Small)
     .color(tokens::FG_80);
@@ -110,14 +108,11 @@ pub fn key_hint_button(def: &ButtonDef, id: Id, min_size: Vec2, base: Color32, v
 /// whatever its letter.
 pub fn key_button_length(ctx: &egui::Context, pad_h: f32) -> f32 {
     let width = ctx.fonts_mut(|f| {
-        let glyphs: &[&str] = if crate::language::current() == crate::language::UiLanguage::Russian {
-            &["W", "Щ", "Ш", "Ы", "М"]
-        } else { &["W"] };
-        glyphs.iter().map(|glyph| f.layout_no_wrap(
-            (*glyph).to_owned(),
+        f.layout_no_wrap(
+            "W".to_owned(),
             egui::FontId::new(tokens::KEY_FONT, egui::FontFamily::Proportional),
             tokens::FG_80,
-        ).size().x).fold(0.0, f32::max)
+        ).size().x
     });
     tokens::ICON + tokens::KEY_GAP + width + 2.0 * pad_h
 }

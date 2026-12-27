@@ -283,6 +283,23 @@ namespace Prisc.UI
             // the same path on toggle.
             ApplySidebarVisible(_sidebarVisible);
             RebuildToolStrip();
+            // Rich tool cards are constructed in code, not loc:XAML bindings. Refresh their
+            // captions when the language is changed while this editor remains open.
+            EventHandler refreshToolText = (_, _) =>
+            {
+                SelectToolCommand.Text = Loc.T("Ui_SelectTool_885911b9");
+                CommandSave.Text = Loc.T("Ui_Save_a0723606");
+                CommandSaveAs.Text = Loc.T("Ui_SaveAs_04c37c25");
+                CommandCopy.Text = Loc.T("Ui_Copy_8e8d126f");
+                CommandCut.Text = Loc.T("Ui_CuT_763e7132");
+                CommandPaste.Text = Loc.T("Ui_Paste_4bd7e5ee");
+                CommandUpload.Text = Loc.T("Ui_Upload_0b13e21c");
+                RebuildToolStrip();
+                SyncSaveButton();
+                SyncCopyTip();
+            };
+            Loc.CultureChanged += refreshToolText;
+            Closed += (_, _) => Loc.CultureChanged -= refreshToolText;
 
             // reflect the session's in-flight upload (if any) on the upload button's ring, and keep
             // it in sync as uploads start/finish. Handles a window opened onto an already-active upload.
@@ -921,9 +938,9 @@ namespace Prisc.UI
             new ToolRegistryEntry { Tool = ToolType.Count, DisplayName = "Step Count", Shortcut = Key.C, IconKey = "IconToolNumericCount", DemoName = "count",
                 Description = "Click to drop the next numbered step. Drag before letting go to pull an arrow out of it." },
             new ToolRegistryEntry { Tool = ToolType.Text, DisplayName = "Text", Shortcut = Key.T, IconKey = "IconToolText", DemoName = "text",
-                Description = "Click where the text should go, then type. Enter commits and Shift+Enter starts a new line." },
+                Description = "Click where the text should go, then type. Enter commits and Shift+Enter starts a new line. Drag a corner to scale the text and frame; side handles change wrapping width." },
             new ToolRegistryEntry { Tool = ToolType.StickyNote, DisplayName = "Sticky Note", Shortcut = Key.N, IconKey = "IconToolStickyNote", DemoName = "note",
-                Description = "Click to stick a note, then type into it. Enter commits and Shift+Enter adds a line." },
+                Description = "Click to stick a note, then type into it. Enter commits and Shift+Enter adds a line. Drag a corner to scale the note and its text." },
             new ToolRegistryEntry { Tool = ToolType.Pixelate, DisplayName = "Obscure", Shortcut = Key.O, IconKey = "IconToolPixelate", DemoName = "obscure",
                 Description = "Drag a box over the part of an image to hide. Hold Shift for a square. Only image objects under the box are obscured, not shapes or text." },
         };
@@ -1187,9 +1204,7 @@ namespace Prisc.UI
                     Shortcut = ShortcutLabel(entry.Shortcut),
                     Description = entry.Description,
                     Bullets = entry.Bullets,
-                    DemoSource = ToolTipCard.DemoUri("ToolTips", "tool-" +
-                        (Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" && entry.DemoName is ("text" or "note")
-                            ? entry.DemoName + "_ru" : entry.DemoName)),
+                    ImageDemoName = entry.DemoName,
                 },
             });
 
@@ -2199,6 +2214,38 @@ namespace Prisc.UI
         private void ApplyUploadsMode()
         {
             btnUpload.IsVisible = SettingsRoot.Current.Uploads.IsEnabled;
+        }
+
+        private async void Telegram_Click(object sender, RoutedEventArgs e)
+            => await ShareCurrentToTelegramAsync(this);
+
+        /// <summary>Also used by the Recent row when its editor is still
+        /// open: the debounced recent preview may be a few edits behind.</summary>
+        public async Task ShareCurrentToTelegramAsync(Window host)
+        {
+            // The whole edited artwork, including the text still being typed,
+            // not the old preview or only the originally captured pixels.
+            if (_session == null)
+                return;
+            drawingCanvas.CommitTextEdit();
+            if (!VerifyArtworkExists())
+                return;
+            using var bitmap = drawingCanvas.DrawGraphicsToBitmap();
+            if (bitmap == null)
+                return;
+            string path;
+            try
+            {
+                path = Services.TelegramShare.NewImageSharePath(_session);
+                bitmap.Save(path, PngBitmapEncoderOptions.Default);
+                UpdatePreview(bitmap);
+            }
+            catch (Exception)
+            {
+                await Services.TelegramShare.MissingFileAsync(host);
+                return;
+            }
+            await Services.TelegramShare.ShareFileAsync(host, path);
         }
 
         private void UploadCommandExecuted(object parameter)

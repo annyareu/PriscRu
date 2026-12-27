@@ -1106,11 +1106,11 @@ namespace Prisc.UI.VideoEditor.Timeline
 
         /// <summary>The gap's length the way an editor reads it: tenths of a second up to a minute,
         /// minutes:seconds past it.</summary>
-        private static string GapLabel(TimelineGap gap)
+        internal static string GapLabel(TimelineGap gap)
         {
             var span = TimeSpan.FromTicks(gap.DurationTicks);
             return span.TotalSeconds < 60
-                ? span.TotalSeconds.ToString(span.TotalSeconds < 10 ? "0.0" : "0", CultureInfo.InvariantCulture) + "s"
+                ? UiCorrectionText.T("GapSeconds", span.TotalSeconds.ToString(span.TotalSeconds < 10 ? "0.0" : "0", CultureInfo.InvariantCulture))
                 : $"{(int)span.TotalMinutes}:{span.Seconds:00}";
         }
 
@@ -1431,7 +1431,7 @@ namespace Prisc.UI.VideoEditor.Timeline
         /// style or theme this build does not know reads as the one the composer actually draws;
         /// the labels are the catalog's, never the source art's own titles, which are not display
         /// copy.</summary>
-        private static string BackgroundLabel(BackgroundContent background)
+        internal static string BackgroundLabel(BackgroundContent background)
         {
             var style = BackgroundCatalog.Find(BackgroundCatalog.ResolveStyle(background.Style));
             var themes = style.Themes;

@@ -29,7 +29,7 @@ namespace Prisc.UI.Helpers
         /// <param name="outputPath">The file the render wrote.</param>
         /// <param name="copyToClipboard">Put the file on the clipboard as a file-drop list.</param>
         /// <param name="showInFolder">Reveal the file in the file manager.</param>
-        public static async Task RunAsync(Window host, string outputPath, bool copyToClipboard, bool showInFolder)
+        public static async Task RunAsync(Window host, string outputPath, bool copyToClipboard, bool showInFolder, bool sendToTelegram = false)
         {
             host ??= PickHost();
 
@@ -61,6 +61,8 @@ namespace Prisc.UI.Helpers
                 ShellHelper.RevealFileInFolder(outputPath);
 
             Toast.Show(host, DescribeOutcome(copied, revealed));
+            if (sendToTelegram)
+                await Prisc.UI.Services.TelegramShare.ShareFileAsync(host, outputPath);
         }
 
         /// <summary>The toast text for what actually happened. "Video saved" is the floor: the

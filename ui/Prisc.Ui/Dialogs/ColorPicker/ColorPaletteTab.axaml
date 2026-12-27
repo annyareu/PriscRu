@@ -56,7 +56,7 @@
                              HaloBrush="{DynamicResource ColorDialogAccentStrongBrush}" />
 
             <StackPanel Width="236" Spacing="8">
-                <TextBlock x:Name="harmonyLabel" Classes="colorDialogMuted" />
+                <TextBlock x:Name="harmonyLabel" TextWrapping="Wrap" Classes="colorDialogMuted" />
 
                 <!--  filled in code, one button per ColorHarmony.Presets, in grid order  -->
                 <Grid x:Name="presetGrid"

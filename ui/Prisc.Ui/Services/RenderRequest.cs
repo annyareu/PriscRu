@@ -45,6 +45,10 @@ namespace Prisc.UI.Services
         /// <summary>Put the finished file on the clipboard as a file-drop list.</summary>
         public bool CopyToClipboard { get; init; }
 
+        /// <summary>Hand this particular render to Telegram Desktop on success.
+        /// Set only by the explicit Telegram action; never a standing preset.</summary>
+        public bool SendToTelegram { get; init; }
+
         /// <summary>Reveal the finished file in the file manager.</summary>
         public bool ShowInFolder { get; init; }
 

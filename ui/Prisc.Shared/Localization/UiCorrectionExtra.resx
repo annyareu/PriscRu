@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ModeMirror" xml:space="preserve">
+    <value>Mirrors part of your screen into a window a meeting app can share.</value>
+  </data>
+  <data name="ModeMirrorOff" xml:space="preserve">
+    <value>Turns region sharing off entirely.</value>
+  </data>
+  <data name="ModeRecordStudio" xml:space="preserve">
+    <value>Records the screen, each audio device and the webcam as separate tracks.</value>
+  </data>
+  <data name="ModeRecordInstant" xml:space="preserve">
+    <value>Records straight to a single video file that is ready to share.</value>
+  </data>
+  <data name="ModeRecordOff" xml:space="preserve">
+    <value>Turns screen recording and the video editor off entirely.</value>
+  </data>
+  <data name="ModeUpload" xml:space="preserve">
+    <value>Uploads captures, recordings and files to the destinations enabled below.</value>
+  </data>
+  <data name="ModeUploadOff" xml:space="preserve">
+    <value>Turns uploading off entirely.</value>
+  </data>
+  <data name="ModeDraw" xml:space="preserve">
+    <value>Draw over your screen from the tray menu, a hotkey, or while recording or sharing a region.</value>
+  </data>
+  <data name="ModeDrawOff" xml:space="preserve">
+    <value>Turns Draw on Screen off entirely.</value>
+  </data>
+  <data name="HarmonyAnalogous" xml:space="preserve">
+    <value>Analogous</value>
+  </data>
+  <data name="HarmonyMonochromatic" xml:space="preserve">
+    <value>Monochromatic</value>
+  </data>
+  <data name="HarmonyTriad" xml:space="preserve">
+    <value>Triad</value>
+  </data>
+  <data name="HarmonyComplementary" xml:space="preserve">
+    <value>Complementary</value>
+  </data>
+  <data name="HarmonySplitComplementary" xml:space="preserve">
+    <value>Split complementary</value>
+  </data>
+  <data name="HarmonySquare" xml:space="preserve">
+    <value>Square</value>
+  </data>
+  <data name="HarmonyCompound" xml:space="preserve">
+    <value>Compound</value>
+  </data>
+  <data name="HarmonyShades" xml:space="preserve">
+    <value>Shades</value>
+  </data>
+  <data name="MissingLocate" xml:space="preserve">
+    <value>Locate…</value>
+  </data>
+  <data name="MissingRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="MissingSkip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="GifCreateFail" xml:space="preserve">
+    <value>Can't create a GIF</value>
+  </data>
+  <data name="FilenameExample" xml:space="preserve">
+    <value>Example: {0}.{1}</value>
+  </data>
+  <data name="GapSeconds" xml:space="preserve">
+    <value>{0}s</value>
+  </data>
+  <data name="TrackScreen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="TrackVoice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="TrackOverlay" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="TrackAudioNumber" xml:space="preserve">
+    <value>Audio {0}</value>
+  </data>
+  <data name="TrackCopy" xml:space="preserve">
+    <value>{0} copy</value>
+  </data>
+  <data name="TrackSystemAudio" xml:space="preserve">
+    <value>System Audio</value>
+  </data>
+  <data name="TrackMic" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="WeightExtraLight" xml:space="preserve">
+    <value>extra light</value>
+  </data>
+  <data name="WeightSemiLight" xml:space="preserve">
+    <value>semi light</value>
+  </data>
+  <data name="WeightExtraBold" xml:space="preserve">
+    <value>extra bold</value>
+  </data>
+  <data name="WeightExtraBlack" xml:space="preserve">
+    <value>extra black</value>
+  </data>
+  <data name="StyleScale" xml:space="preserve">
+    <value>{0}× size</value>
+  </data>
+  <data name="StyleDashSolid" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="StyleDashDashed" xml:space="preserve">
+    <value>Dashed</value>
+  </data>
+  <data name="StyleDashDotted" xml:space="preserve">
+    <value>Dotted</value>
+  </data>
+  <data name="StyleObscureSolid" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="RelinkMissingStream" xml:space="preserve">
+    <value>The new file has no {0} stream at index {1}; keeping the original description.</value>
+  </data>
+  <data name="RelinkExtraStream" xml:space="preserve">
+    <value>The new file has an extra {0} stream at index {1}.</value>
+  </data>
+  <data name="RelinkVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="RelinkAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="CaptureHints" xml:space="preserve">
+    <value>Hints</value>
+  </data>
+  <data name="CaptureTips" xml:space="preserve">
+    <value>Tips</value>
+  </data>
+  <data name="CaptureTipsOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>Seconds</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>Minutes</value>
+  </data>
+  <data name="TimeHours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="TimeDays" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="TimeWeeks" xml:space="preserve">
+    <value>Weeks</value>
+  </data>
+  <data name="TimeMonths" xml:space="preserve">
+    <value>Months</value>
+  </data>
+  <data name="TimeYears" xml:space="preserve">
+    <value>Years</value>
+  </data>
+  <data name="CameraNone" xml:space="preserve">
+    <value>(none)</value>
+  </data>
+  <data name="PresetBuiltIn" xml:space="preserve">
+    <value>Built-in</value>
+  </data>
+  <data name="KeyStyle_default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="KeyStyle_laptop" xml:space="preserve">
+    <value>Laptop</value>
+  </data>
+  <data name="KeyStyle_simple" xml:space="preserve">
+    <value>Simple</value>
+  </data>
+  <data name="KeyStyle_custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="KeyTheme_dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="KeyTheme_light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="KeyTheme_pink" xml:space="preserve">
+    <value>Pink</value>
+  </data>
+  <data name="KeyTheme_red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="KeyTheme_blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="KeyTheme_green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="KeyTheme_purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="KeyTheme_yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="KeyTheme_teal" xml:space="preserve">
+    <value>Teal</value>
+  </data>
+</root>

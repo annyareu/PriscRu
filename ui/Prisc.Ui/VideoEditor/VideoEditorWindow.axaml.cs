@@ -2210,17 +2210,21 @@ namespace Prisc.UI.VideoEditor
         // Render
         // ====================================================================
 
-        private async void RenderClicked()
+        private async void RenderClicked(bool sendToTelegram = false)
         {
             // while a render is in flight the button doubles as its cancel
             if (_trackedRender != null)
             {
+                if (sendToTelegram)
+                    return; // the current render carries its original request
                 _trackedRender.Cancel();
                 return;
             }
 
             if (_devRenderRunning)
             {
+                if (sendToTelegram)
+                    return;
                 var runner = _devRunner;
                 if (runner != null)
                 {
@@ -2256,8 +2260,10 @@ namespace Prisc.UI.VideoEditor
 
             // the pre-checks above run before the menu opens, so it never offers a render that
             // would fail the moment it was picked.
-            renderMenu.Open(btnRender, CreateRenderMenuSource());
+            renderMenu.Open(sendToTelegram ? btnTelegramVideo : btnRender, CreateRenderMenuSource(sendToTelegram));
         }
+
+        private void TelegramVideo_Click(object sender, RoutedEventArgs e) => RenderClicked(sendToTelegram: true);
 
         /// <summary>Wires the Render menu once: the keyboard goes back to the Render button when it
         /// closes (unless the window is closing). The menu's own keys come through
@@ -2279,15 +2285,15 @@ namespace Prisc.UI.VideoEditor
         /// it is capped to — so it is built fresh with the project. A pick renders straight away, to
         /// the default output folder, and becomes the last-used preset the check and Enter repeat.
         /// </summary>
-        private IPresetMenuSource CreateRenderMenuSource()
+        private IPresetMenuSource CreateRenderMenuSource(bool sendToTelegram = false)
         {
             var kind = RenderKind();
             return new PresetMenuSource<RenderUserPreset>(kind,
                 p => (RenderPresets.TryParseKey(kind.IdOf(p), out var builtIn) ? RenderPresets.TaglineOf(builtIn) : RenderPresets.Summarize(p, includeFpsCap: false))
                      + " · " + DescribeRenderFps(p.MaxFps),
                 null,
-                p => _ = StartRenderAsync(kind.RequestFor(p)),
-                () => _ = ShowRenderOptionsAsync(),
+                p => _ = StartRenderAsync(kind.RequestFor(p) with { SendToTelegram = sendToTelegram }),
+                () => _ = ShowRenderOptionsAsync(sendToTelegram),
                 TrySaveSettings,
                 recordPick: true);
         }
@@ -2299,7 +2305,7 @@ namespace Prisc.UI.VideoEditor
 
         /// <summary>The menu's "More options…" row: the render dialog, prefilled from the
         /// last-used preset (or the last custom values), and the render it describes.</summary>
-        private async Task ShowRenderOptionsAsync()
+        private async Task ShowRenderOptionsAsync(bool sendToTelegram = false)
         {
             if (_editor == null)
                 return;
@@ -2340,7 +2346,7 @@ namespace Prisc.UI.VideoEditor
                 TrySaveSettings();
             }
 
-            await StartRenderAsync(request);
+            await StartRenderAsync(request with { SendToTelegram = sendToTelegram });
         }
 
         /// <summary>The path the dialog's "Save to" box opens on: what a preset render would have
@@ -2540,7 +2546,7 @@ namespace Prisc.UI.VideoEditor
 
                         // the same after-render actions (and the same toast) a real render runs
                         await RenderAfterActions.RunAsync(this, written,
-                            request.CopyToClipboard, request.ShowInFolder);
+                            request.CopyToClipboard, request.ShowInFolder, request.SendToTelegram);
                         break;
                     case JobOutcome.Canceled:
                         DeleteTempRender(renderPath, outputPath);

@@ -254,7 +254,7 @@ impl ChannelPipeline {
             }
             self.fft
                 .process_with_scratch(&mut self.frame, &mut self.spec, &mut self.scratch_fwd)
-                .map_err(|e| anyhow::anyhow!("forward FFT failed: {e}"))?;
+                .map_err(|e| anyhow::anyhow!(prisc_ipc::ui_format!("forward FFT failed: {e}", "Ошибка прямого БПФ: {e}")))?;
             for (i, c) in self.spec.iter().enumerate() {
                 self.spec_flat[2 * i] = c.re;
                 self.spec_flat[2 * i + 1] = c.im;
@@ -271,7 +271,7 @@ impl ChannelPipeline {
             self.spec[BINS - 1].im = 0.0;
             self.ifft
                 .process_with_scratch(&mut self.spec, &mut self.time, &mut self.scratch_inv)
-                .map_err(|e| anyhow::anyhow!("inverse FFT failed: {e}"))?;
+                .map_err(|e| anyhow::anyhow!(prisc_ipc::ui_format!("inverse FFT failed: {e}", "Ошибка обратного БПФ: {e}")))?;
 
             while self.ola.len() < N_FFT {
                 self.ola.push_back(0.0);
@@ -338,9 +338,9 @@ impl DpdfModel {
         // that is already too small to be worth splitting.
         let session = crate::ep_session_builder(crate::CoreMl::Declined)?
             .with_intra_threads(1)
-            .map_err(|e| anyhow::anyhow!("pinning the DPDFNet session to one thread: {e}"))?
+            .map_err(|e| anyhow::anyhow!(prisc_ipc::ui_format!("pinning the DPDFNet session to one thread: {e}", "Не удалось ограничить сеанс DPDFNet одним потоком: {e}")))?
             .commit_from_memory(DPDF_MODEL)
-            .context("creating the DPDFNet session")?;
+            .context(prisc_ipc::language::text("creating the DPDFNet session", "создание сеанса DPDFNet"))?;
         let state0 = initial_state(&session)?;
         log::info!("DPDFNet session ready in {:?}", t.elapsed());
         Ok(Self {
@@ -374,12 +374,12 @@ fn initial_state(session: &Session) -> anyhow::Result<Vec<f32>> {
     let parse = |key: &str| -> anyhow::Result<Vec<f32>> {
         let raw = meta
             .custom(key)
-            .with_context(|| format!("model metadata is missing {key}"))?;
+            .with_context(|| prisc_ipc::ui_format!("model metadata is missing {key}", "В метаданных модели отсутствует {key}"))?;
         raw.split(',')
             .map(|s| {
                 s.trim()
                     .parse::<f32>()
-                    .map_err(|e| anyhow::anyhow!("bad float {s:?} in {key}: {e}"))
+                    .map_err(|e| anyhow::anyhow!(prisc_ipc::ui_format!("bad float {s:?} in {key}: {e}", "Некорректное число {s:?} в {key}: {e}")))
             })
             .collect()
     };
@@ -420,7 +420,7 @@ pub fn run(channels: usize, mut payload: impl Write) -> anyhow::Result<()> {
     let started = Instant::now();
     let mut total_samples = 0u64;
     loop {
-        let n = read_up_to(&mut stdin, &mut bytes).context("reading PCM from stdin")?;
+        let n = read_up_to(&mut stdin, &mut bytes).context(prisc_ipc::language::text("reading PCM from stdin", "чтение PCM из stdin"))?;
         if n == 0 {
             break;
         }
@@ -478,7 +478,7 @@ fn write_interleaved(payload: &mut impl Write, outs: &mut [Vec<f32>], buf: &mut 
     }
     payload
         .write_all(buf)
-        .context("writing PCM to stdout")?;
+        .context(prisc_ipc::language::text("writing PCM to stdout", "запись PCM в stdout"))?;
     payload.flush()?;
     for o in outs.iter_mut() {
         o.clear();

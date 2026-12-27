@@ -166,18 +166,13 @@ pub fn pack_bgra(src: &[u8], width: usize, height: usize, src_stride: usize, lay
         return Ok(out);
     }
     if src_stride < row_len {
-        return Err(GrabError::Format(format!(
-            "rows are {src_stride} bytes apart but {row_len} bytes long"
-        )));
+        return Err(GrabError::Format(prisc_shared::ui_format!("rows are {src_stride} bytes apart but {row_len} bytes long", "Шаг строк {src_stride} байт, а длина строки {row_len} байт")));
     }
     let [b, g, r, a] = layout.offsets();
     for (y, dst_row) in out.chunks_exact_mut(row_len).enumerate() {
         let start = y * src_stride;
         let Some(src_row) = src.get(start..start + row_len) else {
-            return Err(GrabError::Format(format!(
-                "the image is short: row {y} of {height} lies past {} bytes",
-                src.len()
-            )));
+            return Err(GrabError::Format(prisc_shared::ui_format!("the image is short: row {y} of {height} lies past {} bytes", "Неполное изображение: строка {y} из {height} выходит за пределы {} байт", src.len())));
         };
         if layout == Layout::Bgra {
             dst_row.copy_from_slice(src_row);
@@ -257,14 +252,14 @@ mod imp {
         let WIN32_ERROR(code) = unsafe { GetLastError() };
         GrabError::Os(OsError {
             code: i64::from(code as i32),
-            message: format!("{what} failed"),
+            message: prisc_shared::ui_format!("{what} failed", "Ошибка {what}"),
         })
     }
 
     fn os(error: windows::core::Error, what: &str) -> GrabError {
         GrabError::Os(OsError {
             code: i64::from(error.code().0),
-            message: format!("{what} failed: {}", error.message()),
+            message: prisc_shared::ui_format!("{what} failed: {}", "Ошибка {what}: {}", error.message()),
         })
     }
 
@@ -447,9 +442,9 @@ mod imp {
     /// layout CoreGraphics chose ([`cg_layout`]); [`GrabError::Format`] for anything else.
     pub fn from_cg_image(image: &CGImage, opaque: bool) -> Result<Image, GrabError> {
         let layout = cg_layout(image)?;
-        let pixels = ImageBytes::of(image).ok_or_else(|| GrabError::Format("the image has no readable pixels".into()))?;
+        let pixels = ImageBytes::of(image).ok_or_else(|| GrabError::Format(prisc_shared::language::text("the image has no readable pixels", "В изображении нет доступных для чтения пикселей").into()))?;
         if pixels.width == 0 || pixels.height == 0 {
-            return Err(GrabError::Format(format!("the image is {}x{}", pixels.width, pixels.height)));
+            return Err(GrabError::Format(prisc_shared::ui_format!("the image is {}x{}", "Размер изображения {}x{}", pixels.width, pixels.height)));
         }
         let bgra = pack_bgra(pixels.bytes(), pixels.width, pixels.height, pixels.bytes_per_row, layout, opaque)?;
         Ok(Image {
@@ -536,6 +531,17 @@ mod tests {
         (Layout::Argb, [0x44, 0x33, 0x22, 0x11]),
         (Layout::Rgba, [0x33, 0x22, 0x11, 0x44]),
     ];
+
+    #[test]
+    fn pixel_format_error_details_follow_ui_language() {
+        let error = pack_bgra(&[0; 8], 2, 1, 4, Layout::Bgra, false).unwrap_err().to_string();
+        let expected = if prisc_shared::language::current().is_russian() {
+            "Неподдерживаемый формат пикселей: Шаг строк 4 байт, а длина строки 8 байт"
+        } else {
+            "unsupported pixel format: rows are 4 bytes apart but 8 bytes long"
+        };
+        assert_eq!(error, expected);
+    }
 
     #[test]
     fn every_layout_converts_to_bgra() {

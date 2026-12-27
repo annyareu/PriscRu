@@ -598,10 +598,10 @@
     <value>Click to drop the next numbered step. Drag before letting go to pull an arrow out of it.</value>
   </data>
   <data name="Ui_ClickToStickANoteThenTypeIntoItEnterCommitsAndSh_ffa6d699" xml:space="preserve">
-    <value>Click to stick a note, then type into it. Enter commits and Shift+Enter adds a line.</value>
+    <value>Click to stick a note, then type into it. Enter commits and Shift+Enter adds a line. Drag a corner to scale the note and its text.</value>
   </data>
   <data name="Ui_ClickWhereTheTextShouldGoThenTypeEnterCommitsAnd_c4657f78" xml:space="preserve">
-    <value>Click where the text should go, then type. Enter commits and Shift+Enter starts a new line.</value>
+    <value>Click where the text should go, then type. Enter commits and Shift+Enter starts a new line. Drag a corner to scale the text and frame; side handles change wrapping width.</value>
   </data>
   <data name="Ui_Close_29b7344a" xml:space="preserve">
     <value>_Close</value>
@@ -1127,6 +1127,9 @@
   </data>
   <data name="Ui_IfThisIsTrueTheCaptureWindowWillTryToDetectAndHi_5e658038" xml:space="preserve">
     <value>If this is true, the Capture window will try to detect and highlight different windows as you hover over them.</value>
+  </data>
+  <data name="Ui_ColorRailImage_short" xml:space="preserve">
+    <value>Image</value>
   </data>
   <data name="Ui_Image_1aa4cb0b" xml:space="preserve">
     <value>Image</value>
@@ -2044,7 +2047,7 @@
     <value>Tips overlay</value>
   </data>
   <data name="Ui_TipsShownWhenTheCaptureOverlayOpensPressTToCycle_53a1dd0e" xml:space="preserve">
-    <value>Tips shown when the capture overlay opens. Press T to cycle.</value>
+    <value>Tips shown when the capture overlay opens. Before capturing, press T to cycle.</value>
   </data>
   <data name="Ui_ToClosestPalette_8622c799" xml:space="preserve">
     <value>To closest palette</value>
@@ -2130,6 +2133,28 @@
   <data name="Ui_UploadRightClickToChooseUploadDestination_f28501ab" xml:space="preserve">
     <value>Upload
 Right-click to choose upload destination.</value>
+  </data>
+  <data name="Telegram_Send" xml:space="preserve">
+    <value>Send to Telegram</value>
+  </data>
+  <data name="Telegram_RenderSend" xml:space="preserve">
+    <value>Render video and send to Telegram</value>
+  </data>
+  <data name="Telegram_StillImageName" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="Telegram_NoFile" xml:space="preserve">
+    <value>There is no finished file to share with Telegram. Save or render the image or video first.</value>
+  </data>
+  <data name="Telegram_ChooseRecipient" xml:space="preserve">
+    <value>Telegram Desktop launched with the file. Choose a chat and confirm sending in Telegram.</value>
+  </data>
+  <data name="Telegram_ManualPaste" xml:space="preserve">
+    <value>Telegram Desktop could not be opened directly. The file is on the clipboard. Open Telegram, choose a chat and press Ctrl+V. Confirm sending there.</value>
+  </data>
+  <data name="Telegram_ManualAttach" xml:space="preserve">
+    <value>Telegram Desktop could not be opened and the file could not be copied. Open Telegram and attach this file manually:
+{0}</value>
   </data>
   <data name="Ui_Upload_0b13e21c" xml:space="preserve">
     <value>_Upload</value>

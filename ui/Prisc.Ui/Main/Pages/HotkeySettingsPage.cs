@@ -122,7 +122,7 @@ namespace Prisc.UI.Pages
 
                 // the full name, not the row's short label: a screen reader announcing "On Screen
                 // shortcut Ctrl+D" has no section title to read it against.
-                var editor = new HotkeyShortcutsEditor(entry, pd.DisplayName)
+                var editor = new HotkeyShortcutsEditor(entry, Prisc.Localization.Loc.Translate(pd.DisplayName))
                 {
                     HorizontalAlignment = HorizontalAlignment.Left,
                     VerticalAlignment = VerticalAlignment.Top,

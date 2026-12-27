@@ -1991,6 +1991,11 @@ namespace Prisc.Drawing
             if (e.PropertyName == null || !_boundGraphicProps.Contains(e.PropertyName))
                 return;
 
+            // A text handle drag writes several bound fields; ToolPointer commits the whole
+            // gesture after release. Do not record each live font/scale update separately.
+            if (sender is GraphicText && Tool == ToolType.Pointer && IsMouseCaptured && ToolPointer.Selection == ToolPointer.SelectionMode.HandleDrag)
+                return;
+
             // a path the pen is still extending is not committed yet: the edit rides along in the
             // path's own step rather than committing the half-built path now
             if (sender is GraphicPath path && ToolPen.IsExtending(path))

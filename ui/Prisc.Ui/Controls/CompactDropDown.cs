@@ -38,7 +38,7 @@ namespace Prisc.UI.Controls
 
         // Only enum display labels are localized. SelectedItem remains the original object.
         internal static object DropdownDisplay(object value) => value is Enum e
-            ? Prisc.Localization.Loc.Translate(e.ToString()) : value;
+            ? Prisc.Localization.UiCorrectionText.EnumLabel(e) : value;
 
         private Popup _popup;
         private ListBox _list;

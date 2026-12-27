@@ -132,7 +132,7 @@ struct Cli {
 fn parse_hex_color(s: &str) -> Result<u32, String> {
     let hex = s.strip_prefix('#').unwrap_or(s);
     if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(format!("expected #RRGGBB, got '{s}'"));
+        return Err(prisc_ipc::ui_format!("expected #RRGGBB, got '{s}'", "Ожидается цвет #RRGGBB, получено «{s}»"));
     }
     u32::from_str_radix(hex, 16).map_err(|e| e.to_string())
 }

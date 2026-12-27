@@ -134,6 +134,8 @@ jobs:
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_ipc
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_capture
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_scroll_driver
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_desktop --lib
+          PRISC_UI_LANGUAGE=ru cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_desktop --lib ui_language
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_interop --lib
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_shell_ext
           PRISC_UI_LANGUAGE=ru cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_ipc language::tests
@@ -215,6 +217,7 @@ jobs:
         run: |
           mkdir -p test-results
           python tools/localization-audit.py . --strict-resources --json test-results/localization-audit.json
+          python tools/visual-localization-audit.py .
 
       - name: Run editor, shared settings and UI tests on Windows
         shell: pwsh
@@ -227,7 +230,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test ui/Prisc.Ui.Tests/Prisc.Ui.Tests.csproj -c Release --nologo --logger "trx;LogFileName=ui.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test ui/Prisc.VideoSDK.Tests/Prisc.VideoSDK.Tests.csproj -c Release --nologo --filter "FullyQualifiedName~AddText_accepts_localized_sample" --logger "trx;LogFileName=video-locale.trx" --results-directory test-results
+          dotnet test ui/Prisc.VideoSDK.Tests/Prisc.VideoSDK.Tests.csproj -c Release --nologo --filter "FullyQualifiedName~AddText_accepts_localized_sample|FullyQualifiedName~KeystrokeStyleTests|FullyQualifiedName~KeyboardLayoutTests|FullyQualifiedName~LiveKeystrokesTests" --logger "trx;LogFileName=video-locale.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows test logs

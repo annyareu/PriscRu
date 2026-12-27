@@ -166,7 +166,7 @@ namespace Prisc.UI.Services
             {
                 Debug.WriteLine("Failed to create gif session: " + ex);
                 SentryConfig.CaptureHandled(ex, "gif.create-session");
-                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message, "Can't create a GIF");
+                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message, Prisc.Localization.UiCorrectionText.T("GifCreateFail"));
                 return null;
             }
 

@@ -311,10 +311,13 @@ The shortcuts (D S R F E L A M P B H C T N O) live in `ToolRegistry`, not here.
   and a second pass over the third line.
 - `tool-count.gif`: two badges (`Enter` commits the number), then a press-drag that pulls the
   third badge's arrow out to the button.
-- `tool-text.gif`: click, type, `Enter`, then the green handle dragged to rotate the text. The
-  text is set at 22 px (a raised Size setting), because 11 px could not be read at the card's 1x.
-- `tool-note.gif`: a note stuck on at the click, typed into (the text wraps), `Enter`; then the
-  next note in the next paper with a dog-ear.
+- `tool-text.gif` and `tool-text_ru.gif`: click to open a two-line draft, type, `Enter`, then
+  drag the bottom-right corner to make both font and frame larger while holding the top-left
+  in place. Four corners scale; side-middle handles change wrapping width only; the green
+  rotation tracker remains. The typed example is localized while the physical Enter keycap stays Latin.
+- `tool-note.gif` and `tool-note_ru.gif`: a note stuck on at the click, typed into (the text wraps),
+  `Enter`; the selection shows proportional-resize handles and the green rotation tracker; then
+  the next note in the next paper with a dog-ear. The labeled sample is translated in the Russian version.
 - `tool-obscure.gif`: the page carries a landscape photo and a square avatar (private painters
   in the demo, both on the 10 px mosaic grid so every block is a pure patch of picture); a marquee
   around the photo pixelates it on release, then a `Shift` square over the face. The mosaic is

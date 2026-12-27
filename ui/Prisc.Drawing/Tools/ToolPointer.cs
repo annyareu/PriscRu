@@ -28,6 +28,7 @@ namespace Prisc.Drawing.Tools
         private GraphicBase _handleGrabbedObject;
         private int _handleGrabbed;
         private double _handleRatio;
+        private GraphicText.CornerResize _textCornerResize;
 
         // Keep state about last and current point (used to edit objects via dragging, e.g. move and resize).
         // Drag bookkeeping is root-window space in DOUBLE precision. The previous screen-space scheme
@@ -109,6 +110,7 @@ namespace Prisc.Drawing.Tools
         public override void OnMouseDown(DrawingCanvas drawingCanvas, PointerState s, int clickCount)
         {
             var wpfPt = s.Position;
+            _textCornerResize = null;
             _lastPointRoot = CanvasToRoot(drawingCanvas, s.Position);
 
             int handleNumber;
@@ -164,6 +166,8 @@ namespace Prisc.Drawing.Tools
                     _selectMode = SelectionMode.HandleDrag;
                     _handleGrabbedObject = graphic;
                     _handleGrabbed = handleNumber;
+                    if (graphic is GraphicText text)
+                        _textCornerResize = text.BeginCornerResize(handleNumber, wpfPt, drawingCanvas.CanvasUiElementScale);
 
                     // initial aspect ratio
                     var rotatableGraphic = graphic as GraphicRectangle;
@@ -261,7 +265,11 @@ namespace Prisc.Drawing.Tools
                         // text and step badges number their handles differently (rotation / arrow
                         // tip), so the rectangle's corner-resize aspect lock must not apply to them
                         var rotatableGraphic = _handleGrabbedObject is GraphicText ? null : _handleGrabbedObject as GraphicRectangle;
-                        if (shiftPressed && rotatableGraphic != null && IsCornerHandle(_handleGrabbed)
+                        if (_textCornerResize != null && _handleGrabbedObject is GraphicText text)
+                        {
+                            text.MoveCornerTo(wpfPt, _textCornerResize);
+                        }
+                        else if (shiftPressed && rotatableGraphic != null && IsCornerHandle(_handleGrabbed)
                             && double.IsFinite(_handleRatio) && _handleRatio > 0)
                         {
                             // only the grabbed corner moves, so the aspect-locked size goes through the
@@ -324,6 +332,7 @@ namespace Prisc.Drawing.Tools
         /// </summary>
         public override void OnMouseUp(DrawingCanvas drawingCanvas, PointerState s)
         {
+            _textCornerResize = null;
             if (!drawingCanvas.IsMouseCaptured)
             {
                 drawingCanvas.Cursor = HelperFunctions.DefaultCursor;

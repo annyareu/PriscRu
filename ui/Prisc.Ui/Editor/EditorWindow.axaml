@@ -448,6 +448,15 @@
                 IconPath="{StaticResource IconUpload}"
                 ToolTip.Tip="{loc:T Ui_UploadRightClickToChooseUploadDestination_f28501ab}" />
 
+            <controls:ToolButton
+                x:Name="btnTelegram"
+                Classes="wide"
+                controls:DockAndWrapPanel.DockToEnd="True"
+                Click="Telegram_Click"
+                IconPath="{StaticResource IconTelegram}"
+                AutomationProperties.Name="{loc:T Telegram_Send}"
+                ToolTip.Tip="{loc:T Telegram_Send}" />
+
             <!--  Copy runs the Copy preset (Settings > Image Editor > Saving), so its tooltip
                   names it (SyncCopyTip) and its ring shows while a size-limited preset is still
                   encoding.  -->

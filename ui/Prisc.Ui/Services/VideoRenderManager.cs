@@ -635,7 +635,7 @@ namespace Prisc.UI.Services
                     // ticked in the dialog (or last ticked, for a preset render), not a standing
                     // preference the next render re-reads. The toast says which of them ran.
                     await RenderAfterActions.RunAsync(null, writtenPath,
-                        request.CopyToClipboard, request.ShowInFolder);
+                        request.CopyToClipboard, request.ShowInFolder, request.SendToTelegram);
 
                     if (request.DeleteSession)
                         DeleteSourceSession(source, writtenPath);

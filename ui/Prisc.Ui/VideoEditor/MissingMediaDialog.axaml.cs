@@ -103,9 +103,9 @@ namespace Prisc.UI.VideoEditor
 
             var status = new TextBlock { Classes = { "status" }, IsVisible = false };
 
-            var locate = new Button { Content = "Locate…" };
-            var remove = new Button { Content = "Remove" };
-            var skip = new Button { Content = "Skip" };
+            var locate = new Button { Content = UiCorrectionText.T("MissingLocate") };
+            var remove = new Button { Content = UiCorrectionText.T("MissingRemove") };
+            var skip = new Button { Content = UiCorrectionText.T("MissingSkip") };
             var buttons = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -214,7 +214,7 @@ namespace Prisc.UI.VideoEditor
                 // but what plays from here on may not be what the edit was built against.
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
                     Loc.T("VideoExtra_The_file_was_relinked_but_it_does_not_have_the_same__89e0dad") +
-                    Environment.NewLine + String.Join(Environment.NewLine, notes),
+                    Environment.NewLine + String.Join(Environment.NewLine, notes.Select(Prisc.UI.VideoEditor.Timeline.VideoSdkDisplay.RelinkNote)),
                     Loc.T("VideoExtra_This_file_is_not_quite_the_same_941fac2"));
             }
 

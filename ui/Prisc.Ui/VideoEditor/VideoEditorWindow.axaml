@@ -402,6 +402,15 @@
                 ToolTip.Tip="{loc:T Ui_AlwaysOnTop_56130e65}" />
 
             <controls:ToolButton
+                x:Name="btnTelegramVideo"
+                Classes="wide"
+                controls:DockAndWrapPanel.DockToEnd="True"
+                Click="TelegramVideo_Click"
+                IconPath="{StaticResource IconTelegram}"
+                AutomationProperties.Name="{loc:T Telegram_RenderSend}"
+                ToolTip.Tip="{loc:T Telegram_RenderSend}" />
+
+            <controls:ToolButton
                 x:Name="btnRender"
                 controls:DockAndWrapPanel.DockToEnd="True"
                 Command="{Binding CommandRender}"

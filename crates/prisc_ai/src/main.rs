@@ -328,9 +328,9 @@ pub fn ep_session_builder(coreml: CoreMl) -> anyhow::Result<ort::session::builde
     {
         builder = builder
             .with_memory_pattern(false)
-            .map_err(|e| anyhow::anyhow!("disabling memory pattern: {e}"))?
+            .map_err(|e| anyhow::anyhow!(prisc_ipc::ui_format!("disabling memory pattern: {e}", "Не удалось отключить шаблон выделения памяти: {e}")))?
             .with_parallel_execution(false)
-            .map_err(|e| anyhow::anyhow!("selecting sequential execution: {e}"))?;
+            .map_err(|e| anyhow::anyhow!(prisc_ipc::ui_format!("selecting sequential execution: {e}", "Не удалось включить последовательное выполнение: {e}")))?;
     }
 
     let eps = platform_providers(coreml);
@@ -360,7 +360,7 @@ pub fn read_frame(reader: &mut impl Read, buf: &mut [u8]) -> anyhow::Result<Fram
     while filled < buf.len() {
         match reader.read(&mut buf[filled..]) {
             Ok(0) if filled == 0 => return Ok(FrameRead::Eof),
-            Ok(0) => bail!("stdin ended mid-frame: got {filled} of {} bytes", buf.len()),
+            Ok(0) => bail!("{}", prisc_ipc::ui_format!("stdin ended mid-frame: got {filled} of {} bytes", "Поток stdin закончился посередине кадра: получено {filled} из {} байт", buf.len())),
             Ok(n) => filled += n,
             Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
             Err(e) => return Err(e.into()),
