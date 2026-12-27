@@ -217,7 +217,7 @@ jobs:
         run: |
           mkdir -p test-results
           python tools/localization-audit.py . --strict-resources --json test-results/localization-audit.json
-          python tools/visual-localization-audit.py .
+          python tools/visual-localization-audit.py . --require-staged-native
 
       - name: Run editor, shared settings and UI tests on Windows
         shell: pwsh
