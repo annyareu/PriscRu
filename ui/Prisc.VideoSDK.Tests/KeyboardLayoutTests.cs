@@ -508,14 +508,14 @@ namespace Prisc.VideoSDK.Tests
         }
 
         /// <summary>
-        /// No tofu, ever. The overlay draws with the platform's default typeface, so every label a
+        /// No tofu, ever. Test the actual renderer-selected typeface, including its validated fallback, so every label a
         /// virtual key can produce has to be a string that typeface actually has glyphs for — the
         /// reason the symbol keys (⌫ ⇧ ↵) are spelled out and drawn as vector icons instead.
         /// </summary>
         [Fact]
-        public void Every_vk_label_draws_real_glyphs_in_the_default_typeface()
+        public void Every_vk_label_draws_real_glyphs_in_the_renderer_typeface()
         {
-            using var typeface = SKTypeface.CreateDefault();
+            using var typeface = KeystrokeRenderer.CreateKeyboardTypeface();
             using var font = new SKFont(typeface, 28);
 
             for (int vk = 1; vk <= 255; vk++)
@@ -526,6 +526,17 @@ namespace Prisc.VideoSDK.Tests
                 Assert.All(font.GetGlyphs(label), g => Assert.NotEqual(0, g)); // 0 == .notdef
                 Assert.True(font.MeasureText(label) > 0, $"VK {vk} label '{label}' measures empty");
             }
+        }
+
+        [Fact]
+        public void Renderer_typeface_draws_typed_russian_text_without_missing_glyphs()
+        {
+            using var typeface = KeystrokeRenderer.CreateKeyboardTypeface();
+            using var font = new SKFont(typeface, 28);
+            const string sample = "Привет Ёж Да Фъ ЭЮЯ";
+            Assert.True(font.ContainsGlyphs(sample));
+            Assert.All(font.GetGlyphs(sample), g => Assert.NotEqual(0, g));
+            Assert.True(font.MeasureText(sample) > 0);
         }
 
         // ---------------------------------------------------------------------------- row atoms
@@ -1553,14 +1564,14 @@ namespace Prisc.VideoSDK.Tests
             Assert.Equal("Key52", KeyboardLayout.MacKeyName(52));  // unassigned
         }
 
-        /// <summary>The same no-tofu contract <see cref="Every_vk_label_draws_real_glyphs_in_the_default_typeface"/>
+        /// <summary>The same no-tofu contract <see cref="Every_vk_label_draws_real_glyphs_in_the_renderer_typeface"/>
         /// holds the Win32 table to, for the Mac table: no label may reach the drawing as a glyph
-        /// the platform's default typeface does not carry, which is why the symbol keys are
+        /// the renderer-selected typeface does not carry, which is why the symbol keys are
         /// spelled out and drawn as vector icons instead.</summary>
         [Fact]
-        public void Every_mac_key_label_draws_real_glyphs_in_the_default_typeface()
+        public void Every_mac_key_label_draws_real_glyphs_in_the_renderer_typeface()
         {
-            using var typeface = SKTypeface.CreateDefault();
+            using var typeface = KeystrokeRenderer.CreateKeyboardTypeface();
             using var font = new SKFont(typeface, 28);
 
             for (int code = 0; code <= 126; code++) // the CGKeyCode space stops here
