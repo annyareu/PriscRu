@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using Prisc.Config;
 using Prisc.Ipc;
+using Prisc.Localization;
 using Prisc.Util;
 using IpcCaptureMode = Prisc.Ipc.CaptureMode;
 
@@ -63,6 +64,7 @@ namespace Prisc.UI
             _current = this;
             SettingsRoot.Current.Capture.PropertyChanged += OnSettingsChanged;
             SettingsRoot.Current.General.PropertyChanged += OnSettingsChanged;
+            Loc.CultureChanged += OnCultureChanged;
             // the recording, upload and share modes decide the strip's VIDEO, UPLOAD and SHARE
             // buttons (--no-video / --no-upload / --no-share); everything else on those pages is
             // deduped away by the fingerprint in SendSettings.
@@ -110,6 +112,10 @@ namespace Prisc.UI
         }
 
         private void OnSettingsChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e) => SendSettings();
+
+        // The general setting can fire before Loc applies the culture. Send again after the
+        // real UI culture has changed; fingerprint deduplication handles an already-current one.
+        private void OnCultureChanged(object sender, EventArgs e) => SendSettings();
 
         /// <summary>Backstop wrapper: nothing may escape the supervise loop silently — an
         /// unread stdout pipe would hang the child and lose captures with no one watching.</summary>
@@ -449,6 +455,7 @@ namespace Prisc.UI
         {
             SettingsRoot.Current.Capture.PropertyChanged -= OnSettingsChanged;
             SettingsRoot.Current.General.PropertyChanged -= OnSettingsChanged;
+            Loc.CultureChanged -= OnCultureChanged;
             SettingsRoot.Current.Recording.PropertyChanged -= OnSettingsChanged;
             SettingsRoot.Current.Uploads.PropertyChanged -= OnSettingsChanged;
             SettingsRoot.Current.ShareRegion.PropertyChanged -= OnSettingsChanged;

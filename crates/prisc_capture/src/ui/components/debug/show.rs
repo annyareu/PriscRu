@@ -186,7 +186,7 @@ fn plot(ui: &mut egui::Ui, g: &MonitorPanelInputs, width: f32) {
         ui.painter().text(
             pos2(r.left() + 4.0, y - 1.0),
             Align2::LEFT_BOTTOM,
-            format!("{:.0} fps", 1000.0 / budget_ms),
+            format!("{:.0} {}", 1000.0 / budget_ms, crate::language::text("fps", "кадр/с")),
             FontId::proportional(tokens::DEBUG_LABEL_FONT),
             tokens::FG,
         );
@@ -200,7 +200,7 @@ fn legend(ui: &mut egui::Ui, width: f32) {
     let swatch = tokens::DEBUG_LABEL_FONT;
     let gap_item = tokens::DEBUG_LABEL_FONT * 0.9;
     let mut x = r.left();
-    for (color, label) in [(COLOR_CPU, "cpu"), (COLOR_GPU, "gpu")] {
+    for (color, label) in [(COLOR_CPU, crate::language::text("cpu", "ЦП")), (COLOR_GPU, crate::language::text("gpu", "ГП"))] {
         painter.rect_filled(egui::Rect::from_min_size(pos2(x, r.top()), vec2(swatch, swatch)), 0u8, color);
         x += swatch + 4.0;
         let text = painter.text(

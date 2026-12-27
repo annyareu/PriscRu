@@ -18,7 +18,7 @@ pub(crate) fn idle_seconds() -> Result<Option<f64>> {
         let error = windows_core::Error::from_thread();
         return Err(Error::os(
             i64::from(error.code().0),
-            format!("GetLastInputInfo failed: {}", error.message()),
+            prisc_ipc::ui_format!("GetLastInputInfo failed: {}", "Не удалось получить GetLastInputInfo: {}", error.message()),
         ));
     }
     let now = unsafe { GetTickCount() };

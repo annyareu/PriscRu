@@ -231,7 +231,7 @@ namespace Prisc.UI
             {
                 RecorderEvent.ConfigureApplied applied => new RecorderConfigureResult(true, applied.IgnoredKeys ?? Array.Empty<string>(), null, false),
                 RecorderEvent.ConfigureError error => new RecorderConfigureResult(false, Array.Empty<string>(),
-                    String.IsNullOrEmpty(error.Message) ? "The recorder rejected the new settings." : error.Message, error.RestartRequired),
+                    String.IsNullOrEmpty(error.Message) ? Prisc.Localization.Loc.T("SettingsExtra_15396f03e142") : error.Message, error.RestartRequired),
                 _ => throw new InvalidOperationException("Unexpected configure reply."),
             };
         }
@@ -374,7 +374,7 @@ namespace Prisc.UI
                         && outcome.Terminal is RecorderEvent.Done { Result: not RecorderResult.Failed };
 
             var died = client.Log.Attach(new InvalidOperationException(
-                $"The recording process has exited unexpectedly ({outcome.Describe()})."));
+                Prisc.Localization.Loc.T("SettingsExtra_e8207d437512", outcome.Describe())));
             if (_initTcs.TrySetException(died))
                 _ = _initTcs.Task.Exception;
 
@@ -384,10 +384,10 @@ namespace Prisc.UI
                 RaiseCriticalError(outcome.Failure == HelperFailure.FatalError && outcome.Error != null
                     ? outcome.Error.Message
                     : outcome.Failure == HelperFailure.Timeout
-                        ? "The recording process did not stop in time and was killed."
+                        ? Prisc.Localization.Loc.T("SettingsExtra_8932c23057bd")
                         : outcome.Terminal is RecorderEvent.Done failed
                             ? Describe(failed)
-                            : "The recording process has exited unexpectedly.");
+                            : Prisc.Localization.Loc.T("SettingsExtra_c9d18310817d"));
             }
 
             return clean;

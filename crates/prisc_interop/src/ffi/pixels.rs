@@ -137,7 +137,7 @@ fn require_screen_recording() -> Result<()> {
     if prisc_platform::permissions::screen_recording() {
         Ok(())
     } else {
-        Err(Error::permission("Screen Recording is not granted, so the screen cannot be read"))
+        Err(Error::permission(prisc_ipc::language::text("Screen Recording is not granted, so the screen cannot be read", "Нет разрешения на запись экрана; получить изображение невозможно")))
     }
 }
 

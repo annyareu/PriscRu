@@ -64,7 +64,7 @@ pub fn capture_region(rect: ScreenRect) -> Result<Frame> {
     // Rejected here rather than deeper in: a zero-width blit fails with an OS
     // error that says nothing about where the bad rect came from.
     if rect.width() <= 0 || rect.height() <= 0 {
-        bail!("capture region has invalid dimensions: {}x{}", rect.width(), rect.height());
+        bail!(prisc_ipc::ui_format!("capture region has invalid dimensions: {}x{}", "Область захвата имеет недопустимые размеры: {}x{}", rect.width(), rect.height()));
     }
 
     let image = grab::grab(
@@ -75,8 +75,8 @@ pub fn capture_region(rect: ScreenRect) -> Result<Frame> {
         },
     )
     .map_err(|e| match e {
-        GrabError::Os(e) => anyhow!("capturing {rect:?} failed: {e}"),
-        other => anyhow!("capturing {rect:?}: {other}"),
+        GrabError::Os(e) => anyhow!(prisc_ipc::ui_format!("capturing {rect:?} failed: {e}", "Не удалось захватить область {rect:?}: {e}")),
+        other => anyhow!(prisc_ipc::ui_format!("capturing {rect:?}: {other}", "Захват области {rect:?}: {other}")),
     })?;
 
     Ok(Frame {

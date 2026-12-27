@@ -50,9 +50,9 @@ impl OcrNoticeKind {
     /// small, transient, and sits over the user's own screen content.
     pub fn message(&self) -> &'static str {
         match self {
-            OcrNoticeKind::NoText => "No text found",
-            OcrNoticeKind::Unavailable => "OCR is not available on this PC",
-            OcrNoticeKind::Failed => "OCR failed",
+            OcrNoticeKind::NoText => crate::language::text("No text found", "Текст не найден"),
+            OcrNoticeKind::Unavailable => crate::language::text("OCR is not available on this PC", "Распознавание текста недоступно на этом ПК"),
+            OcrNoticeKind::Failed => crate::language::text("OCR failed", "Не удалось распознать текст"),
         }
     }
 }

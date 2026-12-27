@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -222,11 +223,9 @@ namespace Prisc.UI.VideoEditor
             var name = Path.GetFileName(target);
             return inner switch
             {
-                FileNotFoundException => "The rendered video went missing before it could replace " + name + ".",
-                UnauthorizedAccessException when !IsWritable(target) => name + " couldn't be replaced: Prisc doesn't "
-                                                                        + "have permission to write over it, or it is read-only.",
-                _ => name + " couldn't be replaced because another program has it open. "
-                     + "Close it there and render again.",
+                FileNotFoundException => Loc.T("VideoExtra_The_rendered_video_went_missing_before_it_could_repl_d4f83e7", name),
+                UnauthorizedAccessException when !IsWritable(target) => Loc.T("VideoExtra_0_couldn_t_be_replaced_Prisc_doesn_t_have_permission_2ade78d", name),
+                _ => Loc.T("VideoExtra_0_couldn_t_be_replaced_because_another_program_has_i_9b2f3dc", name),
             };
         }
 

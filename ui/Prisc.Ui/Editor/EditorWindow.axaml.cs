@@ -1187,7 +1187,9 @@ namespace Prisc.UI
                     Shortcut = ShortcutLabel(entry.Shortcut),
                     Description = entry.Description,
                     Bullets = entry.Bullets,
-                    DemoSource = ToolTipCard.DemoUri("ToolTips", "tool-" + entry.DemoName),
+                    DemoSource = ToolTipCard.DemoUri("ToolTips", "tool-" +
+                        (Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" && entry.DemoName is ("text" or "note")
+                            ? entry.DemoName + "_ru" : entry.DemoName)),
                 },
             });
 
@@ -1664,7 +1666,7 @@ namespace Prisc.UI
         /// folder with the capture name pattern).</summary>
         private Task SaveAsWithPresetAsync(ImageSavePreset preset) => RunSaveAsync(async () => {
             var (directory, fileName) = SuggestSaveLocation();
-            var path = await NiceDialog.ShowSaveImageDialog(this, preset.Format, "Save Image", directory, fileName);
+            var path = await NiceDialog.ShowSaveImageDialog(this, preset.Format, Loc.T("Ui_SaveImage_58e909c0"), directory, fileName);
             if (path == null || _session == null)
                 return; // canceled (or the window closed meanwhile)
 
@@ -1855,7 +1857,7 @@ namespace Prisc.UI
         }
 
         private static string FormatKB(long bytes) =>
-            bytes >= 1024 * 1024 ? $"{bytes / (1024d * 1024):0.0} MB" : $"{Math.Max(1, bytes / 1024)} KB";
+            bytes >= 1024 * 1024 ? EditorText.T("Extra_FileSizeMB", bytes / (1024d * 1024)) : EditorText.T("Extra_FileSizeKB", Math.Max(1, bytes / 1024));
 
         /// <summary>The flattened canvas's pixels, copied out on the UI thread so the encode can run
         /// on another with nothing of Avalonia's in hand.</summary>
@@ -1907,7 +1909,7 @@ namespace Prisc.UI
             var preset = _settings.Editor.ResolveCopyPreset();
             ToolTip.SetTip(btnCopy, preset.Format == ImageSaveFormat.Png && preset.IsPixelExact
                 ? Loc.T("Editor_CopyTip", CommandCopy.GestureText)
-                : Loc.T("Editor_CopyAsTip", preset.DisplayName, CommandCopy.GestureText));
+                : Loc.T("Editor_CopyAsTip", $"{ImageSaveMenu.NameOf(preset)} ({ImageSaveFormats.Label(preset.Format)})", CommandCopy.GestureText));
         }
 
         private void saveMenu_Click(object sender, RoutedEventArgs e) => OpenSaveMenu(SaveMenuAnchor);
@@ -1978,7 +1980,7 @@ namespace Prisc.UI
                     // the clipboard's image is the preset's result, decoded: what pastes as a
                     // picture shows exactly what the file holds
                     using var decoded = ImageSaveEncoder.Decode(encoded.Data)
-                                        ?? throw new InvalidOperationException("The encoded image could not be read back.");
+                                        ?? throw new InvalidOperationException(EditorText.T("Extra_EncodeReadbackFailed"));
                     var clipboardPng = ImageSaveEncoder.EncodePng(decoded);
                     var path = WriteClipboardFile(folder, fileName, encoded.Data);
                     return (clipboardPng, path, encoded);
@@ -2019,7 +2021,7 @@ namespace Prisc.UI
             var invalid = Path.GetInvalidFileNameChars();
             name = new string((name ?? "").Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim().TrimEnd('.');
             if (name.Length == 0)
-                name = "Image";
+                name = Loc.T("Ui_Image_1aa4cb0b");
 
             return name + "." + ImageSaveFormats.Extension(preset.Format);
         }

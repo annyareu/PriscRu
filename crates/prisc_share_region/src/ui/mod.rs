@@ -239,6 +239,29 @@ pub(crate) fn take_commands() -> Vec<Command> {
 // `pub(super) fn wake()`, which nudges its event loop into calling
 // `take_commands` on the UI thread.
 
+/// All visible copy in the native share-region window, selected before
+/// rendering on either platform. The window title is supplied separately.
+struct PromptCopy {
+    heading: &'static str,
+    subtitle: &'static str,
+    ok: &'static str,
+}
+
+fn prompt_copy(language: prisc_ipc::language::UiLanguage) -> PromptCopy {
+    PromptCopy {
+        heading: language.text("Share this window", "Поделитесь этим окном"),
+        subtitle: language.text(
+            "Pick this window in your meeting app's share picker, then press OK.",
+            "Выберите это окно в программе видеосвязи, затем нажмите ОК.",
+        ),
+        ok: language.text("OK", "ОК"),
+    }
+}
+
+fn current_prompt() -> PromptCopy {
+    prompt_copy(prisc_ipc::language::current())
+}
+
 #[cfg(windows)]
 mod win32;
 #[cfg(windows)]
@@ -251,6 +274,19 @@ pub use appkit::run;
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn native_prompt_keeps_both_languages() {
+        use prisc_ipc::language::UiLanguage;
+        let ru = super::prompt_copy(UiLanguage::Russian);
+        let en = super::prompt_copy(UiLanguage::English);
+        assert_eq!(en.heading, "Share this window");
+        assert_eq!(ru.heading, "Поделитесь этим окном");
+        assert!(ru.subtitle.contains("ОК"));
+        assert_ne!(ru.subtitle, en.subtitle);
+        assert_eq!(ru.ok, "ОК");
+    }
+
     use super::*;
 
     /// 1920x1080 with a 40px taskbar along the bottom.

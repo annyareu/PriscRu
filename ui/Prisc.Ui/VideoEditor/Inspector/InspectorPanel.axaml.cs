@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Prisc.Localization;
+using System;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -206,7 +207,7 @@ namespace Prisc.UI.VideoEditor.Inspector
             var family = _vm?.FontFamily;
             var hasFamily = !String.IsNullOrWhiteSpace(family);
 
-            txtFontName.Text = hasFamily ? family : "Default font";
+            txtFontName.Text = hasFamily ? family : Loc.T("Ui_DefaultFont_72a34869");
             txtFontName.FontFamily = hasFamily ? FontUtil.CreateSafe(family) : FontFamily.Default;
         }
 

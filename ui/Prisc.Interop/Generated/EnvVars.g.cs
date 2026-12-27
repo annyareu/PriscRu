@@ -33,5 +33,8 @@ namespace Prisc.Interop
 
         /// <summary>1 makes the video renderer wait after its first encoded frame until it is told to quit, so a cancel lands mid-render; tests only.</summary>
         public const string RenderTestHoldForQuit = "PRISC_RENDER_TEST_HOLD_FOR_QUIT";
+
+        /// <summary>The interface language forwarded by PriscRu (ru or en); the fork defaults to Russian.</summary>
+        public const string UiLanguage = "PRISC_UI_LANGUAGE";
     }
 }

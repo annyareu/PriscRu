@@ -55,7 +55,7 @@
                 BorderThickness="1"
                 CornerRadius="3">
             <TextBlock x:Name="PreviewText"
-                       Text="AaBbYyZz 123"
+                       Text="{loc:T SettingsExtra_d1948533a3cb}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" />

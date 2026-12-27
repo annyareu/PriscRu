@@ -87,7 +87,7 @@ namespace Prisc.UI.Controls.Presets
                 .Select(p =>
                 {
                     var id = _kind.IdOf(p);
-                    return new PresetMenuItem(id, CustomPresets.DisplayName(_kind.NameOf(p)), _caption?.Invoke(p) ?? "",
+                    return new PresetMenuItem(id, (CustomPresets.IsBuiltIn(_kind, id) ? Prisc.Localization.Loc.Translate(CustomPresets.DisplayName(_kind.NameOf(p))) : CustomPresets.DisplayName(_kind.NameOf(p))), _caption?.Invoke(p) ?? "",
                         CustomPresets.IsBuiltIn(_kind, id));
                 })
                 .ToList();

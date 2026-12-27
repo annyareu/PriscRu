@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using Avalonia.Controls.Templates;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -34,6 +36,10 @@ namespace Prisc.UI.Controls
             set => SetValue(SelectedItemProperty, value);
         }
 
+        // Only enum display labels are localized. SelectedItem remains the original object.
+        internal static object DropdownDisplay(object value) => value is Enum e
+            ? Prisc.Localization.Loc.Translate(e.ToString()) : value;
+
         private Popup _popup;
         private ListBox _list;
         private bool _syncingList;
@@ -56,7 +62,11 @@ namespace Prisc.UI.Controls
             if (_popup != null)
                 _popup.PlacementTarget = this;
             if (_list != null)
+            {
+                _list.ItemTemplate = new FuncDataTemplate<object>((value, _) =>
+                    new TextBlock { Text = DropdownDisplay(value)?.ToString() });
                 _list.PointerReleased += ListPointerReleased;
+            }
         }
 
         protected override void OnClick()
@@ -103,7 +113,7 @@ namespace Prisc.UI.Controls
             // the label is the selected item; SetCurrentValue so a locally-set placeholder
             // Content still works until the first selection arrives
             if (change.Property == SelectedItemProperty)
-                SetCurrentValue(ContentProperty, change.GetNewValue<object>());
+                SetCurrentValue(ContentProperty, DropdownDisplay(change.GetNewValue<object>()));
         }
     }
 }

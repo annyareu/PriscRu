@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -68,7 +68,7 @@ namespace Prisc.UI.Pages
             UpdatesGroup.DataContext = SettingsRoot.Current.General;
             DataContext = new AboutPageViewModel
             {
-                PriscVersion = "Version " + GetCurrentVersion(),
+                PriscVersion = Prisc.Localization.Loc.T("SettingsExtra_bb0b14d88914", GetCurrentVersion()),
                 Sections = LoadCredits().Sections,
             };
 
@@ -121,9 +121,9 @@ namespace Prisc.UI.Pages
 
             UpdateButton.Content = update.State switch
             {
-                UpdateState.ReadyToRestart => "Restart to Update",
-                UpdateState.UpdateAvailable => "Download Update",
-                _ => "Check for Updates",
+                UpdateState.ReadyToRestart => Prisc.Localization.Loc.T("SettingsExtra_7f4f0520e6c2"),
+                UpdateState.UpdateAvailable => Prisc.Localization.Loc.T("SettingsExtra_05cf10fc2efd"),
+                _ => Prisc.Localization.Loc.T("SettingsExtra_d161fea048c0"),
             };
 
             UpdateButton.IsEnabled = update.IsSupported
@@ -134,8 +134,8 @@ namespace Prisc.UI.Pages
             // control reads as a missing feature.
             PrereleaseSection.IsEnabled = update.IsSupported;
             PrereleaseHelpText.Text = update.IsSupported
-                ? "Experimental builds get new features first but may have more bugs."
-                : "Experimental builds are only available in an installed copy of Prisc.";
+                ? Prisc.Localization.Loc.T("SettingsExtra_867642773996")
+                : Prisc.Localization.Loc.T("SettingsExtra_3aa01d08fa61");
         }
 
         private async void OnUpdateButtonClick(object sender, RoutedEventArgs e)

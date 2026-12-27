@@ -76,7 +76,7 @@ pub fn inputs(index: usize, monitor: &UiMonitor, c: &InputCtx<'_>) -> Option<Tip
     if !shown || c.cursor_index != Some(index) {
         return None;
     }
-    let row = |r: &model::TipRow| model::render_description(r.description_template, c.hovered_window_title, c.hovered_monitor_name);
+    let row = |r: &model::TipRow| model::render_description(r.description(), c.hovered_window_title, c.hovered_monitor_name);
     let (hex, rgb, swatch) = match c.hovered_pixel_bgra {
         Some([b, g, r, _]) => (
             format!("#{r:02X}{g:02X}{b:02X}"),
@@ -120,7 +120,11 @@ pub struct TipsLayout {
 /// included), measured from the description column, and `title_w` the
 /// measured title, both in points.
 pub fn compute_layout(screen: Rect, cursor: Pos2, longest_body: f32, title_w: f32) -> TipsLayout {
-    let panel_w = ((longest_body + DESC_INDENT).max(title_w) + 2.0 * PADDING).max(MIN_PANEL_WIDTH);
+    compute_layout_with_indent(screen, cursor, longest_body, title_w, DESC_INDENT)
+}
+
+fn compute_layout_with_indent(screen: Rect, cursor: Pos2, longest_body: f32, title_w: f32, desc_indent: f32) -> TipsLayout {
+    let panel_w = ((longest_body + desc_indent).max(title_w) + 2.0 * PADDING).max(MIN_PANEL_WIDTH);
     // Breathing room above and below the two-line colour row, so the
     // swatch does not butt up against the text rows either side of it.
     let gap = PADDING_HALF * 0.4;
@@ -140,7 +144,7 @@ pub fn compute_layout(screen: Rect, cursor: Pos2, longest_body: f32, title_w: f3
     };
     let panel = Rect::from_min_size(pos2(left, top), vec2(panel_w, panel_h));
 
-    let col_desc_x = PADDING + DESC_INDENT;
+    let col_desc_x = PADDING + desc_indent;
     let top_block_y = title_h + PADDING;
     let color_row_y = top_block_y + ROW_H * 4.0 + gap;
     let bottom_block_y = color_row_y + ROW_H * 2.0 + gap;
@@ -162,7 +166,7 @@ pub fn compute_layout(screen: Rect, cursor: Pos2, longest_body: f32, title_w: f3
 pub fn show(p: &Painter, t: &TipsInputs, screen: Rect) {
     let body = |s: &str| p.layout_no_wrap(s.to_owned(), FontId::new(BODY_PT, FontFamily::Proportional), Color32::BLACK);
     let title = p.layout_no_wrap(
-        model::TITLE.to_owned(),
+        model::title().to_owned(),
         FontId::new(TITLE_PT, fonts::SEMIBOLD.clone()),
         Color32::WHITE,
     );
@@ -172,11 +176,11 @@ pub fn show(p: &Painter, t: &TipsInputs, screen: Rect) {
         .chain(t.bottom.iter())
         .map(|s| body(s))
         .collect();
-    let (hotkey, hex, rgb) = (body(model::COLOR_ROW_HOTKEY), body(&t.hex), t.rgb.as_deref().map(body));
+    let (hotkey, hex, rgb) = (body(crate::language::key_legend(model::COLOR_ROW_HOTKEY, crate::language::current())), body(&t.hex), t.rgb.as_deref().map(body));
     let keys: Vec<_> = model::TIPS_TOP
         .iter()
         .chain(model::TIPS_BOTTOM.iter())
-        .map(|r| body(r.hotkey))
+        .map(|r| body(crate::language::key_legend(r.hotkey, crate::language::current())))
         .collect();
     // The colour row has to fit too: the swatch, its gap, and the wider of
     // the two colour lines, all right of the description column.
@@ -190,7 +194,9 @@ pub fn show(p: &Painter, t: &TipsInputs, screen: Rect) {
         .iter()
         .map(|g| g.size().x)
         .fold(colour_row_w, f32::max);
-    let l = compute_layout(screen, t.cursor, longest, title.size().x);
+    let key_width = keys.iter().map(|g| g.size().x).fold(hotkey.size().x, f32::max);
+    let indent = DESC_INDENT.max(key_width + PADDING_HALF * 0.5);
+    let l = compute_layout_with_indent(screen, t.cursor, longest, title.size().x, indent);
 
     let pr = l.panel;
     let s = PADDING_HALF;

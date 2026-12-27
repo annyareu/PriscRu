@@ -190,6 +190,12 @@ impl Default for CapturerSettings {
 #[derive(Debug, Clone, Parser)]
 #[command(version, about = "Prisc screen capturer")]
 pub struct CliArgs {
+    /// User-interface language (ru/en or a culture tag). An omitted argument
+    /// inherits PRISC_UI_LANGUAGE, defaulting to Russian in this fork.
+    /// Passed in the existing standby settings snapshot as well as one-shot.
+    #[arg(long, value_name = "LANGUAGE")]
+    pub ui_language: Option<String>,
+
     /// Wait for a stdin capture request (a tray click or one of the shell's
     /// screenshot hotkeys) before initializing the capture stack. Each runs one
     /// normal capture cycle, then the process returns to waiting; it exits
@@ -629,5 +635,19 @@ mod tests {
 
         let exact = CliArgs::parse_from(["prisc_capture", "--accent-color", "#FFFF00", "--no-accent-contrast"]).into_settings();
         assert_eq!(exact.accent_color, exact.picked_accent_color);
+    }
+}
+
+#[cfg(test)]
+mod language_arguments_tests {
+    use super::*;
+    #[test]
+    fn one_shot_and_warm_settings_snapshots_carry_locale() {
+        let cold = CliArgs::parse_from(["prisc_capture", "--ui-language", "ru-RU"]);
+        assert_eq!(cold.ui_language.as_deref(), Some("ru-RU"));
+        let warm = CliArgs::parse_from(["prisc_capture", "--standby", "--session-root", "sessions", "--ui-language", "en"]);
+        assert!(warm.standby);
+        assert_eq!(warm.ui_language.as_deref(), Some("en"));
+        assert!(CliArgs::parse_from(["prisc_capture"]).ui_language.is_none());
     }
 }

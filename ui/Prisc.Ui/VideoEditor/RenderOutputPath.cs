@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.IO;
 using Prisc.Config;
@@ -26,7 +27,7 @@ namespace Prisc.UI.VideoEditor
             text = text?.Trim();
             if (String.IsNullOrEmpty(text))
             {
-                problem = "Enter where the video should be saved.";
+                problem = Loc.T("VideoExtra_Enter_where_the_video_should_be_saved_49e09cf");
                 return null;
             }
 
@@ -38,14 +39,14 @@ namespace Prisc.UI.VideoEditor
                 var name = Path.GetFileName(text);
                 if (String.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                 {
-                    problem = "This file name can't be used: " + name;
+                    problem = Loc.T("VideoExtra_This_file_name_can_t_be_used_9eef336") + name;
                     return null;
                 }
 
                 var full = WithExtension(Path.GetFullPath(text), container);
                 if (String.IsNullOrEmpty(Path.GetFileNameWithoutExtension(full)))
                 {
-                    problem = "Enter a name for the video file.";
+                    problem = Loc.T("VideoExtra_Enter_a_name_for_the_video_file_1b8744e");
                     return null;
                 }
 
@@ -55,7 +56,7 @@ namespace Prisc.UI.VideoEditor
             {
                 // GetFullPath is the one that throws here: a path with a device name, a colon in the
                 // middle, or one longer than the platform allows.
-                problem = "This path can't be used: " + ex.Message;
+                problem = Loc.T("VideoExtra_This_path_can_t_be_used_9e1762a") + ex.Message;
                 return null;
             }
         }

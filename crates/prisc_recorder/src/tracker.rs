@@ -72,13 +72,13 @@ impl Rgb {
 pub fn parse_color(s: &str) -> Result<Rgb, String> {
     let parts: Vec<&str> = s.split(',').map(str::trim).collect();
     if parts.len() != 3 {
-        return Err(format!("invalid color '{s}': must be R,G,B"));
+        return Err(prisc_ipc::ui_format!("invalid color '{s}': must be R,G,B", "Недопустимый цвет «{s}»: требуется формат R,G,B"));
     }
     let mut vals = [0u8; 3];
     for (i, part) in parts.iter().enumerate() {
         vals[i] = part
             .parse::<u8>()
-            .map_err(|_| format!("invalid color '{s}': '{part}' is not a number in 0-255"))?;
+            .map_err(|_| prisc_ipc::ui_format!("invalid color '{s}': '{part}' is not a number in 0-255", "Недопустимый цвет «{s}»: «{part}» не является числом от 0 до 255"))?;
     }
     Ok(Rgb {
         r: vals[0],
@@ -234,9 +234,8 @@ impl MouseTracker {
         // source for an unknown id, so the highlight would silently never draw.
         for id in [IMAGE_SOURCE_ID, COLOR_FILTER_ID] {
             if !source::is_registered(id) {
-                return Err(format!(
-                    "source type '{id}' is not registered — the plugin providing it (image-source \
-                     / obs-filters) failed to load"
+                return Err(prisc_ipc::ui_format!("source type '{id}' is not registered — the plugin providing it (image-source \
+                     / obs-filters) failed to load", "Тип источника «{id}» не зарегистрирован — соответствующий модуль (image-source / obs-filters) не загрузился"
                 ));
             }
         }
@@ -247,7 +246,7 @@ impl MouseTracker {
         image_settings.set_bool("unload", true);
         image_settings.set_string("file", &png_path.to_string_lossy());
         let image = ObsSource::create(IMAGE_SOURCE_ID, "mouse_highlight", Some(&image_settings))
-            .map_err(|e| format!("failed to create the highlight image source: {e}"))?;
+            .map_err(|e| prisc_ipc::ui_format!("failed to create the highlight image source: {e}", "Не удалось создать изображение подсветки: {e}"))?;
 
         // Starts fully transparent: the first click makes it visible.
         let filter_settings = ObsData::new();
@@ -258,7 +257,7 @@ impl MouseTracker {
             "mouse_color_correction",
             Some(&filter_settings),
         )
-        .map_err(|e| format!("failed to create the highlight color filter: {e}"))?;
+        .map_err(|e| prisc_ipc::ui_format!("failed to create the highlight color filter: {e}", "Не удалось создать цветовой фильтр подсветки: {e}"))?;
 
         image.add_filter(&filter);
         let item = scene.add(&image);
@@ -311,10 +310,10 @@ fn extract_png() -> Result<PathBuf, String> {
     let staging = dir.join(format!("prisc-recorder-tracker.{}.png", std::process::id()));
 
     fs::write(&staging, TRACKER_PNG)
-        .map_err(|e| format!("failed to write '{}': {e}", staging.display()))?;
+        .map_err(|e| prisc_ipc::ui_format!("failed to write '{}': {e}", "Не удалось записать «{}»: {e}", staging.display()))?;
     if let Err(e) = fs::rename(&staging, &path) {
         let _ = fs::remove_file(&staging);
-        return Err(format!("failed to write '{}': {e}", path.display()));
+        return Err(prisc_ipc::ui_format!("failed to write '{}': {e}", "Не удалось записать «{}»: {e}", path.display()));
     }
     Ok(path)
 }

@@ -29,7 +29,7 @@
                                  MinHeight="0"
                                  VerticalAlignment="Center"
                                  Click="CopyUrlClicked"
-                                 ToolTip.Tip="{Binding Url, StringFormat='Copy \'{0}\''}">
+                                 ToolTip.Tip="{loc:T SettingsExtra_96e8d970ceee}">
                     <TextBlock Text="{Binding Url}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                 </HyperlinkButton>
                 <StackPanel Classes="rowActions"

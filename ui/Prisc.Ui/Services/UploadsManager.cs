@@ -208,7 +208,7 @@ namespace Prisc.UI
                 return;
             }
 
-            var message = (ex is AggregateException agg ? agg.GetBaseException() : ex)?.Message ?? "Unknown error";
+            var message = (ex is AggregateException agg ? agg.GetBaseException() : ex)?.Message ?? Prisc.Localization.Loc.T("SettingsExtra_ae74be299c2f");
             var session = upload.Session;
 
             await Dispatcher.UIThread.InvokeAsync(async () =>
@@ -222,11 +222,11 @@ namespace Prisc.UI
                 var invalidatedLink = RollbackEarlyUrl(upload);
                 var notice = invalidatedLink
                     ? message + Environment.NewLine + Environment.NewLine
-                              + "The shareable link copied to your clipboard is no longer valid."
+                              + Prisc.Localization.Loc.T("SettingsExtra_59f87919f726")
                     : message;
 
                 // spec: show the error first, then drop the row from the page.
-                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, notice, "Upload failed");
+                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, notice, Prisc.Localization.Loc.T("SettingsExtra_08beb9c221ca"));
                 Detach(upload);
                 CleanupEmptyUploadOnly(session);
             });
@@ -302,7 +302,7 @@ namespace Prisc.UI
                 }
             }
 
-            const string message = "Upload URL Copied to Clipboard";
+            var message = Prisc.Localization.Loc.T("SettingsExtra_dacc905d95bf");
 
             var editor = EditorWindow.FindWindowForSession(session);
             if (editor != null)

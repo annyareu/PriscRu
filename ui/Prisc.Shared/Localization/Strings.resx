@@ -2336,4 +2336,2681 @@ Right-click to choose upload destination.</value>
   <data name="Editor_PickPresetTip" xml:space="preserve">
     <value>Pick a preset, then where to save the image.</value>
   </data>
+  <data name="AppExtra_StartupError" xml:space="preserve">
+    <value>Error starting Prisc. The program will now exit.</value>
+  </data>
+  <data name="AppExtra_InteropMissing" xml:space="preserve">
+    <value>Prisc cannot start: its native library (prisc_interop) is missing or does not match this build. Reinstalling Prisc fixes this.</value>
+  </data>
+  <data name="AppExtra_ConfigPrompt" xml:space="preserve">
+    <value>There was an error loading the application configuration.&#xD;
+Would you like to reset the config to default or exit the application?</value>
+  </data>
+  <data name="AppExtra_ConfigError" xml:space="preserve">
+    <value>Error loading app config</value>
+  </data>
+  <data name="AppExtra_ResetConfig" xml:space="preserve">
+    <value>Reset Config</value>
+  </data>
+  <data name="AppExtra_ExitApp" xml:space="preserve">
+    <value>Exit Application</value>
+  </data>
+  <data name="AppExtra_CloseWarning" xml:space="preserve">
+    <value>If you close Prisc, it will stop any in-progress uploads and you will be unable to upload anything new.</value>
+  </data>
+  <data name="AppExtra_CloseQuestion" xml:space="preserve">
+    <value>Are you sure you wish to close Prisc?</value>
+  </data>
+  <data name="AppExtra_CloseApp" xml:space="preserve">
+    <value>Close Prisc</value>
+  </data>
+  <data name="AppExtra_DontAsk" xml:space="preserve">
+    <value>Don't ask again</value>
+  </data>
+  <data name="AppExtra_UploadsOffMessage" xml:space="preserve">
+    <value>Uploads are turned off in Prisc's settings, so nothing was uploaded. You can turn them back on from the Uploads page.</value>
+  </data>
+  <data name="AppExtra_UploadsOff" xml:space="preserve">
+    <value>Uploads are off</value>
+  </data>
+  <data name="AppExtra_SelectUpload" xml:space="preserve">
+    <value>Select files to upload</value>
+  </data>
+  <data name="AppExtra_ClipboardUpload" xml:space="preserve">
+    <value>Clipboard Upload</value>
+  </data>
+  <data name="AppExtra_NothingUploadMessage" xml:space="preserve">
+    <value>The clipboard does not contain content that can be uploaded.</value>
+  </data>
+  <data name="AppExtra_NothingUpload" xml:space="preserve">
+    <value>Nothing to upload</value>
+  </data>
+  <data name="AppExtra_UnhandledError" xml:space="preserve">
+    <value>An error has occurred.</value>
+  </data>
+  <data name="VideoExtra_0_1_Clips_85967fd" xml:space="preserve">
+    <value>{0} {1} Clips</value>
+  </data>
+  <data name="VideoExtra_0_The_render_was_left_at_1_d77f948" xml:space="preserve">
+    <value>{0} The render was left at {1}.</value>
+  </data>
+  <data name="VideoExtra_0_clips_selected_5f6566e" xml:space="preserve">
+    <value>{0} clips selected</value>
+  </data>
+  <data name="VideoExtra_0_files_could_not_be_added_0988304" xml:space="preserve">
+    <value>{0} files could not be added.</value>
+  </data>
+  <data name="VideoExtra_0_shown_in_the_same_colour_Dragging_a_clip_moves_the_6d9baa0" xml:space="preserve">
+    <value>{0}, shown in the same colour. Dragging a clip moves the clips overlapping it on these tracks. Change with {1}+G, {1}+Shift+G or the track's properties.</value>
+  </data>
+  <data name="VideoExtra_1_0_no_change_22972cd" xml:space="preserve">
+    <value>1.0× (no change)</value>
+  </data>
+  <data name="VideoExtra_1_0_normal_43c5f57" xml:space="preserve">
+    <value>1.0 (normal)</value>
+  </data>
+  <data name="VideoExtra_AI_analysis_failed_1de533a" xml:space="preserve">
+    <value>AI analysis failed</value>
+  </data>
+  <data name="VideoExtra_AI_engine_unavailable_8db109c" xml:space="preserve">
+    <value>AI engine unavailable</value>
+  </data>
+  <data name="VideoExtra_A_file_this_edit_uses_could_not_be_found_It_may_have_d14d0d2" xml:space="preserve">
+    <value>A file this edit uses could not be found. It may have been moved or deleted:</value>
+  </data>
+  <data name="VideoExtra_A_render_of_this_video_is_already_running_the_sessio_05527ad" xml:space="preserve">
+    <value>A render of this video is already running — the session was kept</value>
+  </data>
+  <data name="VideoExtra_Add_Background_6f13b24" xml:space="preserve">
+    <value>Add _Background</value>
+  </data>
+  <data name="VideoExtra_Add_Cursor_Track_63e2c83" xml:space="preserve">
+    <value>Add _Cursor Track</value>
+  </data>
+  <data name="VideoExtra_Add_Image_6311a49" xml:space="preserve">
+    <value>Add _Image</value>
+  </data>
+  <data name="VideoExtra_Add_Keyboard_Track_19ab9d4" xml:space="preserve">
+    <value>Add _Keyboard Track</value>
+  </data>
+  <data name="VideoExtra_Add_Obscure_9ef4bee" xml:space="preserve">
+    <value>Add _Obscure</value>
+  </data>
+  <data name="VideoExtra_Add_S_hape_83a95a7" xml:space="preserve">
+    <value>Add S_hape</value>
+  </data>
+  <data name="VideoExtra_Add_Speed_8c53272" xml:space="preserve">
+    <value>Add _Speed</value>
+  </data>
+  <data name="VideoExtra_Add_Text_73ab452" xml:space="preserve">
+    <value>Add _Text</value>
+  </data>
+  <data name="VideoExtra_Add_Zoom_025ea4e" xml:space="preserve">
+    <value>Add _Zoom</value>
+  </data>
+  <data name="VideoExtra_Add_image_5375634" xml:space="preserve">
+    <value>Add image</value>
+  </data>
+  <data name="VideoExtra_Analysis_failed_cfc1e65" xml:space="preserve">
+    <value>Analysis failed</value>
+  </data>
+  <data name="VideoExtra_Analyzing_audio_2788bfc" xml:space="preserve">
+    <value>Analyzing audio</value>
+  </data>
+  <data name="VideoExtra_Analyzing_background_70866f1" xml:space="preserve">
+    <value>Analyzing background</value>
+  </data>
+  <data name="VideoExtra_Another_track_in_this_group_has_a_clip_in_this_gap_1c626a1" xml:space="preserve">
+    <value>Another track in this group has a clip in this gap.</value>
+  </data>
+  <data name="VideoExtra_Another_track_in_this_group_has_a_clip_in_this_gap_R_7489a67" xml:space="preserve">
+    <value>Another track in this group has a clip in this gap. Ripple Close Gap removes this time from every track.</value>
+  </data>
+  <data name="VideoExtra_Aspect_ratio_canvas_0_1_adfb469" xml:space="preserve">
+    <value>Aspect ratio · canvas {0}×{1}</value>
+  </data>
+  <data name="VideoExtra_Audio_acdac20" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="VideoExtra_Background_matting_f71dc99" xml:space="preserve">
+    <value>Background matting</value>
+  </data>
+  <data name="VideoExtra_Blackout_92de6d7" xml:space="preserve">
+    <value>Blackout</value>
+  </data>
+  <data name="VideoExtra_Bubble_c763b21" xml:space="preserve">
+    <value>Bubble</value>
+  </data>
+  <data name="VideoExtra_Can_t_add_this_file_c4e5e4b" xml:space="preserve">
+    <value>Can't add this file</value>
+  </data>
+  <data name="VideoExtra_Can_t_edit_the_video_92f23c1" xml:space="preserve">
+    <value>Can't edit the video</value>
+  </data>
+  <data name="VideoExtra_Can_t_import_this_file_b214186" xml:space="preserve">
+    <value>Can't import this file</value>
+  </data>
+  <data name="VideoExtra_Can_t_open_the_video_editor_1f0a943" xml:space="preserve">
+    <value>Can't open the video editor</value>
+  </data>
+  <data name="VideoExtra_Can_t_paste_a_Speed_effect_is_already_there_6ec5f45" xml:space="preserve">
+    <value>Can't paste: a Speed effect is already there.</value>
+  </data>
+  <data name="VideoExtra_Can_t_record_voice_over_6431610" xml:space="preserve">
+    <value>Can't record voice-over</value>
+  </data>
+  <data name="VideoExtra_Can_t_render_the_video_d406712" xml:space="preserve">
+    <value>Can't render the video</value>
+  </data>
+  <data name="VideoExtra_Can_t_save_the_video_there_365c52c" xml:space="preserve">
+    <value>Can't save the video there</value>
+  </data>
+  <data name="VideoExtra_Can_t_use_this_file_1ba475f" xml:space="preserve">
+    <value>Can't use this file</value>
+  </data>
+  <data name="VideoExtra_Close_Gap_41a7cdf" xml:space="preserve">
+    <value>Close Gap</value>
+  </data>
+  <data name="VideoExtra_Close_Gap_Move_to_End_06a5f5a" xml:space="preserve">
+    <value>Close Gap (Move to End)</value>
+  </data>
+  <data name="VideoExtra_Closing_this_time_would_run_a_clip_on_another_track__31c974e" xml:space="preserve">
+    <value>Closing this time would run a clip on another track into its neighbour.</value>
+  </data>
+  <data name="VideoExtra_Could_not_open_the_video_4c7cee2" xml:space="preserve">
+    <value>Could not open the video: </value>
+  </data>
+  <data name="VideoExtra_Could_not_open_this_project_262881d" xml:space="preserve">
+    <value>Could not open this project: </value>
+  </data>
+  <data name="VideoExtra_Couldn_t_cut_one_group_a_clip_edge_is_too_close_to_t_de5af82" xml:space="preserve">
+    <value>Couldn't cut one group: a clip edge is too close to the playhead.</value>
+  </data>
+  <data name="VideoExtra_Couldn_t_replace_the_video_aef60ba" xml:space="preserve">
+    <value>Couldn't replace the video</value>
+  </data>
+  <data name="VideoExtra_Crop_item_a664205" xml:space="preserve">
+    <value>Crop item</value>
+  </data>
+  <data name="VideoExtra_Cu_t_7b551fa" xml:space="preserve">
+    <value>Cu_t</value>
+  </data>
+  <data name="VideoExtra_CubicInOut_2067c6a" xml:space="preserve">
+    <value>CubicInOut</value>
+  </data>
+  <data name="VideoExtra_CubicIn_25f2507" xml:space="preserve">
+    <value>CubicIn</value>
+  </data>
+  <data name="VideoExtra_CubicOut_6e07513" xml:space="preserve">
+    <value>CubicOut</value>
+  </data>
+  <data name="VideoExtra_Cursor_2239943" xml:space="preserve">
+    <value>Cursor</value>
+  </data>
+  <data name="VideoExtra_Custom_dce04fd" xml:space="preserve">
+    <value>Custom…</value>
+  </data>
+  <data name="VideoExtra_Cut_38d13bd" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="VideoExtra_Cuts_this_clip_only_0_K_cuts_every_track_so_the_two__d7b8f8a" xml:space="preserve">
+    <value>Cuts this clip only. {0}+K cuts every track, so the two sides can move apart.</value>
+  </data>
+  <data name="VideoExtra_Dashed_7b0a09b" xml:space="preserve">
+    <value>Dashed</value>
+  </data>
+  <data name="VideoExtra_Default_device_594308a" xml:space="preserve">
+    <value>Default device</value>
+  </data>
+  <data name="VideoExtra_Delete_this_row_and_everything_on_it_f0b52b9" xml:space="preserve">
+    <value>Delete this row and everything on it</value>
+  </data>
+  <data name="VideoExtra_Diamond_b3850e0" xml:space="preserve">
+    <value>Diamond</value>
+  </data>
+  <data name="VideoExtra_Disable_this_effect_2b8b025" xml:space="preserve">
+    <value>Disable this effect</value>
+  </data>
+  <data name="VideoExtra_Dotted_1494923" xml:space="preserve">
+    <value>Dotted</value>
+  </data>
+  <data name="VideoExtra_Double_arrow_68969ec" xml:space="preserve">
+    <value>Double arrow</value>
+  </data>
+  <data name="VideoExtra_Draw_bfa50c7" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="VideoExtra_Duplicate_this_row_and_its_clips_edf3aa1" xml:space="preserve">
+    <value>Duplicate this row and its clips</value>
+  </data>
+  <data name="VideoExtra_Enable_this_effect_a1c0ef6" xml:space="preserve">
+    <value>Enable this effect</value>
+  </data>
+  <data name="VideoExtra_Enter_a_name_for_the_video_file_1b8744e" xml:space="preserve">
+    <value>Enter a name for the video file.</value>
+  </data>
+  <data name="VideoExtra_Enter_the_maximum_frame_rate_for_the_video_or_pick_o_57cba25" xml:space="preserve">
+    <value>Enter the maximum frame rate for the video, or pick one of the other rates.</value>
+  </data>
+  <data name="VideoExtra_Enter_the_maximum_height_for_the_video_or_pick_one_o_3cfa875" xml:space="preserve">
+    <value>Enter the maximum height for the video, or pick one of the other sizes.</value>
+  </data>
+  <data name="VideoExtra_Enter_where_the_video_should_be_saved_49e09cf" xml:space="preserve">
+    <value>Enter where the video should be saved.</value>
+  </data>
+  <data name="VideoExtra_Every_recording_on_the_timeline_already_has_a_Cursor_dacb947" xml:space="preserve">
+    <value>Every recording on the timeline already has a Cursor row. Edit the existing row instead.</value>
+  </data>
+  <data name="VideoExtra_Every_recording_on_the_timeline_already_has_a_Keys_r_7545024" xml:space="preserve">
+    <value>Every recording on the timeline already has a Keys row. Edit the existing row instead.</value>
+  </data>
+  <data name="VideoExtra_Extend_Left_Clip_52ede4f" xml:space="preserve">
+    <value>Extend Left Clip</value>
+  </data>
+  <data name="VideoExtra_Extend_Right_Clip_6f15d5e" xml:space="preserve">
+    <value>Extend Right Clip</value>
+  </data>
+  <data name="VideoExtra_Fade_5298d08" xml:space="preserve">
+    <value>Fade</value>
+  </data>
+  <data name="VideoExtra_Fit_the_whole_project_in_view_0547b41" xml:space="preserve">
+    <value>Fit the whole project in view</value>
+  </data>
+  <data name="VideoExtra_Freeze_First_Frame_of_Right_Clip_1d8b6d8" xml:space="preserve">
+    <value>Freeze First Frame of Right Clip</value>
+  </data>
+  <data name="VideoExtra_Freeze_Frame_f927cff" xml:space="preserve">
+    <value>Freeze Frame</value>
+  </data>
+  <data name="VideoExtra_Freeze_Last_Frame_of_Left_Clip_48d6deb" xml:space="preserve">
+    <value>Freeze Last Frame of Left Clip</value>
+  </data>
+  <data name="VideoExtra_Group_Tracks_07d19fb" xml:space="preserve">
+    <value>_Group Tracks</value>
+  </data>
+  <data name="VideoExtra_Grouped_with_0_other_tracks_3d80a0d" xml:space="preserve">
+    <value>Grouped with {0} other tracks</value>
+  </data>
+  <data name="VideoExtra_Grouped_with_1_other_track_4a83cc2" xml:space="preserve">
+    <value>Grouped with 1 other track</value>
+  </data>
+  <data name="VideoExtra_Heart_2a37335" xml:space="preserve">
+    <value>Heart</value>
+  </data>
+  <data name="VideoExtra_Hide_this_row_cf898dc" xml:space="preserve">
+    <value>Hide this row</value>
+  </data>
+  <data name="VideoExtra_Import_Audio_47a0ace" xml:space="preserve">
+    <value>Import _Audio</value>
+  </data>
+  <data name="VideoExtra_Import_Media_30fc280" xml:space="preserve">
+    <value>_Import Media</value>
+  </data>
+  <data name="VideoExtra_Import_audio_4fbd518" xml:space="preserve">
+    <value>Import audio</value>
+  </data>
+  <data name="VideoExtra_Import_media_5e8235e" xml:space="preserve">
+    <value>Import media</value>
+  </data>
+  <data name="VideoExtra_Include_this_audio_in_the_mix_d0cf1a1" xml:space="preserve">
+    <value>Include this audio in the mix</value>
+  </data>
+  <data name="VideoExtra_Item_ecdda59" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="VideoExtra_Jump_to_end_3563421" xml:space="preserve">
+    <value>Jump to end</value>
+  </data>
+  <data name="VideoExtra_Jump_to_start_2a95561" xml:space="preserve">
+    <value>Jump to start</value>
+  </data>
+  <data name="VideoExtra_Keys_e5651c6" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="VideoExtra_LINE_528a45a" xml:space="preserve">
+    <value>LINE</value>
+  </data>
+  <data name="VideoExtra_Linear_af502f2" xml:space="preserve">
+    <value>Linear</value>
+  </data>
+  <data name="VideoExtra_Loading_video_be99072" xml:space="preserve">
+    <value>Loading video…</value>
+  </data>
+  <data name="VideoExtra_Locate_9815cd9" xml:space="preserve">
+    <value>Locate </value>
+  </data>
+  <data name="VideoExtra_Lock_Placement_68cf271" xml:space="preserve">
+    <value>Lock Placement</value>
+  </data>
+  <data name="VideoExtra_MKV_video_59d75b7" xml:space="preserve">
+    <value>MKV video</value>
+  </data>
+  <data name="VideoExtra_MP4_video_7697531" xml:space="preserve">
+    <value>MP4 video</value>
+  </data>
+  <data name="VideoExtra_Microphone_2428053" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="VideoExtra_Mosaic_eede504" xml:space="preserve">
+    <value>Mosaic</value>
+  </data>
+  <data name="VideoExtra_Move_76cdb95" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="VideoExtra_Move_Down_4158bed" xml:space="preserve">
+    <value>Move Down</value>
+  </data>
+  <data name="VideoExtra_Move_Up_c6370ad" xml:space="preserve">
+    <value>Move Up</value>
+  </data>
+  <data name="VideoExtra_Move_item_3259cd5" xml:space="preserve">
+    <value>Move item</value>
+  </data>
+  <data name="VideoExtra_Move_zoom_focus_02f8361" xml:space="preserve">
+    <value>Move zoom focus</value>
+  </data>
+  <data name="VideoExtra_Moving_0_linked_clips_Hold_Alt_as_you_press_to_move__4b36115" xml:space="preserve">
+    <value>Moving {0} linked clips. Hold Alt as you press to move only {1}.</value>
+  </data>
+  <data name="VideoExtra_Moving_0_selected_clips_1d20b51" xml:space="preserve">
+    <value>Moving {0} selected clips.</value>
+  </data>
+  <data name="VideoExtra_Moving_only_the_selected_clips_a11f9f4" xml:space="preserve">
+    <value>Moving only the selected clips.</value>
+  </data>
+  <data name="VideoExtra_Mute_0f09734" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="VideoExtra_Mute_this_row_e13a952" xml:space="preserve">
+    <value>Mute this row</value>
+  </data>
+  <data name="VideoExtra_Native_4fc6e7f" xml:space="preserve">
+    <value>Native</value>
+  </data>
+  <data name="VideoExtra_Next_frame_c195ea1" xml:space="preserve">
+    <value>Next frame</value>
+  </data>
+  <data name="VideoExtra_No_microphone_was_found_Connect_one_and_reopen_the_e_098ed58" xml:space="preserve">
+    <value>No microphone was found. Connect one and reopen the editor.</value>
+  </data>
+  <data name="VideoExtra_Not_grouped_0_click_a_clip_on_another_track_then_pre_9922489" xml:space="preserve">
+    <value>Not grouped. {0}+click a clip on another track, then press {0}+G.</value>
+  </data>
+  <data name="VideoExtra_Nothing_on_the_timeline_yet_import_media_or_add_a_te_2c9d63b" xml:space="preserve">
+    <value>Nothing on the timeline yet — import media, or add a text card, to start this video.</value>
+  </data>
+  <data name="VideoExtra_Only_available_on_Apple_Silicon_c5950a5" xml:space="preserve">
+    <value>Only available on Apple Silicon</value>
+  </data>
+  <data name="VideoExtra_Paste_0_Clips_at_Cursor_5b0dbae" xml:space="preserve">
+    <value>Paste {0} Clips at Cursor</value>
+  </data>
+  <data name="VideoExtra_Paste_at_Cursor_dbbd698" xml:space="preserve">
+    <value>Paste at Cursor</value>
+  </data>
+  <data name="VideoExtra_Paste_at_Playhead_f976cb9" xml:space="preserve">
+    <value>Paste at Playhead</value>
+  </data>
+  <data name="VideoExtra_Pause_Space_dbb9efe" xml:space="preserve">
+    <value>Pause (Space)</value>
+  </data>
+  <data name="VideoExtra_Placement_locked_can_t_move_on_the_preview_can_still_a1c3bdb" xml:space="preserve">
+    <value>Placement locked: can't move on the preview, can still move in time. Change in the track's properties.</value>
+  </data>
+  <data name="VideoExtra_Play_Pause_ebb1e1e" xml:space="preserve">
+    <value>Play/Pause</value>
+  </data>
+  <data name="VideoExtra_Play_Space_26d55d6" xml:space="preserve">
+    <value>Play (Space)</value>
+  </data>
+  <data name="VideoExtra_Point_f79a284" xml:space="preserve">
+    <value>Point</value>
+  </data>
+  <data name="VideoExtra_Polygon_85066b2" xml:space="preserve">
+    <value>Polygon</value>
+  </data>
+  <data name="VideoExtra_Pressure_d122217" xml:space="preserve">
+    <value>Pressure</value>
+  </data>
+  <data name="VideoExtra_Previous_frame_07ea371" xml:space="preserve">
+    <value>Previous frame</value>
+  </data>
+  <data name="VideoExtra_Pulse_b3cc660" xml:space="preserve">
+    <value>Pulse</value>
+  </data>
+  <data name="VideoExtra_Ramp_96eea79" xml:space="preserve">
+    <value>Ramp</value>
+  </data>
+  <data name="VideoExtra_Record_1c54132" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="VideoExtra_Recorder_settings_280c79a" xml:space="preserve">
+    <value>Recorder settings</value>
+  </data>
+  <data name="VideoExtra_Redo_0_0b3ad93" xml:space="preserve">
+    <value>Redo ({0})</value>
+  </data>
+  <data name="VideoExtra_Rejoin_Clips_Undo_Cut_ebc1e6b" xml:space="preserve">
+    <value>Rejoin Clips (Undo Cut)</value>
+  </data>
+  <data name="VideoExtra_Relinked_to_ed78844" xml:space="preserve">
+    <value>Relinked to </value>
+  </data>
+  <data name="VideoExtra_Removed_from_the_edit_eeda9d1" xml:space="preserve">
+    <value>Removed from the edit.</value>
+  </data>
+  <data name="VideoExtra_Render_37a60fe" xml:space="preserve">
+    <value>_Render</value>
+  </data>
+  <data name="VideoExtra_Render_edited_video_7eac97a" xml:space="preserve">
+    <value>Render edited video</value>
+  </data>
+  <data name="VideoExtra_Render_video_2b9301a" xml:space="preserve">
+    <value>Render video</value>
+  </data>
+  <data name="VideoExtra_Reset_to_the_default_zoom_ceede0b" xml:space="preserve">
+    <value>Reset to the default zoom</value>
+  </data>
+  <data name="VideoExtra_Resize_item_7495880" xml:space="preserve">
+    <value>Resize item</value>
+  </data>
+  <data name="VideoExtra_Ring_96ddacc" xml:space="preserve">
+    <value>Ring</value>
+  </data>
+  <data name="VideoExtra_Ripple_7148d08" xml:space="preserve">
+    <value>Ripple</value>
+  </data>
+  <data name="VideoExtra_Ripple_Close_Gap_All_Tracks_aeb4c9a" xml:space="preserve">
+    <value>Ripple Close Gap (All Tracks)</value>
+  </data>
+  <data name="VideoExtra_Ripple_Delete_2a30857" xml:space="preserve">
+    <value>Ripple Delete</value>
+  </data>
+  <data name="VideoExtra_Ripple_Delete_works_on_one_clip_at_a_time_0d4f8ed" xml:space="preserve">
+    <value>Ripple Delete works on one clip at a time.</value>
+  </data>
+  <data name="VideoExtra_Rotate_item_36ba52b" xml:space="preserve">
+    <value>Rotate item</value>
+  </data>
+  <data name="VideoExtra_STROKE_39def1a" xml:space="preserve">
+    <value>STROKE</value>
+  </data>
+  <data name="VideoExtra_Select_All_Clips_3f2847b" xml:space="preserve">
+    <value>Select _All Clips</value>
+  </data>
+  <data name="VideoExtra_Select_Linked_Clips_ba05752" xml:space="preserve">
+    <value>Select Linked Clips</value>
+  </data>
+  <data name="VideoExtra_Shape_ea5c1a2" xml:space="preserve">
+    <value>Shape</value>
+  </data>
+  <data name="VideoExtra_Show_the_timeline_97e35b6" xml:space="preserve">
+    <value>Show the timeline</value>
+  </data>
+  <data name="VideoExtra_Show_this_track_in_the_picture_717476b" xml:space="preserve">
+    <value>Show this track in the picture</value>
+  </data>
+  <data name="VideoExtra_Skipped_its_rows_are_hidden_until_the_file_is_found_b2101d8" xml:space="preserve">
+    <value>Skipped — its rows are hidden until the file is found.</value>
+  </data>
+  <data name="VideoExtra_SlideDown_5c603a3" xml:space="preserve">
+    <value>SlideDown</value>
+  </data>
+  <data name="VideoExtra_SlideLeft_8356c75" xml:space="preserve">
+    <value>SlideLeft</value>
+  </data>
+  <data name="VideoExtra_SlideRight_c38864a" xml:space="preserve">
+    <value>SlideRight</value>
+  </data>
+  <data name="VideoExtra_SlideUp_0397c1b" xml:space="preserve">
+    <value>SlideUp</value>
+  </data>
+  <data name="VideoExtra_Snap_dragged_clips_to_other_edges_and_the_playhead_p_b8c7976" xml:space="preserve">
+    <value>Snap dragged clips to other edges and the playhead (press Alt during a drag to bypass)</value>
+  </data>
+  <data name="VideoExtra_Softness_41f71e0" xml:space="preserve">
+    <value>Softness</value>
+  </data>
+  <data name="VideoExtra_Solid_d006358" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="VideoExtra_Speech_bubble_133e091" xml:space="preserve">
+    <value>Speech bubble</value>
+  </data>
+  <data name="VideoExtra_Speech_enhancer_ed9cb47" xml:space="preserve">
+    <value>Speech enhancer</value>
+  </data>
+  <data name="VideoExtra_Split_Every_Track_at_Playhead_638b3c7" xml:space="preserve">
+    <value>_Split Every Track at Playhead</value>
+  </data>
+  <data name="VideoExtra_Split_at_Cursor_0c85742" xml:space="preserve">
+    <value>Split at Cursor</value>
+  </data>
+  <data name="VideoExtra_Split_at_Playhead_da9d770" xml:space="preserve">
+    <value>Split at Playhead</value>
+  </data>
+  <data name="VideoExtra_Split_every_track_at_playhead_0_right_click_a_clip_t_5a4355f" xml:space="preserve">
+    <value>Split every track at playhead ({0}) — right-click a clip to split just that one</value>
+  </data>
+  <data name="VideoExtra_Spread_2bde101" xml:space="preserve">
+    <value>Spread</value>
+  </data>
+  <data name="VideoExtra_Star_85a7de6" xml:space="preserve">
+    <value>Star</value>
+  </data>
+  <data name="VideoExtra_Starts_where_you_clicked_Clips_return_to_their_own_t_c5acf97" xml:space="preserve">
+    <value>Starts where you clicked. Clips return to their own tracks, or new tracks if those are occupied.</value>
+  </data>
+  <data name="VideoExtra_Starts_where_you_clicked_or_earlier_if_it_needs_the__7e7d4c1" xml:space="preserve">
+    <value>Starts where you clicked, or earlier if it needs the room, and is trimmed if the gap is too short.</value>
+  </data>
+  <data name="VideoExtra_Stop_9e25347" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="VideoExtra_System_Audio_d4c0875" xml:space="preserve">
+    <value>System Audio</value>
+  </data>
+  <data name="VideoExtra_That_file_could_not_be_added_The_editor_takes_images_e6db836" xml:space="preserve">
+    <value>That file could not be added. The editor takes images, video and audio files.</value>
+  </data>
+  <data name="VideoExtra_That_file_could_not_be_added_f5f1bc3" xml:space="preserve">
+    <value>That file could not be added.</value>
+  </data>
+  <data name="VideoExtra_That_file_could_not_be_read_58f1163" xml:space="preserve">
+    <value>That file could not be read: </value>
+  </data>
+  <data name="VideoExtra_That_file_has_no_video_or_audio_track_to_edit_46dc902" xml:space="preserve">
+    <value>That file has no video or audio track to edit.</value>
+  </data>
+  <data name="VideoExtra_That_file_has_no_video_or_audio_track_to_import_dfa51e4" xml:space="preserve">
+    <value>That file has no video or audio track to import.</value>
+  </data>
+  <data name="VideoExtra_That_image_could_not_be_added_to_a_video_project_524ed9c" xml:space="preserve">
+    <value>That image could not be added to a video project.</value>
+  </data>
+  <data name="VideoExtra_The_built_in_video_editor_is_not_available_0_3c9247b" xml:space="preserve">
+    <value>The built-in video editor is not available ({0}).</value>
+  </data>
+  <data name="VideoExtra_The_custom_frame_rate_needs_a_number_71be2ab" xml:space="preserve">
+    <value>The custom frame rate needs a number</value>
+  </data>
+  <data name="VideoExtra_The_custom_size_needs_a_height_413c7e5" xml:space="preserve">
+    <value>The custom size needs a height</value>
+  </data>
+  <data name="VideoExtra_The_file_was_relinked_but_it_does_not_have_the_same__89e0dad" xml:space="preserve">
+    <value>The file was relinked, but it does not have the same tracks as the original:</value>
+  </data>
+  <data name="VideoExtra_The_full_path_this_render_is_written_to_b0fb57d" xml:space="preserve">
+    <value>The full path this render is written to</value>
+  </data>
+  <data name="VideoExtra_The_microphone_could_not_start_recording_63cac5e" xml:space="preserve">
+    <value>The microphone could not start recording: </value>
+  </data>
+  <data name="VideoExtra_The_microphone_stopped_responding_so_the_take_was_no_2b9c786" xml:space="preserve">
+    <value>The microphone stopped responding, so the take was not started.</value>
+  </data>
+  <data name="VideoExtra_The_playhead_is_inside_an_existing_speed_change_Move_430d4e4" xml:space="preserve">
+    <value>The playhead is inside an existing speed change. Move it to a free stretch of the Speed row to add another.</value>
+  </data>
+  <data name="VideoExtra_The_recording_could_not_be_added_to_the_timeline_0921aae" xml:space="preserve">
+    <value>The recording could not be added to the timeline: </value>
+  </data>
+  <data name="VideoExtra_The_recording_could_not_be_added_to_the_timeline_8b40df0" xml:space="preserve">
+    <value>The recording could not be added to the timeline.</value>
+  </data>
+  <data name="VideoExtra_The_recording_could_not_be_found_It_may_have_been_mo_aec69d9" xml:space="preserve">
+    <value>The recording could not be found. It may have been moved or deleted.</value>
+  </data>
+  <data name="VideoExtra_The_recording_has_been_opened_in_your_default_video__92ae9c9" xml:space="preserve">
+    <value> The recording has been opened in your default video player instead.</value>
+  </data>
+  <data name="VideoExtra_The_video_editor_is_turned_off_Turn_recording_back_o_8f067de" xml:space="preserve">
+    <value>The video editor is turned off. Turn recording back on in Settings to edit videos.</value>
+  </data>
+  <data name="VideoExtra_The_video_render_failed_e2e6958" xml:space="preserve">
+    <value>The video render failed.</value>
+  </data>
+  <data name="VideoExtra_There_is_nothing_on_the_timeline_to_render_import_me_18cfecd" xml:space="preserve">
+    <value>There is nothing on the timeline to render — import media and try again.</value>
+  </data>
+  <data name="VideoExtra_Thickness_ad48f34" xml:space="preserve">
+    <value>Thickness</value>
+  </data>
+  <data name="VideoExtra_This_edit_keeps_nothing_of_the_recording_Undo_or_add_845fb0c" xml:space="preserve">
+    <value>This edit keeps nothing of the recording. Undo, or add material back, to preview it.</value>
+  </data>
+  <data name="VideoExtra_This_edit_keeps_nothing_of_the_recording_undo_or_add_1255fdb" xml:space="preserve">
+    <value>This edit keeps nothing of the recording — undo, or add material back, and try again.</value>
+  </data>
+  <data name="VideoExtra_This_edit_reads_0_so_the_harness_can_t_render_over_i_ee18578" xml:space="preserve">
+    <value>This edit reads {0}, so the harness can't render over it. Pick another name.</value>
+  </data>
+  <data name="VideoExtra_This_file_66d8ea0" xml:space="preserve">
+    <value>This file</value>
+  </data>
+  <data name="VideoExtra_This_file_could_not_be_found_373e61c" xml:space="preserve">
+    <value>This file could not be found:</value>
+  </data>
+  <data name="VideoExtra_This_file_has_no_video_track_to_edit_47c0721" xml:space="preserve">
+    <value>This file has no video track to edit.</value>
+  </data>
+  <data name="VideoExtra_This_file_is_not_quite_the_same_941fac2" xml:space="preserve">
+    <value>This file is not quite the same</value>
+  </data>
+  <data name="VideoExtra_This_file_name_can_t_be_used_9eef336" xml:space="preserve">
+    <value>This file name can't be used: </value>
+  </data>
+  <data name="VideoExtra_This_path_can_t_be_used_9e1762a" xml:space="preserve">
+    <value>This path can't be used: </value>
+  </data>
+  <data name="VideoExtra_This_recording_has_no_input_capture_data_which_the_c_f74b02d" xml:space="preserve">
+    <value>This recording has no input capture data, which the cursor overlay needs.</value>
+  </data>
+  <data name="VideoExtra_This_recording_has_no_input_capture_data_which_the_k_2125082" xml:space="preserve">
+    <value>This recording has no input capture data, which the keystroke overlay needs.</value>
+  </data>
+  <data name="VideoExtra_This_track_has_AI_features_enabled_62d2d9b" xml:space="preserve">
+    <value>This track has AI features enabled</value>
+  </data>
+  <data name="VideoExtra_Triangle_73d3ae2" xml:space="preserve">
+    <value>Triangle</value>
+  </data>
+  <data name="VideoExtra_Trim_0266abd" xml:space="preserve">
+    <value>Trim</value>
+  </data>
+  <data name="VideoExtra_Un_group_Tracks_40f3851" xml:space="preserve">
+    <value>Un_group Tracks</value>
+  </data>
+  <data name="VideoExtra_Undo_0_c839ba3" xml:space="preserve">
+    <value>Undo ({0})</value>
+  </data>
+  <data name="VideoExtra_Ungroup_0_Tracks_2d4009d" xml:space="preserve">
+    <value>Ungroup {0} Tracks</value>
+  </data>
+  <data name="VideoExtra_Ungroup_All_49f9da5" xml:space="preserve">
+    <value>Ungroup All</value>
+  </data>
+  <data name="VideoExtra_Ungroup_Track_ce5c074" xml:space="preserve">
+    <value>Ungroup Track</value>
+  </data>
+  <data name="VideoExtra_Unlock_Placement_2c12027" xml:space="preserve">
+    <value>Unlock Placement</value>
+  </data>
+  <data name="VideoExtra_Unmute_7044c31" xml:space="preserve">
+    <value>Unmute</value>
+  </data>
+  <data name="VideoExtra_Video_playback_failed_dd20574" xml:space="preserve">
+    <value>Video playback failed</value>
+  </data>
+  <data name="VideoExtra_Video_playback_unavailable_e1ea2eb" xml:space="preserve">
+    <value>Video playback unavailable: </value>
+  </data>
+  <data name="VideoExtra_Video_render_failed_182cd97" xml:space="preserve">
+    <value>Video render failed</value>
+  </data>
+  <data name="VideoExtra_Voice_recording_is_not_available_on_this_platform_ye_8007e09" xml:space="preserve">
+    <value>Voice recording is not available on this platform yet.</value>
+  </data>
+  <data name="VideoExtra_Window_34290fb" xml:space="preserve">
+    <value>Window </value>
+  </data>
+  <data name="VideoExtra_Zoom_9b3cbed" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="VideoExtra_is_not_in_this_recording_s_window_list_so_no_crop_is_d370f65" xml:space="preserve">
+    <value> is not in this recording's window list, so no crop is applied.</value>
+  </data>
+  <data name="VideoExtra_missing_afd75d1" xml:space="preserve">
+    <value> (missing)</value>
+  </data>
+  <data name="VideoExtra_no_path_482e80c" xml:space="preserve">
+    <value>(no path)</value>
+  </data>
+  <data name="VideoExtra_on_0_tracks_8359c1d" xml:space="preserve">
+    <value>on {0} tracks</value>
+  </data>
+  <data name="VideoExtra_on_1_track_9f3b772" xml:space="preserve">
+    <value>on 1 track</value>
+  </data>
+  <data name="VideoExtra_the_selected_clips_4dd0990" xml:space="preserve">
+    <value>the selected clips</value>
+  </data>
+  <data name="VideoExtra_this_clip_ba0e307" xml:space="preserve">
+    <value>this clip</value>
+  </data>
+  <data name="VideoExtra_0_1_2_3_fps_1aff274" xml:space="preserve">
+    <value>{0} · {1}×{2} · {3} fps</value>
+  </data>
+  <data name="VideoExtra_0_analysis_failed_1_23e7ef0" xml:space="preserve">
+    <value>{0} analysis failed.
+
+{1}</value>
+  </data>
+  <data name="VideoExtra_0_couldn_t_be_replaced_Prisc_doesn_t_have_permission_2ade78d" xml:space="preserve">
+    <value>{0} couldn't be replaced: Prisc doesn't have permission to write over it, or it is read-only.</value>
+  </data>
+  <data name="VideoExtra_0_couldn_t_be_replaced_because_another_program_has_i_9b2f3dc" xml:space="preserve">
+    <value>{0} couldn't be replaced because another program has it open. Close it there and render again.</value>
+  </data>
+  <data name="VideoExtra_Abyss_030d931" xml:space="preserve">
+    <value>Abyss</value>
+  </data>
+  <data name="VideoExtra_Amber_27a01d4" xml:space="preserve">
+    <value>Amber</value>
+  </data>
+  <data name="VideoExtra_Amber_R_0bf1170" xml:space="preserve">
+    <value>Amber R</value>
+  </data>
+  <data name="VideoExtra_Amber_S_b610eee" xml:space="preserve">
+    <value>Amber S</value>
+  </data>
+  <data name="VideoExtra_Bend_arrow_e438f86" xml:space="preserve">
+    <value>Bend arrow</value>
+  </data>
+  <data name="VideoExtra_Bend_line_e21ba74" xml:space="preserve">
+    <value>Bend line</value>
+  </data>
+  <data name="VideoExtra_Blush_dac7609" xml:space="preserve">
+    <value>Blush</value>
+  </data>
+  <data name="VideoExtra_Breathing_Field_d8e8e41" xml:space="preserve">
+    <value>Breathing Field</value>
+  </data>
+  <data name="VideoExtra_Classic_R_dbe06ef" xml:space="preserve">
+    <value>Classic R</value>
+  </data>
+  <data name="VideoExtra_Classic_S_8470a78" xml:space="preserve">
+    <value>Classic S</value>
+  </data>
+  <data name="VideoExtra_Cyan_8e1fe2d" xml:space="preserve">
+    <value>Cyan</value>
+  </data>
+  <data name="VideoExtra_Default_808d7dc" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="VideoExtra_Ember_20632bc" xml:space="preserve">
+    <value>Ember</value>
+  </data>
+  <data name="VideoExtra_Explode_9aef04a" xml:space="preserve">
+    <value>Explode</value>
+  </data>
+  <data name="VideoExtra_Forest_f41c4e4" xml:space="preserve">
+    <value>Forest</value>
+  </data>
+  <data name="VideoExtra_Fuchsia_b952954" xml:space="preserve">
+    <value>Fuchsia</value>
+  </data>
+  <data name="VideoExtra_Glacier_a390537" xml:space="preserve">
+    <value>Glacier</value>
+  </data>
+  <data name="VideoExtra_Gradient_36463cf" xml:space="preserve">
+    <value>Gradient</value>
+  </data>
+  <data name="VideoExtra_Grape_c051e8c" xml:space="preserve">
+    <value>Grape</value>
+  </data>
+  <data name="VideoExtra_Grouped_0_tracks_1179291" xml:space="preserve">
+    <value>Grouped {0} tracks.</value>
+  </data>
+  <data name="VideoExtra_Grouped_1_track_fba4c19" xml:space="preserve">
+    <value>Grouped 1 track.</value>
+  </data>
+  <data name="VideoExtra_Ice_R_ca57c7d" xml:space="preserve">
+    <value>Ice R</value>
+  </data>
+  <data name="VideoExtra_Ice_S_a11ba32" xml:space="preserve">
+    <value>Ice S</value>
+  </data>
+  <data name="VideoExtra_Indigo_Dusk_3ed90d3" xml:space="preserve">
+    <value>Indigo Dusk</value>
+  </data>
+  <data name="VideoExtra_Keyboard_6662c40" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="VideoExtra_Layered_Steps_49b8876" xml:space="preserve">
+    <value>Layered Steps</value>
+  </data>
+  <data name="VideoExtra_Magenta_Wedge_e64448c" xml:space="preserve">
+    <value>Magenta Wedge</value>
+  </data>
+  <data name="VideoExtra_Midnight_558287d" xml:space="preserve">
+    <value>Midnight</value>
+  </data>
+  <data name="VideoExtra_Midnight_Bloom_d2915e7" xml:space="preserve">
+    <value>Midnight Bloom</value>
+  </data>
+  <data name="VideoExtra_Mono_c5c5533" xml:space="preserve">
+    <value>Mono</value>
+  </data>
+  <data name="VideoExtra_Move_arrow_753d07e" xml:space="preserve">
+    <value>Move arrow</value>
+  </data>
+  <data name="VideoExtra_Move_arrow_end_5d9cba1" xml:space="preserve">
+    <value>Move arrow end</value>
+  </data>
+  <data name="VideoExtra_Move_arrow_start_ac43107" xml:space="preserve">
+    <value>Move arrow start</value>
+  </data>
+  <data name="VideoExtra_Move_line_4225637" xml:space="preserve">
+    <value>Move line</value>
+  </data>
+  <data name="VideoExtra_Move_line_end_c798985" xml:space="preserve">
+    <value>Move line end</value>
+  </data>
+  <data name="VideoExtra_Move_line_start_93d1f54" xml:space="preserve">
+    <value>Move line start</value>
+  </data>
+  <data name="VideoExtra_Moving_Blob_d1f25b6" xml:space="preserve">
+    <value>Moving Blob</value>
+  </data>
+  <data name="VideoExtra_Moving_Corners_866aa74" xml:space="preserve">
+    <value>Moving Corners</value>
+  </data>
+  <data name="VideoExtra_Neon_00706b5" xml:space="preserve">
+    <value>Neon</value>
+  </data>
+  <data name="VideoExtra_No_microphone_c694788" xml:space="preserve">
+    <value>No microphone</value>
+  </data>
+  <data name="VideoExtra_Orchid_2d8a65c" xml:space="preserve">
+    <value>Orchid</value>
+  </data>
+  <data name="VideoExtra_Original_c0a8060" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="VideoExtra_Pasted_on_0_new_tracks_e5e18f0" xml:space="preserve">
+    <value>Pasted on {0} new tracks.</value>
+  </data>
+  <data name="VideoExtra_Pasted_on_0_new_tracks_the_original_tracks_are_occup_aeb8759" xml:space="preserve">
+    <value>Pasted on {0} new tracks: the original tracks are occupied here.</value>
+  </data>
+  <data name="VideoExtra_Pasted_on_a_new_track_01a9788" xml:space="preserve">
+    <value>Pasted on a new track.</value>
+  </data>
+  <data name="VideoExtra_Pasted_on_a_new_track_the_original_track_is_occupied_23593a2" xml:space="preserve">
+    <value>Pasted on a new track: the original track is occupied here.</value>
+  </data>
+  <data name="VideoExtra_Peach_Cream_742248b" xml:space="preserve">
+    <value>Peach Cream</value>
+  </data>
+  <data name="VideoExtra_Periwinkle_20559fe" xml:space="preserve">
+    <value>Periwinkle</value>
+  </data>
+  <data name="VideoExtra_Pink_5407635" xml:space="preserve">
+    <value>Pink</value>
+  </data>
+  <data name="VideoExtra_Pop_267a64d" xml:space="preserve">
+    <value>Pop</value>
+  </data>
+  <data name="VideoExtra_Solid_Color_01b20fd" xml:space="preserve">
+    <value>Solid Color</value>
+  </data>
+  <data name="VideoExtra_Stacked_Waves_31404ae" xml:space="preserve">
+    <value>Stacked Waves</value>
+  </data>
+  <data name="VideoExtra_Sunrise_fadf71c" xml:space="preserve">
+    <value>Sunrise</value>
+  </data>
+  <data name="VideoExtra_Sunset_181bcd5" xml:space="preserve">
+    <value>Sunset</value>
+  </data>
+  <data name="VideoExtra_Teal_df0ad37" xml:space="preserve">
+    <value>Teal</value>
+  </data>
+  <data name="VideoExtra_The_pasted_cursor_shows_only_over_a_clip_of_its_reco_126be83" xml:space="preserve">
+    <value>The pasted cursor shows only over a clip of its recording.</value>
+  </data>
+  <data name="VideoExtra_The_recording_has_no_video_stream_ce4b5e6" xml:space="preserve">
+    <value>The recording has no video stream.</value>
+  </data>
+  <data name="VideoExtra_The_rendered_video_went_missing_before_it_could_repl_d4f83e7" xml:space="preserve">
+    <value>The rendered video went missing before it could replace {0}.</value>
+  </data>
+  <data name="VideoExtra_Ungrouped_0_tracks_36ba808" xml:space="preserve">
+    <value>Ungrouped {0} tracks.</value>
+  </data>
+  <data name="VideoExtra_Ungrouped_1_track_f6dd40b" xml:space="preserve">
+    <value>Ungrouped 1 track.</value>
+  </data>
+  <data name="VideoExtra_Video_Project_b1f056c" xml:space="preserve">
+    <value>Video Project</value>
+  </data>
+  <data name="VideoExtra_Violet_ddcd2f2" xml:space="preserve">
+    <value>Violet</value>
+  </data>
+  <data name="VideoExtra_Vision_40b0906" xml:space="preserve">
+    <value>Vision</value>
+  </data>
+  <data name="VideoExtra_Voice_over_3e6861b" xml:space="preserve">
+    <value>Voice-over</value>
+  </data>
+  <data name="SettingsExtra_001fd23e5727" xml:space="preserve">
+    <value>Only the entry is removed from Recents. The {0} it points to is yours and is kept: {1}</value>
+  </data>
+  <data name="SettingsExtra_0041942e51f2" xml:space="preserve">
+    <value>Open {0} in Simple</value>
+  </data>
+  <data name="SettingsExtra_004a3f122614" xml:space="preserve">
+    <value>The clipboard holds Prisc provider settings, but none of those providers exist in this version.</value>
+  </data>
+  <data name="SettingsExtra_015b83379e61" xml:space="preserve">
+    <value>Not supported by this version of Prisc.</value>
+  </data>
+  <data name="SettingsExtra_027ac236b77a" xml:space="preserve">
+    <value>Save these settings as a new preset</value>
+  </data>
+  <data name="SettingsExtra_02b52007520d" xml:space="preserve">
+    <value>Esc or Finish to stop</value>
+  </data>
+  <data name="SettingsExtra_033ab5758784" xml:space="preserve">
+    <value>Scrolling to the top…</value>
+  </data>
+  <data name="SettingsExtra_03a520b2b494" xml:space="preserve">
+    <value>Lets Prisc capture screenshots, record video and pick colors from the screen.</value>
+  </data>
+  <data name="SettingsExtra_03c2ffaeb0a2" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="SettingsExtra_05cf10fc2efd" xml:space="preserve">
+    <value>Download Update</value>
+  </data>
+  <data name="SettingsExtra_07587e78f319" xml:space="preserve">
+    <value>This gesture could not be read</value>
+  </data>
+  <data name="SettingsExtra_079a44cc160c" xml:space="preserve">
+    <value>Keycap legends and icons.</value>
+  </data>
+  <data name="SettingsExtra_07bfec99821e" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="SettingsExtra_08a1b434a383" xml:space="preserve">
+    <value>Update downloaded. Restart Prisc to finish installing.</value>
+  </data>
+  <data name="SettingsExtra_08beb9c221ca" xml:space="preserve">
+    <value>Upload failed</value>
+  </data>
+  <data name="SettingsExtra_08c60c4c5f8a" xml:space="preserve">
+    <value>rendered video</value>
+  </data>
+  <data name="SettingsExtra_0946c4bc993f" xml:space="preserve">
+    <value>Another app has secure keyboard entry on (usually a password field), so no key reaches Prisc until it ends.</value>
+  </data>
+  <data name="SettingsExtra_09a3766e4a79" xml:space="preserve">
+    <value>{0} could not be deleted: {1}</value>
+  </data>
+  <data name="SettingsExtra_0b2bddfbe3da" xml:space="preserve">
+    <value>Automatic update checks are turned off.</value>
+  </data>
+  <data name="SettingsExtra_0b440c604dea" xml:space="preserve">
+    <value>Give the preset a name, or untick "{0}".</value>
+  </data>
+  <data name="SettingsExtra_0c5b2de6d842" xml:space="preserve">
+    <value>Dash</value>
+  </data>
+  <data name="SettingsExtra_0c8a799266f2" xml:space="preserve">
+    <value>The webcam could not be added to this recording, so it has been turned off.</value>
+  </data>
+  <data name="SettingsExtra_0ddce186963c" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="SettingsExtra_0e49443263e8" xml:space="preserve">
+    <value>The clipboard is not available.</value>
+  </data>
+  <data name="SettingsExtra_102ebfbbd6db" xml:space="preserve">
+    <value>Where would you like to send your file? Your default is only changed if you tick the box below.</value>
+  </data>
+  <data name="SettingsExtra_1081d403af82" xml:space="preserve">
+    <value>Screen Recording</value>
+  </data>
+  <data name="SettingsExtra_10f314c46da0" xml:space="preserve">
+    <value>Reset {0} to the default settings</value>
+  </data>
+  <data name="SettingsExtra_11b5a1f36dbc" xml:space="preserve">
+    <value>Star an item to keep it here and protect it from automatic cleanup.</value>
+  </data>
+  <data name="SettingsExtra_12815782881c" xml:space="preserve">
+    <value>Favorite</value>
+  </data>
+  <data name="SettingsExtra_13bd9a995cc4" xml:space="preserve">
+    <value>Show everything</value>
+  </data>
+  <data name="SettingsExtra_140946d6cca7" xml:space="preserve">
+    <value>Could not start the global hotkey listener: </value>
+  </data>
+  <data name="SettingsExtra_14438f94d874" xml:space="preserve">
+    <value>Small file</value>
+  </data>
+  <data name="SettingsExtra_147cf267464f" xml:space="preserve">
+    <value>text upload</value>
+  </data>
+  <data name="SettingsExtra_155299f9b9f7" xml:space="preserve">
+    <value>Plays everywhere</value>
+  </data>
+  <data name="SettingsExtra_169134224445" xml:space="preserve">
+    <value>GIF file</value>
+  </data>
+  <data name="SettingsExtra_172c0bd304d3" xml:space="preserve">
+    <value>How far the key top sits down from the outer key's top edge (and up from the bottom, with the offset added).</value>
+  </data>
+  <data name="SettingsExtra_17e2a53b9410" xml:space="preserve">
+    <value>The file this item was made from could not be found. It may have been moved or deleted.</value>
+  </data>
+  <data name="SettingsExtra_180c6d403974" xml:space="preserve">
+    <value>The key '{0}' cannot be used as a global hotkey.</value>
+  </data>
+  <data name="SettingsExtra_1816df2a5b4e" xml:space="preserve">
+    <value>Listening</value>
+  </data>
+  <data name="SettingsExtra_18f998ff2248" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="SettingsExtra_1979379c9ef2" xml:space="preserve">
+    <value>Choose which providers to import. Their current settings will be replaced.</value>
+  </data>
+  <data name="SettingsExtra_19a4af377760" xml:space="preserve">
+    <value>capture</value>
+  </data>
+  <data name="SettingsExtra_19e9f9348568" xml:space="preserve">
+    <value>Rendered on {0}</value>
+  </data>
+  <data name="SettingsExtra_1a206a20daf9" xml:space="preserve">
+    <value>rendered</value>
+  </data>
+  <data name="SettingsExtra_1a56c015eb34" xml:space="preserve">
+    <value>Active Screen</value>
+  </data>
+  <data name="SettingsExtra_1a78d08a8427" xml:space="preserve">
+    <value>Prisc Region Resize</value>
+  </data>
+  <data name="SettingsExtra_1aaed5e161e0" xml:space="preserve">
+    <value>The scrolling capture tool stopped without producing an image.</value>
+  </data>
+  <data name="SettingsExtra_1b48c4e317be" xml:space="preserve">
+    <value>Open Error Log</value>
+  </data>
+  <data name="SettingsExtra_1c1f6feb4e94" xml:space="preserve">
+    <value>Recordings and GIFs</value>
+  </data>
+  <data name="SettingsExtra_1d30739228aa" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="SettingsExtra_1e2b731cc1c5" xml:space="preserve">
+    <value>0 for no limit. Over it, quality drops first, then the size.</value>
+  </data>
+  <data name="SettingsExtra_1f2f597ebba2" xml:space="preserve">
+    <value>{0:0} px blur</value>
+  </data>
+  <data name="SettingsExtra_1f7a3f920818" xml:space="preserve">
+    <value>Plays everywhere, sensible size · max 1080p</value>
+  </data>
+  <data name="SettingsExtra_1fb000399961" xml:space="preserve">
+    <value>⚠ Invalid .NET date format pattern.</value>
+  </data>
+  <data name="SettingsExtra_201fa3693818" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="SettingsExtra_2029a21dda6b" xml:space="preserve">
+    <value>Put every setting under {0} back to its default? This can't be undone.</value>
+  </data>
+  <data name="SettingsExtra_20a8ec9fad45" xml:space="preserve">
+    <value>Select an upload destination:</value>
+  </data>
+  <data name="SettingsExtra_219781801bc3" xml:space="preserve">
+    <value>This feature is turned off in settings.</value>
+  </data>
+  <data name="SettingsExtra_21ea8b8345d2" xml:space="preserve">
+    <value>No captures yet</value>
+  </data>
+  <data name="SettingsExtra_227eed52565e" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="SettingsExtra_22daee695e4a" xml:space="preserve">
+    <value>Move refused</value>
+  </data>
+  <data name="SettingsExtra_232dcf521cce" xml:space="preserve">
+    <value>saved</value>
+  </data>
+  <data name="SettingsExtra_23748995b8e1" xml:space="preserve">
+    <value>Reverse image search failed</value>
+  </data>
+  <data name="SettingsExtra_23c5ef553699" xml:space="preserve">
+    <value>Screen recording unavailable</value>
+  </data>
+  <data name="SettingsExtra_23f599053d76" xml:space="preserve">
+    <value>{0}: press a key combination</value>
+  </data>
+  <data name="SettingsExtra_2428cdff9cb4" xml:space="preserve">
+    <value>Export failed</value>
+  </data>
+  <data name="SettingsExtra_245da1c2ec71" xml:space="preserve">
+    <value>SYSTEM AUDIO</value>
+  </data>
+  <data name="SettingsExtra_24c5c254304d" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="SettingsExtra_24f1683fe702" xml:space="preserve">
+    <value>Converting…</value>
+  </data>
+  <data name="SettingsExtra_250803ab2e4f" xml:space="preserve">
+    <value>Nothing to upload</value>
+  </data>
+  <data name="SettingsExtra_25ef24d657f5" xml:space="preserve">
+    <value>For YouTube or keeping a master</value>
+  </data>
+  <data name="SettingsExtra_2631c1293ddf" xml:space="preserve">
+    <value>Downloading version {0}…</value>
+  </data>
+  <data name="SettingsExtra_2643e04800a7" xml:space="preserve">
+    <value>Waiting for the page…</value>
+  </data>
+  <data name="SettingsExtra_265f7b6d2be2" xml:space="preserve">
+    <value>Share Region</value>
+  </data>
+  <data name="SettingsExtra_2748e03003c1" xml:space="preserve">
+    <value>RASTER</value>
+  </data>
+  <data name="SettingsExtra_286a62371514" xml:space="preserve">
+    <value>GIF conversion failed</value>
+  </data>
+  <data name="SettingsExtra_29264c04facd" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="SettingsExtra_2a0c4127a272" xml:space="preserve">
+    <value>New Video Editor</value>
+  </data>
+  <data name="SettingsExtra_2a4d70f721c1" xml:space="preserve">
+    <value>System audio</value>
+  </data>
+  <data name="SettingsExtra_2a72b0dab3fd" xml:space="preserve">
+    <value>Automatic updates are not available in this build.</value>
+  </data>
+  <data name="SettingsExtra_2afa049df2b2" xml:space="preserve">
+    <value>Lower is better quality and a bigger file. 18–28 is the useful range.</value>
+  </data>
+  <data name="SettingsExtra_2b5e30db9498" xml:space="preserve">
+    <value>Paused: stop moving the mouse to resume</value>
+  </data>
+  <data name="SettingsExtra_2b5f8194413f" xml:space="preserve">
+    <value>Screenshots and images</value>
+  </data>
+  <data name="SettingsExtra_2c75b917316d" xml:space="preserve">
+    <value>Frame rate preset {0}</value>
+  </data>
+  <data name="SettingsExtra_2e82d3c09f57" xml:space="preserve">
+    <value>Open in Simple</value>
+  </data>
+  <data name="SettingsExtra_2fe0fb69e224" xml:space="preserve">
+    <value>Delete this upload from the remote server? The link will stop working.</value>
+  </data>
+  <data name="SettingsExtra_2fef61a828d8" xml:space="preserve">
+    <value>Starred</value>
+  </data>
+  <data name="SettingsExtra_305790756e5d" xml:space="preserve">
+    <value>Scrolling Capture</value>
+  </data>
+  <data name="SettingsExtra_319368a69839" xml:space="preserve">
+    <value>Padding H</value>
+  </data>
+  <data name="SettingsExtra_31dd98d5e6d1" xml:space="preserve">
+    <value>Nothing to show</value>
+  </data>
+  <data name="SettingsExtra_3249fe272d33" xml:space="preserve">
+    <value>Track padding</value>
+  </data>
+  <data name="SettingsExtra_32648c3d9189" xml:space="preserve">
+    <value>Scrolling capture unavailable</value>
+  </data>
+  <data name="SettingsExtra_3317c57a2ea1" xml:space="preserve">
+    <value>The recording binary ({0}) could not be found. Run 'cargo rec' in the Prisc repository, or set the {1} environment variable to the folder holding it.</value>
+  </data>
+  <data name="SettingsExtra_33209cbd274f" xml:space="preserve">
+    <value>It was saved to {0} instead.{1}{1}</value>
+  </data>
+  <data name="SettingsExtra_33ccc5d6dcd6" xml:space="preserve">
+    <value>Stop sharing</value>
+  </data>
+  <data name="SettingsExtra_346bf151abd4" xml:space="preserve">
+    <value>Gesture is already in-use by another hotkey.</value>
+  </data>
+  <data name="SettingsExtra_3499c1ac6ac6" xml:space="preserve">
+    <value>Copy provider settings to the clipboard as a Prisc settings string</value>
+  </data>
+  <data name="SettingsExtra_34dbc09e06f0" xml:space="preserve">
+    <value>After save</value>
+  </data>
+  <data name="SettingsExtra_35dcd006c528" xml:space="preserve">
+    <value>or paste one with Ctrl+V</value>
+  </data>
+  <data name="SettingsExtra_35f8eedc9ee7" xml:space="preserve">
+    <value>Active Window</value>
+  </data>
+  <data name="SettingsExtra_36f109b5965b" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="SettingsExtra_371507f9d8e3" xml:space="preserve">
+    <value>Wait…</value>
+  </data>
+  <data name="SettingsExtra_37693600bebc" xml:space="preserve">
+    <value>WebP file</value>
+  </data>
+  <data name="SettingsExtra_38af1144be21" xml:space="preserve">
+    <value>From File</value>
+  </data>
+  <data name="SettingsExtra_38b2185f7564" xml:space="preserve">
+    <value>Actual</value>
+  </data>
+  <data name="SettingsExtra_38b39ad6da35" xml:space="preserve">
+    <value>Looking for cameras…</value>
+  </data>
+  <data name="SettingsExtra_39112733bb66" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="SettingsExtra_3939fc1e8a97" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="SettingsExtra_394e440cb629" xml:space="preserve">
+    <value>Prisc is up to date.</value>
+  </data>
+  <data name="SettingsExtra_397edd48df33" xml:space="preserve">
+    <value>Webcam capture unavailable — turned off</value>
+  </data>
+  <data name="SettingsExtra_399d52a46fdc" xml:space="preserve">
+    <value>Prisc is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.</value>
+  </data>
+  <data name="SettingsExtra_39d3428fc9fa" xml:space="preserve">
+    <value>Key top</value>
+  </data>
+  <data name="SettingsExtra_3a22fe51fe5d" xml:space="preserve">
+    <value>A rate of your own, still a cap: never above the fastest clip</value>
+  </data>
+  <data name="SettingsExtra_3aa01d08fa61" xml:space="preserve">
+    <value>Experimental builds are only available in an installed copy of Prisc.</value>
+  </data>
+  <data name="SettingsExtra_3ad9871bfe7d" xml:space="preserve">
+    <value>Unable to save the recording to your chosen folder</value>
+  </data>
+  <data name="SettingsExtra_3cd57280d748" xml:space="preserve">
+    <value>Edit settings for {0}</value>
+  </data>
+  <data name="SettingsExtra_3cec0513e28e" xml:space="preserve">
+    <value>Webcam capture unavailable</value>
+  </data>
+  <data name="SettingsExtra_3d0c2eb162ed" xml:space="preserve">
+    <value>Click, then press a new key combination</value>
+  </data>
+  <data name="SettingsExtra_3d23d8f405c0" xml:space="preserve">
+    <value>Can't render the video</value>
+  </data>
+  <data name="SettingsExtra_3db7cdbefc1c" xml:space="preserve">
+    <value>Move or resize the region</value>
+  </data>
+  <data name="SettingsExtra_401e07e88781" xml:space="preserve">
+    <value>Drag to reorder</value>
+  </data>
+  <data name="SettingsExtra_42bd6cf9a427" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="SettingsExtra_42f7905302c8" xml:space="preserve">
+    <value>A height of your own, still a cap: never an upscale</value>
+  </data>
+  <data name="SettingsExtra_43a7433382fa" xml:space="preserve">
+    <value>Set choice as default for {0}</value>
+  </data>
+  <data name="SettingsExtra_43fedc01190a" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="SettingsExtra_441ef7475af8" xml:space="preserve">
+    <value>That window did not scroll, so only one screen was captured. Windows running as administrator ignore synthetic scrolling.</value>
+  </data>
+  <data name="SettingsExtra_444f306fee91" xml:space="preserve">
+    <value>The 'Upload with Prisc' Explorer entry is only available in an installed copy of Prisc.</value>
+  </data>
+  <data name="SettingsExtra_46ce85d86b0a" xml:space="preserve">
+    <value>Uploaded or waiting to upload</value>
+  </data>
+  <data name="SettingsExtra_47ba132b421a" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="SettingsExtra_47c6463c2ed5" xml:space="preserve">
+    <value>Update check failed: {0}</value>
+  </data>
+  <data name="SettingsExtra_4828bba7a1ba" xml:space="preserve">
+    <value>Uploads</value>
+  </data>
+  <data name="SettingsExtra_4835d767fc7f" xml:space="preserve">
+    <value>Max width</value>
+  </data>
+  <data name="SettingsExtra_48547e62fd41" xml:space="preserve">
+    <value>Clipboard</value>
+  </data>
+  <data name="SettingsExtra_495139d9d96e" xml:space="preserve">
+    <value>Max height</value>
+  </data>
+  <data name="SettingsExtra_49d789256652" xml:space="preserve">
+    <value>Corner radius of the typing track, as a share of the row's height.</value>
+  </data>
+  <data name="SettingsExtra_4ab003467e9d" xml:space="preserve">
+    <value>Export upload providers</value>
+  </data>
+  <data name="SettingsExtra_4de465dbb8a1" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="SettingsExtra_4e7e20490f25" xml:space="preserve">
+    <value>On Screen</value>
+  </data>
+  <data name="SettingsExtra_4e85484d00df" xml:space="preserve">
+    <value>Apply the new region</value>
+  </data>
+  <data name="SettingsExtra_4ebf883532be" xml:space="preserve">
+    <value>Frame rate: {0} fps · click for {1}</value>
+  </data>
+  <data name="SettingsExtra_4ed019a3e128" xml:space="preserve">
+    <value>Could not register the hotkey ({0}).</value>
+  </data>
+  <data name="SettingsExtra_504f5dab59e0" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="SettingsExtra_5272975cac4f" xml:space="preserve">
+    <value>Starting Prisc at login is only available in an installed copy of Prisc.</value>
+  </data>
+  <data name="SettingsExtra_53d3984f09b8" xml:space="preserve">
+    <value>Could not change the startup setting: {0}</value>
+  </data>
+  <data name="SettingsExtra_5414335d2f17" xml:space="preserve">
+    <value>Accessibility permission required</value>
+  </data>
+  <data name="SettingsExtra_562ae9b4f417" xml:space="preserve">
+    <value>Track radius</value>
+  </data>
+  <data name="SettingsExtra_56d039b037df" xml:space="preserve">
+    <value>Add shortcut for {0}</value>
+  </data>
+  <data name="SettingsExtra_58654945a82d" xml:space="preserve">
+    <value>You have not selected a default upload provider for '{0}', where would you like to send your file?</value>
+  </data>
+  <data name="SettingsExtra_58aa8bc0644a" xml:space="preserve">
+    <value>Best quality</value>
+  </data>
+  <data name="SettingsExtra_59f87919f726" xml:space="preserve">
+    <value>The shareable link copied to your clipboard is no longer valid.</value>
+  </data>
+  <data name="SettingsExtra_5a2f3bc83dfd" xml:space="preserve">
+    <value>{0} years ago</value>
+  </data>
+  <data name="SettingsExtra_5a988eb934d4" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="SettingsExtra_5b64e0a7dc58" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="SettingsExtra_5c3aa757339c" xml:space="preserve">
+    <value>Prisc is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version, together with the additional terms in the NOTICE file.</value>
+  </data>
+  <data name="SettingsExtra_5ced4e8aeafb" xml:space="preserve">
+    <value>Resuming in {0}…</value>
+  </data>
+  <data name="SettingsExtra_5dc6d6193578" xml:space="preserve">
+    <value>This edit keeps nothing of the recording — trim or cut less and try again.</value>
+  </data>
+  <data name="SettingsExtra_5e618ee2a397" xml:space="preserve">
+    <value>This combination is reserved by the system, so it cannot be a global hotkey.</value>
+  </data>
+  <data name="SettingsExtra_5f6559b344b8" xml:space="preserve">
+    <value>Granted</value>
+  </data>
+  <data name="SettingsExtra_5fd1ec85c8fb" xml:space="preserve">
+    <value>Delete this {0}?</value>
+  </data>
+  <data name="SettingsExtra_5ff116808179" xml:space="preserve">
+    <value>Current frame rate</value>
+  </data>
+  <data name="SettingsExtra_6211cb8f0b74" xml:space="preserve">
+    <value>That window did not scroll, so only one screen was captured. Try aiming the scroll point at a part of the page that scrolls.</value>
+  </data>
+  <data name="SettingsExtra_622d93c7732d" xml:space="preserve">
+    <value>{0} weeks ago</value>
+  </data>
+  <data name="SettingsExtra_628e63de752c" xml:space="preserve">
+    <value>Replace the existing file?</value>
+  </data>
+  <data name="SettingsExtra_64d971f70687" xml:space="preserve">
+    <value>Appears when you right-click a file or folder.</value>
+  </data>
+  <data name="SettingsExtra_656d19351fda" xml:space="preserve">
+    <value>Encoder</value>
+  </data>
+  <data name="SettingsExtra_67344dac268f" xml:space="preserve">
+    <value>Discard the scrolling capture</value>
+  </data>
+  <data name="SettingsExtra_676f2d0acd40" xml:space="preserve">
+    <value>No uploads</value>
+  </data>
+  <data name="SettingsExtra_6791841740d7" xml:space="preserve">
+    <value>This {0} is stored with the entry. Deleting it cannot be undone.</value>
+  </data>
+  <data name="SettingsExtra_67cecf80e1ec" xml:space="preserve">
+    <value>Reset {0} settings</value>
+  </data>
+  <data name="SettingsExtra_68006666d4ce" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="SettingsExtra_693673bddabc" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="SettingsExtra_695c3e6be3f0" xml:space="preserve">
+    <value>No microphones found</value>
+  </data>
+  <data name="SettingsExtra_6a8cd9dd540e" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="SettingsExtra_6a929ef31f31" xml:space="preserve">
+    <value>file upload</value>
+  </data>
+  <data name="SettingsExtra_6b6395c7f4cb" xml:space="preserve">
+    <value>The rim and drop of every keycap.</value>
+  </data>
+  <data name="SettingsExtra_6bfc36e15cd4" xml:space="preserve">
+    <value>screen recording</value>
+  </data>
+  <data name="SettingsExtra_6c478197b9a2" xml:space="preserve">
+    <value>{0} Upload</value>
+  </data>
+  <data name="SettingsExtra_6ca2958dad18" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="SettingsExtra_6e477fbe6ae8" xml:space="preserve">
+    <value>Region sharing unavailable</value>
+  </data>
+  <data name="SettingsExtra_6f0b5abcbfdb" xml:space="preserve">
+    <value>Padding W</value>
+  </data>
+  <data name="SettingsExtra_6f0de09c9ae5" xml:space="preserve">
+    <value>Prisc is made possible in part by these open source projects.</value>
+  </data>
+  <data name="SettingsExtra_70691bf77678" xml:space="preserve">
+    <value>Remove shortcut {0} from {1}</value>
+  </data>
+  <data name="SettingsExtra_71085171edd9" xml:space="preserve">
+    <value>Rendering…</value>
+  </data>
+  <data name="SettingsExtra_71a18f2a766b" xml:space="preserve">
+    <value>Renamed: a preset with that name exists</value>
+  </data>
+  <data name="SettingsExtra_72042d645dd1" xml:space="preserve">
+    <value>Padding</value>
+  </data>
+  <data name="SettingsExtra_732f453b8148" xml:space="preserve">
+    <value>Lets Prisc's hotkeys work while other apps are in the foreground.</value>
+  </data>
+  <data name="SettingsExtra_76472738f3be" xml:space="preserve">
+    <value>Encodes on the GPU when one is available. Lower quality and a larger file at the same setting; mainly useful on laptops.</value>
+  </data>
+  <data name="SettingsExtra_76a6b6881779" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="SettingsExtra_76c6137fa61e" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="SettingsExtra_7714ff116e81" xml:space="preserve">
+    <value>Corner radius of the key top, as a share of the key's height.</value>
+  </data>
+  <data name="SettingsExtra_77662a045b51" xml:space="preserve">
+    <value>Missed your project in this list? Feel free to reach out through our GitHub.</value>
+  </data>
+  <data name="SettingsExtra_7771bc97afb4" xml:space="preserve">
+    <value>Download failed: {0}</value>
+  </data>
+  <data name="SettingsExtra_797b921100f1" xml:space="preserve">
+    <value>Hide the shared region</value>
+  </data>
+  <data name="SettingsExtra_7a13e7b5155b" xml:space="preserve">
+    <value>This item is open and cannot be deleted.</value>
+  </data>
+  <data name="SettingsExtra_7a3b1b669dbd" xml:space="preserve">
+    <value>Use the tray icon to take your first screenshot.</value>
+  </data>
+  <data name="SettingsExtra_7ab34f7e6670" xml:space="preserve">
+    <value>The region sharing tool exited unexpectedly ({0}).</value>
+  </data>
+  <data name="SettingsExtra_7aeb51ad175f" xml:space="preserve">
+    <value>Could not start the updater: {0}</value>
+  </data>
+  <data name="SettingsExtra_7b620dca41c5" xml:space="preserve">
+    <value>The scrolling capture binary ({0}) could not be found. Run 'cargo build' in the Prisc repository, or set the {1} environment variable to the folder holding it.</value>
+  </data>
+  <data name="SettingsExtra_7bd2a387b2d0" xml:space="preserve">
+    <value>Color Wheel</value>
+  </data>
+  <data name="SettingsExtra_7c6797eaeb7c" xml:space="preserve">
+    <value>Region is live</value>
+  </data>
+  <data name="SettingsExtra_7c7b11731f28" xml:space="preserve">
+    <value>The panel behind each run of keycaps. Fully transparent draws none.</value>
+  </data>
+  <data name="SettingsExtra_7cfa0e78c406" xml:space="preserve">
+    <value>There are no upload providers to export.</value>
+  </data>
+  <data name="SettingsExtra_7d25c3611d44" xml:space="preserve">
+    <value>Region sharing stopped. Your meeting app is no longer receiving the region.</value>
+  </data>
+  <data name="SettingsExtra_7d5d87bf96d0" xml:space="preserve">
+    <value>Remove this {0}?</value>
+  </data>
+  <data name="SettingsExtra_7dbc438cb968" xml:space="preserve">
+    <value>Scrolling…</value>
+  </data>
+  <data name="SettingsExtra_7e0919ffac52" xml:space="preserve">
+    <value>There is no upload provider configured/enabled for '{0}'. Would you like to open settings and configure one now?</value>
+  </data>
+  <data name="SettingsExtra_7ed757ff1a2e" xml:space="preserve">
+    <value>Vertical offset: how much of the outer key shows below the key top — the 3D drop.</value>
+  </data>
+  <data name="SettingsExtra_7f4f0520e6c2" xml:space="preserve">
+    <value>Restart to Update</value>
+  </data>
+  <data name="SettingsExtra_7f6319a2cef4" xml:space="preserve">
+    <value>Stop scrolling and keep what has been captured</value>
+  </data>
+  <data name="SettingsExtra_803e87bdaa52" xml:space="preserve">
+    <value>Unfavorite</value>
+  </data>
+  <data name="SettingsExtra_80a5252944a7" xml:space="preserve">
+    <value>Customize toolbar</value>
+  </data>
+  <data name="SettingsExtra_81df15d5795a" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="SettingsExtra_83c343f2bcad" xml:space="preserve">
+    <value>Copied {0} providers to the clipboard.</value>
+  </data>
+  <data name="SettingsExtra_8441a8eabd38" xml:space="preserve">
+    <value>Prisc Recording Toolbar</value>
+  </data>
+  <data name="SettingsExtra_8460d940be15" xml:space="preserve">
+    <value>Fits chat upload limits · max 720p</value>
+  </data>
+  <data name="SettingsExtra_8474b29303f7" xml:space="preserve">
+    <value>Stroke</value>
+  </data>
+  <data name="SettingsExtra_85ec30c02fa5" xml:space="preserve">
+    <value>deletes session</value>
+  </data>
+  <data name="SettingsExtra_867642773996" xml:space="preserve">
+    <value>Experimental builds get new features first but may have more bugs.</value>
+  </data>
+  <data name="SettingsExtra_86e36fe0d211" xml:space="preserve">
+    <value>Stitching the last frames</value>
+  </data>
+  <data name="SettingsExtra_88fdcc780b10" xml:space="preserve">
+    <value>No recordings</value>
+  </data>
+  <data name="SettingsExtra_895ec2e31210" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="SettingsExtra_8a4ba0ffddef" xml:space="preserve">
+    <value>video project</value>
+  </data>
+  <data name="SettingsExtra_8a9e282c0ae0" xml:space="preserve">
+    <value>Its video file is stored with the entry and will be deleted too. This cannot be undone.</value>
+  </data>
+  <data name="SettingsExtra_8b6ee9387e68" xml:space="preserve">
+    <value>⚠ The pattern produces characters that are not allowed in file names.</value>
+  </data>
+  <data name="SettingsExtra_8edfbb916ee8" xml:space="preserve">
+    <value>Media you imported into it stays where it is on disk.</value>
+  </data>
+  <data name="SettingsExtra_8f0bad5e842f" xml:space="preserve">
+    <value>Blur</value>
+  </data>
+  <data name="SettingsExtra_8f36915809d0" xml:space="preserve">
+    <value>Container</value>
+  </data>
+  <data name="SettingsExtra_8fa96840a048" xml:space="preserve">
+    <value>Replace the preset '{0}'?</value>
+  </data>
+  <data name="SettingsExtra_8ff28e002c8f" xml:space="preserve">
+    <value>Smallest for photos. Loses transparency.</value>
+  </data>
+  <data name="SettingsExtra_909514562e0f" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="SettingsExtra_914ea78ecbb5" xml:space="preserve">
+    <value>Delete both</value>
+  </data>
+  <data name="SettingsExtra_9195b472ce05" xml:space="preserve">
+    <value>A cap: a smaller project renders at its own size.</value>
+  </data>
+  <data name="SettingsExtra_926da0f7295f" xml:space="preserve">
+    <value>Stitching…</value>
+  </data>
+  <data name="SettingsExtra_92acba86cae8" xml:space="preserve">
+    <value>Choose an image</value>
+  </data>
+  <data name="SettingsExtra_92d4da8d87b5" xml:space="preserve">
+    <value>Not registered: {0}</value>
+  </data>
+  <data name="SettingsExtra_92f0df0e6355" xml:space="preserve">
+    <value>More options…</value>
+  </data>
+  <data name="SettingsExtra_930232ee964a" xml:space="preserve">
+    <value>Key text</value>
+  </data>
+  <data name="SettingsExtra_95fa41c7f4c4" xml:space="preserve">
+    <value>Space between the key track's edge and the keycaps on it, as a share of the row's height.</value>
+  </data>
+  <data name="SettingsExtra_96ba6a069a72" xml:space="preserve">
+    <value>Hide unavailable</value>
+  </data>
+  <data name="SettingsExtra_96f6ce8dea9f" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="SettingsExtra_990861351fea" xml:space="preserve">
+    <value>Corner radius of the outer key, as a share of the key's height.</value>
+  </data>
+  <data name="SettingsExtra_99f89017baba" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="SettingsExtra_9a2af5edd78d" xml:space="preserve">
+    <value>Converting… {0}%</value>
+  </data>
+  <data name="SettingsExtra_9a6c342a46d4" xml:space="preserve">
+    <value>A modifier key on its own cannot be a global hotkey.</value>
+  </data>
+  <data name="SettingsExtra_9ab439795089" xml:space="preserve">
+    <value>{0} already exists in this folder. Replace it?</value>
+  </data>
+  <data name="SettingsExtra_9ac818ea7bc5" xml:space="preserve">
+    <value>Scrolling capture failed</value>
+  </data>
+  <data name="SettingsExtra_9bb6a57b3b1e" xml:space="preserve">
+    <value>Recording failed</value>
+  </data>
+  <data name="SettingsExtra_9beb7dd8c8e0" xml:space="preserve">
+    <value>This is a video project, not a finished video — open it in the editor, or render it into a video.</value>
+  </data>
+  <data name="SettingsExtra_9c334317deb8" xml:space="preserve">
+    <value>Upload test failed</value>
+  </data>
+  <data name="SettingsExtra_9cc9d15b8a17" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="SettingsExtra_9d51fd14ff83" xml:space="preserve">
+    <value>Angle</value>
+  </data>
+  <data name="SettingsExtra_9e092ba7ff0f" xml:space="preserve">
+    <value>The project is stored with the entry and will be deleted with it. </value>
+  </data>
+  <data name="SettingsExtra_9e5b95872f36" xml:space="preserve">
+    <value>Couldn't replace the video</value>
+  </data>
+  <data name="SettingsExtra_9e7a7e941dd4" xml:space="preserve">
+    <value>auto fill</value>
+  </data>
+  <data name="SettingsExtra_9e9cacca2249" xml:space="preserve">
+    <value>Press a key combination…</value>
+  </data>
+  <data name="SettingsExtra_9ef5816f13db" xml:space="preserve">
+    <value>"{0}" is one of the built-in presets, which can't be replaced. Choose another name.</value>
+  </data>
+  <data name="SettingsExtra_9f0ac3c09b95" xml:space="preserve">
+    <value>Import upload providers</value>
+  </data>
+  <data name="SettingsExtra_9f7773dee963" xml:space="preserve">
+    <value>Smaller than PNG, lossless or not. Some older apps can't open it.</value>
+  </data>
+  <data name="SettingsExtra_9fe480b72494" xml:space="preserve">
+    <value>Show the shared region</value>
+  </data>
+  <data name="SettingsExtra_a0a8cd71157f" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="SettingsExtra_a129abf90cfa" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="SettingsExtra_a2892bb0e98b" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SettingsExtra_a2e2914c25bd" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="SettingsExtra_a4775faf9580" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="SettingsExtra_a503e8eb0e2e" xml:space="preserve">
+    <value>WAIT…</value>
+  </data>
+  <data name="SettingsExtra_a5ae16907699" xml:space="preserve">
+    <value>Could not change the context menu setting: {0}</value>
+  </data>
+  <data name="SettingsExtra_a5ba468bcd84" xml:space="preserve">
+    <value>Prisc Shared Region</value>
+  </data>
+  <data name="SettingsExtra_a5c79a275a4e" xml:space="preserve">
+    <value>The {0} is saved outside this entry, at {1}. You can remove the entry from Recents and keep the file, or delete both.</value>
+  </data>
+  <data name="SettingsExtra_a5d2027077cd" xml:space="preserve">
+    <value>Screen Video</value>
+  </data>
+  <data name="SettingsExtra_a7aa26027d8b" xml:space="preserve">
+    <value>{0} Prisc has to be restarted after you grant it.</value>
+  </data>
+  <data name="SettingsExtra_a7ae14420653" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="SettingsExtra_a8342a23485e" xml:space="preserve">
+    <value>To closest palette: {0}</value>
+  </data>
+  <data name="SettingsExtra_a891045ba20a" xml:space="preserve">
+    <value>The video render failed.</value>
+  </data>
+  <data name="SettingsExtra_a8fa555744fe" xml:space="preserve">
+    <value>The 'Upload with Prisc' Explorer entry needs Windows 11.</value>
+  </data>
+  <data name="SettingsExtra_a93791bb45a2" xml:space="preserve">
+    <value>Corner radius of the key track, as a share of the row's height.</value>
+  </data>
+  <data name="SettingsExtra_a9b8f18294af" xml:space="preserve">
+    <value>image</value>
+  </data>
+  <data name="SettingsExtra_a9bed6f6f610" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="SettingsExtra_a9eb7119dc30" xml:space="preserve">
+    <value>There's no image on the clipboard.</value>
+  </data>
+  <data name="SettingsExtra_aa2aa9b734c9" xml:space="preserve">
+    <value>Nothing starred</value>
+  </data>
+  <data name="SettingsExtra_aa6856e6f164" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="SettingsExtra_abb769861904" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="SettingsExtra_abd5ed56a0ec" xml:space="preserve">
+    <value> The file it was {0} to is kept: {1}</value>
+  </data>
+  <data name="SettingsExtra_ac29d8edc149" xml:space="preserve">
+    <value>Matroska: fewer players and sites accept it</value>
+  </data>
+  <data name="SettingsExtra_acd1bb6f4240" xml:space="preserve">
+    <value>Cancel and discard</value>
+  </data>
+  <data name="SettingsExtra_ad197d3a7f46" xml:space="preserve">
+    <value>Recordings</value>
+  </data>
+  <data name="SettingsExtra_ad320f7379d4" xml:space="preserve">
+    <value>Recording saved</value>
+  </data>
+  <data name="SettingsExtra_ad580fb194a1" xml:space="preserve">
+    <value>Capture</value>
+  </data>
+  <data name="SettingsExtra_ad7a3fd40f83" xml:space="preserve">
+    <value>FFmpeg could not be loaded, so this project cannot be rendered.</value>
+  </data>
+  <data name="SettingsExtra_ade2d6b4fe95" xml:space="preserve">
+    <value>On a MacBook the top row controls brightness, volume and the like unless you hold Fn, so an F-key shortcut needs Fn as well, or turn on “Use F1, F2, etc. keys as standard function keys” in System Settings → Keyboard → Keyboard Shortcuts… → Function Keys.</value>
+  </data>
+  <data name="SettingsExtra_ade2de29755a" xml:space="preserve">
+    <value>Following the Windows accent color.</value>
+  </data>
+  <data name="SettingsExtra_ae74be299c2f" xml:space="preserve">
+    <value>Unknown error</value>
+  </data>
+  <data name="SettingsExtra_af7e920af44f" xml:space="preserve">
+    <value>Not granted</value>
+  </data>
+  <data name="SettingsExtra_b0622f39eb57" xml:space="preserve">
+    <value>Finish and save</value>
+  </data>
+  <data name="SettingsExtra_b23b152246df" xml:space="preserve">
+    <value>Secure keyboard entry is on</value>
+  </data>
+  <data name="SettingsExtra_b2531fdca7d3" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="SettingsExtra_b272c84a3632" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="SettingsExtra_b2b05ed3047d" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="SettingsExtra_b3e21d85177c" xml:space="preserve">
+    <value>The GIF conversion failed.</value>
+  </data>
+  <data name="SettingsExtra_b3f4caf5c29f" xml:space="preserve">
+    <value>Can't save there</value>
+  </data>
+  <data name="SettingsExtra_b543eebab1e6" xml:space="preserve">
+    <value>Max file size</value>
+  </data>
+  <data name="SettingsExtra_b590e156e0a5" xml:space="preserve">
+    <value>shows in folder</value>
+  </data>
+  <data name="SettingsExtra_b5f8135a4397" xml:space="preserve">
+    <value>Copied 1 provider to the clipboard.</value>
+  </data>
+  <data name="SettingsExtra_b69359a438ae" xml:space="preserve">
+    <value>Video render failed</value>
+  </data>
+  <data name="SettingsExtra_b6c3d5a98d55" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="SettingsExtra_b748fe24edcf" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="SettingsExtra_b77a36df3e10" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="SettingsExtra_baf9e08ee63a" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="SettingsExtra_bb0b14d88914" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="SettingsExtra_bb2da7262148" xml:space="preserve">
+    <value>No upload provider available</value>
+  </data>
+  <data name="SettingsExtra_bb492a5969bf" xml:space="preserve">
+    <value>Compressing...</value>
+  </data>
+  <data name="SettingsExtra_bb97cefada3a" xml:space="preserve">
+    <value>Prisc is already running, but this copy cannot reach it (it may be running with administrator rights). Exit Prisc from its tray icon and start it again.</value>
+  </data>
+  <data name="SettingsExtra_be772a5ceec4" xml:space="preserve">
+    <value>You already have a preset named "{0}". Replace it with these settings?</value>
+  </data>
+  <data name="SettingsExtra_bede228d7135" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="SettingsExtra_bfe145cca62e" xml:space="preserve">
+    <value>Typed text.</value>
+  </data>
+  <data name="SettingsExtra_c0fcfe20fb6b" xml:space="preserve">
+    <value>Uploading...</value>
+  </data>
+  <data name="SettingsExtra_c2db5d059bb4" xml:space="preserve">
+    <value>Click and drag to a point on your screen</value>
+  </data>
+  <data name="SettingsExtra_c3b25a956c6b" xml:space="preserve">
+    <value>Drag a ring to sample a different spot. Drop or paste another image to replace it.</value>
+  </data>
+  <data name="SettingsExtra_c48d8f270132" xml:space="preserve">
+    <value>No cameras found</value>
+  </data>
+  <data name="SettingsExtra_c50914535851" xml:space="preserve">
+    <value>Frame rate: {0} fps</value>
+  </data>
+  <data name="SettingsExtra_c5336e6d4229" xml:space="preserve">
+    <value>Key outer</value>
+  </data>
+  <data name="SettingsExtra_c5ea2aafbb19" xml:space="preserve">
+    <value>Cannot record a shortcut: {0}</value>
+  </data>
+  <data name="SettingsExtra_c78dcb98a4fb" xml:space="preserve">
+    <value>That name belongs to a built-in preset.</value>
+  </data>
+  <data name="SettingsExtra_c831684cd534" xml:space="preserve">
+    <value>This folder doesn't exist:</value>
+  </data>
+  <data name="SettingsExtra_ca4f70226cce" xml:space="preserve">
+    <value>Prisc Shared Region Frame</value>
+  </data>
+  <data name="SettingsExtra_cb18c966c213" xml:space="preserve">
+    <value>On Instant Screenshot</value>
+  </data>
+  <data name="SettingsExtra_cb762c919462" xml:space="preserve">
+    <value>Remove this shortcut</value>
+  </data>
+  <data name="SettingsExtra_cb7978249956" xml:space="preserve">
+    <value>Delete failed</value>
+  </data>
+  <data name="SettingsExtra_cb9ab99ed610" xml:space="preserve">
+    <value>No speakers found</value>
+  </data>
+  <data name="SettingsExtra_cc68ffedcfea" xml:space="preserve">
+    <value>unknown error</value>
+  </data>
+  <data name="SettingsExtra_cc8bd7fa7b88" xml:space="preserve">
+    <value>Start / Stop Recording</value>
+  </data>
+  <data name="SettingsExtra_cd498bdb53eb" xml:space="preserve">
+    <value>Canceling…</value>
+  </data>
+  <data name="SettingsExtra_cd6df3ab6491" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="SettingsExtra_cf2e43476d77" xml:space="preserve">
+    <value>Rendering closes the editor. Once the video is written, the source recording and all its metadata are deleted.</value>
+  </data>
+  <data name="SettingsExtra_cf70f435a52d" xml:space="preserve">
+    <value>Record &amp; share</value>
+  </data>
+  <data name="SettingsExtra_cfd3fa102320" xml:space="preserve">
+    <value>+ Add shortcut</value>
+  </data>
+  <data name="SettingsExtra_d0afd2d76ac3" xml:space="preserve">
+    <value>No images</value>
+  </data>
+  <data name="SettingsExtra_d161fea048c0" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
+  <data name="SettingsExtra_d1948533a3cb" xml:space="preserve">
+    <value>AaBbYyZz 123</value>
+  </data>
+  <data name="SettingsExtra_d1d440952955" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="SettingsExtra_d25fa87bc267" xml:space="preserve">
+    <value>Mic</value>
+  </data>
+  <data name="SettingsExtra_d2d409db4546" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="SettingsExtra_d3090e91a3b9" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="SettingsExtra_d31f11066f15" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="SettingsExtra_d32d4f1621b9" xml:space="preserve">
+    <value>The scrolling capture finished but no image was saved.</value>
+  </data>
+  <data name="SettingsExtra_d3647bd18a6a" xml:space="preserve">
+    <value>Choose camera device</value>
+  </data>
+  <data name="SettingsExtra_d36df0cee391" xml:space="preserve">
+    <value>The global hotkey listener stopped</value>
+  </data>
+  <data name="SettingsExtra_d3a27756ca5d" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="SettingsExtra_d4a98b2caf85" xml:space="preserve">
+    <value>The face of every keycap.</value>
+  </data>
+  <data name="SettingsExtra_d4f4b1573885" xml:space="preserve">
+    <value>Choose system audio device</value>
+  </data>
+  <data name="SettingsExtra_d5356f50af6b" xml:space="preserve">
+    <value>Starred items and anything linked to them</value>
+  </data>
+  <data name="SettingsExtra_d5447f02aeeb" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="SettingsExtra_d6804d7e693c" xml:space="preserve">
+    <value>Duplicate {0} as a preset of your own, to change</value>
+  </data>
+  <data name="SettingsExtra_d7464e98638b" xml:space="preserve">
+    <value>Nothing matches this filter.</value>
+  </data>
+  <data name="SettingsExtra_d895797ef61c" xml:space="preserve">
+    <value>The region sharing binary ({0}) could not be found. Run 'cargo rec' in the Prisc repository, or set the {1} environment variable to the folder holding it.</value>
+  </data>
+  <data name="SettingsExtra_d9275d5bcd25" xml:space="preserve">
+    <value>Choose microphone device</value>
+  </data>
+  <data name="SettingsExtra_d94e6dd835c4" xml:space="preserve">
+    <value>Open System Settings</value>
+  </data>
+  <data name="SettingsExtra_da816fea9cd2" xml:space="preserve">
+    <value>The project's own size</value>
+  </data>
+  <data name="SettingsExtra_dacc905d95bf" xml:space="preserve">
+    <value>Upload URL Copied to Clipboard</value>
+  </data>
+  <data name="SettingsExtra_daf5c4facbe8" xml:space="preserve">
+    <value>Prisc Scrolling Capture</value>
+  </data>
+  <data name="SettingsExtra_db9b2ed8c1fb" xml:space="preserve">
+    <value>Copyright © 2014–2026 Caelan Sayler.</value>
+  </data>
+  <data name="SettingsExtra_dbb23eede925" xml:space="preserve">
+    <value>Outer radius</value>
+  </data>
+  <data name="SettingsExtra_dc059f2195f3" xml:space="preserve">
+    <value>Refresh camera list…</value>
+  </data>
+  <data name="SettingsExtra_dc2c9b6f158e" xml:space="preserve">
+    <value>Rendering… {0}%</value>
+  </data>
+  <data name="SettingsExtra_dc89f0daf0c6" xml:space="preserve">
+    <value>Starting Prisc at login is not supported on this platform.</value>
+  </data>
+  <data name="SettingsExtra_dd1c4170e12c" xml:space="preserve">
+    <value>The rounded panel typed text sits on. Fully transparent draws none.</value>
+  </data>
+  <data name="SettingsExtra_deeff10299ce" xml:space="preserve">
+    <value>Put {0} back to its default style</value>
+  </data>
+  <data name="SettingsExtra_df484538b65b" xml:space="preserve">
+    <value>or paste one with ⌘V</value>
+  </data>
+  <data name="SettingsExtra_e02457717c79" xml:space="preserve">
+    <value> Restart Prisc to use global hotkeys again.</value>
+  </data>
+  <data name="SettingsExtra_e07015f6e34d" xml:space="preserve">
+    <value>Choose which providers to copy to the clipboard. The copied text includes your credentials, so only share it with people you trust.</value>
+  </data>
+  <data name="SettingsExtra_e08438bcc414" xml:space="preserve">
+    <value>The region sharing tool stopped before the share could start.</value>
+  </data>
+  <data name="SettingsExtra_e096afaab619" xml:space="preserve">
+    <value>video file</value>
+  </data>
+  <data name="SettingsExtra_e0e5846cdeb5" xml:space="preserve">
+    <value>BASE</value>
+  </data>
+  <data name="SettingsExtra_e165cafa3088" xml:space="preserve">
+    <value>A file this edit uses could not be found. It may have been moved or deleted:</value>
+  </data>
+  <data name="SettingsExtra_e1ba022d7116" xml:space="preserve">
+    <value>Prisc Share Toolbar</value>
+  </data>
+  <data name="SettingsExtra_e2347d433fea" xml:space="preserve">
+    <value>Reset to default ({0})</value>
+  </data>
+  <data name="SettingsExtra_e276f587c9ef" xml:space="preserve">
+    <value>The scrolling capture hit its length limit — everything up to that point was kept.</value>
+  </data>
+  <data name="SettingsExtra_e349ed1e65d0" xml:space="preserve">
+    <value>Space either side of the typed text, as a share of the row's height.</value>
+  </data>
+  <data name="SettingsExtra_e38a80a12d3a" xml:space="preserve">
+    <value>Region sharing failed</value>
+  </data>
+  <data name="SettingsExtra_e409c6023ab4" xml:space="preserve">
+    <value>Used by the capture overlay and the recording toolbar.</value>
+  </data>
+  <data name="SettingsExtra_e487be369033" xml:space="preserve">
+    <value>Shared region settings</value>
+  </data>
+  <data name="SettingsExtra_e5b6e7ad5869" xml:space="preserve">
+    <value>Stop scrolling and keep what has been captured (Esc does the same)</value>
+  </data>
+  <data name="SettingsExtra_e6522f3e4d54" xml:space="preserve">
+    <value>The recording this GIF would be made from could not be found. It may have been moved or deleted.</value>
+  </data>
+  <data name="SettingsExtra_e6bd3029d362" xml:space="preserve">
+    <value>New Image Editor</value>
+  </data>
+  <data name="SettingsExtra_e72969c693a2" xml:space="preserve">
+    <value>{0} months ago</value>
+  </data>
+  <data name="SettingsExtra_e72d75ae16cf" xml:space="preserve">
+    <value>The {0} upload test timed out after 30 seconds.</value>
+  </data>
+  <data name="SettingsExtra_e85935af8d6b" xml:space="preserve">
+    <value>Finishing…</value>
+  </data>
+  <data name="SettingsExtra_e8dd24ee1505" xml:space="preserve">
+    <value>Starting the recorder…</value>
+  </data>
+  <data name="SettingsExtra_ea423d31a14c" xml:space="preserve">
+    <value>Star this item to save it for later, or keep it out of automatic cleanup</value>
+  </data>
+  <data name="SettingsExtra_ea8fbc57093b" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="SettingsExtra_eb1253267acd" xml:space="preserve">
+    <value>Testing...</value>
+  </data>
+  <data name="SettingsExtra_ebbaf074d2bc" xml:space="preserve">
+    <value>Every pixel kept, transparency too. Opens everywhere.</value>
+  </data>
+  <data name="SettingsExtra_ec6ecbd92bdb" xml:space="preserve">
+    <value>Upload link copied</value>
+  </data>
+  <data name="SettingsExtra_ecfb415b7cd6" xml:space="preserve">
+    <value>The recording this edit would be rendered from could not be found. It may have been moved or deleted.</value>
+  </data>
+  <data name="SettingsExtra_ed4e2aaeb934" xml:space="preserve">
+    <value>A year ago</value>
+  </data>
+  <data name="SettingsExtra_edab8f6c2a8c" xml:space="preserve">
+    <value>0 for no limit</value>
+  </data>
+  <data name="SettingsExtra_ee0471b49e09" xml:space="preserve">
+    <value>Default device</value>
+  </data>
+  <data name="SettingsExtra_ee76506289b2" xml:space="preserve">
+    <value>GIF saved</value>
+  </data>
+  <data name="SettingsExtra_ee91c43f5f3e" xml:space="preserve">
+    <value>No provider settings found in the clipboard.</value>
+  </data>
+  <data name="SettingsExtra_eecb09e65e8c" xml:space="preserve">
+    <value>(no path)</value>
+  </data>
+  <data name="SettingsExtra_ef11cdcb6d72" xml:space="preserve">
+    <value>This project has nothing in it to render yet.</value>
+  </data>
+  <data name="SettingsExtra_ef600abd8dc3" xml:space="preserve">
+    <value>That can't be opened as an image.</value>
+  </data>
+  <data name="SettingsExtra_efb9a8ab23ba" xml:space="preserve">
+    <value>Lossless</value>
+  </data>
+  <data name="SettingsExtra_f00dafc02d89" xml:space="preserve">
+    <value>After render</value>
+  </data>
+  <data name="SettingsExtra_f0dee9ca9e74" xml:space="preserve">
+    <value>image file</value>
+  </data>
+  <data name="SettingsExtra_f0df9de17f8e" xml:space="preserve">
+    <value>Not rendered</value>
+  </data>
+  <data name="SettingsExtra_f15c09c4602b" xml:space="preserve">
+    <value>Prisc is already running</value>
+  </data>
+  <data name="SettingsExtra_f17140b0ad38" xml:space="preserve">
+    <value>Region sharing stopped</value>
+  </data>
+  <data name="SettingsExtra_f1f10538e6bf" xml:space="preserve">
+    <value>The fastest clip's own rate</value>
+  </data>
+  <data name="SettingsExtra_f22fa0f5d5a4" xml:space="preserve">
+    <value>How far the key top sits in from the outer key's sides.</value>
+  </data>
+  <data name="SettingsExtra_f234f7285e31" xml:space="preserve">
+    <value>Top radius</value>
+  </data>
+  <data name="SettingsExtra_f31e1edb0d36" xml:space="preserve">
+    <value>Global hotkeys are not supported on Linux yet.</value>
+  </data>
+  <data name="SettingsExtra_f3322fb242d9" xml:space="preserve">
+    <value>The scrolling capture tool exited unexpectedly (code {0}).</value>
+  </data>
+  <data name="SettingsExtra_f3789b70c143" xml:space="preserve">
+    <value>Read provider settings from a Prisc settings string on the clipboard</value>
+  </data>
+  <data name="SettingsExtra_f385e4197300" xml:space="preserve">
+    <value>Prisc Recording Frame</value>
+  </data>
+  <data name="SettingsExtra_f448b10c6870" xml:space="preserve">
+    <value>This gesture has no key.</value>
+  </data>
+  <data name="SettingsExtra_f4506989cad7" xml:space="preserve">
+    <value>This key cannot be used as a global hotkey.</value>
+  </data>
+  <data name="SettingsExtra_f475c03bbfac" xml:space="preserve">
+    <value>An update has been downloaded and will be applied when Prisc restarts.</value>
+  </data>
+  <data name="SettingsExtra_f4b00c75e46b" xml:space="preserve">
+    <value>Starred — kept until you remove the star. Click to unstar.</value>
+  </data>
+  <data name="SettingsExtra_f668af194d99" xml:space="preserve">
+    <value>video</value>
+  </data>
+  <data name="SettingsExtra_f6a4651a928b" xml:space="preserve">
+    <value>A month ago</value>
+  </data>
+  <data name="SettingsExtra_f7849cc33c58" xml:space="preserve">
+    <value>The preset needs a name</value>
+  </data>
+  <data name="SettingsExtra_f7d8e4f7438b" xml:space="preserve">
+    <value>Press {0} or use the tray icon to take your first screenshot.</value>
+  </data>
+  <data name="SettingsExtra_f9545056a57f" xml:space="preserve">
+    <value>Remove from Recents</value>
+  </data>
+  <data name="SettingsExtra_f9c3bd8f700e" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="SettingsExtra_fb36ca752d11" xml:space="preserve">
+    <value>{0:0} px radius</value>
+  </data>
+  <data name="SettingsExtra_fb5649be0c13" xml:space="preserve">
+    <value>Confirm reset</value>
+  </data>
+  <data name="SettingsExtra_fb67c75199ba" xml:space="preserve">
+    <value>Start recording</value>
+  </data>
+  <data name="SettingsExtra_fb8c7adff9ef" xml:space="preserve">
+    <value>{0} is already using the default settings</value>
+  </data>
+  <data name="SettingsExtra_fe1ebc9a3c1f" xml:space="preserve">
+    <value>Frame rate</value>
+  </data>
+  <data name="SettingsExtra_fe2655c03abf" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="SettingsExtra_ff0f946d55b5" xml:space="preserve">
+    <value>The last update check failed. Prisc will try again shortly.</value>
+  </data>
+  <data name="SettingsExtra_ff4932c15f47" xml:space="preserve">
+    <value>Permission Needed</value>
+  </data>
+  <data name="SettingsExtra_082d0b850cda" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="SettingsExtra_165b8ba59005" xml:space="preserve">
+    <value>no transparency</value>
+  </data>
+  <data name="SettingsExtra_1761da451396" xml:space="preserve">
+    <value>EaseIn</value>
+  </data>
+  <data name="SettingsExtra_17653ad71583" xml:space="preserve">
+    <value>Oblique</value>
+  </data>
+  <data name="SettingsExtra_1e1f0c3417c8" xml:space="preserve">
+    <value>Duplicate {0}</value>
+  </data>
+  <data name="SettingsExtra_208074a3442d" xml:space="preserve">
+    <value>EaseOut</value>
+  </data>
+  <data name="SettingsExtra_21fd4d3b0492" xml:space="preserve">
+    <value>UltraLight</value>
+  </data>
+  <data name="SettingsExtra_225cf95c17f0" xml:space="preserve">
+    <value> off</value>
+  </data>
+  <data name="SettingsExtra_2bf10bd93047" xml:space="preserve">
+    <value>SemiBold</value>
+  </data>
+  <data name="SettingsExtra_36851c2c0a33" xml:space="preserve">
+    <value>lossless</value>
+  </data>
+  <data name="SettingsExtra_37a439901939" xml:space="preserve">
+    <value>'Upload with Prisc' appears under Services when you right-click files in Finder. Turn it off in System Settings → Keyboard → Keyboard Shortcuts → Services.</value>
+  </data>
+  <data name="SettingsExtra_380932193c3f" xml:space="preserve">
+    <value> · locked while recording</value>
+  </data>
+  <data name="SettingsExtra_38bad7714048" xml:space="preserve">
+    <value>at most {0} px tall</value>
+  </data>
+  <data name="SettingsExtra_407769a08ccb" xml:space="preserve">
+    <value>Better compression</value>
+  </data>
+  <data name="SettingsExtra_4334d7a873a0" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="SettingsExtra_45071a5253d1" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="SettingsExtra_46e1b958f094" xml:space="preserve">
+    <value>Stretch</value>
+  </data>
+  <data name="SettingsExtra_4fd0433d5675" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="SettingsExtra_512eec2451c7" xml:space="preserve">
+    <value>Space saver</value>
+  </data>
+  <data name="SettingsExtra_51cec78d9445" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="SettingsExtra_55d516022309" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="SettingsExtra_5bbfd00de8c8" xml:space="preserve">
+    <value>up to </value>
+  </data>
+  <data name="SettingsExtra_671c99a7a56b" xml:space="preserve">
+    <value>{0} shortcut {1}</value>
+  </data>
+  <data name="SettingsExtra_6812dc999586" xml:space="preserve">
+    <value>Linear</value>
+  </data>
+  <data name="SettingsExtra_69371c95cf20" xml:space="preserve">
+    <value>Horizontal</value>
+  </data>
+  <data name="SettingsExtra_6d47b2cdc5f7" xml:space="preserve">
+    <value>Copy {0}</value>
+  </data>
+  <data name="SettingsExtra_74ef43b5e30d" xml:space="preserve">
+    <value>The recording has failed:
+</value>
+  </data>
+  <data name="SettingsExtra_76c6fed2013c" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="SettingsExtra_7bff92ed8925" xml:space="preserve">
+    <value>DashDot</value>
+  </data>
+  <data name="SettingsExtra_7d0a809148d4" xml:space="preserve">
+    <value>Sample {0}, {1}</value>
+  </data>
+  <data name="SettingsExtra_7d38b207bdb2" xml:space="preserve">
+    <value>fits {0}×{1}</value>
+  </data>
+  <data name="SettingsExtra_8807fe9dbe6f" xml:space="preserve">
+    <value>Looks nearly the same, much smaller. Keeps transparency.</value>
+  </data>
+  <data name="SettingsExtra_88f680612d9a" xml:space="preserve">
+    <value>quality {0}</value>
+  </data>
+  <data name="SettingsExtra_8a6f8d28b318" xml:space="preserve">
+    <value>CAMERA</value>
+  </data>
+  <data name="SettingsExtra_900acc2a32da" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="SettingsExtra_913b6959265d" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="SettingsExtra_9322b0324cd0" xml:space="preserve">
+    <value>MICROPHONE</value>
+  </data>
+  <data name="SettingsExtra_94d4919ee5aa" xml:space="preserve">
+    <value>at most {0} px wide</value>
+  </data>
+  <data name="SettingsExtra_95245cc64e52" xml:space="preserve">
+    <value>Used by the capture overlay and the recording toolbar. Darkened from {0} to keep white labels readable.</value>
+  </data>
+  <data name="SettingsExtra_95db428b5154" xml:space="preserve">
+    <value>shows in folder</value>
+  </data>
+  <data name="SettingsExtra_96bb525ac04d" xml:space="preserve">
+    <value>copies</value>
+  </data>
+  <data name="SettingsExtra_96e8d970ceee" xml:space="preserve">
+    <value>Copy link</value>
+  </data>
+  <data name="SettingsExtra_99d01d398966" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="SettingsExtra_a1d0e477720a" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="SettingsExtra_a4619f7161bc" xml:space="preserve">
+    <value>Dotted</value>
+  </data>
+  <data name="SettingsExtra_a46f3b7a81f0" xml:space="preserve">
+    <value>Regular</value>
+  </data>
+  <data name="SettingsExtra_ab2e0bfc8be4" xml:space="preserve">
+    <value>Vertical</value>
+  </data>
+  <data name="SettingsExtra_afc30ef90408" xml:space="preserve">
+    <value>Condensed</value>
+  </data>
+  <data name="SettingsExtra_b611d83e025b" xml:space="preserve">
+    <value>Pixelate</value>
+  </data>
+  <data name="SettingsExtra_bfa4ff0a9955" xml:space="preserve">
+    <value> on</value>
+  </data>
+  <data name="SettingsExtra_ca529dcf20e1" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="SettingsExtra_ce5a360124c4" xml:space="preserve">
+    <value>Center</value>
+  </data>
+  <data name="SettingsExtra_d5b020e4504b" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="SettingsExtra_d5cc1bd5a6eb" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="SettingsExtra_d936e5d7646f" xml:space="preserve">
+    <value>Every pixel and transparency kept in a smaller file. Some older apps can't open it.</value>
+  </data>
+  <data name="SettingsExtra_d9e0c418e412" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="SettingsExtra_dd246e673c83" xml:space="preserve">
+    <value>Thin</value>
+  </data>
+  <data name="SettingsExtra_e0417b994821" xml:space="preserve">
+    <value>Fit</value>
+  </data>
+  <data name="SettingsExtra_e25520c481c5" xml:space="preserve">
+    <value>EaseInOut</value>
+  </data>
+  <data name="SettingsExtra_e28f940eb87e" xml:space="preserve">
+    <value>
+
+The partial recording was kept and is available in Recent Sessions.</value>
+  </data>
+  <data name="SettingsExtra_e3bde5620d83" xml:space="preserve">
+    <value>The image could not be encoded as {0}.</value>
+  </data>
+  <data name="SettingsExtra_e70a31179367" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="SettingsExtra_e995d0600329" xml:space="preserve">
+    <value>Maximum quality</value>
+  </data>
+  <data name="SettingsExtra_f34106f701fb" xml:space="preserve">
+    <value>Dashed</value>
+  </data>
+  <data name="SettingsExtra_f3e14ef57683" xml:space="preserve">
+    <value>Untitled</value>
+  </data>
+  <data name="SettingsExtra_f6ec337b41b9" xml:space="preserve">
+    <value>Expanded</value>
+  </data>
+  <data name="SettingsExtra_fa03585d1b6a" xml:space="preserve">
+    <value>Under 1 MB, shrinking it if it has to. Loses transparency.</value>
+  </data>
+  <data name="SettingsExtra_fbdc50d84e8f" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="SettingsExtra_fc51674f064b" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+
+  <data name="SettingsExtra_034bb9060503" xml:space="preserve">
+    <value>New preset</value>
+  </data>
+  <data name="SettingsExtra_08767493f5d2" xml:space="preserve">
+    <value>Save Image</value>
+  </data>
+  <data name="SettingsExtra_0d2fdefd3e5f" xml:space="preserve">
+    <value>{0} already exists. Do you want to replace it?</value>
+  </data>
+  <data name="SettingsExtra_0ec4f2bb5263" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="SettingsExtra_15653dcf0210" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="SettingsExtra_2fcea8d45404" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="SettingsExtra_4f48719697cf" xml:space="preserve">
+    <value>Could not start the global hotkey listener. Grant Accessibility permission to Prisc under {0}; the hotkeys start working as soon as you do.</value>
+  </data>
+  <data name="SettingsExtra_7278a9613a20" xml:space="preserve">
+    <value>bytes</value>
+  </data>
+  <data name="SettingsExtra_87aeabee5e56" xml:space="preserve">
+    <value>Prisc needs Accessibility permission to scroll the window for you.
+
+Enable Prisc under Privacy &amp; Security → Accessibility, then start the scroll capture again.</value>
+  </data>
+  <data name="SettingsExtra_94eb948c130a" xml:space="preserve">
+    <value>Rename "{0}"</value>
+  </data>
+  <data name="SettingsExtra_aaef978a0dd7" xml:space="preserve">
+    <value>The capture could not be handed to Google Lens.
+
+{0}</value>
+  </data>
+  <data name="SettingsExtra_d32e8e52ee85" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="SettingsExtra_d673c6b3a781" xml:space="preserve">
+    <value>Could not start the global hotkey listener. macOS lists Prisc as allowed to use Accessibility, but the permission no longer works: remove Prisc from System Settings → Privacy &amp; Security → Accessibility and add it again; the hotkeys start working as soon as you do.</value>
+  </data>
+  <data name="SettingsExtra_d6e384d7224a" xml:space="preserve">
+    <value>Confirm Save As</value>
+  </data>
+  <data name="SettingsExtra_e633aa802230" xml:space="preserve">
+    <value>This edit can't be rendered: {0}</value>
+  </data>
+  <data name="SettingsExtra_e829b914973a" xml:space="preserve">
+    <value>{0} image</value>
+  </data>
+  <data name="SettingsExtra_f58653280539" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+
+  <data name="VideoExtra_InitialTextTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="AppExtra_GrantLocation" xml:space="preserve">
+    <value>Settings → {0} (the {1} page)</value>
+  </data>
+  <data name="AppExtra_EyedropperPermission" xml:space="preserve">
+    <value>Prisc needs Screen Recording permission to pick a color from the screen. Grant it under {0}.</value>
+  </data>
+  <data name="SettingsExtra_13c888f133f5" xml:space="preserve">
+    <value>a capture is in progress</value>
+  </data>
+  <data name="SettingsExtra_15396f03e142" xml:space="preserve">
+    <value>The recorder rejected the new settings.</value>
+  </data>
+  <data name="SettingsExtra_1cc53da65725" xml:space="preserve">
+    <value>a region is being shared</value>
+  </data>
+  <data name="SettingsExtra_1e76fb574593" xml:space="preserve">
+    <value>editor windows are open and are not set to reopen on start</value>
+  </data>
+  <data name="SettingsExtra_2dafe6146007" xml:space="preserve">
+    <value>the computer is in use</value>
+  </data>
+  <data name="SettingsExtra_33544ccea8bc" xml:space="preserve">
+    <value>a recording is in progress</value>
+  </data>
+  <data name="SettingsExtra_37045999018d" xml:space="preserve">
+    <value>Prisc was used recently</value>
+  </data>
+  <data name="SettingsExtra_40211bd89115" xml:space="preserve">
+    <value>Could not start recording: {0}</value>
+  </data>
+  <data name="SettingsExtra_478108a7f44a" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="SettingsExtra_5295e2635842" xml:space="preserve">
+    <value>Copied to clipboard</value>
+  </data>
+  <data name="SettingsExtra_64ed7edf38ee" xml:space="preserve">
+    <value>Video saved</value>
+  </data>
+  <data name="SettingsExtra_659a20726fe0" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="SettingsExtra_6f6849ac3eef" xml:space="preserve">
+    <value>Simple</value>
+  </data>
+  <data name="SettingsExtra_7105e17b4c05" xml:space="preserve">
+    <value>Copied to clipboard · shown in folder</value>
+  </data>
+  <data name="SettingsExtra_7ed84dab4daa" xml:space="preserve">
+    <value>a capture window was open recently</value>
+  </data>
+  <data name="SettingsExtra_8932c23057bd" xml:space="preserve">
+    <value>The recording process did not stop in time and was killed.</value>
+  </data>
+  <data name="SettingsExtra_9dd1af7442e0" xml:space="preserve">
+    <value>Video and audio</value>
+  </data>
+  <data name="SettingsExtra_a52db46d842e" xml:space="preserve">
+    <value>The hotkey host has been shut down.</value>
+  </data>
+  <data name="SettingsExtra_a90b0d88ce2d" xml:space="preserve">
+    <value>Could not register the hotkey: {0}</value>
+  </data>
+  <data name="SettingsExtra_ab5d259233d1" xml:space="preserve">
+    <value>Upload · {0}</value>
+  </data>
+  <data name="SettingsExtra_abfd27cbf191" xml:space="preserve">
+    <value>An update is ready — Prisc will restart to apply it once it is idle (waiting: {0}).</value>
+  </data>
+  <data name="SettingsExtra_ac95b556432f" xml:space="preserve">
+    <value>Custom height</value>
+  </data>
+  <data name="SettingsExtra_afdce4d18bfb" xml:space="preserve">
+    <value>The share helper rejected a command.</value>
+  </data>
+  <data name="SettingsExtra_bd9977e86e5f" xml:space="preserve">
+    <value>Palette</value>
+  </data>
+  <data name="SettingsExtra_becc40c88e1e" xml:space="preserve">
+    <value>Video saved · shown in folder</value>
+  </data>
+  <data name="SettingsExtra_c12469f51f92" xml:space="preserve">
+    <value>Prisc needs Screen Recording permission to pick a color from the screen. Grant it under {0}.</value>
+  </data>
+  <data name="SettingsExtra_c28a270f2f0c" xml:space="preserve">
+    <value>Custom frame rate</value>
+  </data>
+  <data name="SettingsExtra_c9d18310817d" xml:space="preserve">
+    <value>The recording process has exited unexpectedly.</value>
+  </data>
+  <data name="SettingsExtra_e8207d437512" xml:space="preserve">
+    <value>The recording process has exited unexpectedly ({0}).</value>
+  </data>
+  <data name="SettingsExtra_ea45e6c3c0e1" xml:space="preserve">
+    <value>an upload is still running</value>
+  </data>
+  <data name="SettingsExtra_fd724a001972" xml:space="preserve">
+    <value>Image</value>
+  </data>
+
+  <data name="ScreenExtra_CaptureBinaryMissing" xml:space="preserve">
+    <value>The screen capture binary ({0}) could not be found. Run 'cargo build' in the Prisc repository, or set the {1} environment variable to the folder holding it.</value>
+  </data>
+  <data name="ScreenExtra_CaptureCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ScreenExtra_CaptureFailed" xml:space="preserve">
+    <value>Screen capture failed</value>
+  </data>
+  <data name="ScreenExtra_CaptureNoDiagnostics" xml:space="preserve">
+    <value>No diagnostic output was captured.</value>
+  </data>
+  <data name="ScreenExtra_CaptureOpenSystemSettings" xml:space="preserve">
+    <value>Open System Settings</value>
+  </data>
+  <data name="ScreenExtra_CapturePermissionMessage" xml:space="preserve">
+    <value>Prisc needs Screen Recording permission to capture your screen.
+
+Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recording, then restart Prisc.</value>
+  </data>
+  <data name="ScreenExtra_CapturePermissionTitle" xml:space="preserve">
+    <value>Screen Recording permission required</value>
+  </data>
+  <data name="ScreenExtra_CaptureProcessingError" xml:space="preserve">
+    <value>An error occurred while processing the capture</value>
+  </data>
+  <data name="ScreenExtra_CaptureScreenError" xml:space="preserve">
+    <value>An error occurred while capturing the screen</value>
+  </data>
+  <data name="ScreenExtra_CaptureScreenshotName" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="ScreenExtra_CaptureSessionMissing" xml:space="preserve">
+    <value>Standby capture session not found: {0}</value>
+  </data>
+  <data name="ScreenExtra_CaptureUnavailable" xml:space="preserve">
+    <value>Screen capture unavailable</value>
+  </data>
+  <data name="ScreenExtra_CaptureUnexpectedExit" xml:space="preserve">
+    <value>The screen capture tool exited unexpectedly ({0}).
+
+{1}</value>
+  </data>
+  <data name="ScreenExtra_CapturedText" xml:space="preserve">
+    <value>Captured Text</value>
+  </data>
+
+  <data name="AppExtra_TrademarkNotice" xml:space="preserve">
+    <value>“Prisc” and the Prisc logo are trademarks of Caelan Sayler and are not licensed under the GNU General Public License.</value>
+  </data>
+  <data name="ScreenExtra_ReverseSearchPageFailed" xml:space="preserve">
+    <value>This page could not start the search ({0}). You can drag the capture onto lens.google.com instead.</value>
+  </data>
+  <data name="ScreenExtra_ReverseSearchPageTitle" xml:space="preserve">
+    <value>Reverse image search</value>
+  </data>
+  <data name="ScreenExtra_ReverseSearchSending" xml:space="preserve">
+    <value>Sending your capture to Google Lens…</value>
+  </data>
+  <data name="ScreenExtra_ReverseSearchUnsupported" xml:space="preserve">
+    <value>this browser cannot hand files to a form</value>
+  </data>
+
 </root>

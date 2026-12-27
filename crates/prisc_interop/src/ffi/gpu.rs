@@ -137,7 +137,7 @@ fn borrowed(text: &str) -> PriscString {
 
 #[allow(dead_code)]
 fn windows_only(export: &str) -> Error {
-    Error::unsupported(format!("{export} is implemented on Windows only"))
+    Error::unsupported(prisc_ipc::ui_format!("{export} is implemented on Windows only", "{export} поддерживается только в Windows"))
 }
 
 /// Creates the GPU device: D3D12 on the first hardware adapter with feature level 11.0 and a direct
@@ -197,7 +197,7 @@ pub unsafe extern "C" fn prisc_gpu_device_create(
         {
             let _ = (flags, out_device, out_info);
             Err(Error::unsupported(
-                "prisc_gpu_device_create is implemented on Windows and macOS only",
+                prisc_ipc::language::text("prisc_gpu_device_create is implemented on Windows and macOS only", "prisc_gpu_device_create поддерживается только в Windows и macOS"),
             ))
         }
     })

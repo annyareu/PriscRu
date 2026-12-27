@@ -64,11 +64,18 @@ namespace Prisc.UI
             {
                 // the first of the action's gestures: the hint names one key, not the whole list
                 var gesture = Prisc.Config.SettingsRoot.Current?.Hotkeys?.CaptureRegionShortcut?.FirstOrDefault()?.ToString();
-                return String.IsNullOrEmpty(gesture)
-                    ? "Use the tray icon to take your first screenshot."
-                    : $"Press {gesture} or use the tray icon to take your first screenshot.";
+                return BuildEmptyHint(gesture);
             }
         }
+
+        internal static string BuildEmptyHint(string gesture)
+        {
+            return String.IsNullOrEmpty(gesture)
+                    ? Prisc.Localization.Loc.T("SettingsExtra_7a3b1b669dbd")
+                    : Prisc.Localization.Loc.T("SettingsExtra_f7d8e4f7438b", gesture);
+        }
+
+        internal static string NoCapturesTitle => Prisc.Localization.Loc.T("SettingsExtra_21ea8b8345d2");
 
         private readonly DispatcherTimer _regroupTimer;
 
@@ -98,6 +105,7 @@ namespace Prisc.UI
             DataContext = this;
 
             _filterBar = BuildFilterBar();
+            _filterBar.SelectionChanged += FilterChanged;
 
             // regrouping is throttled to 250 ms (decision table #52 / §6) because
             // TrulyObservableCollection raises Reset for every item property change.
@@ -114,7 +122,7 @@ namespace Prisc.UI
         /// <summary>The filter strip, shown by the window to the right of the "Recent" title.</summary>
         public Control HeaderContent => _filterBar;
 
-        private CollapsingSegmentedBar BuildFilterBar()
+        internal static CollapsingSegmentedBar BuildFilterBar()
         {
             var bar = new CollapsingSegmentedBar
             {
@@ -124,17 +132,14 @@ namespace Prisc.UI
                 {
                     // the labels are what the strip has to fit side by side, and what the collapsed
                     // dropdown carries as its own label.
-                    Segment("All", RecentFilter.All, "Show everything"),
-                    Segment("Images", RecentFilter.Image, "Screenshots and images"),
-                    Segment("Recordings", RecentFilter.Recording, "Recordings and GIFs"),
-                    Segment("Uploads", RecentFilter.Upload, "Uploaded or waiting to upload"),
-                    Segment("Starred", RecentFilter.Starred, "Starred items and anything linked to them"),
+                    Segment(Prisc.Localization.Loc.T("SettingsExtra_47ba132b421a"), RecentFilter.All, Prisc.Localization.Loc.T("SettingsExtra_13bd9a995cc4")),
+                    Segment(Prisc.Localization.Loc.T("SettingsExtra_a7ae14420653"), RecentFilter.Image, Prisc.Localization.Loc.T("SettingsExtra_2b5f8194413f")),
+                    Segment(Prisc.Localization.Loc.T("SettingsExtra_ad197d3a7f46"), RecentFilter.Recording, Prisc.Localization.Loc.T("SettingsExtra_1c1f6feb4e94")),
+                    Segment(Prisc.Localization.Loc.T("SettingsExtra_4828bba7a1ba"), RecentFilter.Upload, Prisc.Localization.Loc.T("SettingsExtra_46ce85d86b0a")),
+                    Segment(Prisc.Localization.Loc.T("SettingsExtra_2fef61a828d8"), RecentFilter.Starred, Prisc.Localization.Loc.T("SettingsExtra_d5356f50af6b")),
                 },
             };
 
-            // hooked after the segments are in, so the strip settling on its first segment is not
-            // reported as the user changing the filter.
-            bar.SelectionChanged += FilterChanged;
             return bar;
 
             static ToggleButton Segment(string label, RecentFilter filter, string tip)
@@ -436,10 +441,9 @@ namespace Prisc.UI
         {
             var output = VideoRenderManager.FindExisting(project);
             if (output == null || output.ActiveRender != null)
-                return "Not rendered";
+                return Prisc.Localization.Loc.T("SettingsExtra_f0df9de17f8e");
 
-            return "Rendered on " + ToLocalTime(output.CreatedUtc)
-                                    .ToString(AppStyles.UiDateTimePattern, CultureInfo.CurrentCulture);
+            return Prisc.Localization.Loc.T("SettingsExtra_19e9f9348568", ToLocalTime(output.CreatedUtc).ToString(AppStyles.UiDateTimePattern, CultureInfo.CurrentCulture));
         }
 
         /// <summary>Words the zero state for whichever kind of empty this is: nothing captured yet
@@ -452,25 +456,25 @@ namespace Prisc.UI
 
             if (_filter == RecentFilter.All || SessionManager.Current.Sessions.Count == 0)
             {
-                EmptyTitle.Text = "No captures yet";
+                EmptyTitle.Text = NoCapturesTitle;
                 EmptyDetail.Text = EmptyHint;
                 return;
             }
 
             EmptyTitle.Text = _filter switch
             {
-                RecentFilter.Image => "No images",
-                RecentFilter.Recording => "No recordings",
-                RecentFilter.Upload => "No uploads",
-                RecentFilter.Starred => "Nothing starred",
-                _ => "Nothing to show",
+                RecentFilter.Image => Prisc.Localization.Loc.T("SettingsExtra_d0afd2d76ac3"),
+                RecentFilter.Recording => Prisc.Localization.Loc.T("SettingsExtra_88fdcc780b10"),
+                RecentFilter.Upload => Prisc.Localization.Loc.T("SettingsExtra_676f2d0acd40"),
+                RecentFilter.Starred => Prisc.Localization.Loc.T("SettingsExtra_aa2aa9b734c9"),
+                _ => Prisc.Localization.Loc.T("SettingsExtra_31dd98d5e6d1"),
             };
 
             // the starred list is the one an empty page can be *fixed* from, so it says how rather
             // than pointing back at "All".
             EmptyDetail.Text = _filter == RecentFilter.Starred
-                ? "Star an item to keep it here and protect it from automatic cleanup."
-                : "Nothing matches this filter.";
+                ? Prisc.Localization.Loc.T("SettingsExtra_11b5a1f36dbc")
+                : Prisc.Localization.Loc.T("SettingsExtra_d7464e98638b");
         }
 
         /// <summary>Selects a session's row and scrolls it into view — used to walk the user to the
@@ -644,32 +648,32 @@ namespace Prisc.UI
         private static string GetTimeAgoGroupName(DateTime timeUtc)
         {
             if (timeUtc == default)
-                return "Unknown";
+                return Prisc.Localization.Loc.T("SettingsExtra_201fa3693818");
 
             var time = ToLocalTime(timeUtc);
 
             if (time.Date == DateTime.Now.Date)
-                return "Today";
+                return Prisc.Localization.Loc.T("SettingsExtra_a129abf90cfa");
 
             if (time.Date == DateTime.Now.Date.AddDays(-1))
-                return "Yesterday";
+                return Prisc.Localization.Loc.T("SettingsExtra_909514562e0f");
 
             if (time.Date >= DateTime.Now.Date.AddDays(-7))
-                return "This week";
+                return Prisc.Localization.Loc.T("SettingsExtra_a9bed6f6f610");
 
             var days = Math.Abs((DateTime.Now - time).TotalDays);
 
             if (days < 32)
-                return $"{Math.Max(2, (int)Math.Round(days / 7d))} weeks ago";
+                return Prisc.Localization.Loc.T("SettingsExtra_622d93c7732d", Math.Max(2, (int)Math.Round(days / 7d)));
 
             if (days < 365)
             {
                 var months = Math.Max(1, (int)Math.Round(days / 30.4));
-                return months == 1 ? "A month ago" : $"{months} months ago";
+                return months == 1 ? Prisc.Localization.Loc.T("SettingsExtra_f6a4651a928b") : Prisc.Localization.Loc.T("SettingsExtra_e72969c693a2", months);
             }
 
             var years = Math.Max(1, (int)Math.Round(days / 365.25));
-            return years == 1 ? "A year ago" : $"{years} years ago";
+            return years == 1 ? Prisc.Localization.Loc.T("SettingsExtra_ed4e2aaeb934") : Prisc.Localization.Loc.T("SettingsExtra_5a2f3bc83dfd", years);
         }
 
         /// <summary>Session timestamps are written with DateTime.UtcNow — normalize to local
@@ -774,7 +778,7 @@ namespace Prisc.UI
             if (session.OpenEditor != null)
             {
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Information,
-                    "This item is open and cannot be deleted.");
+                    Prisc.Localization.Loc.T("SettingsExtra_7a13e7b5155b"));
                 return;
             }
 
@@ -790,9 +794,8 @@ namespace Prisc.UI
             if (external == null && userFile != null)
             {
                 if (await NiceDialog.ShowDialogAsync(this, NiceDialogIcon.Warning,
-                        $"Only the entry is removed from Recents. The {DescribeExternalFile(session, userFile)} it "
-                        + $"points to is yours and is kept: {userFile}",
-                        $"Remove this {noun}?", "Remove from Recents", "Cancel"))
+                        Prisc.Localization.Loc.T("SettingsExtra_001fd23e5727", DescribeExternalFile(session, userFile), userFile),
+                        Prisc.Localization.Loc.T("SettingsExtra_7d5d87bf96d0", noun), Prisc.Localization.Loc.T("SettingsExtra_f9545056a57f"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b")))
                 {
                     SessionManager.Current.DeleteSession(session);
                 }
@@ -807,21 +810,21 @@ namespace Prisc.UI
                 // is no version of deleting the entry that keeps the video.
                 string content;
                 if (session.IsVideoProject)
-                    content = "The project is stored with the entry and will be deleted with it. "
-                              + "Media you imported into it stays where it is on disk.";
+                    content = Prisc.Localization.Loc.T("SettingsExtra_9e092ba7ff0f")
+                              + Prisc.Localization.Loc.T("SettingsExtra_8edfbb916ee8");
                 else if (session.IsProject)
-                    content = "Its video file is stored with the entry and will be deleted too. This cannot be undone.";
+                    content = Prisc.Localization.Loc.T("SettingsExtra_8a9e282c0ae0");
                 else
-                    content = $"This {noun} is stored with the entry. Deleting it cannot be undone.";
+                    content = Prisc.Localization.Loc.T("SettingsExtra_6791841740d7", noun);
 
                 // a file the editor saved (or rendered) the entry to is the user's, not the entry's:
                 // deleting the entry leaves it alone, which the "stored with the entry" above hides
                 var saved = GetSavedFilePath(session);
                 if (saved != null)
-                    content += $" The file it was {(session.IsProject ? "rendered" : "saved")} to is kept: {saved}";
+                    content += Prisc.Localization.Loc.T("SettingsExtra_abd5ed56a0ec", session.IsProject ? Prisc.Localization.Loc.T("SettingsExtra_1a206a20daf9") : Prisc.Localization.Loc.T("SettingsExtra_232dcf521cce"), saved);
 
                 if (await NiceDialog.ShowDialogAsync(this, NiceDialogIcon.Warning, content,
-                        $"Delete this {noun}?", "Delete", "Cancel"))
+                        Prisc.Localization.Loc.T("SettingsExtra_5fd1ec85c8fb", noun), Prisc.Localization.Loc.T("SettingsExtra_5b64e0a7dc58"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b")))
                 {
                     SessionManager.Current.DeleteSession(session);
                 }
@@ -831,10 +834,9 @@ namespace Prisc.UI
 
             var fileNoun = DescribeExternalFile(session, external);
             var choice = await NiceDialog.ShowThreeWayPromptAsync(this, NiceDialogIcon.Warning,
-                $"The {fileNoun} is saved outside this entry, at {external}. You can remove the entry "
-                + $"from Recents and keep the file, or delete both.",
-                $"Delete this {noun}?",
-                "Remove from Recents", "Delete both");
+                Prisc.Localization.Loc.T("SettingsExtra_a5c79a275a4e", fileNoun, external),
+                Prisc.Localization.Loc.T("SettingsExtra_5fd1ec85c8fb", noun),
+                Prisc.Localization.Loc.T("SettingsExtra_f9545056a57f"), Prisc.Localization.Loc.T("SettingsExtra_914ea78ecbb5"));
 
             if (choice == MessageDialogChoice.Cancel)
                 return;
@@ -850,27 +852,27 @@ namespace Prisc.UI
         private static string DescribeEntry(SessionInfo session)
         {
             if (session.IsVideoProject)
-                return "video project";
+                return Prisc.Localization.Loc.T("SettingsExtra_8a4ba0ffddef");
 
             // a composition capture: a project too, but one the user thinks of as their recording.
             if (session.IsProject)
-                return "screen recording";
+                return Prisc.Localization.Loc.T("SettingsExtra_6bfc36e15cd4");
 
             if (!String.IsNullOrEmpty(session.SourceVideoPath))
                 return "GIF";
 
             if (!String.IsNullOrEmpty(session.EditSourceVideoPath))
-                return "rendered video";
+                return Prisc.Localization.Loc.T("SettingsExtra_08c60c4c5f8a");
 
             if (session.IsVideo)
-                return "video";
+                return Prisc.Localization.Loc.T("SettingsExtra_f668af194d99");
 
             return session.ContentKind?.ToLowerInvariant() switch
             {
-                "image" => "image",
-                "text" => "text upload",
-                "file" => "file upload",
-                _ => "capture", // a screenshot or a scrolling capture
+                "image" => Prisc.Localization.Loc.T("SettingsExtra_a9b8f18294af"),
+                "text" => Prisc.Localization.Loc.T("SettingsExtra_147cf267464f"),
+                "file" => Prisc.Localization.Loc.T("SettingsExtra_6a929ef31f31"),
+                _ => Prisc.Localization.Loc.T("SettingsExtra_19a4af377760"), // a screenshot or a scrolling capture
             };
         }
 
@@ -945,12 +947,12 @@ namespace Prisc.UI
         private static string DescribeExternalFile(SessionInfo session, string path)
         {
             if (path.EndsWith(".gif", StringComparison.OrdinalIgnoreCase))
-                return "GIF file";
+                return Prisc.Localization.Loc.T("SettingsExtra_169134224445");
 
             if (path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
-                return "WebP file";
+                return Prisc.Localization.Loc.T("SettingsExtra_37693600bebc");
 
-            return session.IsVideo ? "video file" : "image file";
+            return session.IsVideo ? Prisc.Localization.Loc.T("SettingsExtra_e096afaab619") : Prisc.Localization.Loc.T("SettingsExtra_f0dee9ca9e74");
         }
 
         /// <summary>Deletes the kept-outside file the user asked to go with the entry. A failure
@@ -967,7 +969,7 @@ namespace Prisc.UI
                 System.Diagnostics.Debug.WriteLine("Delete session file failed: " + ex);
                 SentryConfig.CaptureHandled(ex, "recents.delete-file");
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error,
-                    $"{path} could not be deleted: {ex.Message}", "Delete failed");
+                    Prisc.Localization.Loc.T("SettingsExtra_09a3766e4a79", path, ex.Message), Prisc.Localization.Loc.T("SettingsExtra_cb7978249956"));
             }
         }
 
@@ -1132,7 +1134,7 @@ namespace Prisc.UI
                 {
                     await clipboard.SetTextAsync(record.Url);
                     if (TopLevel.GetTopLevel(this) is Window window)
-                        Toast.Show(window, "Upload link copied");
+                        Toast.Show(window, Prisc.Localization.Loc.T("SettingsExtra_ec6ecbd92bdb"));
                 }
             }
             catch (Exception ex)
@@ -1164,7 +1166,7 @@ namespace Prisc.UI
                 return;
 
             if (!await NiceDialog.ShowYesNoPromptAsync(this, NiceDialogIcon.Warning,
-                    "Delete this upload from the remote server? The link will stop working."))
+                    Prisc.Localization.Loc.T("SettingsExtra_2fe0fb69e224")))
                 return;
 
             try
@@ -1173,7 +1175,7 @@ namespace Prisc.UI
             }
             catch (Exception ex)
             {
-                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, "Delete failed");
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, Prisc.Localization.Loc.T("SettingsExtra_cb7978249956"));
                 SentryConfig.CaptureHandled(ex, "recents.delete");
                 return;
             }

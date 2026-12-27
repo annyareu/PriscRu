@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using Avalonia;
 using Avalonia.Controls;
@@ -104,7 +105,7 @@ namespace Prisc.UI.VideoEditor.Timeline
             // the two escapes from a wheel-zoom that has taken the view somewhere the user cannot
             // find their way back from (fit everything / back to the default scale).
             _snap = NewCornerButton(TimelineIcons.SnapGeometry,
-                "Snap dragged clips to other edges and the playhead (press Alt during a drag to bypass)",
+                Loc.T("VideoExtra_Snap_dragged_clips_to_other_edges_and_the_playhead_p_b8c7976"),
                 () => { });
             _snap.CanToggle = true;
             _snap.IsChecked = true;
@@ -117,12 +118,12 @@ namespace Prisc.UI.VideoEditor.Timeline
                 _snap.Opacity = on ? 1.0 : 0.4;
             };
             _split = NewCornerButton(TimelineIcons.SplitGeometry,
-                $"Split every track at playhead ({TimelineSurface.SplitGesture.ForApp()}) — right-click a clip to split just that one",
+                Loc.T("VideoExtra_Split_every_track_at_playhead_0_right_click_a_clip_t_5a4355f", TimelineSurface.SplitGesture.ForApp()),
                 () => SplitAtPlayhead());
             _zoomToFit = NewCornerButton(TimelineIcons.ZoomToFitGeometry,
-                "Fit the whole project in view", ZoomToFit);
+                Loc.T("VideoExtra_Fit_the_whole_project_in_view_0547b41"), ZoomToFit);
             _resetZoom = NewCornerButton(TimelineIcons.ResetZoomGeometry,
-                "Reset to the default zoom", ResetZoom);
+                Loc.T("VideoExtra_Reset_to_the_default_zoom_ceede0b"), ResetZoom);
 
             var cornerButtons = new StackPanel
             {
@@ -491,7 +492,7 @@ namespace Prisc.UI.VideoEditor.Timeline
 
         private void Session_StatusRaised(object sender, string text)
         {
-            SetStatus(text);
+            SetStatus(VideoSdkDisplay.Status(text));
             _statusTimer.Start();
         }
 

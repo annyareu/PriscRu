@@ -175,31 +175,29 @@ impl Cli {
         // recording mode --output is mandatory.
         let output = match self.output {
             Some(ref p) => p,
-            None => return Err("--output is required".to_string()),
+            None => return Err(prisc_ipc::language::text("--output is required", "Необходимо указать --output").to_string()),
         };
         let output_str = output.to_string_lossy();
         let lower = output_str.to_ascii_lowercase();
         if !lower.ends_with(".mp4") && !lower.ends_with(".mkv") {
-            return Err(format!("--output must end with .mp4 or .mkv: '{output_str}'"));
+            return Err(prisc_ipc::ui_format!("--output must end with .mp4 or .mkv: '{output_str}'", "Путь --output должен заканчиваться на .mp4 или .mkv: «{output_str}»"));
         }
         // ffmpeg_muxer picks the container from the extension, so .mkv just works there.
         // mp4_output writes MP4 boxes regardless of the name, and a Matroska-named MP4 is
         // a file every player trips over.
         if self.multi_track && lower.ends_with(".mkv") {
-            return Err(format!(
-                "--output must end with .mp4 when --multi-track is given: '{output_str}'"
+            return Err(prisc_ipc::ui_format!("--output must end with .mp4 when --multi-track is given: '{output_str}'", "В режиме --multi-track путь --output должен заканчиваться на .mp4: «{output_str}»"
             ));
         }
         match output.parent() {
             // A bare file name has an empty parent — that is the CWD, which exists.
             Some(p) if !p.as_os_str().is_empty() && !p.is_dir() => {
-                return Err(format!(
-                    "--output parent directory does not exist: '{}'",
+                return Err(prisc_ipc::ui_format!("--output parent directory does not exist: '{}'", "Папка для --output не существует: «{}»",
                     p.display()
                 ));
             }
             None => {
-                return Err(format!("--output is not a file path: '{output_str}'"));
+                return Err(prisc_ipc::ui_format!("--output is not a file path: '{output_str}'", "Значение --output не является путём к файлу: «{output_str}»"));
             }
             _ => {}
         }
@@ -214,7 +212,7 @@ impl Cli {
             ("--window-capture", self.window_capture.is_some()),
         ] {
             if requested {
-                return Err(format!("{flag} is not supported on Linux"));
+                return Err(prisc_ipc::ui_format!("{flag} is not supported on Linux", "{flag} не поддерживается в Linux"));
             }
         }
 
@@ -228,13 +226,12 @@ impl Cli {
             let Some(path) = path else { continue };
             match path.parent() {
                 Some(p) if !p.as_os_str().is_empty() && !p.is_dir() => {
-                    return Err(format!(
-                        "{flag} parent directory does not exist: '{}'",
+                    return Err(prisc_ipc::ui_format!("{flag} parent directory does not exist: '{}'", "Папка для {flag} не существует: «{}»",
                         p.display()
                     ));
                 }
                 None => {
-                    return Err(format!("{flag} is not a file path: '{}'", path.display()));
+                    return Err(prisc_ipc::ui_format!("{flag} is not a file path: '{}'", "Значение {flag} не является путём к файлу: «{}»", path.display()));
                 }
                 _ => {}
             }
@@ -245,7 +242,7 @@ impl Cli {
         if let (Some(a), Some(b)) = (self.input_capture.as_ref(), self.window_capture.as_ref()) {
             if a == b {
                 return Err(
-                    "--input-capture and --window-capture must be different files".to_string(),
+                    prisc_ipc::language::text("--input-capture and --window-capture must be different files", "--input-capture и --window-capture должны указывать разные файлы").to_string(),
                 );
             }
         }
@@ -253,21 +250,21 @@ impl Cli {
         // clap's conflicts_with already rejects --region + --monitor, but keep
         // the check for programmatic construction.
         if self.region.is_some() && self.monitor.is_some() {
-            return Err("--region and --monitor are mutually exclusive".to_string());
+            return Err(prisc_ipc::language::text("--region and --monitor are mutually exclusive", "Параметры --region и --monitor нельзя использовать вместе").to_string());
         }
 
         // The default single-track muxer cannot carry the webcam's second
         // video track.
         if self.webcam.is_some() && !self.multi_track {
             return Err(
-                "--webcam requires --multi-track (the single-track muxer carries one video \
-                 track only)"
+                prisc_ipc::language::text("--webcam requires --multi-track (the single-track muxer carries one video \
+                 track only)", "Для --webcam необходим режим --multi-track (однодорожечная запись поддерживает только одну видеодорожку)")
                     .to_string(),
             );
         }
         if let Some(ref w) = self.webcam {
             if w.is_empty() {
-                return Err("--webcam device id must not be empty".to_string());
+                return Err(prisc_ipc::language::text("--webcam device id must not be empty", "Идентификатор устройства --webcam не должен быть пустым").to_string());
             }
         }
 
@@ -291,7 +288,7 @@ impl Cli {
         // earlier check only sees the --webcam flag).
         if !self.multi_track && !settings.webcam_device.is_empty() {
             return Err(
-                "a webcam (--webcam or the settings `webcam_device` key) requires --multi-track"
+                prisc_ipc::language::text("a webcam (--webcam or the settings `webcam_device` key) requires --multi-track", "Для веб-камеры (--webcam или параметр webcam_device) необходим режим --multi-track")
                     .to_string(),
             );
         }
@@ -301,9 +298,8 @@ impl Cli {
         // recordings mix all MAX_AUDIO_SOURCES down into one track instead).
         let audio_sources = settings.speakers.len() + settings.microphones.len();
         if self.multi_track && audio_sources > MAX_AUDIO_TRACKS {
-            return Err(format!(
-                "--multi-track records one audio track per device and supports at most \
-                 {MAX_AUDIO_TRACKS} (got {audio_sources})"
+            return Err(prisc_ipc::ui_format!("--multi-track records one audio track per device and supports at most \
+                 {MAX_AUDIO_TRACKS} (got {audio_sources})", "Режим --multi-track записывает отдельную звуковую дорожку на устройство; максимум {MAX_AUDIO_TRACKS} (выбрано {audio_sources})"
             ));
         }
 
@@ -326,7 +322,7 @@ mod tests {
         let result = cli.validate();
         if cfg!(target_os = "linux") {
             let err = result.unwrap_err();
-            assert!(err.contains("not supported on Linux"), "{err}");
+            assert!(err.contains(prisc_ipc::language::text("not supported on Linux", "не поддерживается в Linux")), "{err}");
         } else {
             assert!(result.is_ok(), "{result:?}");
         }
@@ -494,7 +490,7 @@ mod tests {
         ])
         .unwrap();
         let err = cli.validate().unwrap_err();
-        assert!(err.contains("different files"), "{err}");
+        assert!(err.contains(prisc_ipc::language::text("different files", "разные файлы")), "{err}");
     }
 
     #[test]
@@ -709,7 +705,7 @@ mod tests {
         let argv7: Vec<&str> = args7.iter().map(String::as_str).collect();
         let cli = parse(&argv7).unwrap();
         let err = cli.validate().unwrap_err();
-        assert!(err.contains("at most 6"), "{err}");
+        assert!(err.contains(prisc_ipc::language::text("at most 6", "максимум 6")), "{err}");
 
         // Single-track mixes them all down, so 7 devices stay legal there.
         let argv_single: Vec<&str> = argv7
@@ -781,7 +777,7 @@ mod tests {
         for flag in ["--input-capture", "--window-capture"] {
             let cli = parse(&["--output", "a.mp4", flag, "x.jsonl"]).unwrap();
             let err = cli.validate().unwrap_err();
-            assert_eq!(err, format!("{flag} is not supported on Linux"));
+            assert_eq!(err, prisc_ipc::ui_format!("{flag} is not supported on Linux", "{flag} не поддерживается в Linux"));
         }
         let cli = parse(&["--output", "a.mp4", "--tracker"]).unwrap();
         let err = cli.validate().unwrap_err();

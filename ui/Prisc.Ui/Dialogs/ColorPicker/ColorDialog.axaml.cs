@@ -131,7 +131,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
         private ColorDialogTab ActiveTabControl => Tabs[(int)ActiveTab];
 
         // what the top bar calls each tab: the rail's labels, in rail order
-        private static readonly string[] TabNames = { "Simple", "Image", "Palette", "Oklch" };
+        private static string[] TabNames => new[] { Prisc.Localization.Loc.T("SettingsExtra_6f6849ac3eef"), Prisc.Localization.Loc.T("SettingsExtra_fd724a001972"), Prisc.Localization.Loc.T("SettingsExtra_bd9977e86e5f"), "Oklch" };
 
         /// <summary>Switches to the Simple tab with <paramref name="color"/> as its current color
         /// (a palette bar's Go to Simple, the top bar's Initial and Open in Simple).</summary>

@@ -41,7 +41,7 @@ namespace Prisc.UI.Dialogs
         /// </summary>
         public bool IsVerificationChecked => VerificationCheck.IsChecked == true;
 
-        public MessageDialog() : this(NiceDialogIcon.None, "", null, "OK", null)
+        public MessageDialog() : this(NiceDialogIcon.None, "", null, Prisc.Localization.Loc.T("SettingsExtra_99d01d398966"), null)
         { }
 
         public MessageDialog(NiceDialogIcon icon, string content, string mainInstruction,
@@ -56,7 +56,7 @@ namespace Prisc.UI.Dialogs
 
             if (!string.IsNullOrWhiteSpace(mainInstruction))
             {
-                MainInstructionText.Text = mainInstruction;
+                MainInstructionText.Text = Prisc.Localization.Loc.Translate(mainInstruction);
                 MainInstructionText.Foreground = new SolidColorBrush(AppStyles.AccentColor);
                 MainInstructionText.IsVisible = true;
             }
@@ -69,7 +69,7 @@ namespace Prisc.UI.Dialogs
                 IconHost.IsVisible = true;
             }
 
-            TrueButton.Content = string.IsNullOrWhiteSpace(trueTxt) ? "OK" : trueTxt;
+            TrueButton.Content = string.IsNullOrWhiteSpace(trueTxt) ? Prisc.Localization.Loc.T("SettingsExtra_99d01d398966") : Prisc.Localization.Loc.Translate(trueTxt);
             TrueButton.Click += (_, _) => CloseWithResult(MessageDialogChoice.Primary);
 
             if (!string.IsNullOrWhiteSpace(altTxt))
@@ -82,21 +82,21 @@ namespace Prisc.UI.Dialogs
                 SizeToContent = SizeToContent.WidthAndHeight;
                 MinWidth = 500;
                 TextColumn.MaxWidth = 500 - 32 - (IconHost.IsVisible ? 44 : 0);
-                AltButton.Content = altTxt;
+                AltButton.Content = Prisc.Localization.Loc.Translate(altTxt);
                 AltButton.IsVisible = true;
                 AltButton.Click += (_, _) => CloseWithResult(MessageDialogChoice.Alternate);
             }
 
             if (!string.IsNullOrWhiteSpace(falseTxt))
             {
-                FalseButton.Content = falseTxt;
+                FalseButton.Content = Prisc.Localization.Loc.Translate(falseTxt);
                 FalseButton.IsVisible = true;
                 FalseButton.Click += (_, _) => CloseWithResult(MessageDialogChoice.Cancel);
             }
 
             if (!string.IsNullOrWhiteSpace(verificationTxt))
             {
-                VerificationCheck.Content = verificationTxt;
+                VerificationCheck.Content = Prisc.Localization.Loc.Translate(verificationTxt);
                 VerificationCheck.IsVisible = true;
             }
 

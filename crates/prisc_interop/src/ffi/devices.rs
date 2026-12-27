@@ -146,8 +146,7 @@ pub unsafe extern "C" fn prisc_devices_enumerate(kind: i32, out_devices: *mut *m
         }
         #[cfg(not(any(target_os = "macos", windows)))]
         {
-            Err(Error::unsupported(format!(
-                "prisc_devices_enumerate lists no {kind:?} devices on this OS"
+            Err(Error::unsupported(prisc_ipc::ui_format!("prisc_devices_enumerate lists no {kind:?} devices on this OS", "В этой ОС prisc_devices_enumerate не перечисляет устройства {kind:?}"
             )))
         }
     })

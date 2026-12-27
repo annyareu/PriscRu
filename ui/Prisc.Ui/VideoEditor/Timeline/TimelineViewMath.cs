@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -367,43 +368,43 @@ namespace Prisc.UI.VideoEditor.Timeline
         public static string MoveStatus(int moveCount, int selectionCount, bool selectionOnly)
         {
             if (selectionOnly)
-                return "Moving only the selected clips.";
+                return Loc.T("VideoExtra_Moving_only_the_selected_clips_a11f9f4");
 
             if (moveCount > selectionCount)
             {
-                var alone = selectionCount > 1 ? "the selected clips" : "this clip";
-                return $"Moving {moveCount} linked clips. Hold Alt as you press to move only {alone}.";
+                var alone = selectionCount > 1 ? Loc.T("VideoExtra_the_selected_clips_4dd0990") : Loc.T("VideoExtra_this_clip_ba0e307");
+                return Loc.T("VideoExtra_Moving_0_linked_clips_Hold_Alt_as_you_press_to_move__4b36115", moveCount, alone);
             }
 
-            return selectionCount > 1 ? $"Moving {selectionCount} selected clips." : null;
+            return selectionCount > 1 ? Loc.T("VideoExtra_Moving_0_selected_clips_1d20b51", selectionCount) : null;
         }
 
         /// <summary>An entry that acts on the selection: "Delete" for one clip, "Delete 3 Clips" for
         /// more.</summary>
         public static string ClipCountLabel(string verb, int selectionCount) =>
-            selectionCount > 1 ? $"{verb} {selectionCount} Clips" : verb;
+            selectionCount > 1 ? Loc.T("VideoExtra_0_1_Clips_85967fd", Loc.Translate(verb), selectionCount) : Loc.Translate(verb);
 
-        public static string UngroupLabel(int rows) => rows > 1 ? $"Ungroup {rows} Tracks" : "Ungroup Track";
+        public static string UngroupLabel(int rows) => rows > 1 ? Loc.T("VideoExtra_Ungroup_0_Tracks_2d4009d", rows) : Loc.T("VideoExtra_Ungroup_Track_ce5c074");
 
         /// <summary>"Paste at Cursor", in a gap or other empty space, beside "Paste at Playhead"
         /// (and named like the clip menu's "Split at Cursor").</summary>
-        public static string PasteAtCursorLabel(int clips) => clips > 1 ? $"Paste {clips} Clips at Cursor" : "Paste at Cursor";
+        public static string PasteAtCursorLabel(int clips) => clips > 1 ? Loc.T("VideoExtra_Paste_0_Clips_at_Cursor_5b0dbae", clips) : Loc.T("VideoExtra_Paste_at_Cursor_dbbd698");
 
         /// <summary>What "Paste at Cursor" does in a gap: one row of clips goes into it, as near the
         /// click as fits, while several rows only start there.</summary>
         public static string GapPasteTip(int rows) => rows > 1
             ? PasteAtCursorTip
-            : "Starts where you clicked, or earlier if it needs the room, and is trimmed if the gap is too short.";
+            : Loc.T("VideoExtra_Starts_where_you_clicked_or_earlier_if_it_needs_the__7e7d4c1");
 
         /// <summary>What "Paste at Cursor" does in empty space that is not a gap.</summary>
-        public const string PasteAtCursorTip =
-            "Starts where you clicked. Clips return to their own tracks, or new tracks if those are occupied.";
+        public static string PasteAtCursorTip =>
+            Loc.T("VideoExtra_Starts_where_you_clicked_Clips_return_to_their_own_t_c5acf97");
 
         /// <summary>The shortcut modifier as its key is named on this OS.</summary>
         private static string PrimaryKey(bool isMacOS) => isMacOS ? "Cmd" : "Ctrl";
 
         public static string SplitClipTip(bool isMacOS) =>
-            $"Cuts this clip only. {PrimaryKey(isMacOS)}+K cuts every track, so the two sides can move apart.";
+            Loc.T("VideoExtra_Cuts_this_clip_only_0_K_cuts_every_track_so_the_two__d7b8f8a", PrimaryKey(isMacOS));
 
         // --------------------------------------------------------------------------------- groups
 
@@ -433,22 +434,21 @@ namespace Prisc.UI.VideoEditor.Timeline
         /// <summary>How the inspector and the badge word membership, given the rows of the group that
         /// hold clips besides this one.</summary>
         public static string GroupedWith(int otherRows) =>
-            otherRows == 1 ? "Grouped with 1 other track" : $"Grouped with {otherRows} other tracks";
+            otherRows == 1 ? Loc.T("VideoExtra_Grouped_with_1_other_track_4a83cc2") : Loc.T("VideoExtra_Grouped_with_0_other_tracks_3d80a0d", otherRows);
 
         public static string GroupBadgeTip(int otherRows, bool isMacOS)
         {
             var key = PrimaryKey(isMacOS);
-            return $"{GroupedWith(otherRows)}, shown in the same colour. Dragging a clip moves the clips overlapping " +
-                   $"it on these tracks. Change with {key}+G, {key}+Shift+G or the track's properties.";
+            return Loc.T("VideoExtra_0_shown_in_the_same_colour_Dragging_a_clip_moves_the_6d9baa0", GroupedWith(otherRows), key);
         }
 
-        public const string PlacementBadgeTip =
-            "Placement locked: can't move on the preview, can still move in time. Change in the track's properties.";
+        public static string PlacementBadgeTip =>
+            Loc.T("VideoExtra_Placement_locked_can_t_move_on_the_preview_can_still_a1c3bdb");
 
         public static string NotGroupedCaption(bool isMacOS)
         {
             var key = PrimaryKey(isMacOS);
-            return $"Not grouped. {key}+click a clip on another track, then press {key}+G.";
+            return Loc.T("VideoExtra_Not_grouped_0_click_a_clip_on_another_track_then_pre_9922489", key);
         }
 
         // -------------------------------------------------------------------------------- snapping

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -77,7 +77,7 @@ namespace Prisc.UI
         // has an answer that good: a per-session window title would change the string the user hunts
         // for in their meeting app's picker, and the cursor belongs in the picture of a shared region
         // essentially always.
-        private const string MirrorWindowTitle = "Prisc Shared Region";
+        private static string MirrorWindowTitle => Prisc.Localization.Loc.T("SettingsExtra_a5ba468bcd84");
         private const bool MirrorCaptureCursor = true;
 
         /// <summary>The mirror's canvas frame rate for THIS session, read once at spawn (see the
@@ -214,10 +214,8 @@ namespace Prisc.UI
                 if (binary == null)
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error,
-                        $"The region sharing binary ({Prisc.Interop.NativeProbe.ExeName(HelperNames.ShareRegion)}) could not be found. " +
-                        $"Run 'cargo rec' in the Prisc repository, or set the {Prisc.Interop.EnvVars.HelpersDir} " +
-                        "environment variable to the folder holding it.",
-                        "Region sharing unavailable");
+                        Prisc.Localization.Loc.T("SettingsExtra_d895797ef61c", Prisc.Interop.NativeProbe.ExeName(HelperNames.ShareRegion), Prisc.Interop.EnvVars.HelpersDir),
+                        Prisc.Localization.Loc.T("SettingsExtra_6e477fbe6ae8"));
                     Close();
                     return;
                 }
@@ -277,7 +275,7 @@ namespace Prisc.UI
                         // Failed: the process died before the user answered. This is the one
                         // handshake outcome that must never be silent — the prompt window vanished
                         // on its own and the user is left wondering where their share went.
-                        OnCriticalError("The region sharing tool stopped before the share could start.", null);
+                        OnCriticalError(Prisc.Localization.Loc.T("SettingsExtra_e08438bcc414"), null);
                         break;
                 }
             }
@@ -310,7 +308,7 @@ namespace Prisc.UI
             // 'Prisc Recording Frame' for VideoCapturePage: window-list / Alt-Tab / screen-picker
             // enumeration must not show a recording frame while this session is only sharing.
             // Presentational only — nothing keys on either string.
-            _border = new BorderWindow(_region) { Title = "Prisc Shared Region Frame" };
+            _border = new BorderWindow(_region) { Title = Prisc.Localization.Loc.T("SettingsExtra_ca4f70226cce") };
             // Deliberately NO SetOverlayText anywhere in this page. The border's frame is inflated
             // strictly outside the region, but its overlay text renders INSIDE it — i.e. straight
             // into the pixels being mirrored to everyone in the meeting. The toolbar's drag-handle
@@ -392,7 +390,7 @@ namespace Prisc.UI
                 // timer also covers a move written from a state that never showed an overlay.
                 _border?.SetRegion(_region);
                 if (_resizeState == ResizeState.Exiting)
-                    FinishResize("Move refused");
+                    FinishResize(Prisc.Localization.Loc.T("SettingsExtra_22daee695e4a"));
             };
 
             // The entry-hide arm. The overlay is gated on the helper confirming the region is
@@ -559,7 +557,7 @@ namespace Prisc.UI
                 // second case is the one the user must be told about, and a blip on the drag handle
                 // is the only channel there is: a dialog here lands over a live presentation.
                 if (!_driver.BlurAvailable)
-                    _toolbar?.ShowStatusBlip("Region is live");
+                    _toolbar?.ShowStatusBlip(Prisc.Localization.Loc.T("SettingsExtra_7c6797eaeb7c"));
                 TryShowResizeChrome();
             }
         }
@@ -1047,7 +1045,7 @@ namespace Prisc.UI
                     // made so again. The user cannot be left to discover that from the picture their
                     // meeting is seeing, and the mode must not be stranded waiting for an ack that
                     // will never come.
-                    _toolbar?.ShowStatusBlip("Region is live");
+                    _toolbar?.ShowStatusBlip(Prisc.Localization.Loc.T("SettingsExtra_7c6797eaeb7c"));
                     TryShowResizeChrome();              // no-op unless still Entering
                 }
             }
@@ -1087,7 +1085,7 @@ namespace Prisc.UI
             _moveTimeout.Stop();
             _border?.SetRegion(_region);      // refused: nothing moved, so re-assert what is mirrored
             if (_resizeState == ResizeState.Exiting)
-                FinishResize("Move refused");
+                FinishResize(Prisc.Localization.Loc.T("SettingsExtra_22daee695e4a"));
         }
 
         /// <summary>
@@ -1130,7 +1128,7 @@ namespace Prisc.UI
 
                 if (!ended.Clean)
                 {
-                    OnCriticalError($"The region sharing tool exited unexpectedly ({ended.Description}).", null);
+                    OnCriticalError(Prisc.Localization.Loc.T("SettingsExtra_7ab34f7e6670", ended.Description), null);
                     return;
                 }
 
@@ -1139,8 +1137,8 @@ namespace Prisc.UI
                 HideWindows();
 
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Information,
-                    "Region sharing stopped. Your meeting app is no longer receiving the region.",
-                    "Region sharing stopped");
+                    Prisc.Localization.Loc.T("SettingsExtra_7d25c3611d44"),
+                    Prisc.Localization.Loc.T("SettingsExtra_f17140b0ad38"));
 
                 Close();
             }
@@ -1242,14 +1240,14 @@ namespace Prisc.UI
                 // The reported message is kept constant so every helper death groups into a single
                 // Sentry issue; the specifics ride along in Data, which is the convention
                 // ScrollCapturePage and ScreenCapturePage both use for a helper crash.
-                var reported = detail ?? new InvalidOperationException("Region sharing failed");
+                var reported = detail ?? new InvalidOperationException(Prisc.Localization.Loc.T("SettingsExtra_e38a80a12d3a"));
                 AttachDiagnostics(reported, message);
                 SentryConfig.CaptureHandled(reported, "capture.share");
 
                 if (logPath != null)
                 {
                     if (await NiceDialog.ShowPromptAsync(null, NiceDialogIcon.Error, message,
-                                                        "Region sharing failed", "Open Error Log"))
+                                                        Prisc.Localization.Loc.T("SettingsExtra_e38a80a12d3a"), Prisc.Localization.Loc.T("SettingsExtra_1b48c4e317be")))
                     {
                         try
                         {
@@ -1264,7 +1262,7 @@ namespace Prisc.UI
                 }
                 else
                 {
-                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, message, "Region sharing failed");
+                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, message, Prisc.Localization.Loc.T("SettingsExtra_e38a80a12d3a"));
                 }
 
                 Close();

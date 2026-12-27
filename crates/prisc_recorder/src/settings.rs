@@ -96,11 +96,11 @@ impl Settings {
     /// (`--settings`) and on every stdin `configure`.
     pub fn load(path: &Path) -> Result<Settings, String> {
         let text = std::fs::read_to_string(path)
-            .map_err(|e| format!("cannot read settings file '{}': {e}", path.display()))?;
+            .map_err(|e| prisc_ipc::ui_format!("cannot read settings file '{}': {e}", "Не удалось прочитать файл настроек «{}»: {e}", path.display()))?;
         // Tolerate a UTF-8 BOM even though our writer never emits one.
         let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
         let settings: Settings = serde_json::from_str(text)
-            .map_err(|e| format!("invalid settings file '{}': {e}", path.display()))?;
+            .map_err(|e| prisc_ipc::ui_format!("invalid settings file '{}': {e}", "Недопустимый файл настроек «{}»: {e}", path.display()))?;
         settings.validate()?;
         Ok(settings)
     }
@@ -110,10 +110,10 @@ impl Settings {
     /// where the sources are built.)
     pub fn validate(&self) -> Result<(), String> {
         if self.fps == 0 {
-            return Err("fps must be at least 1".to_string());
+            return Err(prisc_ipc::language::text("fps must be at least 1", "Частота кадров fps должна быть не менее 1").to_string());
         }
         if self.crf > 51 {
-            return Err(format!("crf must be 0-51, got {}", self.crf));
+            return Err(prisc_ipc::ui_format!("crf must be 0-51, got {}", "Значение crf должно быть от 0 до 51; получено {}", self.crf));
         }
         // Validated even with the tracker off, so a bad color is never
         // silently accepted.
@@ -126,14 +126,13 @@ impl Settings {
         #[cfg(target_os = "linux")]
         if self.tracker {
             return Err(
-                "the click tracker (--tracker / settings \"tracker\") is not supported on Linux"
+                prisc_ipc::language::text("the click tracker (--tracker / settings \"tracker\") is not supported on Linux", "Индикатор щелчков (--tracker / параметр tracker) не поддерживается в Linux")
                     .to_string(),
             );
         }
         if self.speakers.len() + self.microphones.len() > MAX_AUDIO_SOURCES {
-            return Err(format!(
-                "Too many audio sources: at most {MAX_AUDIO_SOURCES} total speakers/microphones \
-                 are supported"
+            return Err(prisc_ipc::ui_format!("Too many audio sources: at most {MAX_AUDIO_SOURCES} total speakers/microphones \
+                 are supported", "Слишком много звуковых источников: поддерживается не более {MAX_AUDIO_SOURCES} источников и микрофонов суммарно"
             ));
         }
         // `webcam_device` also requires --multi-track, but that is a

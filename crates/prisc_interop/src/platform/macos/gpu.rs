@@ -47,10 +47,10 @@ pub(crate) fn create() -> Result<Arc<DeviceInner>> {
     // -[MTLDevice name] hands back an autoreleased NSString and the caller may be a thread with no
     // pool of its own; nothing borrows from the pool after it closes.
     autoreleasepool(|_| {
-        let device = MTLCreateSystemDefaultDevice().ok_or_else(|| Error::capability("MTLCreateSystemDefaultDevice returned nil."))?;
+        let device = MTLCreateSystemDefaultDevice().ok_or_else(|| Error::capability(prisc_ipc::language::text("MTLCreateSystemDefaultDevice returned nil.", "Не найдено устройство Metal (MTLCreateSystemDefaultDevice вернул nil).")))?;
         let queue = device
             .newCommandQueue()
-            .ok_or_else(|| Error::os(0, "newCommandQueue returned nil."))?;
+            .ok_or_else(|| Error::os(0, prisc_ipc::language::text("newCommandQueue returned nil.", "Не удалось создать очередь команд Metal (newCommandQueue вернул nil).")))?;
         let name = device.name().to_string();
         Ok(Arc::new(DeviceInner {
             device,

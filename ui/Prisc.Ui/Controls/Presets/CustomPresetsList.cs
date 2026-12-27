@@ -358,7 +358,7 @@ namespace Prisc.UI.Controls.Presets
                 ? CustomPresets.Find(_owner._kind, Id)
                 : _owner.Get(Id);
 
-            private string Title => CustomPresets.DisplayName(Preset is { } p ? _owner._kind.NameOf(p) : null);
+            private string Title => IsBuiltIn ? Prisc.Localization.Loc.Translate(CustomPresets.DisplayName(Preset is { } p ? _owner._kind.NameOf(p) : null)) : CustomPresets.DisplayName(Preset is { } c ? _owner._kind.NameOf(c) : null);
 
             public void RefreshHeader()
             {
@@ -369,7 +369,7 @@ namespace Prisc.UI.Controls.Presets
                 _summary.Text = IsBuiltIn ? _owner._builtInSummary(preset) : _owner._kind.Summarize(preset);
                 AutomationProperties.SetName(_header, _title.Text);
                 if (_deleteButton != null)
-                    AutomationProperties.SetName(_deleteButton, $"Delete {_title.Text}");
+                    AutomationProperties.SetName(_deleteButton, Prisc.Localization.Loc.T("SettingsExtra_913b6959265d", _title.Text));
                 if (IsBuiltIn && _owner._builtInTip?.Invoke(preset) is { Length: > 0 } tip)
                     ToolTip.SetTip(_header, tip);
             }
@@ -466,8 +466,8 @@ namespace Prisc.UI.Controls.Presets
                 Grid.SetColumn(button, 3);
 
                 var name = Title;
-                AutomationProperties.SetName(button, $"Duplicate {name}");
-                ToolTip.SetTip(button, $"Duplicate {name} as a preset of your own, to change");
+                AutomationProperties.SetName(button, Prisc.Localization.Loc.T("SettingsExtra_1e1f0c3417c8", name));
+                ToolTip.SetTip(button, Prisc.Localization.Loc.T("SettingsExtra_d6804d7e693c", name));
                 button.Click += (_, e) =>
                 {
                     e.Handled = true;
@@ -512,7 +512,7 @@ namespace Prisc.UI.Controls.Presets
                 AutomationProperties.SetName(_nameBox, Loc.T("Ui_Name_dcd1d522"));
                 var renamed = new TextBlock
                 {
-                    Text = "Renamed: a preset with that name exists",
+                    Text = Prisc.Localization.Loc.T("SettingsExtra_71a18f2a766b"),
                     FontSize = 12,
                     Opacity = 0.65,
                     Margin = new Thickness(0, 4, 0, 0),
@@ -568,7 +568,7 @@ namespace Prisc.UI.Controls.Presets
                 delete.Classes.Add("Danger");
                 ToolTip.SetTip(delete, Loc.T("Ui_DeleteThisPreset_a491e6ac"));
                 // named after the preset; RefreshHeader keeps the name current across renames
-                AutomationProperties.SetName(delete, $"Delete {Title}");
+                AutomationProperties.SetName(delete, Prisc.Localization.Loc.T("SettingsExtra_913b6959265d", Title));
                 _deleteButton = delete;
                 delete.Click += (_, _) => _owner.Delete(Id);
 

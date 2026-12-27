@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using Prisc.Geometry2D;
 using Prisc.VideoSDK.Composition;
@@ -295,13 +296,17 @@ namespace Prisc.UI.VideoEditor
                 return null;
 
             var grab = part == ShapeHandlePart.Body ? default : pointer - ShapeHandleMath.HandlePoint(line, part);
-            var noun = shape.Kind == ShapeKind.Line ? "line" : "arrow";
-            var label = part switch
+            var lineKind = shape.Kind == ShapeKind.Line;
+            var label = (part, lineKind) switch
             {
-                ShapeHandlePart.Start => $"Move {noun} start",
-                ShapeHandlePart.End => $"Move {noun} end",
-                ShapeHandlePart.Bend => $"Bend {noun}",
-                _ => $"Move {noun}",
+                (ShapeHandlePart.Start, true) => Loc.T("VideoExtra_Move_line_start_93d1f54"),
+                (ShapeHandlePart.Start, false) => Loc.T("VideoExtra_Move_arrow_start_ac43107"),
+                (ShapeHandlePart.End, true) => Loc.T("VideoExtra_Move_line_end_c798985"),
+                (ShapeHandlePart.End, false) => Loc.T("VideoExtra_Move_arrow_end_5d9cba1"),
+                (ShapeHandlePart.Bend, true) => Loc.T("VideoExtra_Bend_line_e21ba74"),
+                (ShapeHandlePart.Bend, false) => Loc.T("VideoExtra_Bend_arrow_e438f86"),
+                (_, true) => Loc.T("VideoExtra_Move_line_4225637"),
+                _ => Loc.T("VideoExtra_Move_arrow_753d07e"),
             };
 
             return new ShapeHandleDrag(part, label, line, item.Transform.X, item.Transform.Y,

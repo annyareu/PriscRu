@@ -34,7 +34,7 @@ namespace Prisc.UI.Services
         public bool IsCanceled { get; private set; }
 
         private readonly JobRunner _runner;
-        private string _status = "Converting…";
+        private string _status = Prisc.Localization.Loc.T("SettingsExtra_24f1683fe702");
         private double _progress;
 
         internal GifConversion(SessionInfo session, JobRunner runner)
@@ -53,7 +53,7 @@ namespace Prisc.UI.Services
                 return;
 
             IsCanceled = true;
-            PostStatus("Canceling…");
+            PostStatus(Prisc.Localization.Loc.T("SettingsExtra_cd498bdb53eb"));
             _ = CancelCoreAsync();
         }
 
@@ -81,7 +81,7 @@ namespace Prisc.UI.Services
 
                 Progress = Math.Clamp(percent, 0, 100);
                 // the template shows a bar plus this text, so it carries the number too.
-                Status = $"Converting… {percent}%";
+                Status = Prisc.Localization.Loc.T("SettingsExtra_9a2af5edd78d", percent);
             });
         }
 
@@ -137,7 +137,7 @@ namespace Prisc.UI.Services
             if (String.IsNullOrEmpty(videoPath) || !File.Exists(videoPath))
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "The recording this GIF would be made from could not be found. It may have been moved or deleted.",
+                    Prisc.Localization.Loc.T("SettingsExtra_e6522f3e4d54"),
                     "Can't create a GIF");
                 return null;
             }
@@ -271,7 +271,7 @@ namespace Prisc.UI.Services
                         }
                     }
 
-                    Toast.Show(Toast.GetActiveOrMainWindow(), "GIF saved");
+                    Toast.Show(Toast.GetActiveOrMainWindow(), Prisc.Localization.Loc.T("SettingsExtra_ee76506289b2"));
                     break;
 
                 case JobOutcome.Canceled:
@@ -282,13 +282,13 @@ namespace Prisc.UI.Services
                 default:
                     DeleteQuietly(session);
 
-                    var message = String.IsNullOrEmpty(result.Message) ? "The GIF conversion failed." : result.Message;
+                    var message = String.IsNullOrEmpty(result.Message) ? Prisc.Localization.Loc.T("SettingsExtra_b3e21d85177c") : result.Message;
                     var report = String.IsNullOrEmpty(result.Diagnostics)
                         ? message
                         : message + Environment.NewLine + result.Diagnostics;
                     SentryConfig.CaptureHandled(new InvalidOperationException(report), "gif.convert-failed");
 
-                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, message, "GIF conversion failed");
+                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, message, Prisc.Localization.Loc.T("SettingsExtra_286a62371514"));
                     break;
             }
         }

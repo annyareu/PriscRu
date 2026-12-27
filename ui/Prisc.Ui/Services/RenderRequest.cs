@@ -186,19 +186,19 @@ namespace Prisc.UI.Services
         /// <summary>A built-in's name in the Render menu.</summary>
         public static string TitleOf(RenderPreset preset) => preset switch
         {
-            RenderPreset.BestQuality => "Best quality",
-            RenderPreset.SmallFile => "Small file",
-            RenderPreset.Custom => "Custom",
-            _ => "Share",
+            RenderPreset.BestQuality => Prisc.Localization.Loc.T("SettingsExtra_58aa8bc0644a"),
+            RenderPreset.SmallFile => Prisc.Localization.Loc.T("SettingsExtra_14438f94d874"),
+            RenderPreset.Custom => Prisc.Localization.Loc.T("SettingsExtra_96f6ce8dea9f"),
+            _ => Prisc.Localization.Loc.T("SettingsExtra_42bd6cf9a427"),
         };
 
         /// <summary>What a built-in is for, the start of its Render menu caption (the menu adds
         /// the frame rate it renders this project at).</summary>
         public static string TaglineOf(RenderPreset preset) => preset switch
         {
-            RenderPreset.BestQuality => "For YouTube or keeping a master",
-            RenderPreset.SmallFile => "Fits chat upload limits · max 720p",
-            _ => "Plays everywhere, sensible size · max 1080p",
+            RenderPreset.BestQuality => Prisc.Localization.Loc.T("SettingsExtra_25ef24d657f5"),
+            RenderPreset.SmallFile => Prisc.Localization.Loc.T("SettingsExtra_8460d940be15"),
+            _ => Prisc.Localization.Loc.T("SettingsExtra_1f7a3f920818"),
         };
 
         /// <summary>
@@ -211,7 +211,7 @@ namespace Prisc.UI.Services
         public static RenderUserPreset BuiltInAsUserPreset(RenderPreset preset, SettingsVideoEditor settings) => new RenderUserPreset
         {
             Id = KeyOf(preset),
-            Name = TitleOf(preset),
+            Name = preset switch { RenderPreset.BestQuality => "Best quality", RenderPreset.SmallFile => "Small file", _ => "Share" },
             Crf = CrfOf(preset),
             MaxHeight = MaxHeightOf(preset),
             MaxFps = MaxFpsOf(preset),
@@ -308,9 +308,9 @@ namespace Prisc.UI.Services
             if (preset.CopyToClipboard)
                 parts.Add("copies");
             if (preset.ShowInFolder)
-                parts.Add("shows in folder");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_b590e156e0a5"));
             if (preset.DeleteSession)
-                parts.Add("deletes session");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_85ec30c02fa5"));
             return String.Join(" · ", parts);
         }
 

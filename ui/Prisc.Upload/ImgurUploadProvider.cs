@@ -11,10 +11,11 @@ namespace Prisc.Upload
     public class ImgurUploadProvider : UploadProviderBase
     {
         public override string Name => "Imgur.com";
-        public override string Description => "Media sharing where all uploads are shown on the front page";
+        public override string Description => UploadText.T("UploadExtra_ImgurUploadProvider_Description");
         public override SupportedUploadType SupportedUpload => SupportedUploadType.Image | SupportedUploadType.Video;
         public override Stream Icon => new Resource().ImgurIcon;
 
+        [UploadDisplayName("UploadExtra_Label_ClientId")]
         public string ClientId
         {
             get => _clientId;
@@ -27,7 +28,7 @@ namespace Prisc.Upload
             CancellationToken cancelToken)
         {
             if (ClientId == null)
-                throw new ArgumentNullException("Client-ID must not be empty.");
+                throw new ArgumentNullException(UploadText.T("UploadExtra_Message_10"));
 
             var auth = new System.Net.Http.Headers.AuthenticationHeaderValue("Client-ID", "c3bda1f4e978e28");
 
@@ -39,7 +40,7 @@ namespace Prisc.Upload
             var json = await SendFileAsFormData("https://api.imgur.com/3/upload", fileStream, "image", progress, uploadName, args, auth: auth, cancelToken: cancelToken);
             var parsed = JsonSerializer.Deserialize(json, UploadJsonContext.Default.ImgurApiResponse);
             if (!parsed.success)
-                throw new Exception("Failed to upload file: " + parsed.status);
+                throw new Exception(UploadText.T("UploadExtra_UploadFailedStatus", parsed.status));
 
             return new UploadResult()
             {
@@ -64,7 +65,7 @@ namespace Prisc.Upload
             using var http = GetHttpClient(TimeSpan.FromSeconds(30), auth: auth);
             using var resp = await http.DeleteAsync($"https://api.imgur.com/3/image/{info.DeleteKey}", cancelToken);
             if (!resp.IsSuccessStatusCode)
-                throw new Exception($"Failed to delete upload (error {resp.StatusCode}).");
+                throw new Exception(UploadText.T("UploadExtra_DeleteError", resp.StatusCode));
         }
 
         private static readonly DateTime epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);

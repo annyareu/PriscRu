@@ -295,7 +295,7 @@ fn input_delivers_data_and_request_stop_reports_first_once() {
         return;
     }
     if status == S::Permission as i32 {
-        assert!(last_message().contains("Microphone access is denied"), "{}", last_message());
+        assert!(last_message().contains(prisc_ipc::language::text("Microphone access is denied", "не разрешён доступ к микрофону")), "{}", last_message());
         eprintln!("skipped: no microphone grant");
         return;
     }

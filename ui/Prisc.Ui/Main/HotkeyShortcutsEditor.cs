@@ -83,7 +83,7 @@ namespace Prisc.UI.Config
             // several, so "add" is always what this does.
             _addButton = new Button
             {
-                Content = "+ Add shortcut",
+                Content = Prisc.Localization.Loc.T("SettingsExtra_cfd3fa102320"),
                 FontSize = 13,
                 Padding = new Thickness(8, 4),
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -93,7 +93,7 @@ namespace Prisc.UI.Config
             if (app != null && app.TryGetResource("BorderlessButton", app.ActualThemeVariant, out var theme) && theme is ControlTheme borderless)
                 _addButton.Theme = borderless;
             _addButton.Classes.Add("Primary");
-            AutomationProperties.SetName(_addButton, "Add shortcut for " + actionName);
+            AutomationProperties.SetName(_addButton, Prisc.Localization.Loc.T("SettingsExtra_56d039b037df", actionName));
             _addButton.Click += OnAddClick;
             Children.Add(_addButton);
 

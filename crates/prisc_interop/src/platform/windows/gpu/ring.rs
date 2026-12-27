@@ -394,7 +394,7 @@ impl RingInner {
             .unwrap_or(HRESULT(0));
         Error::os(
             i64::from(reason.0),
-            format!("The Direct3D 12 device was removed during the render (0x{:08X}).", reason.0 as u32),
+            prisc_ipc::ui_format!("The Direct3D 12 device was removed during the render (0x{:08X}).", "Устройство Direct3D 12 было отключено во время рендера (0x{:08X}).", reason.0 as u32),
         )
     }
 
@@ -497,7 +497,7 @@ impl RingInner {
         };
         let Some((address, row_bytes)) = waited else {
             return Err(Error::capability(
-                "the readback ring's self-check copy did not complete within 30 s",
+                prisc_ipc::language::text("the readback ring's self-check copy did not complete within 30 s", "Проверочная операция чтения кадра с GPU не завершилась за 30 с"),
             ));
         };
         let mut expected = [SELF_CHECK_RGB[2], SELF_CHECK_RGB[1], SELF_CHECK_RGB[0], 0xFF];
@@ -701,8 +701,7 @@ pub(crate) fn create_inner(device: &Arc<DeviceInner>, width: u32, height: u32, s
         || u64::from(row_pitch) < tight_row
         || total_bytes > i32::MAX as u64
     {
-        return Err(Error::capability(format!(
-            "Unexpected copyable footprint for {width}x{height} BGRA (rows {num_rows}, row {row_size} B, pitch {row_pitch}, total {total_bytes} B)."
+        return Err(Error::capability(prisc_ipc::ui_format!("Unexpected copyable footprint for {width}x{height} BGRA (rows {num_rows}, row {row_size} B, pitch {row_pitch}, total {total_bytes} B).", "Неожиданная структура памяти для BGRA {width}x{height} (строк {num_rows}, размер строки {row_size} байт, шаг {row_pitch}, всего {total_bytes} байт)."
         )));
     }
 

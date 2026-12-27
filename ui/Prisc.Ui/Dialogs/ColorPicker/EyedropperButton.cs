@@ -55,11 +55,10 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
         /// <summary>What the button is for. Explains the press-and-drag gesture, which is not
         /// discoverable from the icon — a plain click does nothing.</summary>
-        private const string GestureTip = "Click and drag to a point on your screen";
+        private static string GestureTip => Prisc.Localization.Loc.T("SettingsExtra_c2db5d059bb4");
 
-        internal const string PermissionTip =
-            "Prisc needs Screen Recording permission to pick a color from the screen. "
-            + "Grant it under " + MacPermissions.GrantLocation + ".";
+        internal static string PermissionTip =>
+            Prisc.Localization.Loc.T("AppExtra_EyedropperPermission", MacPermissions.GrantLocation);
 
         // a hand says "press here"; the crosshair takes over once the press starts a sample
         private static readonly Cursor HandCursor = new(StandardCursorType.Hand);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -80,8 +80,7 @@ namespace Prisc.UI.Pages
                 // default (NSRequiredContext); its on/off switch is system-managed, so there is
                 // nothing for a checkbox here to do — just say where the entry lives.
                 ContextMenuCheck.IsVisible = false;
-                ContextMenuCaption.Text = "'Upload with Prisc' appears under Services when you right-click files in Finder. "
-                    + "Turn it off in System Settings → Keyboard → Keyboard Shortcuts → Services.";
+                ContextMenuCaption.Text = Prisc.Localization.Loc.T("SettingsExtra_37a439901939");
                 ContextMenuSettingsButton.IsVisible = true;
                 return;
             }
@@ -92,8 +91,8 @@ namespace Prisc.UI.Pages
                 // ClassicContextMenuCleanup), which Windows 10 and loose or dev builds cannot have
                 ContextMenuCheck.IsVisible = false;
                 ContextMenuCaption.Text = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)
-                    ? "The 'Upload with Prisc' Explorer entry is only available in an installed copy of Prisc."
-                    : "The 'Upload with Prisc' Explorer entry needs Windows 11.";
+                    ? Prisc.Localization.Loc.T("SettingsExtra_444f306fee91")
+                    : Prisc.Localization.Loc.T("SettingsExtra_a8fa555744fe");
                 return;
             }
 
@@ -133,20 +132,20 @@ namespace Prisc.UI.Pages
             // a failed registration wins over the hint: a checkbox that silently does nothing is
             // worse than no checkbox.
             ContextMenuCaption.Text = SparsePackageManager.LastError is { } err
-                ? "Could not change the context menu setting: " + err
-                : "Appears when you right-click a file or folder.";
+                ? Prisc.Localization.Loc.T("SettingsExtra_a5ae16907699", err)
+                : Prisc.Localization.Loc.T("SettingsExtra_64d971f70687");
         }
 
         public Control HeaderContent => _transferBar;
 
         private Control BuildTransferBar()
         {
-            var import = new Button { Content = "Import" };
-            ToolTip.SetTip(import, "Read provider settings from a Prisc settings string on the clipboard");
+            var import = new Button { Content = Prisc.Localization.Loc.T("SettingsExtra_d31f11066f15") };
+            ToolTip.SetTip(import, Prisc.Localization.Loc.T("SettingsExtra_f3789b70c143"));
             import.Click += ImportClicked;
 
-            var export = new Button { Content = "Export" };
-            ToolTip.SetTip(export, "Copy provider settings to the clipboard as a Prisc settings string");
+            var export = new Button { Content = Prisc.Localization.Loc.T("SettingsExtra_b6c3d5a98d55") };
+            ToolTip.SetTip(export, Prisc.Localization.Loc.T("SettingsExtra_3499c1ac6ac6"));
             export.Click += ExportClicked;
 
             return new StackPanel
@@ -179,16 +178,15 @@ namespace Prisc.UI.Pages
 
             if (items.Length == 0)
             {
-                Toast.Show(window, "There are no upload providers to export.", NotificationType.Warning);
+                Toast.Show(window, Prisc.Localization.Loc.T("SettingsExtra_7cfa0e78c406"), NotificationType.Warning);
                 return;
             }
 
             var chosen = await ProviderMultiSelectDialog.ShowAsync(
                 window,
-                "Export upload providers",
-                "Choose which providers to copy to the clipboard. The copied text includes your "
-                + "credentials, so only share it with people you trust.",
-                "Copy",
+                Prisc.Localization.Loc.T("SettingsExtra_4ab003467e9d"),
+                Prisc.Localization.Loc.T("SettingsExtra_e07015f6e34d"),
+                Prisc.Localization.Loc.T("SettingsExtra_07bfec99821e"),
                 items);
 
             if (chosen == null || chosen.Length == 0)
@@ -204,21 +202,21 @@ namespace Prisc.UI.Pages
             catch (Exception ex)
             {
                 SentryConfig.CaptureHandled(ex, "upload.settings-export");
-                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, "Export failed");
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, Prisc.Localization.Loc.T("SettingsExtra_2428cdff9cb4"));
                 return;
             }
 
             var clipboard = window?.Clipboard ?? Toast.GetPrimaryClipboard();
             if (clipboard == null)
             {
-                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, "The clipboard is not available.", "Export failed");
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, Prisc.Localization.Loc.T("SettingsExtra_0e49443263e8"), Prisc.Localization.Loc.T("SettingsExtra_2428cdff9cb4"));
                 return;
             }
 
             await ClipboardImpl.SetClipboardText(clipboard, text);
             Toast.Show(window, chosen.Length == 1
-                ? "Copied 1 provider to the clipboard."
-                : $"Copied {chosen.Length} providers to the clipboard.");
+                ? Prisc.Localization.Loc.T("SettingsExtra_b5f8135a4397")
+                : Prisc.Localization.Loc.T("SettingsExtra_83c343f2bcad", chosen.Length));
         }
 
         private async void ImportClicked(object sender, RoutedEventArgs e)
@@ -242,7 +240,7 @@ namespace Prisc.UI.Pages
 
             if (!UploadSettingsTransfer.TryDecode(text, out var payload) || payload.Providers.Count == 0)
             {
-                Toast.Show(window, "No provider settings found in the clipboard.", NotificationType.Warning);
+                Toast.Show(window, Prisc.Localization.Loc.T("SettingsExtra_ee91c43f5f3e"), NotificationType.Warning);
                 return;
             }
 
@@ -257,7 +255,7 @@ namespace Prisc.UI.Pages
                         Name = info?.Provider.Name ?? kvp.Value.Name ?? kvp.Key,
                         Description = info != null
                             ? info.Provider.Description
-                            : "Not supported by this version of Prisc.",
+                            : Prisc.Localization.Loc.T("SettingsExtra_015b83379e61"),
                         Icon = icon,
                         IsAvailable = info != null,
                         IsCheckedByDefault = true,
@@ -271,16 +269,16 @@ namespace Prisc.UI.Pages
             {
                 Toast.Show(
                     window,
-                    "The clipboard holds Prisc provider settings, but none of those providers exist in this version.",
+                    Prisc.Localization.Loc.T("SettingsExtra_004a3f122614"),
                     NotificationType.Warning);
                 return;
             }
 
             var chosen = await ProviderMultiSelectDialog.ShowAsync(
                 window,
-                "Import upload providers",
-                "Choose which providers to import. Their current settings will be replaced.",
-                "Import",
+                Prisc.Localization.Loc.T("SettingsExtra_9f0ac3c09b95"),
+                Prisc.Localization.Loc.T("SettingsExtra_1979379c9ef2"),
+                Prisc.Localization.Loc.T("SettingsExtra_d31f11066f15"),
                 items);
 
             if (chosen == null || chosen.Length == 0)
@@ -319,7 +317,7 @@ namespace Prisc.UI.Pages
                 OpenProviderSettings(info);
         }
 
-        private const string TestButtonIdleContent = "Test";
+        private static string TestButtonIdleContent => Prisc.Localization.Loc.T("SettingsExtra_d2d409db4546");
 
         private async void ProviderTestClicked(object sender, RoutedEventArgs e)
         {
@@ -337,7 +335,7 @@ namespace Prisc.UI.Pages
             button.IsEnabled = false;
             // Use Ursa's Small class so the template's 20px arc is resized too; constraining only
             // the outer LoadingIcon to 14px clips the rotating arc into a square.
-            button.Content = TestButtonContent(new LoadingIcon { Classes = { "Small" }, IsLoading = true }, "Testing...");
+            button.Content = TestButtonContent(new LoadingIcon { Classes = { "Small" }, IsLoading = true }, Prisc.Localization.Loc.T("SettingsExtra_eb1253267acd"));
 
             string failure = null;
             try
@@ -347,7 +345,7 @@ namespace Prisc.UI.Pages
             }
             catch (OperationCanceledException)
             {
-                failure = $"The {info.Provider.Name} upload test timed out after 30 seconds.";
+                failure = Prisc.Localization.Loc.T("SettingsExtra_e72d75ae16cf", info.Provider.Name);
             }
             catch (Exception ex)
             {
@@ -369,7 +367,7 @@ namespace Prisc.UI.Pages
                     Fill = this.FindResource("SemiColorSuccess") as IBrush,
                     Data = this.FindResource("IconCheckmark") as Geometry,
                 };
-                button.Content = TestButtonContent(check, "Success");
+                button.Content = TestButtonContent(check, Prisc.Localization.Loc.T("SettingsExtra_b77a36df3e10"));
 
                 var revert = new CancellationTokenSource();
                 button.Tag = revert;
@@ -387,7 +385,7 @@ namespace Prisc.UI.Pages
                 button.Content = TestButtonIdleContent;
                 try
                 {
-                    await NiceDialog.ShowNoticeAsync(button, NiceDialogIcon.Error, failure, "Upload test failed");
+                    await NiceDialog.ShowNoticeAsync(button, NiceDialogIcon.Error, failure, Prisc.Localization.Loc.T("SettingsExtra_9c334317deb8"));
                 }
                 catch
                 { }
@@ -421,7 +419,7 @@ namespace Prisc.UI.Pages
 
             var wnd = new SystemThemedWindow
             {
-                Title = "Edit settings for " + info.Provider.Name,
+                Title = Prisc.Localization.Loc.T("SettingsExtra_3cd57280d748", info.Provider.Name),
                 // wide enough that the longest label ("Disable checksum validation") plus a
                 // full-width editor doesn't overflow the right edge.
                 Width = 580,
@@ -458,7 +456,7 @@ namespace Prisc.UI.Pages
             test.Click += ProviderTestClicked;
             actions.Children.Add(test);
 
-            var close = new Button { Content = "Close" };
+            var close = new Button { Content = Prisc.Localization.Loc.T("SettingsExtra_b272c84a3632") };
             close.Classes.Add("Primary");
             close.Click += (_, _) => wnd.Close();
             actions.Children.Add(close);

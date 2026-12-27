@@ -76,10 +76,8 @@ namespace Prisc.UI
                 if (binary == null)
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error,
-                        $"The scrolling capture binary ({Prisc.Interop.NativeProbe.ExeName(HelperNames.ScrollDriver)}) could not be found. " +
-                        $"Run 'cargo build' in the Prisc repository, or set the {Prisc.Interop.EnvVars.HelpersDir} " +
-                        "environment variable to the folder holding it.",
-                        "Scrolling capture unavailable");
+                        Prisc.Localization.Loc.T("SettingsExtra_7b620dca41c5", Prisc.Interop.NativeProbe.ExeName(HelperNames.ScrollDriver), Prisc.Interop.EnvVars.HelpersDir),
+                        Prisc.Localization.Loc.T("SettingsExtra_32648c3d9189"));
                     CaptureSessionDispatcher.DeleteSessionDir(_sessionDir);
                     Close();
                     return;
@@ -142,7 +140,7 @@ namespace Prisc.UI
 
                     if (result?.Session != null)
                     {
-                        result.Session.Name = "Scrolling Capture";
+                        result.Session.Name = Prisc.Localization.Loc.T("SettingsExtra_305790756e5d");
                         EditorWindow.ShowSession(result.Session);
                         ShowOutcomeToast(outcome.Result.Value, EditorWindow.FindWindowForSession(result.Session));
                         Close();
@@ -151,7 +149,7 @@ namespace Prisc.UI
 
                     // it said it had written a session and had not — the directory is either gone
                     // (ProcessFinishedSession deletes what it cannot use) or unusable either way.
-                    OnCriticalError("The scrolling capture finished but no image was saved.", null, outcome);
+                    OnCriticalError(Prisc.Localization.Loc.T("SettingsExtra_d32d4f1621b9"), null, outcome);
                     return;
                 }
 
@@ -180,9 +178,8 @@ namespace Prisc.UI
                 return true;
 
             var openSettings = await NiceDialog.ShowDialogAsync(null, NiceDialogIcon.Warning,
-                "Prisc needs Accessibility permission to scroll the window for you.\n\n"
-                + "Enable Prisc under Privacy & Security → Accessibility, then start the scroll capture again.",
-                "Accessibility permission required", "Open System Settings", "Cancel");
+                Prisc.Localization.Loc.T("SettingsExtra_87aeabee5e56"),
+                Prisc.Localization.Loc.T("SettingsExtra_5414335d2f17"), Prisc.Localization.Loc.T("SettingsExtra_d94e6dd835c4"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"));
 
             if (openSettings)
                 MacPermissions.OpenSettings(MacPermission.Accessibility);
@@ -197,7 +194,7 @@ namespace Prisc.UI
             if (_closing || _canceled)
                 return;
 
-            _status?.SetStatus("Finishing…", "Stitching the last frames");
+            _status?.SetStatus(Prisc.Localization.Loc.T("SettingsExtra_e85935af8d6b"), Prisc.Localization.Loc.T("SettingsExtra_86e36fe0d211"));
             _driver?.Stop();
         }
 
@@ -310,11 +307,11 @@ namespace Prisc.UI
                 // The reported message is kept constant so every scroll-driver death groups into
                 // one Sentry issue; the specifics ride along in Data (the same convention
                 // ScreenCapturePage uses for a capturer crash).
-                var reported = detail ?? new InvalidOperationException("Scrolling capture failed");
+                var reported = detail ?? new InvalidOperationException(Prisc.Localization.Loc.T("SettingsExtra_9ac818ea7bc5"));
                 AttachDiagnostics(reported, message, outcome);
                 SentryConfig.CaptureHandled(reported, "capture.scroll");
 
-                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, message, "Scrolling capture failed");
+                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, message, Prisc.Localization.Loc.T("SettingsExtra_9ac818ea7bc5"));
 
                 Close();
             }
@@ -350,21 +347,21 @@ namespace Prisc.UI
             // Says what it is doing, not just that it is busy: the rewind can
             // run for several seconds before the first frame is captured, and
             // an unexplained pause with a frame count of zero reads as a hang.
-            ScrollState.Rewinding => "Scrolling to the top…",
+            ScrollState.Rewinding => Prisc.Localization.Loc.T("SettingsExtra_033ab5758784"),
             // The driver pauses whenever the cursor leaves the scroll point, so
             // this is the one state the user is holding in place themselves —
             // it has to say what ends it, or a frame counter that has stopped
             // advancing reads as a hang.
-            ScrollState.Paused => "Paused: stop moving the mouse to resume",
+            ScrollState.Paused => Prisc.Localization.Loc.T("SettingsExtra_2b5e30db9498"),
             // …and once they have stopped, the driver counts down rather than
             // yanking the cursor back unannounced. Moving again reverts to
             // "paused" above, so the readout always matches what the mouse is
             // actually doing.
-            ScrollState.Resuming => $"Resuming in {progress.ResumeInS.ToString(CultureInfo.CurrentCulture)}…",
-            ScrollState.Scrolling => "Scrolling…",
-            ScrollState.Settling => "Waiting for the page…",
-            ScrollState.Stitching => "Stitching…",
-            _ => "Esc or Finish to stop",
+            ScrollState.Resuming => Prisc.Localization.Loc.T("SettingsExtra_5ced4e8aeafb", progress.ResumeInS.ToString(CultureInfo.CurrentCulture)),
+            ScrollState.Scrolling => Prisc.Localization.Loc.T("SettingsExtra_7dbc438cb968"),
+            ScrollState.Settling => Prisc.Localization.Loc.T("SettingsExtra_2643e04800a7"),
+            ScrollState.Stitching => Prisc.Localization.Loc.T("SettingsExtra_926da0f7295f"),
+            _ => Prisc.Localization.Loc.T("SettingsExtra_02b52007520d"),
         };
 
         /// <summary>Explains an outcome that is not simply "here is your image". Only the two
@@ -375,10 +372,10 @@ namespace Prisc.UI
             var message = result switch
             {
                 ScrollResult.MaxReached =>
-                    "The scrolling capture hit its length limit — everything up to that point was kept.",
+                    Prisc.Localization.Loc.T("SettingsExtra_e276f587c9ef"),
                 ScrollResult.NoMovement => OperatingSystem.IsWindows()
-                    ? "That window did not scroll, so only one screen was captured. Windows running as administrator ignore synthetic scrolling."
-                    : "That window did not scroll, so only one screen was captured. Try aiming the scroll point at a part of the page that scrolls.",
+                    ? Prisc.Localization.Loc.T("SettingsExtra_441ef7475af8")
+                    : Prisc.Localization.Loc.T("SettingsExtra_6211cb8f0b74"),
                 _ => null,
             };
 
@@ -400,9 +397,9 @@ namespace Prisc.UI
                 return outcome.Message;
 
             if (outcome?.ExitCode is int code && code != 0)
-                return $"The scrolling capture tool exited unexpectedly (code {code}).";
+                return Prisc.Localization.Loc.T("SettingsExtra_f3322fb242d9", code);
 
-            return "The scrolling capture tool stopped without producing an image.";
+            return Prisc.Localization.Loc.T("SettingsExtra_1aaed5e161e0");
         }
 
         private void AttachDiagnostics(Exception ex, string message, ScrollDriverOutcome outcome)

@@ -48,13 +48,13 @@ impl AnimEncoder {
                 webp::WEBP_ENCODER_ABI_VERSION as i32,
             ) == 0
             {
-                bail!("libwebp version mismatch (encoder config)");
+                bail!(prisc_ipc::ui_format!("libwebp version mismatch (encoder config)", "Несовместимая версия libwebp (настройки кодировщика)"));
             }
             let mut config = config.assume_init();
             config.method = settings.method;
             config.thread_level = 1;
             if webp::WebPValidateConfig(&config) == 0 {
-                bail!("invalid webp encoder settings: {settings:?}");
+                bail!(prisc_ipc::ui_format!("invalid webp encoder settings: {settings:?}", "Недопустимые настройки кодировщика WebP: {settings:?}"));
             }
 
             let mut options = std::mem::MaybeUninit::<webp::WebPAnimEncoderOptions>::uninit();
@@ -63,7 +63,7 @@ impl AnimEncoder {
                 webp::WEBP_MUX_ABI_VERSION as i32,
             ) == 0
             {
-                bail!("libwebp version mismatch (animation options)");
+                bail!(prisc_ipc::ui_format!("libwebp version mismatch (animation options)", "Несовместимая версия libwebp (настройки анимации)"));
             }
             let mut options = options.assume_init();
             options.anim_params.loop_count = 0; // loop forever, like the GIF output
@@ -78,7 +78,7 @@ impl AnimEncoder {
                 webp::WEBP_MUX_ABI_VERSION as i32,
             );
             if enc.is_null() {
-                bail!("could not create webp animation encoder ({width}x{height})");
+                bail!(prisc_ipc::ui_format!("could not create webp animation encoder ({width}x{height})", "Не удалось создать кодировщик анимации WebP ({width}x{height})"));
             }
             Ok(AnimEncoder {
                 enc,
@@ -94,12 +94,12 @@ impl AnimEncoder {
     pub fn add(&mut self, bgra: &[u8], stride: i32, timestamp_ms: i32) -> Result<()> {
         let needed = stride as usize * (self.height as usize - 1) + self.width as usize * 4;
         if stride < self.width * 4 || bgra.len() < needed {
-            bail!("frame buffer too small for {}x{}", self.width, self.height);
+            bail!(prisc_ipc::ui_format!("frame buffer too small for {}x{}", "Буфер кадра слишком мал для {}x{}", self.width, self.height));
         }
         unsafe {
             let mut pic = std::mem::MaybeUninit::<webp::WebPPicture>::uninit();
             if webp::WebPPictureInitInternal(pic.as_mut_ptr(), webp::WEBP_ENCODER_ABI_VERSION as i32) == 0 {
-                bail!("libwebp version mismatch (picture)");
+                bail!(prisc_ipc::ui_format!("libwebp version mismatch (picture)", "Несовместимая версия libwebp (изображение)"));
             }
             let mut pic = pic.assume_init();
             pic.width = self.width;
@@ -107,12 +107,12 @@ impl AnimEncoder {
             pic.use_argb = 1;
             if webp::WebPPictureImportBGRA(&mut pic, bgra.as_ptr(), stride) == 0 {
                 webp::WebPPictureFree(&mut pic);
-                bail!("could not import frame into webp picture");
+                bail!(prisc_ipc::ui_format!("could not import frame into webp picture", "Не удалось импортировать кадр в изображение WebP"));
             }
             let ok = webp::WebPAnimEncoderAdd(self.enc, &mut pic, timestamp_ms, &self.config);
             webp::WebPPictureFree(&mut pic);
             if ok == 0 {
-                bail!("could not encode webp frame: {}", self.error());
+                bail!(prisc_ipc::ui_format!("could not encode webp frame: {}", "Не удалось закодировать кадр WebP: {}", self.error()));
             }
         }
         Ok(())
@@ -123,16 +123,16 @@ impl AnimEncoder {
     pub fn finish(self, end_ms: i32, output: &Path) -> Result<()> {
         unsafe {
             if webp::WebPAnimEncoderAdd(self.enc, ptr::null_mut(), end_ms, ptr::null()) == 0 {
-                bail!("could not finish webp animation: {}", self.error());
+                bail!(prisc_ipc::ui_format!("could not finish webp animation: {}", "Не удалось завершить анимацию WebP: {}", self.error()));
             }
             let mut data = webp::WebPData::default();
             if webp::WebPAnimEncoderAssemble(self.enc, &mut data) == 0 {
-                bail!("could not assemble webp animation: {}", self.error());
+                bail!(prisc_ipc::ui_format!("could not assemble webp animation: {}", "Не удалось собрать анимацию WebP: {}", self.error()));
             }
             let bytes = std::slice::from_raw_parts(data.bytes, data.size);
             let written = std::fs::write(output, bytes);
             webp::WebPDataClear(&mut data);
-            written.with_context(|| format!("could not write {}", output.display()))
+            written.with_context(|| prisc_ipc::ui_format!("could not write {}", "Не удалось записать {}", output.display()))
         }
     }
 

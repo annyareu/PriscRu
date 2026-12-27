@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -46,7 +47,7 @@ namespace Prisc.UI.VideoEditor
             }
         }
 
-        private const string CantOpenTitle = "Can't edit the video";
+        private static string CantOpenTitle => Loc.T("VideoExtra_Can_t_edit_the_video_92f23c1");
 
         private static async Task OpenFileCoreAsync(string path)
         {
@@ -54,7 +55,7 @@ namespace Prisc.UI.VideoEditor
             if (fullPath == null || !File.Exists(fullPath))
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "This file could not be found:" + Environment.NewLine + path, CantOpenTitle);
+                    Loc.T("VideoExtra_This_file_could_not_be_found_373e61c") + Environment.NewLine + path, CantOpenTitle);
                 return;
             }
 
@@ -121,7 +122,7 @@ namespace Prisc.UI.VideoEditor
                 return false;
 
             await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                "The video editor is turned off. Turn recording back on in Settings to edit videos.",
+                Loc.T("VideoExtra_The_video_editor_is_turned_off_Turn_recording_back_o_8f067de"),
                 CantOpenTitle);
             return true;
         }

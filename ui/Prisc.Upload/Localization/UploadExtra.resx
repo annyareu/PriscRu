@@ -1,0 +1,351 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="UploadExtra_AccountInvalid" xml:space="preserve">
+    <value>The account ID must be your Cloudflare account ID or the bucket's S3 endpoint, e.g. &lt;account&gt;.r2.cloudflarestorage.com.</value>
+  </data>
+  <data name="UploadExtra_AzureUploadProvider_Description" xml:space="preserve">
+    <value>Uploads any file to a public Azure container</value>
+  </data>
+  <data name="UploadExtra_BackBlazeUploadProvider_Description" xml:space="preserve">
+    <value>Uploads any file to a public B2 bucket</value>
+  </data>
+  <data name="UploadExtra_CatboxAnon" xml:space="preserve">
+    <value>catbox.moe refused an anonymous upload from this network ("Invalid uploader"). This happens on VPNs and datacenter IPs. Add your catbox.moe account userhash in the uploader settings, or upload from another network.</value>
+  </data>
+  <data name="UploadExtra_CatboxFirewall" xml:space="preserve">
+    <value>{0}'s firewall rejected the upload {1}. The service may be having problems, or may be temporarily blocking this network. Try again later.</value>
+  </data>
+  <data name="UploadExtra_CatboxRefused" xml:space="preserve">
+    <value>catbox.moe refused the upload ("Invalid uploader"). Check that the userhash in the uploader settings is correct.</value>
+  </data>
+  <data name="UploadExtra_CatboxUploadProvider_Description" xml:space="preserve">
+    <value>Anonymous file host with optional expiry</value>
+  </data>
+  <data name="UploadExtra_CatboxUserHash" xml:space="preserve">
+    <value>catbox.moe didn't recognise the userhash in the uploader settings. Copy it again from catbox.moe &gt; Manage account, or clear it to upload anonymously.</value>
+  </data>
+  <data name="UploadExtra_ChunkError" xml:space="preserve">
+    <value>Chunk {0} upload failed (error {1}).{2}{3}</value>
+  </data>
+  <data name="UploadExtra_ChunkFailed" xml:space="preserve">
+    <value>Chunk {0} upload failed.</value>
+  </data>
+  <data name="UploadExtra_CloudflareR2UploadProvider_Description" xml:space="preserve">
+    <value>Uploads any file to a Cloudflare R2 bucket</value>
+  </data>
+  <data name="UploadExtra_CompleteError" xml:space="preserve">
+    <value>Failed to complete upload (error {0}).{1}{2}</value>
+  </data>
+  <data name="UploadExtra_CreateError" xml:space="preserve">
+    <value>Failed to create upload (error {0}).{1}{2}</value>
+  </data>
+  <data name="UploadExtra_DeleteError" xml:space="preserve">
+    <value>Failed to delete upload (error {0}).</value>
+  </data>
+  <data name="UploadExtra_DeleteLinkError" xml:space="preserve">
+    <value>Failed to delete upload link (error {0}).{1}{2}</value>
+  </data>
+  <data name="UploadExtra_DeleteUnsupported" xml:space="preserve">
+    <value>{0} does not support deleting uploads.</value>
+  </data>
+  <data name="UploadExtra_Desc_10" xml:space="preserve">
+    <value>The Prisc server to store pastes on. Change this only if you are self-hosting.</value>
+  </data>
+  <data name="UploadExtra_Desc_11" xml:space="preserve">
+    <value>Never uploads to catbox.moe, up to 200 MB. Any other expiry uses litterbox.catbox.moe, up to 1 GB.</value>
+  </data>
+  <data name="UploadExtra_Desc_12" xml:space="preserve">
+    <value>Optional. Your catbox.moe account's userhash (catbox.moe &gt; Manage account). Catbox refuses anonymous uploads from some networks (VPNs, datacenter IPs); uploading with a userhash avoids that. Only used when expiry is Never.</value>
+  </data>
+  <data name="UploadExtra_Desc_13" xml:space="preserve">
+    <value>1 hour</value>
+  </data>
+  <data name="UploadExtra_Desc_14" xml:space="preserve">
+    <value>12 hours</value>
+  </data>
+  <data name="UploadExtra_Desc_15" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="UploadExtra_Desc_16" xml:space="preserve">
+    <value>3 days</value>
+  </data>
+  <data name="UploadExtra_Desc_18" xml:space="preserve">
+    <value>Your Cloudflare account ID from the R2 dashboard, or the bucket's S3 endpoint.</value>
+  </data>
+  <data name="UploadExtra_Desc_19" xml:space="preserve">
+    <value>The Access Key ID of an R2 API token with read and write access to the bucket.</value>
+  </data>
+  <data name="UploadExtra_Desc_20" xml:space="preserve">
+    <value>The Secret Access Key paired with the Access Key ID above.</value>
+  </data>
+  <data name="UploadExtra_Desc_21" xml:space="preserve">
+    <value>An existing bucket to upload into.</value>
+  </data>
+  <data name="UploadExtra_Desc_22" xml:space="preserve">
+    <value>The bucket's public r2.dev URL or custom domain, needed for links to work.</value>
+  </data>
+  <data name="UploadExtra_Desc_23" xml:space="preserve">
+    <value>Route uploads through clwd.app so the link is ready immediately.</value>
+  </data>
+  <data name="UploadExtra_Desc_24" xml:space="preserve">
+    <value>Server used for accelerated uploads.</value>
+  </data>
+  <data name="UploadExtra_Desc_25" xml:space="preserve">
+    <value>Your AWS access key ID, or your S3-compatible provider's equivalent.</value>
+  </data>
+  <data name="UploadExtra_Desc_26" xml:space="preserve">
+    <value>The secret access key paired with the access key ID above.</value>
+  </data>
+  <data name="UploadExtra_Desc_27" xml:space="preserve">
+    <value>The bucket's region, like eu-west-2, or the region your custom endpoint expects.</value>
+  </data>
+  <data name="UploadExtra_Desc_28" xml:space="preserve">
+    <value>Upload to an S3-compatible service instead of Amazon S3.</value>
+  </data>
+  <data name="UploadExtra_Desc_29" xml:space="preserve">
+    <value>Your provider's S3 endpoint URL.</value>
+  </data>
+  <data name="UploadExtra_Desc_30" xml:space="preserve">
+    <value>Use bucket.endpoint/key URLs instead of endpoint/bucket/key. Leave off for most third-party providers.</value>
+  </data>
+  <data name="UploadExtra_Desc_31" xml:space="preserve">
+    <value>Turn on if your provider rejects uploads with a checksum or signature error.</value>
+  </data>
+  <data name="UploadExtra_Desc_32" xml:space="preserve">
+    <value>Set a public-read ACL on each upload so its link works without signing in. Requires a bucket with ACLs enabled.</value>
+  </data>
+  <data name="UploadExtra_Desc_33" xml:space="preserve">
+    <value>Optional domain for links, such as a CDN mapped to the bucket root.</value>
+  </data>
+  <data name="UploadExtra_Desc_34" xml:space="preserve">
+    <value>The keyID of a B2 application key, not the account master key.</value>
+  </data>
+  <data name="UploadExtra_Desc_35" xml:space="preserve">
+    <value>The applicationKey secret paired with the keyID above.</value>
+  </data>
+  <data name="UploadExtra_Desc_36" xml:space="preserve">
+    <value>The S3 endpoint shown on your B2 bucket page, like s3.us-west-004.backblazeb2.com.</value>
+  </data>
+  <data name="UploadExtra_ErrorCode" xml:space="preserve">
+    <value>, error code {0}</value>
+  </data>
+  <data name="UploadExtra_ExpiryNever" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="UploadExtra_FormError" xml:space="preserve">
+    <value>Send form data failed (error {0}){1}{2}</value>
+  </data>
+  <data name="UploadExtra_HastebinUploadProvider_Description" xml:space="preserve">
+    <value>Anonymous self-hosted text sharing with auto highlighting</value>
+  </data>
+  <data name="UploadExtra_HtmlMarker" xml:space="preserve">
+    <value>(HTML error page</value>
+  </data>
+  <data name="UploadExtra_HtmlTitle" xml:space="preserve">
+    <value>(HTML error page: {0})</value>
+  </data>
+  <data name="UploadExtra_ImgurUploadProvider_Description" xml:space="preserve">
+    <value>Media sharing where all uploads are shown on the front page</value>
+  </data>
+  <data name="UploadExtra_Label_AccelerateServerUrl" xml:space="preserve">
+    <value>Accelerate server url</value>
+  </data>
+  <data name="UploadExtra_Label_AccelerateUploads" xml:space="preserve">
+    <value>Accelerate uploads</value>
+  </data>
+  <data name="UploadExtra_Label_AccessKeyId" xml:space="preserve">
+    <value>Access key id</value>
+  </data>
+  <data name="UploadExtra_Label_AccountId" xml:space="preserve">
+    <value>Account id</value>
+  </data>
+  <data name="UploadExtra_Label_ApiKey" xml:space="preserve">
+    <value>Api key</value>
+  </data>
+  <data name="UploadExtra_Label_ApplicationKey" xml:space="preserve">
+    <value>Application key</value>
+  </data>
+  <data name="UploadExtra_Label_BaseUrl" xml:space="preserve">
+    <value>Base url</value>
+  </data>
+  <data name="UploadExtra_Label_BucketName" xml:space="preserve">
+    <value>Bucket name</value>
+  </data>
+  <data name="UploadExtra_Label_ClientId" xml:space="preserve">
+    <value>Client id</value>
+  </data>
+  <data name="UploadExtra_Label_ConnectionString" xml:space="preserve">
+    <value>Connection string</value>
+  </data>
+  <data name="UploadExtra_Label_ContainerName" xml:space="preserve">
+    <value>Container name</value>
+  </data>
+  <data name="UploadExtra_Label_CopyDirectLink" xml:space="preserve">
+    <value>Copy direct link</value>
+  </data>
+  <data name="UploadExtra_Label_CustomDomain" xml:space="preserve">
+    <value>Custom domain</value>
+  </data>
+  <data name="UploadExtra_Label_CustomEndpoint" xml:space="preserve">
+    <value>Custom endpoint</value>
+  </data>
+  <data name="UploadExtra_Label_DisableChecksumValidation" xml:space="preserve">
+    <value>Disable checksum validation</value>
+  </data>
+  <data name="UploadExtra_Label_DisablePathStyle" xml:space="preserve">
+    <value>Disable path style</value>
+  </data>
+  <data name="UploadExtra_Label_Endpoint" xml:space="preserve">
+    <value>Endpoint</value>
+  </data>
+  <data name="UploadExtra_Label_ExpireUploads" xml:space="preserve">
+    <value>Expire uploads</value>
+  </data>
+  <data name="UploadExtra_Label_HasteBinUrl" xml:space="preserve">
+    <value>Haste bin url</value>
+  </data>
+  <data name="UploadExtra_Label_KeyId" xml:space="preserve">
+    <value>Key id</value>
+  </data>
+  <data name="UploadExtra_Label_MakeObjectsPublic" xml:space="preserve">
+    <value>Make objects public</value>
+  </data>
+  <data name="UploadExtra_Label_PublicUrl" xml:space="preserve">
+    <value>Public url</value>
+  </data>
+  <data name="UploadExtra_Label_Region" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="UploadExtra_Label_SecretAccessKey" xml:space="preserve">
+    <value>Secret access key</value>
+  </data>
+  <data name="UploadExtra_Label_ServerUrl" xml:space="preserve">
+    <value>Server url</value>
+  </data>
+  <data name="UploadExtra_Label_UseCustomEndpoint" xml:space="preserve">
+    <value>Use custom endpoint</value>
+  </data>
+  <data name="UploadExtra_Label_UserKey" xml:space="preserve">
+    <value>User key</value>
+  </data>
+  <data name="UploadExtra_Label_Userhash" xml:space="preserve">
+    <value>Userhash</value>
+  </data>
+  <data name="UploadExtra_LitterboxRefused" xml:space="preserve">
+    <value>litterbox.catbox.moe refused an upload from this network ("Invalid uploader"). This happens on VPNs and datacenter IPs, and litterbox has no accounts to get around it. Upload from another network, or set expiry to Never and add a catbox.moe userhash.</value>
+  </data>
+  <data name="UploadExtra_Message_0" xml:space="preserve">
+    <value>An accelerate server URL must be configured.</value>
+  </data>
+  <data name="UploadExtra_Message_1" xml:space="preserve">
+    <value>The upload stream ended before all chunks were read.</value>
+  </data>
+  <data name="UploadExtra_Message_10" xml:space="preserve">
+    <value>Client-ID must not be empty.</value>
+  </data>
+  <data name="UploadExtra_Message_11" xml:space="preserve">
+    <value>The S3 access key and secret key must be configured.</value>
+  </data>
+  <data name="UploadExtra_Message_12" xml:space="preserve">
+    <value>An S3 bucket name must be configured.</value>
+  </data>
+  <data name="UploadExtra_Message_13" xml:space="preserve">
+    <value>A custom endpoint URL must be provided when 'Use custom endpoint' is enabled.</value>
+  </data>
+  <data name="UploadExtra_Message_14" xml:space="preserve">
+    <value>An AWS region must be selected.</value>
+  </data>
+  <data name="UploadExtra_Message_15" xml:space="preserve">
+    <value>Configured Azure storage container does not exist</value>
+  </data>
+  <data name="UploadExtra_Message_16" xml:space="preserve">
+    <value>A blob with this key already exists</value>
+  </data>
+  <data name="UploadExtra_Message_17" xml:space="preserve">
+    <value>A BackBlaze B2 keyID and applicationKey are required.</value>
+  </data>
+  <data name="UploadExtra_Message_18" xml:space="preserve">
+    <value>A BackBlaze B2 bucket name is required.</value>
+  </data>
+  <data name="UploadExtra_Message_19" xml:space="preserve">
+    <value>The endpoint must be the S3 endpoint shown on your B2 bucket page, e.g. s3.us-west-004.backblazeb2.com.</value>
+  </data>
+  <data name="UploadExtra_Message_2" xml:space="preserve">
+    <value>The upload stream ended before producing any data.</value>
+  </data>
+  <data name="UploadExtra_Message_20" xml:space="preserve">
+    <value>Must configure BaseUrl in Picsur settings.</value>
+  </data>
+  <data name="UploadExtra_Message_21" xml:space="preserve">
+    <value>Caused by </value>
+  </data>
+  <data name="UploadExtra_Message_22" xml:space="preserve">
+    <value>(empty response)</value>
+  </data>
+  <data name="UploadExtra_Message_23" xml:space="preserve">
+    <value>(HTML error page)</value>
+  </data>
+  <data name="UploadExtra_Message_3" xml:space="preserve">
+    <value>Failed to complete upload.</value>
+  </data>
+  <data name="UploadExtra_Message_4" xml:space="preserve">
+    <value>The final chunk has already been read.</value>
+  </data>
+  <data name="UploadExtra_Message_5" xml:space="preserve">
+    <value>Empty response</value>
+  </data>
+  <data name="UploadExtra_Message_6" xml:space="preserve">
+    <value>UserKey must not be empty.</value>
+  </data>
+  <data name="UploadExtra_Message_7" xml:space="preserve">
+    <value>A Cloudflare R2 Access Key ID and Secret Access Key are required.</value>
+  </data>
+  <data name="UploadExtra_Message_8" xml:space="preserve">
+    <value>A Cloudflare R2 bucket name is required.</value>
+  </data>
+  <data name="UploadExtra_NoLink" xml:space="preserve">
+    <value>{0} accepted the upload but returned no link.</value>
+  </data>
+  <data name="UploadExtra_PicsurUploadProvider_Description" xml:space="preserve">
+    <value>Open source, self-hosted image sharing</value>
+  </data>
+  <data name="UploadExtra_PriscUploadProvider_Description" xml:space="preserve">
+    <value>Fast text sharing on clwd.app with automatic syntax highlighting</value>
+  </data>
+  <data name="UploadExtra_Rejected" xml:space="preserve">
+    <value>{0} rejected the upload: {1}</value>
+  </data>
+  <data name="UploadExtra_RequestId" xml:space="preserve">
+    <value>, request id {0}</value>
+  </data>
+  <data name="UploadExtra_S3UploadProvider_Description" xml:space="preserve">
+    <value>Uploads any file to an Amazon S3 or S3-compatible bucket</value>
+  </data>
+  <data name="UploadExtra_TestError" xml:space="preserve">
+    <value>{0} upload test failed because no public URL was returned.</value>
+  </data>
+  <data name="UploadExtra_UploadFailedMessage" xml:space="preserve">
+    <value>Failed to upload file. {0}</value>
+  </data>
+  <data name="UploadExtra_UploadFailedStatus" xml:space="preserve">
+    <value>Failed to upload file: {0}</value>
+  </data>
+  <data name="UploadExtra_UploadLimit" xml:space="preserve">
+    <value>The file is larger than the {0} GiB accelerated-upload limit.</value>
+  </data>
+  <data name="UploadExtra_VgyMeUploadProvider_Description" xml:space="preserve">
+    <value>A free image hosting service with private albums</value>
+  </data>
+</root>

@@ -1,4 +1,4 @@
-﻿using Prisc.Localization;
+using Prisc.Localization;
 using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -149,12 +149,10 @@ namespace Prisc.UI.Pages
 
             var corrected = effective != general.AccentColor && !general.UseSystemAccentColor;
             AccentColorCaption.Text = general.UseSystemAccentColor
-                ? "Following the Windows accent color."
+                ? Prisc.Localization.Loc.T("SettingsExtra_ade2de29755a")
                 : corrected
-                    ? $"Used by the capture overlay and the recording toolbar. Darkened from "
-                      + $"#{general.AccentColor.R:X2}{general.AccentColor.G:X2}{general.AccentColor.B:X2} "
-                      + "to keep white labels readable."
-                    : "Used by the capture overlay and the recording toolbar.";
+                    ? Prisc.Localization.Loc.T("SettingsExtra_95245cc64e52", $"#{general.AccentColor.R:X2}{general.AccentColor.G:X2}{general.AccentColor.B:X2}")
+                    : Prisc.Localization.Loc.T("SettingsExtra_e409c6023ab4");
         }
 
         // ---- Permissions group (macOS only) ----
@@ -237,10 +235,10 @@ namespace Prisc.UI.Pages
         {
             RenderPermission(MacPermission.ScreenRecording, ScreenRecordingStatus, ScreenRecordingButton,
                              ScreenRecordingCaption,
-                             "Lets Prisc capture screenshots, record video and pick colors from the screen.");
+                             Prisc.Localization.Loc.T("SettingsExtra_03a520b2b494"));
 
             RenderPermission(MacPermission.Accessibility, AccessibilityStatus, AccessibilityButton, AccessibilityCaption,
-                             "Lets Prisc's hotkeys work while other apps are in the foreground.");
+                             Prisc.Localization.Loc.T("SettingsExtra_732f453b8148"));
 
             RenderPermissionsCollapse();
         }
@@ -292,7 +290,7 @@ namespace Prisc.UI.Pages
         {
             var granted = MacPermissions.IsGranted(permission);
 
-            status.Text = granted ? "Granted" : "Not granted";
+            status.Text = granted ? Prisc.Localization.Loc.T("SettingsExtra_5f6559b344b8") : Prisc.Localization.Loc.T("SettingsExtra_af7e920af44f");
             status.Classes.Set("Granted", granted);
             status.Classes.Set("Missing", !granted);
 
@@ -300,12 +298,12 @@ namespace Prisc.UI.Pages
             // control that vanishes on success leaves no way back in. It always ends at the pane;
             // OpenSettings asks the OS first so Prisc has a row there to flip (the panes list only
             // apps that have asked).
-            button.Content = "Open System Settings";
+            button.Content = Prisc.Localization.Loc.T("SettingsExtra_d94e6dd835c4");
 
             // only Screen Recording waits for a restart: the hotkeys pick Accessibility up live
             caption.Text = granted || permission != MacPermission.ScreenRecording
                 ? what
-                : what + " Prisc has to be restarted after you grant it.";
+                : Prisc.Localization.Loc.T("SettingsExtra_a7aa26027d8b", what);
         }
 
         private void OnScreenRecordingClick(object sender, RoutedEventArgs e) =>
@@ -325,8 +323,8 @@ namespace Prisc.UI.Pages
             {
                 AutoStartCheck.IsEnabled = false;
                 AutoStartStatusText.Text = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
-                    ? "Starting Prisc at login is only available in an installed copy of Prisc."
-                    : "Starting Prisc at login is not supported on this platform.";
+                    ? Prisc.Localization.Loc.T("SettingsExtra_5272975cac4f")
+                    : Prisc.Localization.Loc.T("SettingsExtra_dc89f0daf0c6");
                 AutoStartStatusText.IsVisible = true;
                 return;
             }
@@ -349,7 +347,7 @@ namespace Prisc.UI.Pages
         private void ShowAutoStartError()
         {
             AutoStartStatusText.Text = AutoStartManager.LastError is { } err
-                ? "Could not change the startup setting: " + err
+                ? Prisc.Localization.Loc.T("SettingsExtra_53d3984f09b8", err)
                 : null;
             AutoStartStatusText.IsVisible = AutoStartStatusText.Text != null;
         }

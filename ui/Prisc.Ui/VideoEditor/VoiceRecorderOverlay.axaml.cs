@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Globalization;
 using Avalonia;
@@ -125,10 +126,10 @@ namespace Prisc.UI.VideoEditor
             btnSettings.Click += (s, e) => SettingsClicked?.Invoke(this, EventArgs.Empty);
             btnClose.Click += (s, e) => CloseClicked?.Invoke(this, EventArgs.Empty);
 
-            Avalonia.Automation.AutomationProperties.SetName(btnSettings, "Recorder settings");
-            ToolTip.SetTip(btnSettings, "Recorder settings");
-            Avalonia.Automation.AutomationProperties.SetName(btnClose, "Close");
-            ToolTip.SetTip(btnClose, "Close");
+            Avalonia.Automation.AutomationProperties.SetName(btnSettings, Loc.T("VideoExtra_Recorder_settings_280c79a"));
+            ToolTip.SetTip(btnSettings, Loc.T("VideoExtra_Recorder_settings_280c79a"));
+            Avalonia.Automation.AutomationProperties.SetName(btnClose, Loc.T("Draw_Close"));
+            ToolTip.SetTip(btnClose, Loc.T("Draw_Close"));
 
             ApplyRecordState();
             ApplyLevel();
@@ -197,7 +198,7 @@ namespace Prisc.UI.VideoEditor
             // a take always stops, whatever the enabled flag says about starting one
             btnRecord.IsEnabled = recording || IsRecordEnabled;
 
-            var label = recording ? "Stop" : "Record";
+            var label = recording ? Loc.T("VideoExtra_Stop_9e25347") : Loc.T("VideoExtra_Record_1c54132");
             ToolTip.SetTip(btnRecord, label);
             Avalonia.Automation.AutomationProperties.SetName(btnRecord, label);
         }

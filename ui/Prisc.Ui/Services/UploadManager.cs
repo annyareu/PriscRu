@@ -39,8 +39,8 @@ namespace Prisc
             if (String.IsNullOrEmpty(path))
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "The file this item was made from could not be found. It may have been moved or deleted.",
-                    "Nothing to upload");
+                    Prisc.Localization.Loc.T("SettingsExtra_17e2a53b9410"),
+                    Prisc.Localization.Loc.T("SettingsExtra_250803ab2e4f"));
                 return null;
             }
 
@@ -55,7 +55,7 @@ namespace Prisc
             var upload = _uploads.StartUpload(session.Name, session);
             if (upload == null)
                 return null; // an upload is already in flight for this session
-            upload.SetStatus("Uploading...");
+            upload.SetStatus(Prisc.Localization.Loc.T("SettingsExtra_c0fcfe20fb6b"));
 
             var info = new FileInfo(path);
 
@@ -105,7 +105,7 @@ namespace Prisc
             var upload = _uploads.StartUpload(imgDisplayName, session);
             if (upload == null)
                 return null;
-            upload.SetStatus("Uploading...");
+            upload.SetStatus(Prisc.Localization.Loc.T("SettingsExtra_c0fcfe20fb6b"));
 
             UploadProgressHandler handler = (bytesUploaded) => upload.SetProgress(bytesUploaded, ms.Length, true);
             var uploadTask = Upload(provider, ms, handler, upload, fileName);
@@ -142,7 +142,7 @@ namespace Prisc
             var upload = _uploads.StartUpload(textType, session);
             if (upload == null)
                 return null;
-            upload.SetStatus("Uploading...");
+            upload.SetStatus(Prisc.Localization.Loc.T("SettingsExtra_c0fcfe20fb6b"));
 
             UploadProgressHandler handler = (bytesUploaded) => upload.SetProgress(bytesUploaded, ms.Length, true);
 
@@ -167,7 +167,7 @@ namespace Prisc
             var session = SessionManager.Current.CreateNewSession();
             // the file's own name, not "File Upload": every upload row said the same three words,
             // so the one thing that told them apart was the icon.
-            session.Name = "Upload · " + fileName;
+            session.Name = Prisc.Localization.Loc.T("SettingsExtra_ab5d259233d1", fileName);
             session.UploadSizeBytes = fileInfo.Length;
             session.UploadFileCount = 1;
             session.ContentKind = category switch
@@ -203,7 +203,7 @@ namespace Prisc
             var upload = _uploads.StartUpload($"{stype} ({fileName})", session);
             if (upload == null)
                 return null;
-            upload.SetStatus("Uploading...");
+            upload.SetStatus(Prisc.Localization.Loc.T("SettingsExtra_c0fcfe20fb6b"));
 
             UploadProgressHandler handler = (bytesUploaded) => upload.SetProgress(bytesUploaded, fileInfo.Length, true);
             var uploadTask = Upload(provider, filePath, handler, upload, fileName);
@@ -232,8 +232,8 @@ namespace Prisc
             if (enabled.Length == 0)
             {
                 if (await NiceDialog.ShowYesNoPromptAsync(null, NiceDialogIcon.Information,
-                        $"There is no upload provider configured/enabled for '{type}'. Would you like to open settings and configure one now?",
-                        "No upload provider available"))
+                        Prisc.Localization.Loc.T("SettingsExtra_7e0919ffac52", Prisc.Localization.Loc.Translate(type.ToString())),
+                        Prisc.Localization.Loc.T("SettingsExtra_bb2da7262148")))
                 {
                     PageManager.Current.GetSettingsPage().Open(SettingsPageTab.SettingsUploads);
                 }
@@ -268,7 +268,7 @@ namespace Prisc
             var session = SessionManager.Current.CreateNewSession();
             // provisional: how many files are behind the selection is only known once the folders
             // in it have been walked, which both branches below do. Each replaces this.
-            session.Name = "Upload";
+            session.Name = Prisc.Localization.Loc.T("SettingsExtra_99f89017baba");
             session.ContentKind = "file";
             // the archive is either spooled into a temp directory (deleted in the finally below) or
             // piped straight to the provider, so it never exists inside the session directory. Set
@@ -290,14 +290,14 @@ namespace Prisc
             ActiveUpload upload = null;
             try
             {
-                upload = _uploads.StartUpload("Archive", session);
+                upload = _uploads.StartUpload(Prisc.Localization.Loc.T("SettingsExtra_659a20726fe0"), session);
                 if (upload == null)
                 {
                     // no in-flight upload is possible on a fresh session; bail and clean up.
                     TryDeleteSession(session);
                     return null;
                 }
-                upload.SetStatus("Compressing...");
+                upload.SetStatus(Prisc.Localization.Loc.T("SettingsExtra_bb492a5969bf"));
 
                 var addedCount = await Task.Run(() =>
                 {
@@ -343,7 +343,7 @@ namespace Prisc
                 session.UploadFileCount = addedCount;
                 session.UploadSizeBytes = size;
 
-                upload.SetStatus("Uploading...");
+                upload.SetStatus(Prisc.Localization.Loc.T("SettingsExtra_c0fcfe20fb6b"));
                 upload.SetProgress(0, size, true);
 
                 UploadProgressHandler handler = (bytesUploaded) => upload.SetProgress(bytesUploaded, size, true);
@@ -371,7 +371,7 @@ namespace Prisc
             ActiveUpload upload = null;
             try
             {
-                upload = _uploads.StartUpload("Archive", session);
+                upload = _uploads.StartUpload(Prisc.Localization.Loc.T("SettingsExtra_659a20726fe0"), session);
                 if (upload == null)
                 {
                     // no in-flight upload is possible on a fresh session; bail and clean up.
@@ -396,7 +396,7 @@ namespace Prisc
                 session.UploadFileCount = composer.EntryCount;
                 session.UploadSizeBytes = composer.TotalSourceBytes;
 
-                upload.SetStatus("Uploading...");
+                upload.SetStatus(Prisc.Localization.Loc.T("SettingsExtra_c0fcfe20fb6b"));
                 upload.SetProgress(0, composer.TotalSourceBytes, true);
 
                 archiveName ??= GetRandomName(10) + ".zip";

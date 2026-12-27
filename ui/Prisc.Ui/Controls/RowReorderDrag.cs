@@ -111,7 +111,7 @@ namespace Prisc.UI.Controls
         private readonly Border _indicator;
         private readonly IRowReorderDragHost _host;
 
-        private const string GripTip = "Drag to reorder";
+        private static string GripTip => Prisc.Localization.Loc.T("SettingsExtra_401e07e88781");
 
         private int _fromRow = -1;   // -1 = no press being tracked
         private int _dropSlot;       // insertion slot in display space, in [groupStart, groupEnd + 1]

@@ -152,7 +152,7 @@ namespace Prisc
         /// "9.9 MB" and "10.4 MB".</summary>
         private static string FormatSize(long bytes)
         {
-            string[] units = { "bytes", "KB", "MB", "GB", "TB" };
+            string[] units = { Prisc.Localization.Loc.T("SettingsExtra_7278a9613a20"), "KB", "MB", "GB", "TB" };
 
             double value = bytes;
             var unit = 0;
@@ -252,7 +252,7 @@ namespace Prisc
 
         /// <summary>The rename button's tooltip, on both editors and the Recent row.</summary>
         [JsonIgnore]
-        public string RenameTooltip => $"Rename \"{Name}\"";
+        public string RenameTooltip => Prisc.Localization.Loc.T("SettingsExtra_94eb948c130a", Name);
 
         /// <summary>Whether the user has starred this entry. Two things follow from it: the Recent
         /// page's "Starred" filter, and — see SessionManager's cleanup timer — that the automatic
@@ -273,15 +273,15 @@ namespace Prisc
         /// <summary>What the context menu offers for the star — the action it would take, not the
         /// state the entry is in, which is how a menu item is read.</summary>
         [JsonIgnore]
-        public string StarMenuHeader => Starred ? "Unfavorite" : "Favorite";
+        public string StarMenuHeader => Starred ? Prisc.Localization.Loc.T("SettingsExtra_803e87bdaa52") : Prisc.Localization.Loc.T("SettingsExtra_12815782881c");
 
         /// <summary>What a star explains when hovered, on the Recent row and on both editors' star
         /// buttons — including the retention promise, which is the half of this feature nothing
         /// else in the UI says out loud.</summary>
         [JsonIgnore]
         public string StarTooltip => Starred
-            ? "Starred — kept until you remove the star. Click to unstar."
-            : "Star this item to save it for later, or keep it out of automatic cleanup";
+            ? Prisc.Localization.Loc.T("SettingsExtra_f4b00c75e46b")
+            : Prisc.Localization.Loc.T("SettingsExtra_ea423d31a14c");
 
         // null/empty for capture/editor sessions; for upload-only sessions (clipboard / file / tray
         // uploads that do not open in the image editor) one of "image", "video", "text", "file".
@@ -655,7 +655,7 @@ namespace Prisc
         /// <summary>What the project marker beside a project's name explains when hovered.</summary>
         [JsonIgnore]
         public string ProjectTooltip =>
-            "This is a video project, not a finished video — open it in the editor, or render it into a video.";
+            Prisc.Localization.Loc.T("SettingsExtra_9beb7dd8c8e0");
 
         public string UploadFileKey
         {

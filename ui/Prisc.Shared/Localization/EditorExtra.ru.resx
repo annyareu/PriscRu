@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Extra_SavePathTip" xml:space="preserve">
+    <value>Полный путь для сохранения изображения. Расширение файла соответствует формату.</value>
+  </data>
+  <data name="Extra_CannotSaveThere" xml:space="preserve">
+    <value>Не удалось сохранить изображение по этому пути</value>
+  </data>
+  <data name="Extra_UnsupportedFile" xml:space="preserve">
+    <value>Prisc редактирует изображения и видео. Выбранный файл не относится к этим типам или больше не существует.</value>
+  </data>
+  <data name="Extra_UnsupportedFiles" xml:space="preserve">
+    <value>Prisc редактирует изображения и видео. Среди выбранных файлов нет ни изображения, ни видео.</value>
+  </data>
+  <data name="Extra_NothingToEdit" xml:space="preserve">
+    <value>Нет файлов для редактирования</value>
+  </data>
+  <data name="Extra_OpeningMany" xml:space="preserve">
+    <value>Каждый файл откроется в отдельном окне редактора.</value>
+  </data>
+  <data name="Extra_OpenManyConfirm" xml:space="preserve">
+    <value>Открыть указанное число файлов ({0})?</value>
+  </data>
+  <data name="Extra_OpenAll" xml:space="preserve">
+    <value>Открыть все</value>
+  </data>
+  <data name="Extra_CannotReadImage" xml:space="preserve">
+    <value>Не удалось прочитать изображение: {0}.</value>
+  </data>
+  <data name="Extra_CannotReadImages" xml:space="preserve">
+    <value>Не удалось прочитать изображения: {0}.</value>
+  </data>
+  <data name="Extra_CannotOpenImage" xml:space="preserve">
+    <value>Не удалось открыть изображение</value>
+  </data>
+  <data name="Extra_CannotOpenImages" xml:space="preserve">
+    <value>Не удалось открыть некоторые изображения</value>
+  </data>
+  <data name="Extra_ChangedPrompt" xml:space="preserve">
+    <value>Файл «{0}» изменился после сохранения в Prisc. Открыть его в текущем виде в новой сессии или продолжить сохранённую сессию Prisc?</value>
+  </data>
+  <data name="Extra_ChangedImageTitle" xml:space="preserve">
+    <value>Изображение изменилось после сохранения в Prisc</value>
+  </data>
+  <data name="Extra_ChangedVideoTitle" xml:space="preserve">
+    <value>Видео изменилось после сохранения в Prisc</value>
+  </data>
+  <data name="Extra_ChangedFileTitle" xml:space="preserve">
+    <value>Файл изменился после сохранения в Prisc</value>
+  </data>
+  <data name="Extra_OpenNewSession" xml:space="preserve">
+    <value>Открыть файл в новой сессии</value>
+  </data>
+  <data name="Extra_OpenPreviousSession" xml:space="preserve">
+    <value>Открыть сохранённую сессию Prisc</value>
+  </data>
+  <data name="Extra_EncodeReadbackFailed" xml:space="preserve">
+    <value>Не удалось прочитать закодированное изображение.</value>
+  </data>
+  <data name="Extra_FileSizeMB" xml:space="preserve">
+    <value>{0:0.0} МБ</value>
+  </data>
+  <data name="Extra_FileSizeKB" xml:space="preserve">
+    <value>{0} КБ</value>
+  </data>
+  <data name="Extra_LegacyTextExample" xml:space="preserve">
+    <value>Дважды щёлкните для редактирования заметки.
+Shift+Enter — новая строка.</value>
+  </data>
+  <data name="Extra_UnknownError" xml:space="preserve">
+    <value>Неизвестная ошибка</value>
+  </data>
+  <data name="Extra_Panning" xml:space="preserve">
+    <value>Перемещение холста</value>
+  </data>
+  <data name="Extra_Pointer" xml:space="preserve">
+    <value>Выделение</value>
+  </data>
+  <data name="Extra_BrushStroke" xml:space="preserve">
+    <value>Мазок кисти</value>
+  </data>
+  <data name="Extra_HighlighterStroke" xml:space="preserve">
+    <value>Мазок маркера</value>
+  </data>
+  <data name="Extra_Unknown" xml:space="preserve">
+    <value>Неизвестный объект</value>
+  </data>
+  <data name="Extra_Multiple" xml:space="preserve">
+    <value>Несколько объектов</value>
+  </data>
+  <data name="Extra_Path" xml:space="preserve">
+    <value>Контур</value>
+  </data>
+  <data name="Extra_Tool" xml:space="preserve">
+    <value>Инструмент</value>
+  </data>
+</root>

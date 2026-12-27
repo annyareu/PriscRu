@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -42,7 +43,7 @@ namespace Prisc.UI.VideoEditor
         /// <see cref="CustomResolutionDialog"/> instead of resizing anything.</summary>
         public bool IsCustomPrompt { get; }
 
-        public static AspectRatioOption CustomPrompt() => new AspectRatioOption("Custom…");
+        public static AspectRatioOption CustomPrompt() => new AspectRatioOption(Loc.T("VideoExtra_Custom_dce04fd"));
 
         /// <summary>Same shape as <paramref name="widthPx"/> x <paramref name="heightPx"/>, whatever
         /// the pixel count. The even-rounding of <see cref="EditorSession.ClampOutputDimension"/>

@@ -49,7 +49,7 @@ pub unsafe extern "C" fn prisc_package_registered_version_windows(name: *const u
         #[cfg(not(windows))]
         {
             let _ = name;
-            Err(Error::unsupported("MSIX packages exist only on Windows"))
+            Err(Error::unsupported(prisc_ipc::language::text("MSIX packages exist only on Windows", "Пакеты MSIX поддерживаются только в Windows")))
         }
     })
 }
@@ -98,7 +98,7 @@ pub unsafe extern "C" fn prisc_package_add_windows(
         #[cfg(not(windows))]
         {
             let _ = (msix_path, external_location, force_app_shutdown, force_update_from_any_version);
-            Err(Error::unsupported("MSIX packages exist only on Windows"))
+            Err(Error::unsupported(prisc_ipc::language::text("MSIX packages exist only on Windows", "Пакеты MSIX поддерживаются только в Windows")))
         }
     })
 }
@@ -131,7 +131,7 @@ pub unsafe extern "C" fn prisc_package_remove_windows(name: *const u8, name_len:
         #[cfg(not(windows))]
         {
             let _ = (name, out_removed);
-            Err(Error::unsupported("MSIX packages exist only on Windows"))
+            Err(Error::unsupported(prisc_ipc::language::text("MSIX packages exist only on Windows", "Пакеты MSIX поддерживаются только в Windows")))
         }
     })
 }

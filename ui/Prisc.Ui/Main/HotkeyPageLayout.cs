@@ -30,42 +30,40 @@ namespace Prisc.UI.Config
         /// not F-keys, so an F-key shortcut seems dead until the user knows about Fn.</summary>
         public static string PlatformNote(OSPlatform platform) =>
             platform == OSPlatform.OSX
-                ? "On a MacBook the top row controls brightness, volume and the like unless you hold Fn, "
-                  + "so an F-key shortcut needs Fn as well, or turn on “Use F1, F2, etc. keys as standard "
-                  + "function keys” in System Settings → Keyboard → Keyboard Shortcuts… → Function Keys."
+                ? Prisc.Localization.Loc.T("SettingsExtra_ade2d6b4fe95")
                 : null;
 
-        public static IReadOnlyList<HotkeySection> Sections { get; } = new[]
+        public static IReadOnlyList<HotkeySection> Sections => new[]
         {
-            new HotkeySection("Capture", new[]
+            new HotkeySection(Prisc.Localization.Loc.T("SettingsExtra_ad580fb194a1"), new[]
             {
-                new HotkeyRow(HotkeyId.CaptureRegion, "Region"),
-                new HotkeyRow(HotkeyId.CaptureFullscreen, "Active Screen"),
-                new HotkeyRow(HotkeyId.CaptureActive, "Active Window"),
+                new HotkeyRow(HotkeyId.CaptureRegion, Prisc.Localization.Loc.T("SettingsExtra_18f998ff2248")),
+                new HotkeyRow(HotkeyId.CaptureFullscreen, Prisc.Localization.Loc.T("SettingsExtra_1a56c015eb34")),
+                new HotkeyRow(HotkeyId.CaptureActive, Prisc.Localization.Loc.T("SettingsExtra_35f8eedc9ee7")),
             }),
             // neither name repeats the title, so these two keep their full names
-            new HotkeySection("Record & share", new[]
+            new HotkeySection(Prisc.Localization.Loc.T("SettingsExtra_cf70f435a52d"), new[]
             {
-                new HotkeyRow(HotkeyId.StartStopRecording, "Start / Stop Recording"),
-                new HotkeyRow(HotkeyId.ShareRegion, "Share Region"),
+                new HotkeyRow(HotkeyId.StartStopRecording, Prisc.Localization.Loc.T("SettingsExtra_cc8bd7fa7b88")),
+                new HotkeyRow(HotkeyId.ShareRegion, Prisc.Localization.Loc.T("SettingsExtra_265f7b6d2be2")),
             }),
-            new HotkeySection("Draw", new[]
+            new HotkeySection(Prisc.Localization.Loc.T("SettingsExtra_baf9e08ee63a"), new[]
             {
-                new HotkeyRow(HotkeyId.DrawOnScreen, "On Screen"),
-                new HotkeyRow(HotkeyId.DrawOnScreenshot, "On Instant Screenshot"),
+                new HotkeyRow(HotkeyId.DrawOnScreen, Prisc.Localization.Loc.T("SettingsExtra_4e7e20490f25")),
+                new HotkeyRow(HotkeyId.DrawOnScreenshot, Prisc.Localization.Loc.T("SettingsExtra_cb18c966c213")),
             }),
             // the tool windows and the Recent page, in the tray menu's order
-            new HotkeySection("Open", new[]
+            new HotkeySection(Prisc.Localization.Loc.T("SettingsExtra_6a8cd9dd540e"), new[]
             {
-                new HotkeyRow(HotkeyId.ColorWheel, "Color Wheel"),
-                new HotkeyRow(HotkeyId.NewImageEditor, "New Image Editor"),
-                new HotkeyRow(HotkeyId.NewVideoEditor, "New Video Editor"),
-                new HotkeyRow(HotkeyId.ShowRecent, "Recent"),
+                new HotkeyRow(HotkeyId.ColorWheel, Prisc.Localization.Loc.T("SettingsExtra_7bd2a387b2d0")),
+                new HotkeyRow(HotkeyId.NewImageEditor, Prisc.Localization.Loc.T("SettingsExtra_e6bd3029d362")),
+                new HotkeyRow(HotkeyId.NewVideoEditor, Prisc.Localization.Loc.T("SettingsExtra_2a0c4127a272")),
+                new HotkeyRow(HotkeyId.ShowRecent, Prisc.Localization.Loc.T("SettingsExtra_3939fc1e8a97")),
             }),
-            new HotkeySection("Upload", new[]
+            new HotkeySection(Prisc.Localization.Loc.T("SettingsExtra_99f89017baba"), new[]
             {
-                new HotkeyRow(HotkeyId.FileUpload, "From File"),
-                new HotkeyRow(HotkeyId.ClipboardUpload, "Clipboard"),
+                new HotkeyRow(HotkeyId.FileUpload, Prisc.Localization.Loc.T("SettingsExtra_38af1144be21")),
+                new HotkeyRow(HotkeyId.ClipboardUpload, Prisc.Localization.Loc.T("SettingsExtra_48547e62fd41")),
             }),
         };
     }

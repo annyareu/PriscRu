@@ -60,7 +60,7 @@ pub fn run_gif(
 
     let progress1 = PassProgress::new(0, 50, duration_us);
     let palette =
-        pass1(&mut src, pass1_graph, &progress1, cancel, emit).context("palette pass failed")?;
+        pass1(&mut src, pass1_graph, &progress1, cancel, emit).context(prisc_ipc::language::text("palette pass failed", "Ошибка создания палитры"))?;
     drop(src);
     emit(progress1.done());
 
@@ -75,7 +75,7 @@ pub fn run_gif(
         cancel,
         emit,
     )
-    .context("gif pass failed")?;
+    .context(prisc_ipc::language::text("gif pass failed", "Ошибка кодирования GIF"))?;
     emit(progress2.done());
     Ok(())
 }
@@ -92,7 +92,7 @@ pub fn run_webp(
     let mut src = Input::open(input)?;
     let progress = PassProgress::new(0, 100, src.info().duration_us);
     webp_pass(&mut src, graph, settings, output, &progress, cancel, emit)
-        .context("webp conversion failed")?;
+        .context(prisc_ipc::language::text("webp conversion failed", "Ошибка преобразования в WebP"))?;
     emit(progress.done());
     Ok(())
 }
@@ -125,13 +125,13 @@ fn ck(code: i32, what: &str) -> Result<i32> {
 }
 
 fn cstring(s: &str) -> Result<CString> {
-    CString::new(s).context("string contains an interior NUL")
+    CString::new(s).context(prisc_ipc::language::text("string contains an interior NUL", "Строка содержит внутренний нулевой символ"))
 }
 
 fn path_cstring(p: &Path) -> Result<CString> {
     // FFmpeg's avio takes UTF-8 on every platform we ship (it converts to
     // wide chars internally on Windows).
-    cstring(p.to_str().context("path is not valid UTF-8")?)
+    cstring(p.to_str().context(prisc_ipc::language::text("path is not valid UTF-8", "Путь не является корректной строкой UTF-8"))?)
 }
 
 fn cancelled() -> anyhow::Error {
@@ -200,7 +200,7 @@ impl Input {
 
             guard.dec = ff::avcodec_alloc_context3(decoder);
             if guard.dec.is_null() {
-                bail!("could not allocate decoder context");
+                bail!(prisc_ipc::ui_format!("could not allocate decoder context", "Не удалось выделить контекст декодировщика"));
             }
             ck(
                 ff::avcodec_parameters_to_context(guard.dec, (*stream).codecpar),
@@ -253,7 +253,7 @@ impl Frame {
     fn alloc() -> Result<Frame> {
         let p = unsafe { ff::av_frame_alloc() };
         if p.is_null() {
-            bail!("could not allocate frame");
+            bail!(prisc_ipc::ui_format!("could not allocate frame", "Не удалось выделить память для кадра"));
         }
         Ok(Frame(p))
     }
@@ -272,7 +272,7 @@ impl Packet {
     fn alloc() -> Result<Packet> {
         let p = unsafe { ff::av_packet_alloc() };
         if p.is_null() {
-            bail!("could not allocate packet");
+            bail!(prisc_ipc::ui_format!("could not allocate packet", "Не удалось выделить память для пакета"));
         }
         Ok(Packet(p))
     }
@@ -307,7 +307,7 @@ impl Graph {
         unsafe {
             let graph = ff::avfilter_graph_alloc();
             if graph.is_null() {
-                bail!("could not allocate filter graph");
+                bail!(prisc_ipc::ui_format!("could not allocate filter graph", "Не удалось выделить граф фильтров"));
             }
             let mut this = Graph {
                 graph,
@@ -319,7 +319,7 @@ impl Graph {
             let buffer = ff::avfilter_get_by_name(c"buffer".as_ptr());
             let buffersink = ff::avfilter_get_by_name(c"buffersink".as_ptr());
             if buffer.is_null() || buffersink.is_null() {
-                bail!("buffer/buffersink filters unavailable");
+                bail!(prisc_ipc::ui_format!("buffer/buffersink filters unavailable", "Фильтры buffer/buffersink недоступны"));
             }
 
             let vargs = cstring(video_args)?;
@@ -487,11 +487,11 @@ impl GifWriter {
 
             let codec = ff::avcodec_find_encoder(ff::AVCodecID_AV_CODEC_ID_GIF);
             if codec.is_null() {
-                bail!("gif encoder not available in the bundled FFmpeg");
+                bail!(prisc_ipc::ui_format!("gif encoder not available in the bundled FFmpeg", "В комплектном FFmpeg отсутствует кодировщик GIF"));
             }
             this.enc = ff::avcodec_alloc_context3(codec);
             if this.enc.is_null() {
-                bail!("could not allocate gif encoder context");
+                bail!(prisc_ipc::ui_format!("could not allocate gif encoder context", "Не удалось выделить контекст кодировщика GIF"));
             }
 
             (*this.enc).width = ff::av_buffersink_get_w(graph.sink);
@@ -505,7 +505,7 @@ impl GifWriter {
 
             let stream = ff::avformat_new_stream(this.fmt, ptr::null());
             if stream.is_null() {
-                bail!("could not create gif output stream");
+                bail!(prisc_ipc::ui_format!("could not create gif output stream", "Не удалось создать выходной поток GIF"));
             }
             ck(
                 ff::avcodec_parameters_from_context((*stream).codecpar, this.enc),
@@ -687,7 +687,7 @@ fn pass1(
         Ok(())
     })?;
 
-    palette.ok_or_else(|| anyhow!("palette generation produced no palette"))
+    palette.ok_or_else(|| anyhow!(prisc_ipc::ui_format!("palette generation produced no palette", "Не удалось создать цветовую палитру")))
 }
 
 /// Pass 2: feed the palette plus the re-decoded input through paletteuse into
@@ -742,7 +742,7 @@ fn pass2(
 
     match writer {
         Some(mut w) => w.finish(),
-        None => bail!("conversion produced no frames"),
+        None => bail!(prisc_ipc::ui_format!("conversion produced no frames", "В результате преобразования не получено ни одного кадра")),
     }
 }
 
@@ -778,7 +778,7 @@ fn webp_pass(
 
         let stride = (*f).linesize[0];
         if stride <= 0 {
-            bail!("unexpected frame layout (linesize {stride})");
+            bail!(prisc_ipc::ui_format!("unexpected frame layout (linesize {stride})", "Неожиданная структура кадра (linesize {stride})"));
         }
         let bgra = std::slice::from_raw_parts((*f).data[0], stride as usize * (*f).height as usize);
         encoder
@@ -789,6 +789,6 @@ fn webp_pass(
 
     match (encoder, first_pts) {
         (Some(e), Some(first)) => e.finish((to_ms(end_pts) - to_ms(first)) as i32, output),
-        _ => bail!("conversion produced no frames"),
+        _ => bail!(prisc_ipc::ui_format!("conversion produced no frames", "В результате преобразования не получено ни одного кадра")),
     }
 }

@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Prisc.Config;
 using Prisc.Ipc;
+using Prisc.Localization;
 using Prisc.PlatformUtil;
 using Prisc.UI.Helpers;
 
@@ -85,10 +86,8 @@ namespace Prisc.UI
                 if (binary == null)
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error,
-                        $"The screen capture binary ({Prisc.Interop.NativeProbe.ExeName(HelperNames.Capture)}) could not be found. " +
-                        $"Run 'cargo build' in the Prisc repository, or set the {Prisc.Interop.EnvVars.HelpersDir} " +
-                        "environment variable to the folder holding it.",
-                        "Screen capture unavailable");
+                        Loc.T("ScreenExtra_CaptureBinaryMissing", Prisc.Interop.NativeProbe.ExeName(HelperNames.Capture), Prisc.Interop.EnvVars.HelpersDir),
+                        Loc.T("ScreenExtra_CaptureUnavailable"));
                     return;
                 }
 
@@ -176,9 +175,8 @@ namespace Prisc.UI
                     SentryConfig.CaptureHandled(crash, "capture.process-crash", SentryConfig.HelperOutcomeTags(outcome));
 
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error,
-                        $"The screen capture tool exited unexpectedly ({outcome.Describe()})." +
-                        $"\n\n{SummarizeDiagnostics(outcome.Error?.Message ?? outcome.StderrTail, captureLog)}",
-                        "Screen capture failed");
+                        Loc.T("ScreenExtra_CaptureUnexpectedExit", outcome.Describe(), SummarizeDiagnostics(outcome.Error?.Message ?? outcome.StderrTail, captureLog)),
+                        Loc.T("ScreenExtra_CaptureFailed"));
                     return;
                 }
 
@@ -189,7 +187,7 @@ namespace Prisc.UI
                 Debug.WriteLine("Screen capture failed: " + ex);
                 SentryConfig.CaptureHandled(ex, "capture.screen");
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message,
-                    "An error occurred while capturing the screen");
+                    Loc.T("ScreenExtra_CaptureScreenError"));
             }
             finally
             {
@@ -258,7 +256,7 @@ namespace Prisc.UI
                     // the recognized text travels in the result, not in a session — the
                     // capturer's session dir is already gone by now. UploadText creates its
                     // own session, exactly as the clipboard-upload hotkey does.
-                    await UploadManager.UploadText(result.Text, "Captured Text");
+                    await UploadManager.UploadText(result.Text, Loc.T("ScreenExtra_CapturedText"));
                     break;
             }
         }
@@ -273,7 +271,7 @@ namespace Prisc.UI
                 // surface, not silently no-op (it would point at path/encoding corruption
                 // between the two processes).
                 if (String.IsNullOrWhiteSpace(sessionDir) || !Directory.Exists(sessionDir))
-                    throw new DirectoryNotFoundException("Standby capture session not found: " + sessionDir);
+                    throw new DirectoryNotFoundException(Loc.T("ScreenExtra_CaptureSessionMissing", sessionDir));
 
                 await DispatchCaptureResultAsync(CaptureSessionDispatcher.ProcessFinishedSession(sessionDir));
             }
@@ -282,7 +280,7 @@ namespace Prisc.UI
                 Debug.WriteLine("Standby capture dispatch failed: " + ex);
                 SentryConfig.CaptureHandled(ex, "capture.standby-dispatch");
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message,
-                    "An error occurred while processing the capture");
+                    Loc.T("ScreenExtra_CaptureProcessingError"));
             }
         }
 
@@ -306,10 +304,8 @@ namespace Prisc.UI
         private static async Task PromptForScreenRecordingPermissionAsync()
         {
             var openSettings = await NiceDialog.ShowDialogAsync(null, NiceDialogIcon.Warning,
-                "Prisc needs Screen Recording permission to capture your screen.\n\n"
-                + "Enable Prisc under Privacy & Security → Screen & System Audio Recording, then "
-                + "restart Prisc.",
-                "Screen Recording permission required", "Open System Settings", "Cancel");
+                Loc.T("ScreenExtra_CapturePermissionMessage"),
+                Loc.T("ScreenExtra_CapturePermissionTitle"), Loc.T("ScreenExtra_CaptureOpenSystemSettings"), Loc.T("ScreenExtra_CaptureCancel"));
 
             if (openSettings)
                 MacPermissions.OpenSettings(MacPermission.ScreenRecording);
@@ -345,7 +341,7 @@ namespace Prisc.UI
         private static string SummarizeTail(string stderr)
         {
             if (String.IsNullOrWhiteSpace(stderr))
-                return "No diagnostic output was captured.";
+                return Loc.T("ScreenExtra_CaptureNoDiagnostics");
 
             var lines = new List<string>();
             foreach (var raw in stderr.Replace("\r\n", "\n").Split('\n'))
@@ -369,7 +365,7 @@ namespace Prisc.UI
     public static class CaptureArguments
     {
         public static IReadOnlyList<string> Build(string sessionDir, SettingsRoot root, CaptureMode mode,
-                                                  RegionIntent intent = RegionIntent.Capture, string lastSavePath = null)
+                                                  RegionIntent intent = RegionIntent.Capture, string lastSavePath = null, CultureInfo uiCulture = null)
         {
             // most of the command line is the Capture page, but the feature modes of two other
             // pages (recording, uploads) decide whether their buttons exist at all.
@@ -386,6 +382,9 @@ namespace Prisc.UI
             var args = new List<string>
             {
                 "--session-dir", sessionDir,
+                // The same option is carried by the standby settings snapshot, so a warm
+                // capture need not be restarted when the user changes UI language.
+                "--ui-language", (uiCulture ?? CultureInfo.DefaultThreadCurrentUICulture ?? Loc.CurrentUICulture).TwoLetterISOLanguageName == "ru" ? "ru" : "en",
                 "--accent-color", $"#{accent.R:X2}{accent.G:X2}{accent.B:X2}",
                 // So the overlay can hand its foreground rights back to us as the cycle ends — we
                 // need them to raise whatever the capture opens next, and cannot grant what we no
@@ -498,12 +497,12 @@ namespace Prisc.UI
             return args;
         }
 
-        public static IReadOnlyList<string> BuildStandby(string sessionRoot, SettingsRoot root, string lastSavePath = null)
+        public static IReadOnlyList<string> BuildStandby(string sessionRoot, SettingsRoot root, string lastSavePath = null, CultureInfo uiCulture = null)
         {
             // RegionIntent.Capture, always: a standby capturer serves ordinary screenshots and
             // nothing else — the video/share intents keep their own one-shot lifetime precisely
             // because their flags cannot be added to a process that is already running.
-            var args = new List<string>(Build(sessionRoot, root, CaptureMode.Region, RegionIntent.Capture, lastSavePath));
+            var args = new List<string>(Build(sessionRoot, root, CaptureMode.Region, RegionIntent.Capture, lastSavePath, uiCulture));
             // standby creates the per-capture directory itself; throwing (rather than shipping a
             // corrupt command line) lands in the supervisor's crash handling and its fallback.
             if (args[0] != "--session-dir")
@@ -615,7 +614,7 @@ namespace Prisc.UI
                 if (session != null)
                 {
                     // the legacy C# shell named sessions after the capture callback fired.
-                    session.Name = "Screenshot";
+                    session.Name = Loc.T("ScreenExtra_CaptureScreenshotName");
 
                     // every capture that leaves an image passes here (the overlay's actions, and a
                     // scrolling capture once its driver has written the session), so this is the one

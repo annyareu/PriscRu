@@ -226,7 +226,7 @@ pub unsafe extern "C" fn prisc_window_take_foreground(handle: isize, out_in_fron
         {
             *out_in_front = 0;
             Err(Error::unsupported(
-                "prisc_window_take_foreground is Windows only this phase; activate the window through the toolkit",
+                prisc_ipc::language::text("prisc_window_take_foreground is Windows only this phase; activate the window through the toolkit", "prisc_window_take_foreground поддерживается только в Windows; активируйте окно средствами графической библиотеки"),
             ))
         }
     })
@@ -260,7 +260,7 @@ pub unsafe extern "C" fn prisc_window_set_bounds(handle: isize, rect: *const Pri
         #[cfg(not(windows))]
         {
             Err(Error::unsupported(
-                "prisc_window_set_bounds is Windows only this phase; set the bounds through the toolkit",
+                prisc_ipc::language::text("prisc_window_set_bounds is Windows only this phase; set the bounds through the toolkit", "prisc_window_set_bounds поддерживается только в Windows; задайте размеры средствами графической библиотеки"),
             ))
         }
     })
@@ -358,7 +358,7 @@ pub unsafe extern "C" fn prisc_window_set_traffic_light_position_macos(nswindow:
         #[cfg(not(target_os = "macos"))]
         {
             let _ = (nswindow, left_inset, top_inset);
-            Err(Error::unsupported("prisc_window_set_traffic_light_position_macos is macOS only"))
+            Err(Error::unsupported(prisc_ipc::language::text("prisc_window_set_traffic_light_position_macos is macOS only", "prisc_window_set_traffic_light_position_macos поддерживается только в macOS")))
         }
     })
 }
@@ -374,12 +374,12 @@ fn window_handle(handle: isize) -> Result<()> {
 
 #[allow(dead_code)] // the off-Windows arms use it
 fn windows_only(export: &str) -> Error {
-    Error::unsupported(format!("{export} is Windows only"))
+    Error::unsupported(prisc_ipc::ui_format!("{export} is Windows only", "{export} поддерживается только в Windows"))
 }
 
 #[allow(dead_code)] // the arms for a platform with neither window system use it
 fn no_window_system(export: &str) -> Error {
-    Error::unsupported(format!("{export}: this platform has no supported window system"))
+    Error::unsupported(prisc_ipc::ui_format!("{export}: this platform has no supported window system", "{export}: на платформе нет поддерживаемой оконной системы"))
 }
 
 #[cfg(test)]

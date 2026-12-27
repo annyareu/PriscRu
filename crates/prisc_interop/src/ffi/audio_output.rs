@@ -105,7 +105,7 @@ pub unsafe extern "C" fn prisc_audio_output_start(output: *mut PriscAudioOutput)
         #[cfg(not(target_os = "macos"))]
         {
             let _ = output;
-            Err(Error::unsupported("prisc_audio_output_start is implemented on macOS only"))
+            Err(Error::unsupported(prisc_ipc::language::text("prisc_audio_output_start is implemented on macOS only", "prisc_audio_output_start поддерживается только в macOS")))
         }
     })
 }
@@ -130,7 +130,7 @@ pub unsafe extern "C" fn prisc_audio_output_stop(output: *mut PriscAudioOutput) 
         #[cfg(not(target_os = "macos"))]
         {
             let _ = output;
-            Err(Error::unsupported("prisc_audio_output_stop is implemented on macOS only"))
+            Err(Error::unsupported(prisc_ipc::language::text("prisc_audio_output_stop is implemented on macOS only", "prisc_audio_output_stop поддерживается только в macOS")))
         }
     })
 }
@@ -157,7 +157,7 @@ pub unsafe extern "C" fn prisc_audio_output_destroy(output: *mut PriscAudioOutpu
         }
         #[cfg(not(target_os = "macos"))]
         {
-            Err(Error::unsupported("prisc_audio_output_destroy is implemented on macOS only"))
+            Err(Error::unsupported(prisc_ipc::language::text("prisc_audio_output_destroy is implemented on macOS only", "prisc_audio_output_destroy поддерживается только в macOS")))
         }
     })
 }

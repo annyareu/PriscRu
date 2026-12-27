@@ -48,13 +48,13 @@ namespace Prisc.UI
         /// MainWindow badge) "Permission Needed" while a permission is missing.</summary>
         public static string NavLabel(bool permissionMissing) => permissionMissing ? NavLabelMissing : NavLabelGranted;
 
-        private const string NavLabelGranted = "System";
-        private const string NavLabelMissing = "Permission Needed";
+        private static string NavLabelGranted => Prisc.Localization.Loc.T("SettingsExtra_6ca2958dad18");
+        private static string NavLabelMissing => Prisc.Localization.Loc.T("SettingsExtra_ff4932c15f47");
 
         /// <summary>Where a message sends the user to grant a permission. It names the page both
         /// ways: the message shows while the nav calls it "Permission Needed", except when only a
         /// hook's own check says no and the nav still reads "System".</summary>
-        public const string GrantLocation = "Settings → " + NavLabelMissing + " (the " + NavLabelGranted + " page)";
+        public static string GrantLocation => Prisc.Localization.Loc.T("AppExtra_GrantLocation", NavLabelMissing, NavLabelGranted);
 
         /// <summary>Raised on macOS after every <see cref="Request"/> (whatever it answered), after
         /// <see cref="OpenSettings"/> and on <see cref="Refresh"/>, so open UI can re-read the

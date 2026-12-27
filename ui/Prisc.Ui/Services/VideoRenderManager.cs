@@ -45,7 +45,7 @@ namespace Prisc.UI.Services
         public RelayCommand CancelCommand { get; }
 
         private readonly JobRunner _runner;
-        private string _status = "Rendering…";
+        private string _status = Prisc.Localization.Loc.T("SettingsExtra_71085171edd9");
         private double _progress;
 
         internal VideoRender(SessionInfo session, JobRunner runner)
@@ -54,7 +54,7 @@ namespace Prisc.UI.Services
             _runner = runner;
             CancelCommand = new RelayCommand
             {
-                Text = "Cancel",
+                Text = Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"),
                 Executed = _ => Cancel(),
                 CanExecute = _ => !IsCanceled,
             };
@@ -70,7 +70,7 @@ namespace Prisc.UI.Services
                 return;
 
             IsCanceled = true;
-            PostStatus("Canceling…");
+            PostStatus(Prisc.Localization.Loc.T("SettingsExtra_cd498bdb53eb"));
             _ = CancelCoreAsync();
         }
 
@@ -98,7 +98,7 @@ namespace Prisc.UI.Services
 
                 Progress = Math.Clamp(percent, 0, 100);
                 // the template shows a bar plus this text, so it carries the number too.
-                Status = $"Rendering… {percent}%";
+                Status = Prisc.Localization.Loc.T("SettingsExtra_dc2c9b6f158e", percent);
             });
         }
 
@@ -216,11 +216,11 @@ namespace Prisc.UI.Services
             if (!FFmpegLoader.TryInitialize(FFmpegLoader.FindBesideRecorder))
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "FFmpeg could not be loaded, so this project cannot be rendered." +
+                    Prisc.Localization.Loc.T("SettingsExtra_ad7a3fd40f83") +
                     (String.IsNullOrEmpty(FFmpegLoader.FailureReason)
                         ? ""
                         : Environment.NewLine + Environment.NewLine + FFmpegLoader.FailureReason),
-                    "Can't render the video");
+                    Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                 return null;
             }
 
@@ -233,14 +233,14 @@ namespace Prisc.UI.Services
             {
                 Debug.WriteLine("Render could not build a project: " + ex);
                 SentryConfig.CaptureHandled(ex, "render.build");
-                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message, "Can't render the video");
+                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message, Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                 return null;
             }
 
             if (project == null)
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "This project has nothing in it to render yet.", "Can't render the video");
+                    Prisc.Localization.Loc.T("SettingsExtra_ef11cdcb6d72"), Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                 return null;
             }
 
@@ -308,8 +308,8 @@ namespace Prisc.UI.Services
                 if (String.IsNullOrEmpty(videoPath) || !File.Exists(videoPath))
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                        "The recording this edit would be rendered from could not be found. It may have been moved or deleted.",
-                        "Can't render the video");
+                        Prisc.Localization.Loc.T("SettingsExtra_ecfb415b7cd6"),
+                        Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                     return null;
                 }
             }
@@ -318,8 +318,8 @@ namespace Prisc.UI.Services
             if (durationTicks <= 0)
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "This edit keeps nothing of the recording — trim or cut less and try again.",
-                    "Can't render the video");
+                    Prisc.Localization.Loc.T("SettingsExtra_5dc6d6193578"),
+                    Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                 return null;
             }
 
@@ -332,8 +332,8 @@ namespace Prisc.UI.Services
                 SentryConfig.CaptureHandled(
                     new InvalidOperationException(String.Join(Environment.NewLine, problems)), "render.invalid-project");
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "This edit can't be rendered: " + problems[0],
-                    "Can't render the video");
+                    Prisc.Localization.Loc.T("SettingsExtra_e633aa802230", problems[0]),
+                    Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                 return null;
             }
 
@@ -341,9 +341,9 @@ namespace Prisc.UI.Services
             if (missing != null)
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "A file this edit uses could not be found. It may have been moved or deleted:" +
+                    Prisc.Localization.Loc.T("SettingsExtra_e165cafa3088") +
                     Environment.NewLine + missing,
-                    "Can't render the video");
+                    Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                 return null;
             }
 
@@ -384,7 +384,7 @@ namespace Prisc.UI.Services
             {
                 Debug.WriteLine("Failed to create edited session: " + ex);
                 SentryConfig.CaptureHandled(ex, "render.create-session");
-                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message, "Can't render the video");
+                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message, Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                 return null;
             }
 
@@ -398,7 +398,7 @@ namespace Prisc.UI.Services
                 Debug.WriteLine("Failed to write render args: " + ex);
                 SentryConfig.CaptureHandled(ex, "render.write-args");
                 DeleteQuietly(session);
-                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message, "Can't render the video");
+                await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message, Prisc.Localization.Loc.T("SettingsExtra_3d23d8f405c0"));
                 return null;
             }
 
@@ -471,7 +471,7 @@ namespace Prisc.UI.Services
                     continue;
 
                 if (String.IsNullOrEmpty(media.Path))
-                    return "(no path)";
+                    return Prisc.Localization.Loc.T("SettingsExtra_eecb09e65e8c");
                 if (!File.Exists(media.Path))
                     return media.Path;
             }
@@ -651,13 +651,13 @@ namespace Prisc.UI.Services
                     DeleteQuietly(session);
                     DeletePartialOutput(target.RenderPath);
 
-                    var message = String.IsNullOrEmpty(result.Message) ? "The video render failed." : result.Message;
+                    var message = String.IsNullOrEmpty(result.Message) ? Prisc.Localization.Loc.T("SettingsExtra_a891045ba20a") : result.Message;
                     var report = String.IsNullOrEmpty(result.Diagnostics)
                         ? message
                         : message + Environment.NewLine + result.Diagnostics;
                     SentryConfig.CaptureHandled(new InvalidOperationException(report), "render.failed");
 
-                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, message, "Video render failed");
+                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, message, Prisc.Localization.Loc.T("SettingsExtra_b69359a438ae"));
                     break;
             }
         }
@@ -713,7 +713,7 @@ namespace Prisc.UI.Services
                             ? Environment.NewLine + Environment.NewLine + "The rendered video was saved as "
                               + Path.GetFileName(kept) + " instead."
                             : ""),
-                        "Couldn't replace the video");
+                        Prisc.Localization.Loc.T("SettingsExtra_9e5b95872f36"));
                     return kept;
                 }
 

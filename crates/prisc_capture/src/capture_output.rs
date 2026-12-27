@@ -65,7 +65,7 @@ pub fn copy_to_clipboard_with_peek(
 ) -> ActionResult {
     let Some((rgba, width, height)) = extract_output_image(selection, corner_radius, buffer, peek, cursor, cursor_visible) else {
         log::warn!("copy: no selection or failed to extract");
-        return ActionResult::Failed("No selection to copy".to_string());
+        return ActionResult::Failed(crate::language::text("No selection to copy", "Нет выделения для копирования").to_owned());
     };
 
     match set_clipboard_image(&rgba, width as usize, height as usize) {
@@ -75,7 +75,7 @@ pub fn copy_to_clipboard_with_peek(
         }
         Err(e) => {
             log::error!("copy: clipboard write failed after {CLIPBOARD_SET_ATTEMPTS} attempts: {e}");
-            ActionResult::Failed(format!("Failed to copy to clipboard: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to copy to clipboard", "Не удалось скопировать в буфер обмена")))
         }
     }
 }
@@ -98,7 +98,7 @@ pub fn copy_text_to_clipboard(text: &str) -> ActionResult {
         }
         Err(e) => {
             log::error!("copy: clipboard text write failed after {CLIPBOARD_SET_ATTEMPTS} attempts: {e}");
-            ActionResult::Failed(format!("Failed to copy to clipboard: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to copy to clipboard", "Не удалось скопировать в буфер обмена")))
         }
     }
 }
@@ -213,16 +213,20 @@ pub fn save_to_file_with_peek(
 ) -> ActionResult {
     let Some((rgba, width, height)) = extract_output_image(selection, corner_radius, buffer, peek, cursor, cursor_visible) else {
         log::warn!("save: no selection or failed to extract");
-        return ActionResult::Failed("No selection to save".to_string());
+        return ActionResult::Failed(crate::language::text("No selection to save", "Нет выделения для сохранения").to_owned());
     };
 
     let suggested = suggested_file_name(settings.save_directory.as_deref(), &settings.filename_pattern);
 
     let mut dialog = rfd::FileDialog::new()
-        .add_filter("PNG Image", &["png"])
-        .add_filter("JPEG Image", &["jpg", "jpeg"])
+        .add_filter(crate::language::text("PNG Image", "Изображение PNG"), &["png"])
+        .add_filter(crate::language::text("JPEG Image", "Изображение JPEG"), &["jpg", "jpeg"])
         .set_file_name(format!("{suggested}.png"))
         .set_parent(window);
+
+    if crate::language::current() == crate::language::UiLanguage::Russian {
+        dialog = dialog.set_title("Сохранить изображение");
+    }
 
     // only when the folder is actually there: rfd hands the path straight to the
     // platform dialog, and a stale one (an unplugged drive, a deleted folder)
@@ -257,7 +261,7 @@ pub fn save_to_file_with_peek(
 
     if let Err(e) = write_image(&path, format, rgba, width, height) {
         log::error!("save: failed to write {:?}: {e}", path);
-        ActionResult::Failed(format!("Failed to save file: {e}"))
+        ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to save file", "Не удалось сохранить файл")))
     } else {
         log::info!("saved {}x{} image to {:?}", width, height, path);
         ActionResult::Success

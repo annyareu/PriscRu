@@ -138,7 +138,7 @@ fn string_constant(symbol: &CStr) -> Option<&'static NSString> {
 /// `PRISC_E_OS` for a failed CoreAudio or AudioToolbox call, worded as the C# this replaces threw
 /// it: "CoreAudio error {status} while {what}." The logged teardown failures use the same text.
 pub(crate) fn coreaudio_error(status: i32, what: &str) -> Error {
-    Error::os(i64::from(status), format!("CoreAudio error {status} while {what}."))
+    Error::os(i64::from(status), prisc_ipc::ui_format!("CoreAudio error {status} while {what}.", "Ошибка CoreAudio {status} во время операции {what}."))
 }
 
 /// Interleaved packed float32 linear PCM (no NonInterleaved flag, so one buffer carries every

@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using Avalonia;
@@ -449,10 +450,10 @@ namespace Prisc.UI.VideoEditor
 
             _gesture = _session.BeginGesture(_drag switch
             {
-                DragKind.Resize => "Resize item",
-                DragKind.Rotate => "Rotate item",
-                DragKind.Crop => "Crop item",
-                _ => "Move item",
+                DragKind.Resize => Loc.T("VideoExtra_Resize_item_7495880"),
+                DragKind.Rotate => Loc.T("VideoExtra_Rotate_item_36ba52b"),
+                DragKind.Crop => Loc.T("VideoExtra_Crop_item_a664205"),
+                _ => Loc.T("VideoExtra_Move_item_3259cd5"),
             }, this);
             _dragPointer = e.Pointer;
             e.Pointer.Capture(this);

@@ -51,6 +51,7 @@ struct EntryInfo {
     // GetCanonicalName of the entry as a subcommand; never registered with COM
     canonical_name: GUID,
     title: &'static str,
+    title_ru: &'static str,
     // the Prisc.Ui.exe CLI command it launches
     command: &'static str,
     // REG_DWORD under PREFERENCES_KEY that turns it on (nonzero) or off (0)
@@ -69,6 +70,7 @@ unsafe impl Sync for EntryInfo {}
 static UPLOAD: EntryInfo = EntryInfo {
     canonical_name: GUID::from_u128(0xa95970a7_4f1f_4442_8e23_3e68c66df5c6),
     title: "Upload with Prisc",
+    title_ru: "Загрузить через Prisc",
     command: invoke::UPLOAD_COMMAND,
     toggle: w!("UploadVerb"),
     shown_by_default: true,
@@ -81,6 +83,7 @@ static UPLOAD: EntryInfo = EntryInfo {
 static EDIT: EntryInfo = EntryInfo {
     canonical_name: GUID::from_u128(0x1b5a2dbb_9213_4453_8fc7_6b14f3c23ea5),
     title: "Edit with Prisc",
+    title_ru: "Редактировать в Prisc",
     command: invoke::EDIT_COMMAND,
     toggle: w!("EditVerb"),
     shown_by_default: false,
@@ -339,7 +342,10 @@ impl IExplorerCommand_Impl for ExplorerCommand_Impl {
         guard(|| {
             co_task_wide(
                 self.entry()
-                    .map_or(FLYOUT_TITLE, |entry| info(entry).title),
+                    .map_or(FLYOUT_TITLE, |entry| {
+                        let entry = info(entry);
+                        prisc_ipc::language::text(entry.title, entry.title_ru)
+                    }),
             )
         })
     }
@@ -740,7 +746,12 @@ mod tests {
             assert_eq!(unsafe { command.GetFlags() }.unwrap(), ECF_DEFAULT.0 as u32);
             assert!(unsafe { command.EnumSubCommands() }.is_err());
         }
-        assert_eq!(titles, ["Upload with Prisc", "Edit with Prisc"]);
+        assert_eq!(titles, [
+            prisc_ipc::language::text(UPLOAD.title, UPLOAD.title_ru),
+            prisc_ipc::language::text(EDIT.title, EDIT.title_ru),
+        ]);
+        assert_eq!(UPLOAD.title_ru, "Загрузить через Prisc");
+        assert_eq!(EDIT.title_ru, "Редактировать в Prisc");
         assert_eq!(names, [UPLOAD.canonical_name, EDIT.canonical_name]);
 
         // a batch asks for more than there is
@@ -759,7 +770,7 @@ mod tests {
         assert_eq!(unsafe { clone.Next(&mut slot, None) }, S_OK);
         assert_eq!(
             take_co_task_string(unsafe { slot[0].as_ref().unwrap().GetTitle(None) }.unwrap()),
-            "Edit with Prisc"
+            prisc_ipc::language::text(EDIT.title, EDIT.title_ru)
         );
         unsafe { commands.Skip(5) }.unwrap();
         let mut slot = [None];

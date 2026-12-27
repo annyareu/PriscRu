@@ -95,7 +95,7 @@ fn fail_args(msg: impl Display) -> ! {
 /// cross-channel max peak (dBFS, f32 bits) in the returned atomic. Silence is
 /// -inf; the levels emitter clamps before serializing.
 fn attach_volmeter(source: &ObsSource) -> Result<(ObsVolmeter, Arc<AtomicU32>), String> {
-    let mut volmeter = ObsVolmeter::new().map_err(|e| format!("Failed to create volmeter: {e}"))?;
+    let mut volmeter = ObsVolmeter::new().map_err(|e| prisc_ipc::ui_format!("Failed to create volmeter: {e}", "Не удалось создать измеритель уровня звука: {e}"))?;
     let peak_store = Arc::new(AtomicU32::new(f32::NEG_INFINITY.to_bits()));
     let store = peak_store.clone();
     volmeter.add_callback(move |_magnitude, peak, _input_peak| {
@@ -103,7 +103,7 @@ fn attach_volmeter(source: &ObsSource) -> Result<(ObsVolmeter, Arc<AtomicU32>), 
         store.store(max.to_bits(), Ordering::Relaxed);
     });
     if !volmeter.attach_source(source) {
-        return Err("Failed to attach volmeter to audio source".to_string());
+        return Err(prisc_ipc::language::text("Failed to attach volmeter to audio source", "Не удалось подключить измеритель уровня к источнику звука").to_string());
     }
     Ok((volmeter, peak_store))
 }
@@ -135,15 +135,14 @@ fn build_speaker_sources(devices: &[String]) -> Result<BuiltSide, AudioBuildErro
         let (source_id, settings) = platform::audio_output_capture(device_id);
         if source_id == "sck_audio_capture" && i > 0 {
             return Err(AudioBuildError::Args(
-                "repeated speakers are not supported on macOS 13+: \
-                 ScreenCaptureKit captures all system audio as a single stream"
+                prisc_ipc::language::text("repeated speakers are not supported on macOS 13+: \
+                 ScreenCaptureKit captures all system audio as a single stream", "В macOS 13+ нельзя выбрать несколько источников системного звука: ScreenCaptureKit захватывает весь системный звук одним потоком")
                     .to_string(),
             ));
         }
         let source = ObsSource::create(source_id, &format!("speaker_{i}"), Some(&settings))
             .map_err(|e| {
-                AudioBuildError::Create(format!(
-                    "Failed to create speaker source for '{device_id}': {e}"
+                AudioBuildError::Create(prisc_ipc::ui_format!("Failed to create speaker source for '{device_id}': {e}", "Не удалось создать источник звука «{device_id}»: {e}"
                 ))
             })?;
         meters.push(attach_volmeter(&source).map_err(AudioBuildError::Create)?);
@@ -169,8 +168,7 @@ fn build_mic_sources(devices: &[String]) -> Result<BuiltSide, AudioBuildError> {
             Some(&settings),
         )
         .map_err(|e| {
-            AudioBuildError::Create(format!(
-                "Failed to create microphone source for '{device_id}': {e}"
+            AudioBuildError::Create(prisc_ipc::ui_format!("Failed to create microphone source for '{device_id}': {e}", "Не удалось создать источник микрофона «{device_id}»: {e}"
             ))
         })?;
         meters.push(attach_volmeter(&source).map_err(AudioBuildError::Create)?);
@@ -205,7 +203,7 @@ fn create_audio_encoders(
     let mut encoders = Vec::with_capacity(plan.len());
     for (idx, track) in plan.iter().enumerate() {
         let encoder = encoder_config::create_audio_encoder(encoder_types, &track.name, idx)
-            .map_err(|e| format!("Failed to create the audio encoder for track {idx}: {e}"))?;
+            .map_err(|e| prisc_ipc::ui_format!("Failed to create the audio encoder for track {idx}: {e}", "Не удалось создать аудиокодировщик для дорожки {idx}: {e}"))?;
         encoder.set_audio(audio);
         encoders.push(encoder);
     }
@@ -340,7 +338,7 @@ impl Recorder {
         // here so a programmatically built Cli cannot silently produce a
         // recording that drops the webcam or an audio device.
         if webcam_device.is_some() && !multi_track {
-            fail_args("a webcam requires --multi-track");
+            fail_args(prisc_ipc::language::text("a webcam requires --multi-track", "Для веб-камеры необходим режим --multi-track"));
         }
         if multi_track && settings.speakers.len() + settings.microphones.len() > MAX_AUDIO_TRACKS {
             fail_args(format_args!(
@@ -378,14 +376,14 @@ impl Recorder {
         }
         let context = match ObsContext::new("en-US") {
             Ok(c) => c,
-            Err(e) => fail(format_args!("Failed to initialize OBS: {e}")),
+            Err(e) => fail(prisc_ipc::ui_format!("Failed to initialize OBS: {e}", "Не удалось инициализировать OBS: {e}")),
         };
 
         // 2. Paths first (§2.4 step 2).
         let exe_dir = std::env::current_exe()
             .ok()
             .and_then(|p| p.parent().map(|p| p.to_path_buf()))
-            .unwrap_or_else(|| fail("Could not determine the executable directory"));
+            .unwrap_or_else(|| fail(prisc_ipc::language::text("Could not determine the executable directory", "Не удалось определить папку исполняемого файла")));
         let paths = platform::default_obs_paths(&exe_dir);
         if let Some(ref libobs_data) = paths.libobs_data {
             context.add_data_path(libobs_data);
@@ -402,7 +400,7 @@ impl Recorder {
             platform::enumerate_monitors()
         };
         if monitors.is_empty() && !picker {
-            fail("No displays found");
+            fail(prisc_ipc::language::text("No displays found", "Не найдено ни одного экрана"));
         }
         let mut capture_region = if picker {
             Rect {
@@ -424,7 +422,7 @@ impl Recorder {
                     w: m.width,
                     h: m.height,
                 },
-                None => fail_args(format_args!("Monitor '{monitor_id}' not found")),
+                None => fail_args(prisc_ipc::ui_format!("Monitor '{monitor_id}' not found", "Монитор «{monitor_id}» не найден")),
             }
         } else {
             let primary = monitors
@@ -479,7 +477,7 @@ impl Recorder {
             adapter: adapter.unwrap_or(0),
         };
         if let Err(e) = context.reset_video(&video_info_for(plan.canvas, (out_w, out_h))) {
-            fail(format_args!("Failed to reset OBS video: {e}"));
+            fail(prisc_ipc::ui_format!("Failed to reset OBS video: {e}", "Не удалось сбросить параметры видео OBS: {e}"));
         }
 
         // 5. Audio. 48 kHz: the shared-mode rate of nearly every Windows and
@@ -489,15 +487,15 @@ impl Recorder {
         if let Err(e) = context.reset_audio(&AudioInfo {
             samples_per_sec: AUDIO_SAMPLE_RATE,
         }) {
-            fail(format_args!("Failed to reset OBS audio: {e}"));
+            fail(prisc_ipc::ui_format!("Failed to reset OBS audio: {e}", "Не удалось сбросить параметры звука OBS: {e}"));
         }
 
         // 6. Modules + sanity checks.
         context.load_modules(&paths.module_bin, &paths.module_data);
         let encoder_types = prisc_obs::properties::enum_encoder_types();
         if encoder_types.is_empty() {
-            fail(format_args!("No OBS encoders registered after module load — no usable plugins were found.\n  module \
-                               bin:  {}\n  module data: {}",
+            fail(prisc_ipc::ui_format!("No OBS encoders registered after module load — no usable plugins were found.\n  module \
+                               bin:  {}\n  module data: {}", "После загрузки модулей не зарегистрировано ни одного кодировщика OBS.\n  Файлы модулей: {}\n  Данные модулей: {}",
                               paths.module_bin, paths.module_data));
         }
         let display_capture_registered = source::is_registered(platform::display_capture_id());
@@ -505,21 +503,19 @@ impl Recorder {
             // linux-pipewire registers the portal source only after asking
             // xdg-desktop-portal which capture types it offers; no answer (no
             // session bus, no portal, no ScreenCast backend) means no source.
-            fail(format_args!(
-                "Display capture source '{}' is not registered — the screen-share portal is \
+            fail(prisc_ipc::ui_format!("Display capture source '{}' is not registered — the screen-share portal is \
                  unavailable. Wayland capture needs xdg-desktop-portal with a ScreenCast \
                  backend for this desktop (e.g. xdg-desktop-portal-gnome / -kde / -wlr) on the \
                  session D-Bus, and the linux-pipewire plugin.\n  module bin:  {}\n  module \
-                 data: {}",
+                 data: {}", "Источник захвата экрана «{}» не зарегистрирован — портал демонстрации экрана недоступен. Для захвата Wayland необходимы xdg-desktop-portal с сервером ScreenCast для этой среды рабочего стола и модуль linux-pipewire.\n  Файлы модулей: {}\n  Данные модулей: {}",
                 platform::display_capture_id(),
                 paths.module_bin,
                 paths.module_data
             ));
         }
         if !display_capture_registered {
-            fail(format_args!(
-                "Display capture source '{}' is not registered — the capture plugin failed to \
-                               load.\n  module bin:  {}\n  module data: {}",
+            fail(prisc_ipc::ui_format!("Display capture source '{}' is not registered — the capture plugin failed to \
+                               load.\n  module bin:  {}\n  module data: {}", "Источник захвата экрана «{}» не зарегистрирован — не загрузился модуль захвата.\n  Файлы модулей: {}\n  Данные модулей: {}",
                 platform::display_capture_id(),
                 paths.module_bin,
                 paths.module_data
@@ -530,9 +526,8 @@ impl Recorder {
         if matches!(webcam_device.as_deref(), Some(id) if id != webcam::TEST_DEVICE_ID)
             && !source::is_registered(platform::WEBCAM_SOURCE_ID)
         {
-            fail(format_args!(
-                "Webcam source '{}' is not registered: the camera capture plugin failed \
-                 to load.\n  module bin:  {}\n  module data: {}",
+            fail(prisc_ipc::ui_format!("Webcam source '{}' is not registered: the camera capture plugin failed \
+                 to load.\n  module bin:  {}\n  module data: {}", "Источник веб-камеры «{}» не зарегистрирован: не загрузился модуль захвата камеры.\n  Файлы модулей: {}\n  Данные модулей: {}",
                 platform::WEBCAM_SOURCE_ID,
                 paths.module_bin,
                 paths.module_data
@@ -543,7 +538,7 @@ impl Recorder {
         //    onto the region canvas.
         let scene = match ObsScene::create("main") {
             Ok(s) => s,
-            Err(e) => fail(format_args!("Failed to create scene: {e}")),
+            Err(e) => fail(prisc_ipc::ui_format!("Failed to create scene: {e}", "Не удалось создать сцену: {e}")),
         };
         let mut display_sources = Vec::new();
         let mut scene_items = Vec::new();
@@ -557,8 +552,7 @@ impl Recorder {
                 Some(&source_settings),
             ) {
                 Ok(s) => s,
-                Err(e) => fail(format_args!(
-                    "Failed to create display capture for monitor '{}': {e}",
+                Err(e) => fail(prisc_ipc::ui_format!("Failed to create display capture for monitor '{}': {e}", "Не удалось создать захват экрана для монитора «{}»: {e}",
                     m.id
                 )),
             };
@@ -588,8 +582,7 @@ impl Recorder {
                 Some(&platform::cursor_update_settings(settings.cursor)),
             ) {
                 Ok(s) => s,
-                Err(e) => fail(format_args!(
-                    "Failed to create the screen-share capture: {e}"
+                Err(e) => fail(prisc_ipc::ui_format!("Failed to create the screen-share capture: {e}", "Не удалось создать захват для демонстрации экрана: {e}"
                 )),
             };
             let scene_item = scene.add(&source);
@@ -619,7 +612,7 @@ impl Recorder {
             let output_size =
                 region::compute_output_size(canvas, settings.max_width, settings.max_height);
             if let Err(e) = context.reset_video(&video_info_for(canvas, output_size)) {
-                fail(format_args!("Failed to reset OBS video: {e}"));
+                fail(prisc_ipc::ui_format!("Failed to reset OBS video: {e}", "Не удалось сбросить параметры видео OBS: {e}"));
             }
             // Only now, on the final canvas: libobs stores item transforms
             // relative to the canvas they were set on, so anything set on the
@@ -637,9 +630,8 @@ impl Recorder {
                 || off(bounds.0, expected.0)
                 || off(bounds.1, expected.1)
             {
-                fail(format_args!(
-                    "Screen-share placement is wrong after the canvas reset: position \
-                     ({:.1}, {:.1}), bounds {:.1}x{:.1}; expected (0, 0) and {}x{}",
+                fail(prisc_ipc::ui_format!("Screen-share placement is wrong after the canvas reset: position \
+                     ({:.1}, {:.1}), bounds {:.1}x{:.1}; expected (0, 0) and {}x{}", "После сброса холста неверно размещён захват экрана: позиция ({:.1}, {:.1}), размеры {:.1}x{:.1}; ожидались (0, 0) и {}x{}",
                     pos.0, pos.1, bounds.0, bounds.1, canvas.0, canvas.1
                 ));
             }
@@ -657,8 +649,7 @@ impl Recorder {
             };
             match MouseTracker::create(&scene, color, capture_region, plan.canvas_scale) {
                 Ok(t) => Some(t),
-                Err(e) => fail(format_args!(
-                    "Failed to create the mouse click tracker: {e}"
+                Err(e) => fail(prisc_ipc::ui_format!("Failed to create the mouse click tracker: {e}", "Не удалось создать индикатор щелчков мыши: {e}"
                 )),
             }
         } else {
@@ -717,7 +708,7 @@ impl Recorder {
             },
         ) {
             Ok(e) => e,
-            Err(e) => fail(format_args!("Failed to create video encoder: {e}")),
+            Err(e) => fail(prisc_ipc::ui_format!("Failed to create video encoder: {e}", "Не удалось создать видеокодировщик: {e}")),
         };
         video_encoder.set_video(context.get_video());
         // One audio encoder per track: with --multi-track that is one per
@@ -755,12 +746,12 @@ impl Recorder {
         let output_path = cli
             .output
             .as_ref()
-            .unwrap_or_else(|| fail("--output is required"));
+            .unwrap_or_else(|| fail(prisc_ipc::language::text("--output is required", "Необходимо указать --output")));
         let output_settings = ObsData::new();
         output_settings.set_string("path", &output_path.to_string_lossy());
         let output = match ObsOutput::create(output_id, "recording", Some(&output_settings)) {
             Ok(o) => o,
-            Err(e) => fail(format_args!("Failed to create '{output_id}' output: {e}")),
+            Err(e) => fail(prisc_ipc::ui_format!("Failed to create '{output_id}' output: {e}", "Не удалось создать выход записи «{output_id}»: {e}")),
         };
         output.set_video_encoder(&video_encoder);
         if let Some(ref w) = webcam_chain {
@@ -803,7 +794,7 @@ impl Recorder {
                     frame_clock.clone(),
                 ) {
                     Ok(ic) => Some(ic),
-                    Err(e) => fail(format_args!("Failed to start input capture: {e}")),
+                    Err(e) => fail(prisc_ipc::ui_format!("Failed to start input capture: {e}", "Не удалось начать запись действий ввода: {e}")),
                 }
             }
             None => None,
@@ -826,7 +817,7 @@ impl Recorder {
                     frame_clock.clone(),
                 ) {
                     Ok(wc) => Some(wc),
-                    Err(e) => fail(format_args!("Failed to start window capture: {e}")),
+                    Err(e) => fail(prisc_ipc::ui_format!("Failed to start window capture: {e}", "Не удалось начать захват окна: {e}")),
                 }
             }
             None => None,
@@ -931,7 +922,7 @@ impl Recorder {
             let cmd = match next {
                 Ok(c) => c,
                 // Unreachable in practice (self holds a sender), but never spin.
-                Err(_) => status::out().fatal(ErrorCode::Failed, "Command channel closed unexpectedly"),
+                Err(_) => status::out().fatal(ErrorCode::Failed, prisc_ipc::language::text("Command channel closed unexpectedly", "Канал управления неожиданно закрылся")),
             };
             match cmd {
                 Command::Start => {
@@ -950,12 +941,12 @@ impl Recorder {
                         }
                         status::out().emit(&wire::Event::RecordingResumed {});
                     } else {
-                        status::out().error(ErrorCode::Failed, "libobs refused to unpause the output", false);
+                        status::out().error(ErrorCode::Failed, prisc_ipc::language::text("libobs refused to unpause the output", "OBS не удалось возобновить запись"), false);
                     }
                 }
                 Command::Pause => {
                     if !started {
-                        status::out().error(ErrorCode::Rejected, "the recording has not started yet", false);
+                        status::out().error(ErrorCode::Rejected, prisc_ipc::language::text("the recording has not started yet", "Запись ещё не началась"), false);
                     } else if paused {
                         status::out().emit(&wire::Event::RecordingPaused {});
                     } else if pause_output(&self.output, &mut pause_gate) {
@@ -965,7 +956,7 @@ impl Recorder {
                         }
                         status::out().emit(&wire::Event::RecordingPaused {});
                     } else {
-                        status::out().error(ErrorCode::Failed, "libobs refused to pause the output", false);
+                        status::out().error(ErrorCode::Failed, prisc_ipc::language::text("libobs refused to pause the output", "OBS не удалось приостановить запись"), false);
                     }
                 }
                 Command::Malformed(reason) => {
@@ -1045,7 +1036,7 @@ impl Recorder {
                         status::out().emit(&wire::Event::Done {
                             result: wire::RecorderResult::Cancelled,
                             code: 0,
-                            message: CANCELLED_MESSAGE.to_string(),
+                            message: prisc_ipc::language::text(CANCELLED_MESSAGE, "Запись отменена до её начала").to_string(),
                             detail: None,
                             tracks: None,
                             input_capture: self.input_capture_path(),
@@ -1146,16 +1137,15 @@ impl Recorder {
         // capabilities are rejected up front rather than half-applied.
         if new_webcam_device.is_some() && !self.multi_track {
             return status::configure_error(
-                "`webcam_device` requires --multi-track; the recorder was started without it",
+                prisc_ipc::language::text("`webcam_device` requires --multi-track; the recorder was started without it", "Для `webcam_device` необходим режим --multi-track; запись запущена без него"),
                 false,
             );
         }
         let new_audio_sources = new.speakers.len() + new.microphones.len();
         if self.multi_track && new_audio_sources > MAX_AUDIO_TRACKS {
             return status::configure_error(
-                &format!(
-                    "--multi-track records one audio track per device and supports at most \
-                     {MAX_AUDIO_TRACKS} (got {new_audio_sources})"
+                &prisc_ipc::ui_format!("--multi-track records one audio track per device and supports at most \
+                     {MAX_AUDIO_TRACKS} (got {new_audio_sources})", "Режим --multi-track записывает отдельную звуковую дорожку на каждое устройство; максимум {MAX_AUDIO_TRACKS} (выбрано {new_audio_sources})"
                 ),
                 false,
             );
@@ -1225,7 +1215,7 @@ impl Recorder {
                 Ok(e) => Some(e),
                 Err(e) => {
                     return status::configure_error(
-                        &format!("Failed to create video encoder: {e}"),
+                        &prisc_ipc::ui_format!("Failed to create video encoder: {e}", "Не удалось создать видеокодировщик: {e}"),
                         false,
                     )
                 }
@@ -1273,7 +1263,7 @@ impl Recorder {
             };
             if let Err(e) = self.context.reset_video(&video_info) {
                 return status::configure_error(
-                    &format!("Failed to reset OBS video: {e}; the pipeline may be unusable"),
+                    &prisc_ipc::ui_format!("Failed to reset OBS video: {e}; the pipeline may be unusable", "Не удалось сбросить параметры видео OBS: {e}; запись может быть недоступна"),
                     true,
                 );
             }
@@ -1294,7 +1284,7 @@ impl Recorder {
                         self.webcam_device = None;
                         self.settings.webcam_device = String::new();
                         return status::configure_error(
-                            &format!("Failed to rebuild the webcam chain: {e}"),
+                            &prisc_ipc::ui_format!("Failed to rebuild the webcam chain: {e}", "Не удалось перестроить обработку изображения веб-камеры: {e}"),
                             true,
                         );
                     }
@@ -1320,7 +1310,7 @@ impl Recorder {
                         self.webcam_device = None;
                         self.settings.webcam_device = String::new();
                         return status::configure_error(
-                            &format!("Failed to build the webcam chain: {e}"),
+                            &prisc_ipc::ui_format!("Failed to build the webcam chain: {e}", "Не удалось настроить обработку изображения веб-камеры: {e}"),
                             true,
                         );
                     }
@@ -1506,7 +1496,7 @@ impl Recorder {
     fn create_tracker(&self, color_str: &str) -> Result<MouseTracker, String> {
         let color = tracker::parse_color(color_str)?;
         MouseTracker::create(&self.scene, color, self.capture_region, self.canvas_scale)
-            .map_err(|e| format!("Failed to create the mouse click tracker: {e}"))
+            .map_err(|e| prisc_ipc::ui_format!("Failed to create the mouse click tracker: {e}", "Не удалось создать индикатор щелчков мыши: {e}"))
     }
 
     /// Swaps in freshly built audio sides, reassigns output channels (speakers
@@ -1791,14 +1781,12 @@ fn wait_for_picker(
             return (w, h);
         }
         if let Some(line) = portal_failure.matched() {
-            fail(format_args!(
-                "the screen-share dialog was cancelled or failed; nothing to record ({})",
+            fail(prisc_ipc::ui_format!("the screen-share dialog was cancelled or failed; nothing to record ({})", "Диалог демонстрации экрана отменён или завершился ошибкой; записывать нечего ({})",
                 line.trim()
             ));
         }
         if Instant::now() >= deadline {
-            fail(format_args!(
-                "no screen or window was chosen in the screen-share dialog within {} s",
+            fail(prisc_ipc::ui_format!("no screen or window was chosen in the screen-share dialog within {} s", "В диалоге демонстрации экрана не выбран экран или окно за {} с",
                 PICKER_TIMEOUT.as_secs()
             ));
         }
@@ -1807,7 +1795,7 @@ fn wait_for_picker(
                 status::out().emit(&wire::Event::Done {
                     result: wire::RecorderResult::Cancelled,
                     code: 0,
-                    message: CANCELLED_MESSAGE.to_string(),
+                    message: prisc_ipc::language::text(CANCELLED_MESSAGE, "Запись отменена до её начала").to_string(),
                     detail: None,
                     tracks: None,
                     input_capture: None,
@@ -1819,7 +1807,7 @@ fn wait_for_picker(
             Err(mpsc::RecvTimeoutError::Timeout) => {}
             // Unreachable in practice (the caller holds a sender).
             Err(mpsc::RecvTimeoutError::Disconnected) => {
-                status::out().fatal(ErrorCode::Failed, "Command channel closed unexpectedly")
+                status::out().fatal(ErrorCode::Failed, prisc_ipc::language::text("Command channel closed unexpectedly", "Канал управления неожиданно закрылся"))
             }
         }
     }
@@ -1857,9 +1845,9 @@ fn unpause_output(output: &ObsOutput, gate: &mut PauseGate) -> bool {
 fn answer_while_stopping(cmd: Command) {
     const STOPPING: &str = "the recorder is stopping";
     match cmd {
-        Command::Start | Command::Pause => status::out().error(ErrorCode::Rejected, STOPPING, false),
+        Command::Start | Command::Pause => status::out().error(ErrorCode::Rejected, prisc_ipc::language::text(STOPPING, "Запись останавливается"), false),
         // The pipeline is untouched, so no restart is needed.
-        Command::Configure(_) => status::configure_error("recorder is stopping, configure not applied", false),
+        Command::Configure(_) => status::configure_error(prisc_ipc::language::text("recorder is stopping, configure not applied", "Запись останавливается; настройки не применены"), false),
         Command::Malformed(reason) => status::out().error(ErrorCode::BadCommand, reason, false),
         _ => {}
     }

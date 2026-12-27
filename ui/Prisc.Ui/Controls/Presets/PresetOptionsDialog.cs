@@ -60,7 +60,7 @@ namespace Prisc.UI.Controls.Presets
         protected string NoPromptPath { get; set; }
 
         /// <summary>The title of the notice a path that cannot be used gets.</summary>
-        protected string NoticeTitle { get; set; } = "Can't save there";
+        protected string NoticeTitle { get; set; } = Prisc.Localization.Loc.T("SettingsExtra_b3f4caf5c29f");
 
         /// <summary>The folder a bare file name in "Save to" means, and the picker's fallback.</summary>
         protected string DefaultDirectory { get; set; }
@@ -201,8 +201,8 @@ namespace Prisc.UI.Controls.Presets
                 if (presetName == null)
                 {
                     await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                        $"Give the preset a name, or untick \"{_layout.SavePresetText}\".",
-                        "The preset needs a name");
+                        Prisc.Localization.Loc.T("SettingsExtra_0b440c604dea", _layout.SavePresetText),
+                        Prisc.Localization.Loc.T("SettingsExtra_f7849cc33c58"));
                     _layout.PresetNameBox.Focus();
                     return;
                 }
@@ -211,15 +211,15 @@ namespace Prisc.UI.Controls.Presets
                 {
                     case CustomPresets.NameClash.BuiltIn:
                         await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                            $"\"{clashingName ?? presetName}\" is one of the built-in presets, which can't be replaced. Choose another name.",
-                            "That name belongs to a built-in preset.");
+                            Prisc.Localization.Loc.T("SettingsExtra_9ef5816f13db", clashingName ?? presetName),
+                            Prisc.Localization.Loc.T("SettingsExtra_c78dcb98a4fb"));
                         _layout.PresetNameBox.Focus();
                         return;
 
                     case CustomPresets.NameClash.Custom:
                         if (!await NiceDialog.ShowYesNoPromptAsync(this, NiceDialogIcon.Warning,
-                                $"You already have a preset named \"{clashingName ?? presetName}\". Replace it with these settings?",
-                                $"Replace the preset '{clashingName ?? presetName}'?"))
+                                Prisc.Localization.Loc.T("SettingsExtra_be772a5ceec4", clashingName ?? presetName),
+                                Prisc.Localization.Loc.T("SettingsExtra_8fa96840a048", clashingName ?? presetName)))
                         {
                             _layout.PresetNameBox.Focus();
                             return;
@@ -240,7 +240,7 @@ namespace Prisc.UI.Controls.Presets
             if (String.IsNullOrEmpty(directory) || !Directory.Exists(directory))
             {
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                    "This folder doesn't exist:" + Environment.NewLine + directory, NoticeTitle);
+                    Prisc.Localization.Loc.T("SettingsExtra_c831684cd534") + Environment.NewLine + directory, NoticeTitle);
                 _layout.PathBox.Focus();
                 return;
             }
@@ -251,8 +251,8 @@ namespace Prisc.UI.Controls.Presets
                 && !SaveDestinations.PathsEqual(path, NoPromptPath)
                 && !(SaveDestinations.PathsEqual(path, _pickerConfirmedPath) && _layout.PathBox.Text == _pickerConfirmedText)
                 && !await NiceDialog.ShowYesNoPromptAsync(this, NiceDialogIcon.Warning,
-                    Path.GetFileName(path) + " already exists in this folder. Replace it?",
-                    "Replace the existing file?"))
+                    Prisc.Localization.Loc.T("SettingsExtra_9ab439795089", Path.GetFileName(path)),
+                    Prisc.Localization.Loc.T("SettingsExtra_628e63de752c")))
                 return;
 
             var result = await BuildResultAsync(presetName, path);

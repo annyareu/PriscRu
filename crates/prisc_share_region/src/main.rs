@@ -101,8 +101,8 @@ struct Cli {
     /// window picker, so callers should set something recognisable. It stays
     /// the window's title after the caption is dropped, because pickers list
     /// the title rather than the caption bar.
-    #[arg(long, default_value = "Prisc Shared Region")]
-    title: String,
+    #[arg(long)]
+    title: Option<String>,
 
     /// Do not capture the cursor (passed through to the display capture source).
     #[arg(long)]
@@ -270,7 +270,7 @@ fn main() {
         use objc2::MainThreadMarker;
         use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
         let Some(mtm) = MainThreadMarker::new() else {
-            status::out().fatal(ErrorCode::InitFailed, "main() is not on the main thread");
+            status::out().fatal(ErrorCode::InitFailed, prisc_ipc::language::text("main() is not on the main thread", "Нативное окно не запущено в главном потоке."));
         };
         let app = NSApplication::sharedApplication(mtm);
         let _ = app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
@@ -312,7 +312,7 @@ fn main() {
     ui::run(
         region,
         UiConfig {
-            title: cli.title,
+            title: cli.title.unwrap_or_else(|| prisc_ipc::language::text("Prisc Shared Region", "Prisc — демонстрация области").to_owned()),
             accent: cli.accent_color,
         },
         Box::new(App { mirror, region }),

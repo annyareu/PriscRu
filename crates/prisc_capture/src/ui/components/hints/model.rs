@@ -11,6 +11,6 @@ pub fn render_hint_text(template: &str, hovered_window: Option<&str>, hovered_mo
     let window = hovered_window.map(|s| truncate_ellipsis(s, WINDOW_TITLE_MAX));
     let monitor = hovered_monitor.map(|s| truncate_ellipsis(s, MONITOR_NAME_MAX));
     template
-        .replace("{window}", window.as_deref().unwrap_or("n/a"))
-        .replace("{monitor}", monitor.as_deref().unwrap_or("n/a"))
+        .replace("{window}", window.as_deref().unwrap_or(crate::language::text("n/a", "нет")))
+        .replace("{monitor}", monitor.as_deref().unwrap_or(crate::language::text("n/a", "нет")))
 }

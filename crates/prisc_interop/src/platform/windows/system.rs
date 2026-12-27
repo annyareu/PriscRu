@@ -28,5 +28,5 @@ pub(crate) fn screenshots_folder() -> crate::error::Result<String> {
     // the shell allocates the string with CoTaskMemAlloc and hands ownership to the caller.
     let text = unsafe { path.to_string() };
     unsafe { CoTaskMemFree(Some(path.0 as *const _)) };
-    text.map_err(|_| crate::error::Error::os(0, "the Screenshots folder path is not valid UTF-16"))
+    text.map_err(|_| crate::error::Error::os(0, prisc_ipc::language::text("the Screenshots folder path is not valid UTF-16", "Путь к папке снимков экрана содержит недопустимую строку UTF-16")))
 }

@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -38,7 +39,7 @@ namespace Prisc.UI.VideoEditor
         /// from the take's clock while recording.</summary>
         private static readonly TimeSpan VoiceTickInterval = TimeSpan.FromMilliseconds(33);
 
-        private const string VoiceErrorTitle = "Can't record voice-over";
+        private static string VoiceErrorTitle => Loc.T("VideoExtra_Can_t_record_voice_over_6431610");
 
         private MicRecorder _mic; // open while the overlay is shown, null otherwise
         private DispatcherTimer _voiceCountdown; // non-null while 3-2-1 is on screen
@@ -108,7 +109,7 @@ namespace Prisc.UI.VideoEditor
             if (!MicRecorder.IsSupported)
             {
                 btnVoice.IsEnabled = false;
-                tipVoice.DisabledReason = "Voice recording is not available on this platform yet.";
+                tipVoice.DisabledReason = Loc.T("VideoExtra_Voice_recording_is_not_available_on_this_platform_ye_8007e09");
                 return;
             }
 
@@ -123,7 +124,7 @@ namespace Prisc.UI.VideoEditor
                         return;
 
                     btnVoice.IsEnabled = false;
-                    tipVoice.DisabledReason = "No microphone was found. Connect one and reopen the editor.";
+                    tipVoice.DisabledReason = Loc.T("VideoExtra_No_microphone_was_found_Connect_one_and_reopen_the_e_098ed58");
                 });
             });
         }
@@ -215,7 +216,7 @@ namespace Prisc.UI.VideoEditor
             _voiceDeviceChangePending = false;
             _voicePendingDeviceId = null;
             voiceRecorder.LevelFraction = null;
-            voiceRecorder.DeviceName = MicRecorder.NoDeviceName;
+            voiceRecorder.DeviceName = Loc.Translate(MicRecorder.NoDeviceName);
         }
 
         /// <summary>The recorder's 100 ms level feed, already on the UI thread. A null level with
@@ -235,7 +236,7 @@ namespace Prisc.UI.VideoEditor
                 if (IsVoiceCountingDown)
                 {
                     CancelVoiceCountdown();
-                    Toast.Show(this, "The microphone stopped responding, so the take was not started.",
+                    Toast.Show(this, Loc.T("VideoExtra_The_microphone_stopped_responding_so_the_take_was_no_2b9c786"),
                         NotificationType.Error);
                 }
                 else if (IsVoiceRecording && !_voiceFinishing)
@@ -392,7 +393,7 @@ namespace Prisc.UI.VideoEditor
                 ApplyPendingVoiceDevice(); // a mic picked during the countdown is not stranded
                 RefreshVoiceRecordEnabled();
                 _ = NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                    "The microphone could not start recording: " + ex.Message, VoiceErrorTitle);
+                    Loc.T("VideoExtra_The_microphone_could_not_start_recording_63cac5e") + ex.Message, VoiceErrorTitle);
                 return;
             }
 
@@ -555,7 +556,7 @@ namespace Prisc.UI.VideoEditor
                     item = _editor.FinishVoiceTake(takeId, path, probe, recorded.Ticks, this);
                     if (item == null)
                     {
-                        error = "The recording could not be added to the timeline.";
+                        error = Loc.T("VideoExtra_The_recording_could_not_be_added_to_the_timeline_8b40df0");
                         keepFile = false;
                     }
                 }
@@ -574,7 +575,7 @@ namespace Prisc.UI.VideoEditor
                 {
                     Debug.WriteLine("Voice take finish failed: " + ex);
                     SentryConfig.CaptureHandled(ex, "voiceover.finish");
-                    error = "The recording could not be added to the timeline: " + ex.Message;
+                    error = Loc.T("VideoExtra_The_recording_could_not_be_added_to_the_timeline_0921aae") + ex.Message;
                     keepFile = false;
                 }
             }

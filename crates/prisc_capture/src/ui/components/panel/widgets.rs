@@ -82,11 +82,12 @@ impl StackedButton {
 /// (white at 80 %: the earlier 45 % tag was too dim to read on either
 /// group fill).
 pub fn key_hint_button(def: &ButtonDef, id: Id, min_size: Vec2, base: Color32, veil: f32) -> StackedButton {
-    let letter = RichText::new(
-        def.accel_key()
-            .to_ascii_uppercase()
-            .to_string(),
-    )
+    let language = crate::language::current();
+    let latin = def.accel_key().to_ascii_uppercase().to_string();
+    // The compact tile has room vertically, not horizontally: stack both
+    // physical markings, preserving the original tile width and hitbox.
+    let legend = crate::language::key_legend(&latin, language).replace('/', "\n");
+    let letter = RichText::new(legend)
     .text_style(TextStyle::Small)
     .color(tokens::FG_80);
     StackedButton {
@@ -108,14 +109,17 @@ pub fn key_hint_button(def: &ButtonDef, id: Id, min_size: Vec2, base: Color32, v
 /// widest uppercase letter in Inter, so every key button shares one length
 /// whatever its letter.
 pub fn key_button_length(ctx: &egui::Context, pad_h: f32) -> f32 {
-    let letter = ctx.fonts_mut(|f| {
-        f.layout_no_wrap(
-            "W".to_owned(),
+    let width = ctx.fonts_mut(|f| {
+        let glyphs: &[&str] = if crate::language::current() == crate::language::UiLanguage::Russian {
+            &["W", "Щ", "Ш", "Ы", "М"]
+        } else { &["W"] };
+        glyphs.iter().map(|glyph| f.layout_no_wrap(
+            (*glyph).to_owned(),
             egui::FontId::new(tokens::KEY_FONT, egui::FontFamily::Proportional),
             tokens::FG_80,
-        )
+        ).size().x).fold(0.0, f32::max)
     });
-    tokens::ICON + tokens::KEY_GAP + letter.size().x + 2.0 * pad_h
+    tokens::ICON + tokens::KEY_GAP + width + 2.0 * pad_h
 }
 
 /// `below` style: 48 pt tall, the icon over the Title-case label with the
@@ -167,8 +171,14 @@ pub fn label_button_length(ctx: &egui::Context, def: &ButtonDef) -> f32 {
 /// The tooltip chip's text: what the button does (`ButtonDef::tip`),
 /// 11 pt, white.
 pub fn tip_job(def: &ButtonDef) -> LayoutJob {
+    let language = crate::language::current();
+    let tip = def.display_tip(language);
+    let key = def.accel_key().to_ascii_uppercase().to_string();
+    let tip = if language == crate::language::UiLanguage::Russian {
+        format!("{tip} ({})", crate::language::key_legend(&key, language))
+    } else { tip.to_owned() };
     LayoutJob::simple_singleline(
-        def.tip.to_owned(),
+        tip,
         egui::FontId::new(tokens::TIP_FONT, egui::FontFamily::Proportional),
         tokens::FG,
     )
@@ -186,9 +196,13 @@ pub fn tip(painter: &egui::Painter, rect: egui::Rect, def: &ButtonDef) {
 }
 
 /// The label in three sections, the middle one underlined: `RichText`
-/// underlines a whole run, not a substring. Labels are ASCII (a model
-/// test pins it), so the byte index is also the glyph index.
+/// underlines a whole run, not a substring. The original ASCII English
+/// label retains its mnemonic underline; Russian is a full Unicode run
+/// followed by the separate physical accelerator legend.
 pub fn underlined_label(def: &ButtonDef) -> LayoutJob {
+    underlined_label_for(def, crate::language::current())
+}
+fn underlined_label_for(def: &ButtonDef, language: crate::language::UiLanguage) -> LayoutJob {
     let font = egui::FontId::new(tokens::LABEL_FONT, crate::ui::fonts::SEMIBOLD.clone());
     let plain = TextFormat {
         font_id: font,
@@ -202,8 +216,15 @@ pub fn underlined_label(def: &ButtonDef) -> LayoutJob {
         },
         ..plain.clone()
     };
-    let (a, b) = (def.underline_idx, def.underline_idx + 1);
     let mut job = LayoutJob::default();
+    if language == crate::language::UiLanguage::Russian {
+        job.append(def.display_label(language), 0.0, plain.clone());
+        job.append(" ", 0.0, plain);
+        let key = def.accel_key().to_ascii_uppercase().to_string();
+        job.append(crate::language::key_legend(&key, language), 0.0, under);
+        return job;
+    }
+    let (a, b) = (def.underline_idx, def.underline_idx + 1);
     job.append(&def.label[..a], 0.0, plain.clone());
     job.append(&def.label[a..b], 0.0, under);
     job.append(&def.label[b..], 0.0, plain);
@@ -237,7 +258,7 @@ pub fn readout_job(readout: Readout) -> LayoutJob {
         }
         Readout::Words(n) => {
             job.append(&format!("{n}\n"), 0.0, bold());
-            job.append("words", 0.0, dim());
+            job.append(crate::language::words(n), 0.0, dim());
         }
     }
     job

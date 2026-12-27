@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Prisc.Localization;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Prisc.Config;
@@ -70,12 +71,14 @@ namespace Prisc.UI.VideoEditor.Inspector
             public SpeedOption(double value, string label)
             {
                 Value = value;
-                Label = label;
+                _label = label;
             }
 
             public double Value { get; }
 
-            public string Label { get; }
+            private readonly string _label;
+
+            public string Label => Loc.Translate(_label);
 
             public override string ToString() => Label;
         }
@@ -129,15 +132,20 @@ namespace Prisc.UI.VideoEditor.Inspector
         /// the lists below are the only instances, so reference equality selects the row.</summary>
         public sealed class NamedOption
         {
-            public NamedOption(string value, string label)
+            public NamedOption(string value, string label, bool localize = true)
             {
                 Value = value;
-                Label = label;
+                _label = label;
+                _localize = localize;
             }
 
             public string Value { get; }
 
-            public string Label { get; }
+            private readonly string _label;
+
+            private readonly bool _localize;
+
+            public string Label => _localize ? Loc.Translate(_label) : _label;
 
             public override string ToString() => Label;
         }
@@ -311,12 +319,14 @@ namespace Prisc.UI.VideoEditor.Inspector
             public KeystrokeFilterOption(KeystrokeFilter value, string label)
             {
                 Value = value;
-                Label = label;
+                _label = label;
             }
 
             public KeystrokeFilter Value { get; }
 
-            public string Label { get; }
+            private readonly string _label;
+
+            public string Label => Loc.Translate(_label);
 
             public override string ToString() => Label;
         }
@@ -343,15 +353,13 @@ namespace Prisc.UI.VideoEditor.Inspector
             public ShapeKindOption(ShapeKind value)
             {
                 Value = value;
-                Label = ShapeKinds.Label(value);
-                Tip = ShapeKinds.Tip(value);
             }
 
             public ShapeKind Value { get; }
 
-            public string Label { get; }
+            public string Label => ShapeKinds.Label(Value);
 
-            public string Tip { get; }
+            public string Tip => ShapeKinds.Tip(Value);
 
             public override string ToString() => Label;
         }
@@ -692,19 +700,19 @@ namespace Prisc.UI.VideoEditor.Inspector
             {
                 Executed = _ => _session?.GroupTracks(_session.SelectedTrackIds, null),
                 CanExecute = _ => _session != null && _session.CanGroupTracks(_session.SelectedTrackIds),
-                Text = "Group Tracks",
+                Text = Loc.T("Ui_GroupTracks_2a5d65bf"),
             };
             CommandUngroup = new RelayCommand
             {
                 Executed = _ => _session?.UngroupTracks(_session.SelectedTrackIds, null),
                 CanExecute = _ => _session != null && _session.CanUngroupTracks(_session.SelectedTrackIds),
-                Text = "Ungroup",
+                Text = Loc.T("Ui_Ungroup_b57ef478"),
             };
             CommandUngroupAll = new RelayCommand
             {
                 Executed = _ => _session?.UngroupAll(_session.SelectedTrackIds, null),
                 CanExecute = _ => _session != null && _session.CanUngroupTracks(_session.SelectedTrackIds),
-                Text = "Ungroup All",
+                Text = Loc.T("VideoExtra_Ungroup_All_49f9da5"),
             };
         }
 
@@ -812,7 +820,7 @@ namespace Prisc.UI.VideoEditor.Inspector
         /// <summary>The PLACEMENT scale row's label: "Size" while the height follows the content,
         /// "Width" once a stretch has given the item a height of its own (which adds the Height
         /// row below).</summary>
-        public string ScaleLabel => _hasScaleY ? "Width" : "Size";
+        public string ScaleLabel => _hasScaleY ? Loc.T("Ui_Width_3019947b") : Loc.T("Ui_Size_1af85190");
 
         /// <summary>The second size row, shown only while the item carries an explicit height
         /// (<c>Transform.ScaleY</c>) — the Stretch fit mode, or a free edge-handle resize — and
@@ -908,7 +916,7 @@ namespace Prisc.UI.VideoEditor.Inspector
 
         /// <summary>What the stroke rows are headed: an outline's STROKE, or for a line kind the
         /// LINE itself.</summary>
-        public string ShapeStrokeHeader => IsLineShape ? "LINE" : "STROKE";
+        public string ShapeStrokeHeader => IsLineShape ? Loc.T("VideoExtra_LINE_528a45a") : Loc.T("VideoExtra_STROKE_39def1a");
 
         /// <summary>The Center X/Y spinners' range. 0 to 1 of the canvas for everything but a line
         /// kind, whose box may legally sit centered off the canvas (an arrow pointing at the
@@ -1671,7 +1679,7 @@ namespace Prisc.UI.VideoEditor.Inspector
             {
                 var name = !String.IsNullOrWhiteSpace(window.Title) ? window.Title.Trim()
                     : !String.IsNullOrWhiteSpace(window.App) ? window.App.Trim()
-                    : "Window " + window.Id;
+                    : Loc.T("VideoExtra_Window_34290fb") + window.Id;
 
                 bool shared = false;
                 foreach (var other in windows)
@@ -1708,7 +1716,7 @@ namespace Prisc.UI.VideoEditor.Inspector
         {
             var otherName = !String.IsNullOrWhiteSpace(other.Title) ? other.Title.Trim()
                 : !String.IsNullOrWhiteSpace(other.App) ? other.App.Trim()
-                : "Window " + other.Id;
+                : Loc.T("VideoExtra_Window_34290fb") + other.Id;
             return String.Equals(otherName, name, StringComparison.Ordinal);
         }
 
@@ -1749,9 +1757,9 @@ namespace Prisc.UI.VideoEditor.Inspector
         {
             var name = !String.IsNullOrWhiteSpace(follow.Title) ? follow.Title.Trim()
                 : !String.IsNullOrWhiteSpace(follow.App) ? follow.App.Trim()
-                : "Window " + follow.WindowId;
-            return new WindowOption(follow.WindowId, Shorten(name, MaxWindowLabel - 10) + " (missing)",
-                name + " is not in this recording's window list, so no crop is applied.",
+                : Loc.T("VideoExtra_Window_34290fb") + follow.WindowId;
+            return new WindowOption(follow.WindowId, Shorten(name, MaxWindowLabel - 10) + Loc.T("VideoExtra_missing_afd75d1"),
+                name + Loc.T("VideoExtra_is_not_in_this_recording_s_window_list_so_no_crop_is_d370f65"),
                 follow.Title ?? "", follow.App ?? "", follow.Pid);
         }
 
@@ -2206,7 +2214,7 @@ namespace Prisc.UI.VideoEditor.Inspector
             }
         }
 
-        public string PlacementLockLabel => _placementLocked ? "Unlock Placement" : "Lock Placement";
+        public string PlacementLockLabel => _placementLocked ? Loc.T("VideoExtra_Unlock_Placement_2c12027") : Loc.T("VideoExtra_Lock_Placement_68cf271");
 
         /// <summary>Whether the rows that write placement are enabled, row by row: Opacity shares
         /// their section and stays editable. The session refuses the write anyway; this is what
@@ -2321,7 +2329,7 @@ namespace Prisc.UI.VideoEditor.Inspector
         public bool ShowDenoiseStatus => DenoiseStatusText != null;
 
         public string DenoiseStatusText =>
-            _showAudio && _denoise ? AnalysisStatusText(AiSidecarKind.Denoise, "Analyzing audio") : null;
+            _showAudio && _denoise ? AnalysisStatusText(AiSidecarKind.Denoise, Loc.T("VideoExtra_Analyzing_audio_2788bfc")) : null;
 
         /// <summary>The failed run's exception message, as the status row's tooltip — null (no
         /// tooltip) in every other state.</summary>
@@ -2350,7 +2358,7 @@ namespace Prisc.UI.VideoEditor.Inspector
         public bool AiEffectsSupported => SupportsAiEffects;
 
         /// <summary>The grayed-out toggles' tooltip; null (no tooltip) where they work.</summary>
-        public string AiEffectsDisabledTip => SupportsAiEffects ? null : "Only available on Apple Silicon";
+        public string AiEffectsDisabledTip => SupportsAiEffects ? null : Loc.T("VideoExtra_Only_available_on_Apple_Silicon_c5950a5");
 
         private static readonly bool SupportsAiEffects =
             !OperatingSystem.IsMacOS() || System.Runtime.InteropServices.RuntimeInformation.OSArchitecture
@@ -3241,7 +3249,7 @@ namespace Prisc.UI.VideoEditor.Inspector
 
         public string EffectStatusText =>
             _showEffect && VideoEffect.NeedsMatte(_effectKind)
-                ? AnalysisStatusText(AiSidecarKind.Matte, "Analyzing background")
+                ? AnalysisStatusText(AiSidecarKind.Matte, Loc.T("VideoExtra_Analyzing_background_70866f1"))
                 : null;
 
         /// <summary>See <see cref="DenoiseStatusDetail"/>, its AUDIO twin.</summary>
@@ -3269,8 +3277,8 @@ namespace Prisc.UI.VideoEditor.Inspector
             return AnalysisStatus(kind)?.State switch
             {
                 AiAnalysisState.Queued or AiAnalysisState.Running => verb + "…",
-                AiAnalysisState.Unavailable => "AI engine unavailable",
-                AiAnalysisState.Failed => "Analysis failed",
+                AiAnalysisState.Unavailable => Loc.T("VideoExtra_AI_engine_unavailable_8db109c"),
+                AiAnalysisState.Failed => Loc.T("VideoExtra_Analysis_failed_cfc1e65"),
                 _ => null,
             };
         }
@@ -3363,9 +3371,9 @@ namespace Prisc.UI.VideoEditor.Inspector
         /// style: how far a shadow or glow bleeds out, how thick an outline is drawn.</summary>
         public string SurroundSizeLabel => _surroundKind switch
         {
-            SurroundKind.Glow => "Spread",
-            SurroundKind.Outline => "Thickness",
-            _ => "Softness",
+            SurroundKind.Glow => Loc.T("VideoExtra_Spread_2bde101"),
+            SurroundKind.Outline => Loc.T("VideoExtra_Thickness_ad48f34"),
+            _ => Loc.T("VideoExtra_Softness_41f71e0"),
         };
 
         /// <summary>The surround color as <c>#RRGGBB</c> or <c>#AARRGGBB</c> — alpha included, which
@@ -3686,7 +3694,7 @@ namespace Prisc.UI.VideoEditor.Inspector
                 if (device.DeviceId == AudioDeviceManager.DefaultDeviceId)
                     continue;
 
-                options.Add(new NamedOption(device.DeviceId, device.FriendlyName));
+                options.Add(new NamedOption(device.DeviceId, device.FriendlyName, localize: false));
             }
 
             return options;
@@ -3778,8 +3786,8 @@ namespace Prisc.UI.VideoEditor.Inspector
                 if (selectedCount > 1)
                 {
                     var rows = _session.SelectedTrackIds.Count;
-                    Set(ref _multiSelectionTitle, $"{selectedCount} clips selected", nameof(MultiSelectionTitle));
-                    Set(ref _multiSelectionCaption, rows == 1 ? "on 1 track" : $"on {rows} tracks", nameof(MultiSelectionCaption));
+                    Set(ref _multiSelectionTitle, Loc.T("VideoExtra_0_clips_selected_5f6566e", selectedCount), nameof(MultiSelectionTitle));
+                    Set(ref _multiSelectionCaption, rows == 1 ? Loc.T("VideoExtra_on_1_track_9f3b772") : Loc.T("VideoExtra_on_0_tracks_8359c1d", rows), nameof(MultiSelectionCaption));
                 }
 
                 Set(ref _showTransform, visual, nameof(ShowTransform));
@@ -4511,20 +4519,20 @@ namespace Prisc.UI.VideoEditor.Inspector
         private static string DescribeContent(Item item, bool onAudioTrack) => item?.Content switch
         {
             null => "",
-            MediaContent { Freeze: true } => "Freeze Frame",
-            MediaContent => onAudioTrack ? "Audio" : "Video",
-            TextContent => "Text",
-            ImageContent => "Image",
-            BackgroundContent => "Background",
-            ObscureContent => "Obscure",
+            MediaContent { Freeze: true } => Loc.T("VideoExtra_Freeze_Frame_f927cff"),
+            MediaContent => onAudioTrack ? Loc.T("VideoExtra_Audio_acdac20") : Loc.T("Ui_Video_d534be82"),
+            TextContent => Loc.T("Draw_Tool_Text"),
+            ImageContent => Loc.T("Ui_Image_1aa4cb0b"),
+            BackgroundContent => Loc.T("Ui_Background_ea2b8a87"),
+            ObscureContent => Loc.T("Ui_Obscure_9a89539b"),
             // whatever the kind: the timeline card names the kind, and the picker shows it
-            ShapeContent => "Shape",
-            SolidContent => "Color",
-            SpeedContent => "Speed",
-            ZoomContent => "Zoom",
-            CursorContent => "Cursor",
-            KeyboardContent => "Keys",
-            _ => "Item",
+            ShapeContent => Loc.T("VideoExtra_Shape_ea5c1a2"),
+            SolidContent => Loc.T("Ui_Color_6b73191a"),
+            SpeedContent => Loc.T("Ui_Speed_c372fee9"),
+            ZoomContent => Loc.T("VideoExtra_Zoom_9b3cbed"),
+            CursorContent => Loc.T("VideoExtra_Cursor_2239943"),
+            KeyboardContent => Loc.T("VideoExtra_Keys_e5651c6"),
+            _ => Loc.T("VideoExtra_Item_ecdda59"),
         };
 
         /// <summary>#RGB-family color literal check — the model stores <c>#AARRGGBB</c> strings and

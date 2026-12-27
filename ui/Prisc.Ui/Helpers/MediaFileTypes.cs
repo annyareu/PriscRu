@@ -27,7 +27,7 @@ namespace Prisc.UI.Helpers
     {
         /// <summary>What <c>ImageContent</c> can be composed from (SkiaSharp's codecs). A GIF
         /// decodes here too — as its first frame, which is the whole of a single-frame one.</summary>
-        public static FilePickerFileType Images { get; } = new FilePickerFileType("Images")
+        public static FilePickerFileType Images => new FilePickerFileType(Prisc.Localization.Loc.T("SettingsExtra_a7ae14420653"))
         {
             Patterns = new[] { "*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif" },
             MimeTypes = new[] { "image/png", "image/jpeg", "image/webp", "image/bmp", "image/gif" },
@@ -36,7 +36,7 @@ namespace Prisc.UI.Helpers
         /// <summary>What can be imported as a source: video containers (an animated GIF among
         /// them — FFmpeg demuxes and decodes it like any other video stream) and bare audio
         /// files.</summary>
-        public static FilePickerFileType AnyMedia { get; } = new FilePickerFileType("Video and audio")
+        public static FilePickerFileType AnyMedia => new FilePickerFileType(Prisc.Localization.Loc.T("SettingsExtra_9dd1af7442e0"))
         {
             Patterns = new[] { "*.mp4", "*.mkv", "*.mov", "*.webm", "*.gif", "*.mp3", "*.wav", "*.m4a", "*.flac" },
             MimeTypes = new[] { "video/*", "audio/*", "image/gif" },
@@ -45,7 +45,7 @@ namespace Prisc.UI.Helpers
         /// <summary>Bare audio files, for the audio-import button. (A video container's audio still
         /// comes in through <see cref="AnyMedia"/> — the import maps every stream either way; this
         /// filter only aims the picker at music/voiceover files.)</summary>
-        public static FilePickerFileType Audio { get; } = new FilePickerFileType("Audio")
+        public static FilePickerFileType Audio => new FilePickerFileType(Prisc.Localization.Loc.T("SettingsExtra_478108a7f44a"))
         {
             Patterns = new[] { "*.mp3", "*.wav", "*.m4a", "*.flac", "*.ogg", "*.aac" },
             MimeTypes = new[] { "audio/*" },

@@ -1464,7 +1464,7 @@ impl App {
             ActionResult::Failed(msg) => {
                 // Retry re-shows the overlay still in pick mode, so the
                 // user lands back on the crosshair, not on the panel.
-                if xdialog::show_message_retry_cancel("Prisc Capture", "Scrolling Capture Failed", &msg, ErrorIcon).unwrap_or(false) {
+                if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Scrolling Capture Failed", "Не удалось сделать снимок с прокруткой"), &msg, ErrorIcon).unwrap_or(false) {
                     self.show_all_windows();
                 } else {
                     self.finish_cycle(event_loop, CycleAction::Canceled);
@@ -1501,7 +1501,7 @@ impl App {
                     (Some(sel), Some(buf)) => {
                         copy_to_clipboard_with_peek(sel, cycle.input.selection_radius, buf, active_peek_image, cursor, cursor_visible)
                     }
-                    _ => ActionResult::Failed("No selection or buffer".into()),
+                    _ => ActionResult::Failed(crate::language::text("No selection or buffer", "Нет выделения или буфера снимка").into()),
                 };
                 match result {
                     ActionResult::Success => {
@@ -1518,7 +1518,7 @@ impl App {
                     }
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Copy to Clipboard Failed", &msg, ErrorIcon).unwrap_or(false)
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Copy to Clipboard Failed", "Не удалось скопировать в буфер обмена"), &msg, ErrorIcon).unwrap_or(false)
                         {
                             self.show_all_windows();
                         } else {
@@ -1540,9 +1540,9 @@ impl App {
                             cursor_visible,
                             &cycle.settings,
                         ),
-                        None => ActionResult::Failed("No active window".into()),
+                        None => ActionResult::Failed(crate::language::text("No active window", "Нет активного окна").into()),
                     },
-                    _ => ActionResult::Failed("No selection or buffer".into()),
+                    _ => ActionResult::Failed(crate::language::text("No selection or buffer", "Нет выделения или буфера снимка").into()),
                 };
                 match result {
                     ActionResult::Success => {
@@ -1559,7 +1559,7 @@ impl App {
                     }
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Save Failed", &msg, ErrorIcon).unwrap_or(false) {
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Save Failed", "Не удалось сохранить"), &msg, ErrorIcon).unwrap_or(false) {
                             self.show_all_windows();
                         } else {
                             self.finish_cycle(event_loop, CycleAction::Canceled);
@@ -1593,13 +1593,13 @@ impl App {
                         cursor_visible,
                         action,
                     ),
-                    _ => ActionResult::Failed("No selection or buffer".into()),
+                    _ => ActionResult::Failed(crate::language::text("No selection or buffer", "Нет выделения или буфера снимка").into()),
                 };
                 match result {
                     ActionResult::Success => self.finish_cycle(event_loop, cycle_action),
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Session Capture Failed", &msg, ErrorIcon).unwrap_or(false) {
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Session Capture Failed", "Не удалось сохранить сеанс захвата"), &msg, ErrorIcon).unwrap_or(false) {
                             self.show_all_windows();
                         } else {
                             self.finish_cycle(event_loop, CycleAction::Canceled);
@@ -1628,13 +1628,13 @@ impl App {
                         active_peek_image,
                         cursor_visible,
                     ),
-                    _ => ActionResult::Failed("No selection or buffer".into()),
+                    _ => ActionResult::Failed(crate::language::text("No selection or buffer", "Нет выделения или буфера снимка").into()),
                 };
                 match result {
                     ActionResult::Success => self.finish_cycle(event_loop, CycleAction::SearchImage),
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Image Search Failed", &msg, ErrorIcon).unwrap_or(false) {
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Image Search Failed", "Не удалось выполнить поиск по изображению"), &msg, ErrorIcon).unwrap_or(false) {
                             self.show_all_windows();
                         } else {
                             self.finish_cycle(event_loop, CycleAction::Canceled);
@@ -1664,7 +1664,7 @@ impl App {
                     ActionResult::Success => self.finish_cycle(event_loop, CycleAction::SelectColor),
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Color Capture Failed", &msg, ErrorIcon).unwrap_or(false) {
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Color Capture Failed", "Не удалось захватить цвет"), &msg, ErrorIcon).unwrap_or(false) {
                             self.show_all_windows();
                         } else {
                             self.finish_cycle(event_loop, CycleAction::Canceled);
@@ -1690,13 +1690,13 @@ impl App {
                     (Some(sel), Some(buf)) => {
                         write_video_action(&session_dir, sel, cycle.input.selection_radius, buf, cursor_visible, &self.monitors)
                     }
-                    _ => ActionResult::Failed("No selection or buffer".into()),
+                    _ => ActionResult::Failed(crate::language::text("No selection or buffer", "Нет выделения или буфера снимка").into()),
                 };
                 match result {
                     ActionResult::Success => self.finish_cycle(event_loop, CycleAction::Video),
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Video Capture Failed", &msg, ErrorIcon).unwrap_or(false) {
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Video Capture Failed", "Не удалось начать запись видео"), &msg, ErrorIcon).unwrap_or(false) {
                             self.show_all_windows();
                         } else {
                             self.finish_cycle(event_loop, CycleAction::Canceled);
@@ -1719,13 +1719,13 @@ impl App {
                 hide_overlay_for_action(&self.windows);
                 let result = match cycle.input.selection {
                     Some(sel) => write_share_action(&session_dir, sel, &self.monitors),
-                    None => ActionResult::Failed("No selection".into()),
+                    None => ActionResult::Failed(crate::language::text("No selection", "Нет выделения").into()),
                 };
                 match result {
                     ActionResult::Success => self.finish_cycle(event_loop, CycleAction::Share),
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Share Region Failed", &msg, ErrorIcon).unwrap_or(false) {
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Share Region Failed", "Не удалось показать область"), &msg, ErrorIcon).unwrap_or(false) {
                             // Unlatch before re-showing, which VIDEO does not have to do: its
                             // retry can go back through the panel's VIDEO button, while SHARE is
                             // auto-dispatch only (no panel button, by design). Leaving the
@@ -1931,7 +1931,7 @@ impl App {
                     ActionResult::Success => self.finish_cycle(event_loop, CycleAction::OcrCopy),
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Copy to Clipboard Failed", &msg, ErrorIcon).unwrap_or(false)
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Copy to Clipboard Failed", "Не удалось скопировать в буфер обмена"), &msg, ErrorIcon).unwrap_or(false)
                         {
                             self.show_all_windows();
                         } else {
@@ -2009,7 +2009,7 @@ impl App {
                     ActionResult::Success => self.finish_cycle(event_loop, CycleAction::OcrUpload),
                     ActionResult::Canceled => self.show_all_windows(),
                     ActionResult::Failed(msg) => {
-                        if xdialog::show_message_retry_cancel("Prisc Capture", "Text Upload Failed", &msg, ErrorIcon).unwrap_or(false) {
+                        if xdialog::show_message_retry_cancel(crate::language::text("Prisc Capture", "Захват Prisc"), crate::language::text("Text Upload Failed", "Не удалось загрузить текст"), &msg, ErrorIcon).unwrap_or(false) {
                             self.show_all_windows();
                         } else {
                             self.finish_cycle(event_loop, CycleAction::Canceled);
@@ -2077,7 +2077,7 @@ impl ApplicationHandler for App {
 
             #[allow(unused_mut)]
             let mut attrs = Window::default_attributes()
-                .with_title("prisc capture")
+                .with_title(crate::language::text("prisc capture", "Захват Prisc"))
                 .with_decorations(false)
                 .with_resizable(false)
                 .with_visible(false)
@@ -2324,12 +2324,13 @@ impl ApplicationHandler for App {
                     KeyEvent {
                         state: ElementState::Pressed,
                         logical_key: Key::Character(ref ch),
+                        physical_key,
                         repeat: false,
                         ..
                     },
                 ..
             } => {
-                if let Some(c) = ch.chars().next() {
+                if let Some(c) = crate::language::accelerator_char(ch.as_str(), physical_key) {
                     let c_lower = c.to_ascii_lowercase();
                     if c_lower == 'd' {
                         cycle.input.debug_visible = !cycle.input.debug_visible;

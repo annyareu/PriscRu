@@ -7,6 +7,7 @@
 
 /// The accent-colored title bar text.
 pub const TITLE: &str = "Tips & Hotkeys";
+pub fn title() -> &'static str { crate::language::text(TITLE, "Подсказки и горячие клавиши") }
 
 /// A single body row: a one-character hotkey label followed by the
 /// description text, each in its own column (`DxScreenCapture.cpp:746-752`).
@@ -16,33 +17,36 @@ pub struct TipRow {
     /// `{monitor}` with `AppContext.hovered_monitor_name`. No substitution
     /// for rows that don't contain a placeholder.
     pub description_template: &'static str,
+    description_ru: &'static str,
 }
 
 impl TipRow {
-    const fn new(hotkey: &'static str, description_template: &'static str) -> Self {
+    const fn new(hotkey: &'static str, description_template: &'static str, description_ru: &'static str) -> Self {
         Self {
             hotkey,
             description_template,
+            description_ru,
         }
     }
+    pub fn description(&self) -> &'static str { crate::language::text(self.description_template, self.description_ru) }
 }
 
 /// The top block of body rows, above the color-sampler row.
 /// `DxScreenCapture.cpp:746-749`.
 pub const TIPS_TOP: &[TipRow] = &[
-    TipRow::new("-", "Scroll to zoom!"),
-    TipRow::new("W", "Select {window}"),
-    TipRow::new("F", "Select monitor {monitor}"),
-    TipRow::new("A", "Select all monitors"),
+    TipRow::new("-", "Scroll to zoom!", "Колесо мыши — масштаб"),
+    TipRow::new("W", "Select {window}", "Выбрать {window}"),
+    TipRow::new("F", "Select monitor {monitor}", "Выбрать монитор {monitor}"),
+    TipRow::new("A", "Select all monitors", "Выбрать все мониторы"),
 ];
 
 /// The bottom block of body rows, below the color-sampler row.
 /// `DxScreenCapture.cpp:750,752`.
 pub const TIPS_BOTTOM: &[TipRow] = &[
-    TipRow::new("M", "Toggle cursor in screenshot"),
-    TipRow::new("D", "Toggle debug stats"),
-    TipRow::new("T", "Cycle tips display"),
-    TipRow::new("Q", "Toggle cursor/crosshair"),
+    TipRow::new("M", "Toggle cursor in screenshot", "Курсор на снимке вкл./выкл."),
+    TipRow::new("D", "Toggle debug stats", "Показать / скрыть диагностику"),
+    TipRow::new("T", "Cycle tips display", "Переключить подсказки"),
+    TipRow::new("Q", "Toggle cursor/crosshair", "Переключить курсор / прицел"),
 ];
 
 /// Hotkey label for the color-sampler row. The description is computed
@@ -81,6 +85,21 @@ pub fn render_description(template: &str, hovered_window: Option<&str>, hovered_
     let window = hovered_window.map(|s| truncate_ellipsis(s, WINDOW_TITLE_MAX));
     let monitor = hovered_monitor.map(|s| truncate_ellipsis(s, MONITOR_NAME_MAX));
     template
-        .replace("{window}", window.as_deref().unwrap_or(FALLBACK))
-        .replace("{monitor}", monitor.as_deref().unwrap_or(FALLBACK))
+        .replace("{window}", window.as_deref().unwrap_or(crate::language::text(FALLBACK, "нет")))
+        .replace("{monitor}", monitor.as_deref().unwrap_or(crate::language::text(FALLBACK, "нет")))
+}
+
+#[cfg(test)]
+mod localization_tests {
+    use super::*;
+    use crate::language::{with_test_language, UiLanguage};
+    #[test]
+    fn tips_translate_templates_not_window_or_monitor_names() {
+        with_test_language(UiLanguage::Russian, || {
+            assert_eq!(title(), "Подсказки и горячие клавиши");
+            assert_eq!(render_description(TIPS_TOP[1].description(), Some("Notepad"), None), "Выбрать Notepad");
+            assert_eq!(render_description(TIPS_TOP[2].description(), None, Some("DELL U2723")), "Выбрать монитор DELL U2723");
+            assert_eq!(render_description(TIPS_TOP[1].description(), None, None), "Выбрать нет");
+        });
+    }
 }

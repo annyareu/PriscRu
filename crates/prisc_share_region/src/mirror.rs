@@ -127,14 +127,14 @@ impl Mirror {
         // 1. Context (log/crash handlers were installed first thing in main).
         let context = match ObsContext::new("en-US") {
             Ok(c) => c,
-            Err(e) => fail(format_args!("Failed to initialize OBS: {e}")),
+            Err(e) => fail(prisc_ipc::ui_format!("Failed to initialize OBS: {e}", "Не удалось инициализировать OBS: {e}")),
         };
 
         // 2. Paths first (see the ordering note above).
         let exe_dir = std::env::current_exe()
             .ok()
             .and_then(|p| p.parent().map(|p| p.to_path_buf()))
-            .unwrap_or_else(|| fail("Could not determine the executable directory"));
+            .unwrap_or_else(|| fail(prisc_ipc::language::text("Could not determine the executable directory", "Не удалось определить папку исполняемого файла")));
         let paths = prisc_obs_platform::default_obs_paths(&exe_dir);
         if let Some(ref libobs_data) = paths.libobs_data {
             context.add_data_path(libobs_data);
@@ -147,7 +147,7 @@ impl Mirror {
         let region = normalize_region(region);
         let monitors = prisc_obs_platform::enumerate_monitors();
         if monitors.is_empty() {
-            fail("No displays found");
+            fail(prisc_ipc::language::text("No displays found", "Не найдено ни одного экрана"));
         }
         let plan = match region::plan_region(region, &monitors) {
             Ok(p) => p,
@@ -170,7 +170,7 @@ impl Mirror {
             }
         };
         if let Err(e) = context.reset_video(&video_info(plan.canvas, fps, adapter)) {
-            fail(format_args!("Failed to reset OBS video: {e}"));
+            fail(prisc_ipc::ui_format!("Failed to reset OBS video: {e}", "Не удалось сбросить параметры видео OBS: {e}"));
         }
 
         // 5. Audio. No audio source is ever attached, but obs_reset_audio is
@@ -178,7 +178,7 @@ impl Mirror {
         if let Err(e) = context.reset_audio(&AudioInfo {
             samples_per_sec: 44100,
         }) {
-            fail(format_args!("Failed to reset OBS audio: {e}"));
+            fail(prisc_ipc::ui_format!("Failed to reset OBS audio: {e}", "Не удалось сбросить параметры звука OBS: {e}"));
         }
 
         // 6. Modules + display-capture sanity check. NOT obs_source_create !=
@@ -189,9 +189,8 @@ impl Mirror {
         let display_name =
             unsafe { prisc_obs_sys::obs_source_get_display_name(display_capture_c.as_ptr()) };
         if display_name.is_null() {
-            fail(format_args!(
-                "Display capture source '{}' is not registered — the capture plugin failed to \
-                 load.\n  module bin:  {}\n  module data: {}",
+            fail(prisc_ipc::ui_format!("Display capture source '{}' is not registered — the capture plugin failed to \
+                 load.\n  module bin:  {}\n  module data: {}", "Источник захвата экрана «{}» не зарегистрирован — не загрузился модуль захвата.\n  Файлы модулей: {}\n  Данные модулей: {}",
                 prisc_obs_platform::display_capture_id(),
                 paths.module_bin,
                 paths.module_data
@@ -202,7 +201,7 @@ impl Mirror {
         //    onto the region canvas.
         let scene = match ObsScene::create("main") {
             Ok(s) => s,
-            Err(e) => fail(format_args!("Failed to create scene: {e}")),
+            Err(e) => fail(prisc_ipc::ui_format!("Failed to create scene: {e}", "Не удалось создать сцену: {e}")),
         };
         let (sources, items) =
             build_scene_items(&scene, &plan, &monitors, show_cursor, capture_method);
@@ -236,7 +235,7 @@ impl Mirror {
         // never destroyed; closing it exits via events.quit → lifetime::exit).
         let display = match unsafe { ObsDisplay::new(window, self.canvas.0, self.canvas.1) } {
             Ok(d) => d,
-            Err(e) => fail(format_args!("Failed to create the OBS display: {e}")),
+            Err(e) => fail(prisc_ipc::ui_format!("Failed to create the OBS display: {e}", "Не удалось создать окно вывода OBS: {e}")),
         };
         // Black backing where the texture does not cover (transient, e.g.
         // mid-resize before the swapchain catches up).
@@ -293,7 +292,7 @@ impl Mirror {
                 self.context
                     .reset_video(&video_info(plan.canvas, self.fps, self.adapter))
             {
-                fail_running(format_args!("Failed to reset OBS video: {e}"));
+                fail_running(prisc_ipc::ui_format!("Failed to reset OBS video: {e}", "Не удалось сбросить параметры видео OBS: {e}"));
             }
             if let Some(ref display) = self.display {
                 display.resize(plan.canvas.0, plan.canvas.1);
@@ -368,8 +367,7 @@ fn build_scene_items(
             Some(&source_settings),
         ) {
             Ok(s) => s,
-            Err(e) => fail(format_args!(
-                "Failed to create display capture for monitor '{}': {e}",
+            Err(e) => fail(prisc_ipc::ui_format!("Failed to create display capture for monitor '{}': {e}", "Не удалось создать захват экрана для монитора «{}»: {e}",
                 m.id
             )),
         };

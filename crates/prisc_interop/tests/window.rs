@@ -38,14 +38,14 @@ fn the_one_os_exports_answer_unsupported_elsewhere() {
     let traffic = unsafe { prisc_window_set_traffic_light_position_macos(1, 14.0, 14.0) };
     if cfg!(windows) {
         assert_eq!(traffic, S::Unsupported as i32);
-        assert!(last_message().contains("macOS only"), "{}", last_message());
+        assert!(last_message().contains(prisc_ipc::language::text("macOS only", "только в macOS")), "{}", last_message());
         return;
     }
     assert_eq!(
         unsafe { prisc_window_foreground_watch_create_windows(Some(ignore), std::ptr::null_mut(), &mut watch) },
         S::Unsupported as i32
     );
-    assert!(last_message().contains("Windows only"), "{}", last_message());
+    assert!(last_message().contains(prisc_ipc::language::text("Windows only", "только в Windows")), "{}", last_message());
     assert!(watch.is_null(), "a failed create must leave a null watch");
     assert_eq!(
         unsafe { prisc_window_foreground_watch_destroy_windows(std::ptr::dangling_mut()) },

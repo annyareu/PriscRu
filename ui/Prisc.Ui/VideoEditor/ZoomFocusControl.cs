@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using Avalonia;
 using Avalonia.Controls;
@@ -155,7 +156,7 @@ namespace Prisc.UI.VideoEditor
             _startFocusY = zoom.FocusY;
             _dragging = true;
 
-            _gesture = _session.BeginGesture("Move zoom focus", this);
+            _gesture = _session.BeginGesture(Loc.T("VideoExtra_Move_zoom_focus_02f8361"), this);
             _dragPointer = e.Pointer;
             e.Pointer.Capture(this);
             e.Handled = true;

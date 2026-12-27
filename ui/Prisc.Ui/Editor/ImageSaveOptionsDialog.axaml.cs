@@ -9,6 +9,7 @@ using Avalonia.Platform.Storage;
 using Prisc.Config;
 using Prisc.Config.Presets;
 using Prisc.Imaging;
+using Prisc.Localization;
 using Prisc.UI.Controls.Presets;
 using Prisc.UI.Helpers;
 
@@ -55,7 +56,8 @@ namespace Prisc.UI
             AttachLayout(layout);
 
             NoPromptPath = currentDestination;
-            NoticeTitle = "Can't save the image there";
+            NoticeTitle = EditorText.T("Extra_CannotSaveThere");
+            layout.PathTip = EditorText.T("Extra_SavePathTip");
             DefaultDirectory = String.IsNullOrEmpty(suggestedPath) ? null : Path.GetDirectoryName(suggestedPath);
 
             RebuildFields();
@@ -160,7 +162,7 @@ namespace Prisc.UI
 
             return new FilePickerSaveOptions
             {
-                Title = "Save image",
+                Title = Loc.T("Ui_SaveImage_58e909c0"),
                 SuggestedFileName = String.IsNullOrEmpty(currentPath) ? null : Path.GetFileName(currentPath),
                 DefaultExtension = ImageSaveFormats.Extension(_values.Format),
                 FileTypeChoices = types,

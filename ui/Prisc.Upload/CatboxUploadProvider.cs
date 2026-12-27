@@ -14,18 +14,20 @@ namespace Prisc.Upload
     public class CatboxUploadProvider : UploadProviderBase
     {
         public override string Name => "catbox.moe";
-        public override string Description => "Anonymous file host with optional expiry";
+        public override string Description => UploadText.T("UploadExtra_CatboxUploadProvider_Description");
         public override SupportedUploadType SupportedUpload => SupportedUploadType.All;
         public override Stream Icon => new Resource().CatboxIcon;
 
-        [Description("Never uploads to catbox.moe, up to 200 MB. Any other expiry uses litterbox.catbox.moe, up to 1 GB.")]
+        [UploadDescription("UploadExtra_Desc_11")]
+        [UploadDisplayName("UploadExtra_Label_ExpireUploads")]
         public CatBoxExpiry ExpireUploads
         {
             get => _expireUploads;
             set => Set(ref _expireUploads, value);
         }
 
-        [Description("Optional. Your catbox.moe account's userhash (catbox.moe > Manage account). Catbox refuses anonymous uploads from some networks (VPNs, datacenter IPs); uploading with a userhash avoids that. Only used when expiry is Never.")]
+        [UploadDescription("UploadExtra_Desc_12")]
+        [UploadDisplayName("UploadExtra_Label_Userhash")]
         public string Userhash
         {
             get => _userhash;
@@ -100,18 +102,16 @@ namespace Prisc.Upload
                 {
                     throw new Exception(InvalidUploaderMessage(), ex);
                 }
-                catch (Exception ex) when (ex.Message.Contains("(HTML error page", StringComparison.Ordinal))
+                catch (Exception ex) when (UploadText.HtmlErrorIndex(ex.Message) >= 0)
                 {
                     // the site's WAF (BunkerWeb) answers with an error page rather than the API's text:
                     // a 500 when it chokes on the upload, a 403 once it has banned the client IP.
-                    var page = ex.Message.Substring(ex.Message.IndexOf("(HTML error page", StringComparison.Ordinal));
-                    throw new Exception($"{new Uri(url).Host}'s firewall rejected the upload {page}. " +
-                        "The service may be having problems, or may be temporarily blocking this network. Try again later.", ex);
+                    var page = ex.Message.Substring(UploadText.HtmlErrorIndex(ex.Message));
+                    throw new Exception(UploadText.T("UploadExtra_CatboxFirewall", new Uri(url).Host, page), ex);
                 }
                 catch (Exception ex) when (ex.Message.Contains("Not signed in", StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new Exception("catbox.moe didn't recognise the userhash in the uploader settings. " +
-                        "Copy it again from catbox.moe > Manage account, or clear it to upload anonymously.", ex);
+                    throw new Exception(UploadText.T("UploadExtra_CatboxUserHash"), ex);
                 }
 
                 if (resp.Length > 0)
@@ -124,8 +124,8 @@ namespace Prisc.Upload
             if (!Uri.TryCreate(resp, UriKind.Absolute, out var link) || link.Scheme != Uri.UriSchemeHttps)
             {
                 throw new Exception(resp.Length == 0
-                    ? $"{new Uri(url).Host} accepted the upload but returned no link."
-                    : $"{new Uri(url).Host} rejected the upload: {SummarizeErrorBody(resp)}");
+                    ? UploadText.T("UploadExtra_NoLink", new Uri(url).Host)
+                    : UploadText.T("UploadExtra_Rejected", new Uri(url).Host, SummarizeErrorBody(resp)));
             }
 
             return new UploadResult()
@@ -142,11 +142,9 @@ namespace Prisc.Upload
 
         private string InvalidUploaderMessage() => ExpireUploads == CatBoxExpiry.Never
             ? String.IsNullOrWhiteSpace(Userhash)
-                ? "catbox.moe refused an anonymous upload from this network (\"Invalid uploader\"). This happens on VPNs and datacenter IPs. " +
-                  "Add your catbox.moe account userhash in the uploader settings, or upload from another network."
-                : "catbox.moe refused the upload (\"Invalid uploader\"). Check that the userhash in the uploader settings is correct."
-            : "litterbox.catbox.moe refused an upload from this network (\"Invalid uploader\"). This happens on VPNs and datacenter IPs, " +
-              "and litterbox has no accounts to get around it. Upload from another network, or set expiry to Never and add a catbox.moe userhash.";
+                ? UploadText.T("UploadExtra_CatboxAnon")
+                : UploadText.T("UploadExtra_CatboxRefused")
+            : UploadText.T("UploadExtra_LitterboxRefused");
 
         private sealed class LeaveOpenStream(Stream inner) : Stream
         {
@@ -167,14 +165,15 @@ namespace Prisc.Upload
 
         public enum CatBoxExpiry
         {
+            [UploadDescription("UploadExtra_ExpiryNever")]
             Never = 0,
-            [Description("1 hour")]
+            [UploadDescription("UploadExtra_Desc_13")]
             _1h = 1,
-            [Description("12 hours")]
+            [UploadDescription("UploadExtra_Desc_14")]
             _12h = 2,
-            [Description("1 day")]
+            [UploadDescription("UploadExtra_Desc_15")]
             _24h = 3,
-            [Description("3 days")]
+            [UploadDescription("UploadExtra_Desc_16")]
             _72h = 4,
         }
     }

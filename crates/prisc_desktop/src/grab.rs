@@ -76,14 +76,14 @@ impl std::fmt::Display for GrabError {
             GrabError::Empty {
                 width,
                 height,
-            } => write!(f, "the grab rect is {width}x{height}"),
+            } => f.write_str(&prisc_shared::ui_format!("the grab rect is {width}x{height}", "Область захвата имеет размер {width}x{height}")),
             GrabError::TooLarge {
                 width,
                 height,
-            } => write!(f, "a {width}x{height} grab overflows"),
+            } => f.write_str(&prisc_shared::ui_format!("a {width}x{height} grab overflows", "Размер захвата {width}x{height} превышает допустимый")),
             GrabError::Os(e) => e.fmt(f),
-            GrabError::Format(what) => write!(f, "unsupported pixel format: {what}"),
-            GrabError::Unsupported => f.write_str("there is no screen grab on this platform"),
+            GrabError::Format(what) => f.write_str(&prisc_shared::ui_format!("unsupported pixel format: {what}", "Неподдерживаемый формат пикселей: {what}")),
+            GrabError::Unsupported => f.write_str(prisc_shared::language::text("there is no screen grab on this platform", "Захват экрана недоступен на этой платформе")),
         }
     }
 }

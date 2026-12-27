@@ -346,7 +346,7 @@
                 <TextBlock
                     VerticalAlignment="Center"
                     FontWeight="Bold"
-                    Text="{Binding ElementName=drawingCanvas, Path=SubjectName, Mode=OneWay}" />
+                    Text="{Binding ElementName=drawingCanvas, Path=SubjectDisplayName, Mode=OneWay}" />
             </StackPanel>
 
             <StackPanel x:Name="canvasBackgroundItem" IsVisible="{Binding ElementName=drawingCanvas, Path=IsCanvasSubject, Mode=OneWay}">

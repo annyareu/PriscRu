@@ -16,7 +16,7 @@ namespace Prisc.Upload
     {
         public override string Name => "Cloudflare R2";
 
-        public override string Description => "Uploads any file to a Cloudflare R2 bucket";
+        public override string Description => UploadText.T("UploadExtra_CloudflareR2UploadProvider_Description");
 
         public override SupportedUploadType SupportedUpload => SupportedUploadType.All;
 
@@ -25,49 +25,56 @@ namespace Prisc.Upload
         // uploads delegate to S3UploadProvider, which handles non-seekable streams via multipart
         public override bool SupportsUnseekableUpload => true;
 
-        [Description("Your Cloudflare account ID from the R2 dashboard, or the bucket's S3 endpoint.")]
+        [UploadDescription("UploadExtra_Desc_18")]
+        [UploadDisplayName("UploadExtra_Label_AccountId")]
         public string AccountId
         {
             get => _accountId;
             set => Set(ref _accountId, value);
         }
 
-        [Description("The Access Key ID of an R2 API token with read and write access to the bucket.")]
+        [UploadDescription("UploadExtra_Desc_19")]
+        [UploadDisplayName("UploadExtra_Label_AccessKeyId")]
         public string AccessKeyId
         {
             get => _accessKeyId;
             set => Set(ref _accessKeyId, value);
         }
 
-        [Description("The Secret Access Key paired with the Access Key ID above.")]
+        [UploadDescription("UploadExtra_Desc_20")]
+        [UploadDisplayName("UploadExtra_Label_SecretAccessKey")]
         public string SecretAccessKey
         {
             get => _secretAccessKey;
             set => Set(ref _secretAccessKey, value);
         }
 
-        [Description("An existing bucket to upload into.")]
+        [UploadDescription("UploadExtra_Desc_21")]
+        [UploadDisplayName("UploadExtra_Label_BucketName")]
         public string BucketName
         {
             get => _bucketName;
             set => Set(ref _bucketName, value);
         }
 
-        [Description("The bucket's public r2.dev URL or custom domain, needed for links to work.")]
+        [UploadDescription("UploadExtra_Desc_22")]
+        [UploadDisplayName("UploadExtra_Label_PublicUrl")]
         public string PublicUrl
         {
             get => _publicUrl;
             set => Set(ref _publicUrl, value);
         }
 
-        [Description("Route uploads through clwd.app so the link is ready immediately.")]
+        [UploadDescription("UploadExtra_Desc_23")]
+        [UploadDisplayName("UploadExtra_Label_AccelerateUploads")]
         public bool AccelerateUploads
         {
             get => _accelerateUploads;
             set => Set(ref _accelerateUploads, value);
         }
 
-        [Description("Server used for accelerated uploads.")]
+        [UploadDescription("UploadExtra_Desc_24")]
+        [UploadDisplayName("UploadExtra_Label_AccelerateServerUrl")]
         public string AccelerateServerUrl
         {
             get => _accelerateServerUrl;
@@ -112,9 +119,9 @@ namespace Prisc.Upload
         private S3UploadProvider CreateS3()
         {
             if (String.IsNullOrWhiteSpace(_accessKeyId) || String.IsNullOrWhiteSpace(_secretAccessKey))
-                throw new InvalidOperationException("A Cloudflare R2 Access Key ID and Secret Access Key are required.");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_Message_7"));
             if (String.IsNullOrWhiteSpace(_bucketName))
-                throw new InvalidOperationException("A Cloudflare R2 bucket name is required.");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_Message_8"));
 
             var account = (_accountId ?? "").Trim();
             if (account.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
@@ -128,8 +135,7 @@ namespace Prisc.Upload
             var host = account.Contains('.') ? account : account + ".r2.cloudflarestorage.com";
             if (account.Length == 0 || !host.EndsWith(".r2.cloudflarestorage.com", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException(
-                    "The account ID must be your Cloudflare account ID or the bucket's S3 endpoint, "
-                    + "e.g. <account>.r2.cloudflarestorage.com.");
+                    UploadText.T("UploadExtra_AccountInvalid"));
 
             return new S3UploadProvider
             {

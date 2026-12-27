@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
@@ -164,7 +164,7 @@ namespace Prisc.UI.Controls
         }
 
         public static readonly StyledProperty<string> TitleProperty =
-            AvaloniaProperty.Register<CustomizeToolbarPopup, string>(nameof(Title), defaultValue: "Customize toolbar");
+            AvaloniaProperty.Register<CustomizeToolbarPopup, string>(nameof(Title), defaultValue: Prisc.Localization.Loc.T("SettingsExtra_80a5252944a7"));
 
         public string Title
         {

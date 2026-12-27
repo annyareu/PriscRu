@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Extra_SavePathTip" xml:space="preserve">
+    <value>The full path the image is saved to. Its extension follows the format.</value>
+  </data>
+  <data name="Extra_CannotSaveThere" xml:space="preserve">
+    <value>Can't save the image there</value>
+  </data>
+  <data name="Extra_UnsupportedFile" xml:space="preserve">
+    <value>Prisc edits images and videos, and that is not one (or it no longer exists).</value>
+  </data>
+  <data name="Extra_UnsupportedFiles" xml:space="preserve">
+    <value>Prisc edits images and videos, and none of those files is one.</value>
+  </data>
+  <data name="Extra_NothingToEdit" xml:space="preserve">
+    <value>Nothing to edit</value>
+  </data>
+  <data name="Extra_OpeningMany" xml:space="preserve">
+    <value>Each one opens in an editor window of its own.</value>
+  </data>
+  <data name="Extra_OpenManyConfirm" xml:space="preserve">
+    <value>Open {0} files?</value>
+  </data>
+  <data name="Extra_OpenAll" xml:space="preserve">
+    <value>Open all</value>
+  </data>
+  <data name="Extra_CannotReadImage" xml:space="preserve">
+    <value>{0} could not be read as an image.</value>
+  </data>
+  <data name="Extra_CannotReadImages" xml:space="preserve">
+    <value>{0} could not be read as images.</value>
+  </data>
+  <data name="Extra_CannotOpenImage" xml:space="preserve">
+    <value>Could not open the image</value>
+  </data>
+  <data name="Extra_CannotOpenImages" xml:space="preserve">
+    <value>Could not open some images</value>
+  </data>
+  <data name="Extra_ChangedPrompt" xml:space="preserve">
+    <value>{0} has changed since Prisc saved it. Open the file as it is now in a new session, or your Prisc session as you left it?</value>
+  </data>
+  <data name="Extra_ChangedImageTitle" xml:space="preserve">
+    <value>This image changed since Prisc saved it</value>
+  </data>
+  <data name="Extra_ChangedVideoTitle" xml:space="preserve">
+    <value>This video changed since Prisc saved it</value>
+  </data>
+  <data name="Extra_ChangedFileTitle" xml:space="preserve">
+    <value>This file changed since Prisc saved it</value>
+  </data>
+  <data name="Extra_OpenNewSession" xml:space="preserve">
+    <value>Open the file as a new session</value>
+  </data>
+  <data name="Extra_OpenPreviousSession" xml:space="preserve">
+    <value>Open your Prisc session</value>
+  </data>
+  <data name="Extra_EncodeReadbackFailed" xml:space="preserve">
+    <value>The encoded image could not be read back.</value>
+  </data>
+  <data name="Extra_FileSizeMB" xml:space="preserve">
+    <value>{0:0.0} MB</value>
+  </data>
+  <data name="Extra_FileSizeKB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Extra_LegacyTextExample" xml:space="preserve">
+    <value>Double-Click to edit notes.
+Use Shift+Enter for new lines.</value>
+  </data>
+  <data name="Extra_UnknownError" xml:space="preserve">
+    <value>Unknown error</value>
+  </data>
+  <data name="Extra_Panning" xml:space="preserve">
+    <value>Panning</value>
+  </data>
+  <data name="Extra_Pointer" xml:space="preserve">
+    <value>Pointer</value>
+  </data>
+  <data name="Extra_BrushStroke" xml:space="preserve">
+    <value>Brush Stroke</value>
+  </data>
+  <data name="Extra_HighlighterStroke" xml:space="preserve">
+    <value>Highlighter Stroke</value>
+  </data>
+  <data name="Extra_Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Extra_Multiple" xml:space="preserve">
+    <value>Multiple</value>
+  </data>
+  <data name="Extra_Path" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Extra_Tool" xml:space="preserve">
+    <value>Tool</value>
+  </data>
+</root>

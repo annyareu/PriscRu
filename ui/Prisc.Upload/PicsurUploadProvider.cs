@@ -16,22 +16,25 @@ namespace Prisc.Upload
 
         public override string Name => "Picsur";
 
-        public override string Description => "Open source, self-hosted image sharing";
+        public override string Description => UploadText.T("UploadExtra_PicsurUploadProvider_Description");
 
         public override Stream Icon => new Resource().PicsurIcon;
 
+        [UploadDisplayName("UploadExtra_Label_ApiKey")]
         public string ApiKey
         {
             get => _apiKey;
             set => Set(ref _apiKey, value);
         }
 
+        [UploadDisplayName("UploadExtra_Label_BaseUrl")]
         public string BaseUrl
         {
             get => _baseUrl;
             set => Set(ref _baseUrl, value);
         }
 
+        [UploadDisplayName("UploadExtra_Label_CopyDirectLink")]
         public bool CopyDirectLink
         {
             get => _copyDirectLink;
@@ -52,7 +55,7 @@ namespace Prisc.Upload
 
             if (String.IsNullOrEmpty(BaseUrl))
             {
-                throw new Exception("Must configure BaseUrl in Picsur settings.");
+                throw new Exception(UploadText.T("UploadExtra_Message_20"));
             }
 
             var bu = BaseUrl.TrimEnd('/', '\\');
@@ -60,7 +63,7 @@ namespace Prisc.Upload
             var json = await SendFileAsFormData(ulu, fileStream, "image", progress, uploadName, auth: auth, cancelToken: cancelToken);
             var parsed = JsonSerializer.Deserialize(json, UploadJsonContext.Default.PicsurResponse);
             if (!parsed.success || parsed.data == null || parsed.data.id == null)
-                throw new Exception("Failed to upload file. " + (parsed?.data?.message ?? parsed.statusCode.ToString()));
+                throw new Exception(UploadText.T("UploadExtra_UploadFailedMessage", parsed?.data?.message ?? parsed.statusCode.ToString()));
 
             var ext = Path.GetExtension(uploadName);
             var publicUrl = CopyDirectLink

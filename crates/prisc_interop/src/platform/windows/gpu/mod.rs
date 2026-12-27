@@ -96,13 +96,13 @@ impl<T: Interface> Deref for FreeThreaded<T> {
 pub(crate) fn capability_error(hr: HRESULT, what: &str) -> Error {
     Error {
         code: i64::from(hr.0),
-        ..Error::capability(format!("{what} failed (0x{:08X})", hr.0 as u32))
+        ..Error::capability(prisc_ipc::ui_format!("{what} failed (0x{:08X})", "Ошибка операции {what} (0x{:08X})", hr.0 as u32))
     }
 }
 
 /// `PRISC_E_OS` for a call that reported success without handing back its object.
 pub(crate) fn missing_object(what: &str) -> Error {
-    Error::os(0, format!("{what} succeeded without returning an object"))
+    Error::os(0, prisc_ipc::ui_format!("{what} succeeded without returning an object", "Операция {what} выполнена, но не вернула объект"))
 }
 
 /// A Win32 event handle closed on drop. Unnamed, auto-reset, initially unset.

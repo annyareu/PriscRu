@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Prisc.Imaging;
+using Prisc.Localization;
 using Prisc.PlatformUtil;
 using Prisc.UI.Dialogs;
 using Prisc.UI.Helpers;
@@ -74,17 +75,17 @@ namespace Prisc.UI
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Information,
                         files.Count == 1
-                            ? "Prisc edits images and videos, and that is not one (or it no longer exists)."
-                            : "Prisc edits images and videos, and none of those files is one.",
-                        "Nothing to edit");
+                            ? EditorText.T("Extra_UnsupportedFile")
+                            : EditorText.T("Extra_UnsupportedFiles"),
+                        EditorText.T("Extra_NothingToEdit"));
                 }
                 return;
             }
 
             if (opening > ConfirmAbove
                 && !await NiceDialog.ShowDialogAsync(null, NiceDialogIcon.Information,
-                    "Each one opens in an editor window of its own.", $"Open {opening} files?",
-                    "Open all", "Cancel"))
+                    EditorText.T("Extra_OpeningMany"), EditorText.T("Extra_OpenManyConfirm", opening),
+                    EditorText.T("Extra_OpenAll"), Loc.T("Ui_Cancel_19766ed6")))
                 return;
 
             // the video editor reports its own failures, one dialog per file
@@ -110,8 +111,8 @@ namespace Prisc.UI
             if (failed.Count > 0)
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error,
-                    (failed.Count == 1 ? failed[0] + " could not be read as an image." : String.Join(", ", failed) + " could not be read as images."),
-                    failed.Count == 1 ? "Could not open the image" : "Could not open some images");
+                    failed.Count == 1 ? EditorText.T("Extra_CannotReadImage", failed[0]) : EditorText.T("Extra_CannotReadImages", String.Join(", ", failed)),
+                    failed.Count == 1 ? EditorText.T("Extra_CannotOpenImage") : EditorText.T("Extra_CannotOpenImages"));
             }
         }
 
@@ -164,10 +165,9 @@ namespace Prisc.UI
                 case EditFileDecision.Ask:
                 {
                     var choice = await NiceDialog.ShowThreeWayPromptAsync(null, NiceDialogIcon.Information,
-                        $"{Path.GetFileName(fullPath)} has changed since Prisc saved it. Open the file as it is now in a new "
-                        + "session, or your Prisc session as you left it?",
-                        $"This {kind ?? "file"} changed since Prisc saved it",
-                        "Open the file as a new session", "Open your Prisc session");
+                        EditorText.T("Extra_ChangedPrompt", Path.GetFileName(fullPath)),
+                        EditorText.T(kind switch { "image" => "Extra_ChangedImageTitle", "video" => "Extra_ChangedVideoTitle", _ => "Extra_ChangedFileTitle" }),
+                        EditorText.T("Extra_OpenNewSession"), EditorText.T("Extra_OpenPreviousSession"));
 
                     return choice switch
                     {

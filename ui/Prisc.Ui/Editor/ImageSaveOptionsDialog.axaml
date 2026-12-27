@@ -16,7 +16,6 @@
           options layout, the render dialog's in shape.  -->
     <presets:PresetOptionsLayout
         x:Name="layout"
-        PathTip="The full path the image is saved to. Its extension follows the format."
-        PrimaryText="Save" />
+        PrimaryText="{loc:T Ui_Save_1509f561}" />
 
 </presets:PresetOptionsDialog>

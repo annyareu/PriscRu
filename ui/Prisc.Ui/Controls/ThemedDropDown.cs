@@ -1,7 +1,8 @@
-﻿using System.Collections;
+using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 
 namespace Prisc.UI.Controls
@@ -80,6 +81,8 @@ namespace Prisc.UI.Controls
             if (_modern != null)
             {
                 _modern[!ItemsControl.ItemsSourceProperty] = this[!ItemsSourceProperty];
+                _modern.ItemTemplate = new FuncDataTemplate<object>((value, _) =>
+                    new TextBlock { Text = CompactDropDown.DropdownDisplay(value)?.ToString() });
                 _modern.SelectionChanged += OnModernSelectionChanged;
             }
 

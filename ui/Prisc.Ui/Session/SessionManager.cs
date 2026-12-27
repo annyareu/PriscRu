@@ -276,7 +276,7 @@ namespace Prisc
             Directory.CreateDirectory(dir);
             var jsonPath = Path.Combine(dir, "session.json");
             var session = new SessionInfo(jsonPath);
-            session.Name = "Document";
+            session.Name = Prisc.Localization.Loc.T("SettingsExtra_2fcea8d45404");
             session.CreatedUtc = DateTime.UtcNow;
             Sessions.Add(session);
             LastCreated = session;
@@ -303,7 +303,7 @@ namespace Prisc
                 }
 
                 var session = new SessionInfo(jsonPath);
-                session.Name = "Document";
+                session.Name = Prisc.Localization.Loc.T("SettingsExtra_2fcea8d45404");
                 session.CreatedUtc = DateTime.UtcNow;
                 Sessions.Add(session);
                 LastCreated = session;

@@ -234,7 +234,7 @@ pub fn install_panic_reporter() {
             // backtrace: this is an LTO'd release build, where the frames are
             // largely inlined away, and the response file is not the place for
             // a page of them.
-            let response: OcrResponse = Err(OcrError::Failed(format!("recognizer {info}")));
+            let response: OcrResponse = Err(OcrError::Failed(prisc_ipc::ui_format!("recognizer {info}", "Ошибка распознавания: {info}")));
             if let Ok(json) = serde_json::to_vec(&response) {
                 let _ = std::fs::write(path, json);
             }
@@ -462,7 +462,7 @@ pub fn recognize(req: &OcrRequest) -> Result<OcrOutcome, OcrError> {
         let mut d = det
             .lock()
             .expect("OCR detector lock poisoned");
-        detect(&mut d, &img).map_err(|e| OcrError::Failed(format!("detection: {e:#}")))?
+        detect(&mut d, &img).map_err(|e| OcrError::Failed(prisc_ipc::ui_format!("detection: {e:#}", "Ошибка обнаружения текста: {e:#}")))?
         // lock released here: recognition uses its own model, so holding the
         // detector through it would pin memory nothing is reading.
     };

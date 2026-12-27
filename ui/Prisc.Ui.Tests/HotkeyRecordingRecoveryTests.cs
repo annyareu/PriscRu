@@ -24,7 +24,7 @@ namespace Prisc.Ui.Tests
     [Collection(HeadlessApp.Collection)]
     public class HotkeyRecordingRecoveryTests
     {
-        private const string Denied = HotkeyStatusText.PermissionMessage;
+        private static string Denied => HotkeyStatusText.PermissionMessage;
 
         [AvaloniaFact]
         public void A_field_drops_its_recording_error_once_the_hook_is_back()

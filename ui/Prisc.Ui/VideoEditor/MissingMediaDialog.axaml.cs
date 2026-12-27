@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -130,7 +131,7 @@ namespace Prisc.UI.VideoEditor
                 {
                     var relinked = await LocateAsync(sourceId, path, fileName);
                     if (relinked != null)
-                        Resolve("Relinked to " + relinked);
+                        Resolve(Loc.T("VideoExtra_Relinked_to_ed78844") + relinked);
                 }
                 finally
                 {
@@ -141,13 +142,13 @@ namespace Prisc.UI.VideoEditor
             remove.Click += (_, _) =>
             {
                 _session.RemoveSource(sourceId, this);
-                Resolve("Removed from the edit.");
+                Resolve(Loc.T("VideoExtra_Removed_from_the_edit_eeda9d1"));
             };
 
             skip.Click += (_, _) =>
             {
                 SkipSource(sourceId);
-                Resolve("Skipped — its rows are hidden until the file is found.");
+                Resolve(Loc.T("VideoExtra_Skipped_its_rows_are_hidden_until_the_file_is_found_b2101d8"));
             };
 
             return new Border
@@ -161,7 +162,7 @@ namespace Prisc.UI.VideoEditor
                     Children =
                     {
                         new TextBlock { Text = fileName, FontWeight = Avalonia.Media.FontWeight.Bold },
-                        new TextBlock { Classes = { "path" }, Text = String.IsNullOrEmpty(path) ? "(no path)" : path },
+                        new TextBlock { Classes = { "path" }, Text = String.IsNullOrEmpty(path) ? Loc.T("VideoExtra_no_path_482e80c") : path },
                         buttons,
                         status,
                     },
@@ -179,7 +180,7 @@ namespace Prisc.UI.VideoEditor
         private async Task<string> LocateAsync(Guid sourceId, string oldPath, string fileName)
         {
             var directory = SafeDirectory(oldPath);
-            var picked = await NiceDialog.ShowSelectFilesDialog(this, "Locate " + fileName,
+            var picked = await NiceDialog.ShowSelectFilesDialog(this, Loc.T("VideoExtra_Locate_9815cd9") + fileName,
                 directory, filter: new[] { MediaFileTypes.AnyMedia, FilePickerFileTypes.All },
                 suggestedFileName: fileName);
             if (picked is not { Length: > 0 })
@@ -196,7 +197,7 @@ namespace Prisc.UI.VideoEditor
             {
                 Debug.WriteLine("Relink probe failed: " + ex);
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                    "That file could not be read: " + ex.Message, "Can't use this file");
+                    Loc.T("VideoExtra_That_file_could_not_be_read_58f1163") + ex.Message, Loc.T("VideoExtra_Can_t_use_this_file_1ba475f"));
                 return null;
             }
 
@@ -212,9 +213,9 @@ namespace Prisc.UI.VideoEditor
                 // the relink still happened — the items kept their original stream descriptions —
                 // but what plays from here on may not be what the edit was built against.
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                    "The file was relinked, but it does not have the same tracks as the original:" +
+                    Loc.T("VideoExtra_The_file_was_relinked_but_it_does_not_have_the_same__89e0dad") +
                     Environment.NewLine + String.Join(Environment.NewLine, notes),
-                    "This file is not quite the same");
+                    Loc.T("VideoExtra_This_file_is_not_quite_the_same_941fac2"));
             }
 
             return SafeFileName(newPath);
@@ -245,11 +246,11 @@ namespace Prisc.UI.VideoEditor
             try
             {
                 var name = Path.GetFileName(path);
-                return String.IsNullOrEmpty(name) ? "This file" : name;
+                return String.IsNullOrEmpty(name) ? Loc.T("VideoExtra_This_file_66d8ea0") : name;
             }
             catch
             {
-                return "This file";
+                return Loc.T("VideoExtra_This_file_66d8ea0");
             }
         }
 

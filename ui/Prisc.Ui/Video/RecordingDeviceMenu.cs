@@ -47,9 +47,9 @@ namespace Prisc.UI
             Classes = { "header" },
             Header = source switch
             {
-                CaptureSource.Microphone => "MICROPHONE",
-                CaptureSource.Speaker => "SYSTEM AUDIO",
-                _ => "CAMERA",
+                CaptureSource.Microphone => Prisc.Localization.Loc.T("SettingsExtra_9322b0324cd0"),
+                CaptureSource.Speaker => Prisc.Localization.Loc.T("SettingsExtra_245da1c2ec71"),
+                _ => Prisc.Localization.Loc.T("SettingsExtra_8a6f8d28b318"),
             },
             IsEnabled = false,
         };
@@ -67,7 +67,7 @@ namespace Prisc.UI
             // turn the source on to record silence.
             if (sources.RealDeviceIds(source).Count == 0)
             {
-                flyout.Items.Add(new MenuItem { Header = isSpeaker ? "No speakers found" : "No microphones found", IsEnabled = false });
+                flyout.Items.Add(new MenuItem { Header = isSpeaker ? Prisc.Localization.Loc.T("SettingsExtra_cb9ab99ed610") : Prisc.Localization.Loc.T("SettingsExtra_695c3e6be3f0"), IsEnabled = false });
                 return;
             }
 
@@ -80,7 +80,7 @@ namespace Prisc.UI
         /// usually the same frame; it is visible only on the recorder fallback path.</summary>
         private static void FillCameraMenu(MenuFlyout flyout, RecordingSources sources, Action onPicked)
         {
-            flyout.Items.Add(new MenuItem { Header = "Looking for cameras…", IsEnabled = false });
+            flyout.Items.Add(new MenuItem { Header = Prisc.Localization.Loc.T("SettingsExtra_38b39ad6da35"), IsEnabled = false });
             _ = FillCameraMenuAsync(flyout, sources, onPicked);
         }
 
@@ -96,7 +96,7 @@ namespace Prisc.UI
             flyout.Items.Add(Caption(CaptureSource.Webcam));
 
             if (cameras.Count == 0)
-                flyout.Items.Add(new MenuItem { Header = "No cameras found", IsEnabled = false });
+                flyout.Items.Add(new MenuItem { Header = Prisc.Localization.Loc.T("SettingsExtra_c48d8f270132"), IsEnabled = false });
 
             // read after the await: the refresh may have unticked a webcam whose stored id turned
             // out not to be attached, and the tick belongs on what would actually be recorded.

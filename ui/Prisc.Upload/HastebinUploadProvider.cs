@@ -23,12 +23,13 @@ namespace Prisc.Upload
             }
         }
 
-        public override string Description => "Anonymous self-hosted text sharing with auto highlighting";
+        public override string Description => UploadText.T("UploadExtra_HastebinUploadProvider_Description");
 
         public override SupportedUploadType SupportedUpload => SupportedUploadType.Text;
 
         public override Stream Icon => new Resource().HastebinIcon;
 
+        [UploadDisplayName("UploadExtra_Label_HasteBinUrl")]
         public string HasteBinUrl
         {
             get => _hasteBinUrl;
@@ -44,7 +45,7 @@ namespace Prisc.Upload
             var resp = JsonSerializer.Deserialize(result, UploadJsonContext.Default.HasebinResponse);
 
             if (resp?.key == null)
-                throw new Exception("Empty response");
+                throw new Exception(UploadText.T("UploadExtra_Message_5"));
 
             var fileUrl = url + "/" + resp.key;
 

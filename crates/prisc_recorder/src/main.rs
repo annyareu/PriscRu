@@ -70,7 +70,7 @@ fn main() {
                     .spawn(move || {
                         status::out().fatal(
                             ErrorCode::Failed,
-                            format!("camera enumeration stopped ({reason:?})"),
+                            prisc_ipc::ui_format!("camera enumeration stopped ({reason:?})", "Получение списка камер остановлено ({reason:?})"),
                         )
                     });
             },

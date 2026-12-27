@@ -12,26 +12,21 @@ namespace Prisc.UI
     internal static class HotkeyStatusText
     {
         /// <summary>No restart hint: the hook picks the grant up by itself.</summary>
-        internal const string PermissionMessage =
-            "Could not start the global hotkey listener. Grant Accessibility permission to Prisc under " +
-            MacPermissions.GrantLocation + "; the hotkeys start working as soon as you do.";
+        internal static string PermissionMessage => Prisc.Localization.Loc.T("SettingsExtra_4f48719697cf", MacPermissions.GrantLocation);
 
         /// <summary>The permission reads as granted, yet the tap was made without key events: a grant
         /// macOS still lists (an older build's, or one removed with '−' while it still answers yes)
         /// but no longer honours. Granting again does nothing; re-adding does. The System page shows
         /// Accessibility as granted, so this must not ask for it.</summary>
-        internal const string StaleGrantMessage =
-            "Could not start the global hotkey listener. macOS lists Prisc as allowed to use Accessibility, " +
-            "but the permission no longer works: remove Prisc from System Settings → Privacy & Security → " +
-            "Accessibility and add it again; the hotkeys start working as soon as you do.";
+        internal static string StaleGrantMessage => Prisc.Localization.Loc.T("SettingsExtra_d673c6b3a781");
 
-        internal const string UnsupportedMessage = "Global hotkeys are not supported on Linux yet.";
+        internal static string UnsupportedMessage => Prisc.Localization.Loc.T("SettingsExtra_f31e1edb0d36");
 
-        internal const string DuplicateMessage = "Gesture is already in-use by another hotkey.";
+        internal static string DuplicateMessage => Prisc.Localization.Loc.T("SettingsExtra_346bf151abd4");
 
-        internal const string ModifierKeyMessage = "A modifier key on its own cannot be a global hotkey.";
+        internal static string ModifierKeyMessage => Prisc.Localization.Loc.T("SettingsExtra_9a6c342a46d4");
 
-        internal const string NoKeyMessage = "This gesture has no key.";
+        internal static string NoKeyMessage => Prisc.Localization.Loc.T("SettingsExtra_f448b10c6870");
 
         /// <summary>The text for <paramref name="code"/>. <paramref name="detail"/> is the hook's own
         /// words (a start failure's message, a stop reason), used where the code alone cannot say
@@ -47,8 +42,8 @@ namespace Prisc.UI
             HotkeyErrorCodes.Unsupported => UnsupportedMessage,
             HotkeyErrorCodes.Duplicate => DuplicateMessage,
             HotkeyErrorCodes.UnsupportedKey => gesture != null
-                ? $"The key '{gesture}' cannot be used as a global hotkey."
-                : "This key cannot be used as a global hotkey.",
+                ? Prisc.Localization.Loc.T("SettingsExtra_180c6d403974", gesture)
+                : Prisc.Localization.Loc.T("SettingsExtra_f4506989cad7"),
             HotkeyErrorCodes.ModifierKey => ModifierKeyMessage,
             HotkeyErrorCodes.NoKey => NoKeyMessage,
             HotkeyErrorCodes.InvalidGesture => InvalidGestureError(detail),
@@ -72,22 +67,22 @@ namespace Prisc.UI
             GestureRefusal.UnsupportedKey or GestureRefusal.InvalidKey => For(HotkeyErrorCodes.UnsupportedKey, null, false, gesture),
             GestureRefusal.ModifierOnly => For(HotkeyErrorCodes.ModifierKey, null, false, gesture),
             GestureRefusal.NoKey => For(HotkeyErrorCodes.NoKey, null, false, gesture),
-            _ => $"Could not register the hotkey ({refusal}).",
+            _ => Prisc.Localization.Loc.T("SettingsExtra_4ed019a3e128", refusal),
         };
 
         /// <summary>A gesture string the capturer could not parse, with its parse error.</summary>
         internal static string InvalidGestureError(string detail) =>
-            "This gesture could not be read" + (String.IsNullOrEmpty(detail) ? "." : ": " + detail.TrimEnd('.') + ".");
+            Prisc.Localization.Loc.T("SettingsExtra_07587e78f319") + (String.IsNullOrEmpty(detail) ? "." : ": " + detail.TrimEnd('.') + ".");
 
         /// <summary>Why the hook could not start, in its own words.</summary>
         internal static string StartError(string detail) =>
-            "Could not start the global hotkey listener: " + (String.IsNullOrEmpty(detail) ? "unknown error" : detail);
+            Prisc.Localization.Loc.T("SettingsExtra_140946d6cca7") + (String.IsNullOrEmpty(detail) ? Prisc.Localization.Loc.T("SettingsExtra_cc68ffedcfea") : detail);
 
         /// <summary>What every registration and recording reports once the hook stopped, with the
         /// reason it gave (or none). Only a hook that comes back by itself
         /// (<paramref name="restartsItself"/>, macOS) asks for no restart.</summary>
         internal static string StoppedError(string reason, bool restartsItself = false) =>
-            "The global hotkey listener stopped" + (String.IsNullOrEmpty(reason) ? "." : ": " + reason.TrimEnd('.') + ".")
-            + (restartsItself ? "" : " Restart Prisc to use global hotkeys again.");
+            Prisc.Localization.Loc.T("SettingsExtra_d36df0cee391") + (String.IsNullOrEmpty(reason) ? "." : ": " + reason.TrimEnd('.') + ".")
+            + (restartsItself ? "" : Prisc.Localization.Loc.T("SettingsExtra_e02457717c79"));
     }
 }

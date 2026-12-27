@@ -309,7 +309,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
                 _tagText = new TextBlock
                 {
-                    Text = "BASE",
+                    Text = Prisc.Localization.Loc.T("SettingsExtra_e0e5846cdeb5"),
                     FontSize = 9.5,
                     FontWeight = FontWeight.Bold,
                     LetterSpacing = 0.76,
@@ -324,7 +324,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
                 _copyIcon = new LineIcon { Width = 16, Height = 16 };
                 _copyIcon.Bind(LineIcon.DataProperty, Resource("ColorDialogIconCopy"));
-                _copy = ActionButton(_copyIcon, "Copy");
+                _copy = ActionButton(_copyIcon, Prisc.Localization.Loc.T("SettingsExtra_07bfec99821e"));
                 _copy.Click += async (_, _) =>
                 {
                     if (!TryGetColor(out var color))
@@ -336,7 +336,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
                 _goIcon = new LineIcon { Width = 16, Height = 16 };
                 _goIcon.Bind(LineIcon.DataProperty, Resource("ColorDialogIconArrowRight"));
-                _goToSimple = ActionButton(_goIcon, "Open in Simple");
+                _goToSimple = ActionButton(_goIcon, Prisc.Localization.Loc.T("SettingsExtra_2e82d3c09f57"));
                 _goToSimple.Click += (_, _) =>
                 {
                     if (TryGetColor(out var color))
@@ -457,7 +457,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
                 _hexButtonText.Text = hex;
                 _hexButton.Foreground = ink;
                 _hexButton.Background = hot ? (light ? HexHotOnLight : HexHotOnDark) : Brushes.Transparent;
-                AutomationProperties.SetName(_hexButton, "Edit " + hex);
+                AutomationProperties.SetName(_hexButton, Prisc.Localization.Loc.T("SettingsExtra_55d516022309", hex));
 
                 _tag.IsVisible = _owner.BaseIndex == _index;
                 _tag.Background = light ? TagOnLight : TagOnDark;
@@ -473,8 +473,8 @@ namespace Prisc.UI.Dialogs.ColorPicker
                     button.Foreground = actionInk;
                 }
 
-                AutomationProperties.SetName(_copy, "Copy " + hex);
-                AutomationProperties.SetName(_goToSimple, "Open " + hex + " in Simple");
+                AutomationProperties.SetName(_copy, Prisc.Localization.Loc.T("SettingsExtra_6d47b2cdc5f7", hex));
+                AutomationProperties.SetName(_goToSimple, Prisc.Localization.Loc.T("SettingsExtra_0041942e51f2", hex));
             }
         }
     }

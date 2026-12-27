@@ -90,7 +90,7 @@ namespace Prisc.UI.Services
         /// <summary>Share's caps in MP4, nothing after the render.</summary>
         public RenderUserPreset CreateNew() => new RenderUserPreset
         {
-            Name = "New preset",
+            Name = Prisc.Localization.Loc.T("SettingsExtra_034bb9060503"),
             Crf = RenderPresets.CrfOf(RenderPreset.Share),
             MaxHeight = RenderPresets.MaxHeightOf(RenderPreset.Share),
             MaxFps = RenderPresets.MaxFpsOf(RenderPreset.Share),

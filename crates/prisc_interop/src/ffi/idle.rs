@@ -40,7 +40,7 @@ unsafe fn idle_seconds(out_seconds: *mut f64) -> Result {
     #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = out_seconds;
-        Err(crate::error::Error::unsupported("there is no system idle time on this platform"))
+        Err(crate::error::Error::unsupported(prisc_ipc::language::text("there is no system idle time on this platform", "На этой платформе недоступны данные о времени бездействия системы")))
     }
 }
 

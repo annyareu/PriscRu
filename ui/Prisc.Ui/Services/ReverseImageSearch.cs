@@ -82,8 +82,8 @@ namespace Prisc.UI
                 Debug.WriteLine("Reverse image search failed: " + ex);
                 SentryConfig.CaptureHandled(ex, "capture.reverse-image-search");
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error,
-                    "The capture could not be handed to Google Lens.\n\n" + ex.Message,
-                    "Reverse image search failed");
+                    Prisc.Localization.Loc.T("SettingsExtra_aaef978a0dd7", ex.Message),
+                    Prisc.Localization.Loc.T("SettingsExtra_23748995b8e1"));
             }
             finally
             {
@@ -105,15 +105,34 @@ namespace Prisc.UI
         /// </remarks>
         private static string BuildPage(byte[] png)
         {
+            var culture = CultureInfo.DefaultThreadCurrentUICulture ?? Prisc.Localization.Loc.CurrentUICulture;
+            return BuildLocalizedPage(png, culture.TwoLetterISOLanguageName,
+                Prisc.Localization.Loc.T("ScreenExtra_ReverseSearchPageTitle"),
+                Prisc.Localization.Loc.T("ScreenExtra_ReverseSearchSending"),
+                Prisc.Localization.Loc.T("ScreenExtra_ReverseSearchPageFailed"),
+                Prisc.Localization.Loc.T("ScreenExtra_ReverseSearchUnsupported"));
+        }
+
+        // The HTML and JavaScript contexts are deliberately encoded separately. Even an edited
+        // translation cannot inject markup or close the script tag; raw browser error details
+        // only ever reach textContent. The image payload and form/endpoint remain unchanged.
+        internal static string BuildLocalizedPage(byte[] png, string language, string pageTitle,
+            string sending, string failureTemplate, string unsupported)
+        {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
             var action = UploadEndpoint + timestamp;
             var base64 = Convert.ToBase64String(png);
+            var lang = String.Equals(language, "ru", StringComparison.OrdinalIgnoreCase) ? "ru" : "en";
+            var title = System.Net.WebUtility.HtmlEncode(pageTitle);
+            var status = System.Net.WebUtility.HtmlEncode(sending);
+            var failureJson = System.Text.Json.JsonSerializer.Serialize(failureTemplate);
+            var unsupportedJson = System.Text.Json.JsonSerializer.Serialize(unsupported);
 
             return @"<!doctype html>
-<html lang=""en"">
+<html lang=""" + lang + @""">
 <head>
 <meta charset=""utf-8"">
-<title>Reverse image search</title>
+<title>" + title + @"</title>
 <style>
   html, body { height: 100%; margin: 0; }
   body {
@@ -125,18 +144,20 @@ namespace Prisc.UI
 </style>
 </head>
 <body>
-<p id=""msg"">Sending your capture to Google Lens&hellip;</p>
+<p id=""msg"">" + status + @"</p>
 <form id=""lens"" method=""POST"" enctype=""multipart/form-data"" action=""" + action + @""">
   <input type=""file"" id=""image"" name=""" + ImageField + @""" hidden>
 </form>
 <script>
 (function () {
+  var failureTemplate = " + failureJson + @";
+  var unsupported = " + unsupportedJson + @";
   var fail = function (why) {
     document.getElementById('msg').textContent =
-      'This page could not start the search (' + why + '). You can drag the capture onto lens.google.com instead.';
+      failureTemplate.replace('{0}', function () { return String(why); });
   };
   try {
-    if (typeof DataTransfer !== 'function') return fail('this browser cannot hand files to a form');
+    if (typeof DataTransfer !== 'function') return fail(unsupported);
     var binary = atob('" + base64 + @"');
     var bytes = new Uint8Array(binary.length);
     for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);

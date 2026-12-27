@@ -129,6 +129,9 @@ namespace Prisc.Drawing
         public static readonly StyledProperty<string> SubjectNameProperty =
             AvaloniaProperty.Register<DrawingCanvas, string>(nameof(SubjectName));
 
+        public static readonly StyledProperty<string> SubjectDisplayNameProperty =
+            AvaloniaProperty.Register<DrawingCanvas, string>(nameof(SubjectDisplayName));
+
         public static readonly StyledProperty<bool> IsOverlayModeProperty =
             AvaloniaProperty.Register<DrawingCanvas, bool>(nameof(IsOverlayMode));
 
@@ -346,6 +349,17 @@ namespace Prisc.Drawing
             get => GetValue(SubjectNameProperty);
             private set => SetValue(SubjectNameProperty, value);
         }
+
+        /// <summary>Localized caption for the property bar. SubjectName stays neutral for
+        /// style logic and other callers that depend on the original identity.</summary>
+        public string SubjectDisplayName
+        {
+            get => GetValue(SubjectDisplayNameProperty);
+            private set => SetValue(SubjectDisplayNameProperty, value);
+        }
+
+        private void RefreshSubjectDisplayName(object sender, EventArgs e) =>
+            SubjectDisplayName = EditorText.DisplayName(SubjectName);
 
         /// <summary>
         /// The draw-on-screen overlay (default false; the editor never sets it). Every behaviour
@@ -855,6 +869,8 @@ namespace Prisc.Drawing
                 OnOverlayModeChanged(change.GetNewValue<bool>());
             else if (change.Property == ZoomSamplingProperty)
                 ApplyZoomSampling();
+            else if (change.Property == SubjectNameProperty)
+                RefreshSubjectDisplayName(this, EventArgs.Empty);
 
             // the brush and highlighter cursors are drawn at the stroke's on-screen size
             if ((change.Property == ContentScaleProperty || change.Property == LineWidthProperty)
@@ -2548,8 +2564,16 @@ namespace Prisc.Drawing
             UpdateForScalingChange();
         }
 
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            Loc.CultureChanged += RefreshSubjectDisplayName;
+            RefreshSubjectDisplayName(this, EventArgs.Empty);
+        }
+
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
+            Loc.CultureChanged -= RefreshSubjectDisplayName;
             base.OnDetachedFromVisualTree(e);
             // teardown flush (final-design §B.6): a debounced scrub tail must not die with the
             // visual tree — serialize and raise StateUpdated now so the session writer gets it

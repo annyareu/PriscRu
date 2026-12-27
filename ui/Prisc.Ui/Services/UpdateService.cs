@@ -140,14 +140,14 @@ namespace Prisc.UI
         {
             if (!IsSupported)
             {
-                SetState(UpdateState.Unsupported, "Automatic updates are not available in this build.");
+                SetState(UpdateState.Unsupported, Prisc.Localization.Loc.T("SettingsExtra_2a72b0dab3fd"));
                 return;
             }
 
             if (UpdatePendingRestart != null)
-                SetState(UpdateState.ReadyToRestart, "An update has been downloaded and will be applied when Prisc restarts.");
+                SetState(UpdateState.ReadyToRestart, Prisc.Localization.Loc.T("SettingsExtra_f475c03bbfac"));
             else if (SettingsRoot.Current?.General?.AutoDownloadUpdates != true)
-                SetState(UpdateState.Idle, "Automatic update checks are turned off.");
+                SetState(UpdateState.Idle, Prisc.Localization.Loc.T("SettingsExtra_0b2bddfbe3da"));
 
             if (SettingsRoot.Current?.General is { } general)
                 general.PropertyChanged += OnSettingsChanged;
@@ -249,7 +249,7 @@ namespace Prisc.UI
         {
             if (Manager == null)
             {
-                SetState(UpdateState.Unsupported, "Automatic updates are not available in this build.");
+                SetState(UpdateState.Unsupported, Prisc.Localization.Loc.T("SettingsExtra_2a72b0dab3fd"));
                 return null;
             }
 
@@ -259,7 +259,7 @@ namespace Prisc.UI
 
             try
             {
-                SetState(UpdateState.Checking, "Checking for updates…");
+                SetState(UpdateState.Checking, Prisc.Localization.Loc.T("SettingsExtra_43fedc01190a"));
                 var info = await Manager.CheckForUpdatesAsync();
 
                 // AllowVersionDowngrade lets someone who leaves experimental builds go back to the
@@ -280,9 +280,9 @@ namespace Prisc.UI
                 _nextCheckUtc = _lastCheckUtc + CheckInterval;
 
                 if (info == null)
-                    SetState(UpdateState.UpToDate, "Prisc is up to date.");
+                    SetState(UpdateState.UpToDate, Prisc.Localization.Loc.T("SettingsExtra_394e440cb629"));
                 else
-                    SetState(UpdateState.UpdateAvailable, $"Version {info.TargetFullRelease.Version} is available.");
+                    SetState(UpdateState.UpdateAvailable, Prisc.Localization.Loc.T("SettingsExtra_aa6856e6f164", info.TargetFullRelease.Version));
 
                 return info;
             }
@@ -298,8 +298,8 @@ namespace Prisc.UI
                 _lastCheckUtc = DateTime.UtcNow;
                 _nextCheckUtc = _lastCheckUtc + (RetryInterval < CheckInterval ? RetryInterval : CheckInterval);
                 SetState(UpdateState.Failed, userInitiated
-                    ? "Update check failed: " + ex.Message
-                    : "The last update check failed. Prisc will try again shortly.");
+                    ? Prisc.Localization.Loc.T("SettingsExtra_47c6463c2ed5", ex.Message)
+                    : Prisc.Localization.Loc.T("SettingsExtra_ff0f946d55b5"));
                 return null;
             }
             finally
@@ -326,17 +326,17 @@ namespace Prisc.UI
 
             try
             {
-                SetState(UpdateState.Downloading, $"Downloading version {info.TargetFullRelease.Version}…");
+                SetState(UpdateState.Downloading, Prisc.Localization.Loc.T("SettingsExtra_2631c1293ddf", info.TargetFullRelease.Version));
                 await Manager.DownloadUpdatesAsync(info, p => SetProgress(p));
                 _staged = info.TargetFullRelease;
-                SetState(UpdateState.ReadyToRestart, "Update downloaded. Restart Prisc to finish installing.");
+                SetState(UpdateState.ReadyToRestart, Prisc.Localization.Loc.T("SettingsExtra_08a1b434a383"));
                 return true;
             }
             catch (Exception ex)
             {
                 Debug.WriteLine("UpdateService: update download failed: " + ex);
                 SentryConfig.CaptureHandledNetwork(ex, "update.download", alsoDropErrorStatuses: true);
-                SetState(UpdateState.Failed, "Download failed: " + ex.Message);
+                SetState(UpdateState.Failed, Prisc.Localization.Loc.T("SettingsExtra_7771bc97afb4", ex.Message));
                 return false;
             }
             finally
@@ -356,7 +356,7 @@ namespace Prisc.UI
             }
 
             SetState(UpdateState.ReadyToRestart,
-                "An update is ready — Prisc will restart to apply it once it is idle (waiting: " + reason + ").");
+                Prisc.Localization.Loc.T("SettingsExtra_abfd27cbf191", reason));
         }
 
         /// <summary>
@@ -387,7 +387,7 @@ namespace Prisc.UI
                 Debug.WriteLine("UpdateService: failed to launch the updater: " + ex);
                 SentryConfig.CaptureHandled(ex, "update.launch");
                 _restarting = false;
-                SetState(UpdateState.Failed, "Could not start the updater: " + ex.Message);
+                SetState(UpdateState.Failed, Prisc.Localization.Loc.T("SettingsExtra_7aeb51ad175f", ex.Message));
                 return;
             }
 

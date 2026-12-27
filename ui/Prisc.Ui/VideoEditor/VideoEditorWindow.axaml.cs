@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Prisc.Localization;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -125,8 +126,8 @@ namespace Prisc.UI.VideoEditor
         private JobRunner _devRunner;
         private bool _devRenderRunning;
 
-        private const string RenderTooltip = "Render edited video";
-        private const string CancelRenderTooltip = "Cancel render";
+        private static string RenderTooltip => Loc.T("VideoExtra_Render_edited_video_7eac97a");
+        private static string CancelRenderTooltip => Loc.T("Ui_CancelRender_cec72286");
 
         /// <summary>The speeds the transport's picker offers. Audio follows the speed with its
         /// pitch shifted (no time stretching), as in any player's speed menu.</summary>
@@ -180,9 +181,9 @@ namespace Prisc.UI.VideoEditor
         public RelayCommand CommandUndo { get; }
         public RelayCommand CommandRedo { get; }
 
-        public string UndoTip => $"Undo ({CommandUndo.Gesture.ForApp()})";
+        public string UndoTip => Loc.T("VideoExtra_Undo_0_c839ba3", CommandUndo.Gesture.ForApp());
 
-        public string RedoTip => $"Redo ({CommandRedo.Gesture.ForApp()})";
+        public string RedoTip => Loc.T("VideoExtra_Redo_0_0b3ad93", CommandRedo.Gesture.ForApp());
 
         public RelayCommand CommandAddText { get; }
         public RelayCommand CommandAddImage { get; }
@@ -218,102 +219,102 @@ namespace Prisc.UI.VideoEditor
             if (session != null)
                 _editDocPath = Path.Combine(Path.GetDirectoryName(session.FilePath), VideoEditPersistence.FileName);
 
-            CommandPlayPause = new RelayCommand { Executed = _ => TogglePlayPause(), Text = "Play/Pause" };
-            CommandStepBack = new RelayCommand { Executed = _ => StepFrame(-1), Text = "Previous frame" };
-            CommandStepForward = new RelayCommand { Executed = _ => StepFrame(1), Text = "Next frame" };
-            CommandJumpStart = new RelayCommand { Executed = _ => JumpToStart(), Text = "Jump to start" };
-            CommandJumpEnd = new RelayCommand { Executed = _ => JumpToEnd(), Text = "Jump to end" };
-            CommandSplit = new RelayCommand { Executed = _ => SplitAtPlayhead(), Text = "_Split Every Track at Playhead", Gesture = TimelineSurface.SplitGesture };
+            CommandPlayPause = new RelayCommand { Executed = _ => TogglePlayPause(), Text = Loc.T("VideoExtra_Play_Pause_ebb1e1e") };
+            CommandStepBack = new RelayCommand { Executed = _ => StepFrame(-1), Text = Loc.T("VideoExtra_Previous_frame_07ea371") };
+            CommandStepForward = new RelayCommand { Executed = _ => StepFrame(1), Text = Loc.T("VideoExtra_Next_frame_c195ea1") };
+            CommandJumpStart = new RelayCommand { Executed = _ => JumpToStart(), Text = Loc.T("VideoExtra_Jump_to_start_2a95561") };
+            CommandJumpEnd = new RelayCommand { Executed = _ => JumpToEnd(), Text = Loc.T("VideoExtra_Jump_to_end_3563421") };
+            CommandSplit = new RelayCommand { Executed = _ => SplitAtPlayhead(), Text = Loc.T("VideoExtra_Split_Every_Track_at_Playhead_638b3c7"), Gesture = TimelineSurface.SplitGesture };
             CommandCut = new RelayCommand
             {
                 Executed = _ => _editor?.CutItems(_editor.SelectedItemIds),
                 CanExecute = _ => _editor is { CanCut: true, SelectedItemIds.Count: > 0 },
-                Text = "Cu_t",
+                Text = Loc.T("VideoExtra_Cu_t_7b551fa"),
                 Gesture = TimelineSurface.CutGesture,
             };
             CommandCopy = new RelayCommand
             {
                 Executed = _ => _editor?.CopyItems(_editor.SelectedItemIds),
                 CanExecute = _ => _editor is { SelectedItemIds.Count: > 0 },
-                Text = "_Copy",
+                Text = Loc.T("Ui_Copy_8e8d126f"),
                 Gesture = TimelineSurface.CopyGesture,
             };
             CommandPaste = new RelayCommand
             {
                 Executed = _ => _editor?.PasteAt(Math.Max(0, timeline.Position.Ticks)),
                 CanExecute = _ => _editor is { CanPaste: true },
-                Text = "_Paste",
+                Text = Loc.T("Ui_Paste_4bd7e5ee"),
                 Gesture = TimelineSurface.PasteGesture,
             };
             CommandSelectAll = new RelayCommand
             {
                 Executed = _ => _editor?.SelectMany(_editor.Project.Items.Select(i => i.Id)),
-                Text = "Select _All Clips",
+                Text = Loc.T("VideoExtra_Select_All_Clips_3f2847b"),
                 Gesture = new SimpleKeyGesture(Key.A, KeyModifiers.Control),
             };
             CommandGroupTracks = new RelayCommand
             {
                 Executed = _ => _editor?.GroupTracks(_editor.SelectedTrackIds),
                 CanExecute = _ => _editor != null && _editor.CanGroupTracks(_editor.SelectedTrackIds),
-                Text = "_Group Tracks",
+                Text = Loc.T("VideoExtra_Group_Tracks_07d19fb"),
                 Gesture = TimelineSurface.GroupGesture,
             };
             CommandUngroupTracks = new RelayCommand
             {
                 Executed = _ => _editor?.UngroupTracks(_editor.SelectedTrackIds),
                 CanExecute = _ => _editor != null && _editor.CanUngroupTracks(_editor.SelectedTrackIds),
-                Text = "Un_group Tracks",
+                Text = Loc.T("VideoExtra_Un_group_Tracks_40f3851"),
                 Gesture = TimelineSurface.UngroupGesture,
             };
             CommandUndo = new RelayCommand
             {
                 Executed = _ => Undo(),
                 CanExecute = _ => _editor is { CanUndo: true },
-                Text = "_Undo",
+                Text = Loc.T("Ui_Undo_0846d4aa"),
                 Gesture = new SimpleKeyGesture(Key.Z, KeyModifiers.Control),
             };
             CommandRedo = new RelayCommand
             {
                 Executed = _ => Redo(),
                 CanExecute = _ => _editor is { CanRedo: true },
-                Text = "_Redo",
+                Text = Loc.T("Ui_Redo_47994261"),
                 Gesture = new SimpleKeyGesture(Key.Y, KeyModifiers.Control),
             };
-            CommandAddText = new RelayCommand { Executed = _ => AddText(), Text = "Add _Text" };
-            CommandAddImage = new RelayCommand { Executed = _ => _ = AddImageAsync(), Text = "Add _Image" };
-            CommandAddBackground = new RelayCommand { Executed = _ => AddBackground(), Text = "Add _Background" };
-            CommandAddObscure = new RelayCommand { Executed = _ => AddObscure(), Text = "Add _Obscure" };
-            CommandAddShape = new RelayCommand { Executed = _ => AddShape(), Text = "Add S_hape" };
-            CommandAddZoomEffect = new RelayCommand { Executed = _ => AddZoomEffect(), Text = "Add _Zoom" };
+            CommandAddText = new RelayCommand { Executed = _ => AddText(), Text = Loc.T("VideoExtra_Add_Text_73ab452") };
+            CommandAddImage = new RelayCommand { Executed = _ => _ = AddImageAsync(), Text = Loc.T("VideoExtra_Add_Image_6311a49") };
+            CommandAddBackground = new RelayCommand { Executed = _ => AddBackground(), Text = Loc.T("VideoExtra_Add_Background_6f13b24") };
+            CommandAddObscure = new RelayCommand { Executed = _ => AddObscure(), Text = Loc.T("VideoExtra_Add_Obscure_9ef4bee") };
+            CommandAddShape = new RelayCommand { Executed = _ => AddShape(), Text = Loc.T("VideoExtra_Add_S_hape_83a95a7") };
+            CommandAddZoomEffect = new RelayCommand { Executed = _ => AddZoomEffect(), Text = Loc.T("VideoExtra_Add_Zoom_025ea4e") };
             CommandAddSpeedEffect = new RelayCommand
             {
                 Executed = _ => AddSpeedEffect(),
                 CanExecute = _ => _canAddSpeed == true,
-                Text = "Add _Speed",
+                Text = Loc.T("VideoExtra_Add_Speed_8c53272"),
             };
             CommandAddCursorTrack = new RelayCommand
             {
                 Executed = _ => AddCursorTrack(),
                 CanExecute = _ => _editor is { CanAddCursorTrack: true },
-                Text = "Add _Cursor Track",
+                Text = Loc.T("VideoExtra_Add_Cursor_Track_63e2c83"),
             };
             CommandAddKeyboardTrack = new RelayCommand
             {
                 Executed = _ => AddKeyboardTrack(),
                 CanExecute = _ => _editor is { CanAddKeyboardTrack: true },
-                Text = "Add _Keyboard Track",
+                Text = Loc.T("VideoExtra_Add_Keyboard_Track_19ab9d4"),
             };
             CommandImportMedia = new RelayCommand
             {
-                Executed = _ => _ = ImportMediaAsync("Import media", MediaFileTypes.AnyMedia),
-                Text = "_Import Media",
+                Executed = _ => _ = ImportMediaAsync(Loc.T("VideoExtra_Import_media_5e8235e"), MediaFileTypes.AnyMedia),
+                Text = Loc.T("VideoExtra_Import_Media_30fc280"),
             };
             CommandImportAudio = new RelayCommand
             {
-                Executed = _ => _ = ImportMediaAsync("Import audio", MediaFileTypes.Audio),
-                Text = "Import _Audio",
+                Executed = _ => _ = ImportMediaAsync(Loc.T("VideoExtra_Import_audio_4fbd518"), MediaFileTypes.Audio),
+                Text = Loc.T("VideoExtra_Import_Audio_47a0ace"),
             };
-            CommandRender = new RelayCommand { Executed = _ => RenderClicked(), Text = "_Render" };
+            CommandRender = new RelayCommand { Executed = _ => RenderClicked(), Text = Loc.T("VideoExtra_Render_37a60fe") };
 
             InitializeComponent();
 
@@ -438,7 +439,7 @@ namespace Prisc.UI.VideoEditor
             // the properties panel opens itself on the first selection (see AutoShowSidebar)
             ApplySidebarVisible(false);
 
-            _fallbackSessionName = !String.IsNullOrEmpty(videoPath) ? Path.GetFileName(videoPath) : BlankProjectName;
+            _fallbackSessionName = !String.IsNullOrEmpty(videoPath) ? Path.GetFileName(videoPath) : Loc.Translate(BlankProjectName);
 
             // the star and rename act on a Recents entry, so they only exist when there is one: a
             // dev-mode window opened straight onto a file (--video-edit) has no session to star.
@@ -522,8 +523,8 @@ namespace Prisc.UI.VideoEditor
             if (session.IsRecordingMissing)
             {
                 _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    "The recording could not be found. It may have been moved or deleted.",
-                    "Can't edit the video");
+                    Loc.T("VideoExtra_The_recording_could_not_be_found_It_may_have_been_mo_aec69d9"),
+                    Loc.T("VideoExtra_Can_t_edit_the_video_92f23c1"));
                 return;
             }
 
@@ -547,7 +548,7 @@ namespace Prisc.UI.VideoEditor
 
                 _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
                     UnavailableMessage(playerFallback: !String.IsNullOrEmpty(videoPath)),
-                    "Can't edit the video");
+                    Loc.T("VideoExtra_Can_t_edit_the_video_92f23c1"));
                 return;
             }
 
@@ -589,7 +590,7 @@ namespace Prisc.UI.VideoEditor
             if (!FFmpegLoader.TryInitialize(FFmpegLoader.FindBesideRecorder))
             {
                 _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                    UnavailableMessage(playerFallback: false), "Can't open the video editor");
+                    UnavailableMessage(playerFallback: false), Loc.T("VideoExtra_Can_t_open_the_video_editor_1f0a943"));
                 return;
             }
 
@@ -597,7 +598,7 @@ namespace Prisc.UI.VideoEditor
             try
             {
                 session = SessionManager.Current.CreateNewSession();
-                session.Name = BlankProjectName;
+                session.Name = Loc.Translate(BlankProjectName);
                 session.IsVideoProject = true;
             }
             catch (Exception ex)
@@ -605,7 +606,7 @@ namespace Prisc.UI.VideoEditor
                 Debug.WriteLine("Failed to create a video project: " + ex);
                 SentryConfig.CaptureHandled(ex, "videoeditor.new-project");
                 _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Message,
-                    "Can't open the video editor");
+                    Loc.T("VideoExtra_Can_t_open_the_video_editor_1f0a943"));
                 return;
             }
 
@@ -623,8 +624,8 @@ namespace Prisc.UI.VideoEditor
         /// compositor, CoreAudio/WASAPI, the AI effects) runs on every desktop platform.</summary>
         private static string UnavailableMessage(bool playerFallback)
         {
-            return $"The built-in video editor is not available ({FFmpegLoader.FailureReason})."
-                   + (playerFallback ? " The recording has been opened in your default video player instead." : "");
+            return Loc.T("VideoExtra_The_built_in_video_editor_is_not_available_0_3c9247b", FFmpegLoader.FailureReason)
+                   + (playerFallback ? Loc.T("VideoExtra_The_recording_has_been_opened_in_your_default_video__92ae9c9") : "");
         }
 
         /// <summary>Returns true (and takes over startup) when args request a hidden dev editor. Must
@@ -743,7 +744,7 @@ namespace Prisc.UI.VideoEditor
         {
             if (!FFmpegLoader.TryInitialize(FFmpegLoader.FindBesideRecorder))
             {
-                ShowOpenFailure("Video playback unavailable: " + FFmpegLoader.FailureReason);
+                ShowOpenFailure(Loc.T("VideoExtra_Video_playback_unavailable_e1ea2eb") + FFmpegLoader.FailureReason);
                 return;
             }
 
@@ -760,13 +761,13 @@ namespace Prisc.UI.VideoEditor
                 {
                     Debug.WriteLine("Video project load failed: " + ex);
                     SentryConfig.CaptureHandled(ex, "videoeditor.open");
-                    ShowOpenFailure("Could not open this project: " + ex.Message);
+                    ShowOpenFailure(Loc.T("VideoExtra_Could_not_open_this_project_262881d") + ex.Message);
                     return;
                 }
             }
             else
             {
-                ShowStatus("Loading video…");
+                ShowStatus(Loc.T("VideoExtra_Loading_video_be99072"));
 
                 // probe first: the project (or the saved edit's reconciliation against the real file)
                 // is built from it.
@@ -779,7 +780,7 @@ namespace Prisc.UI.VideoEditor
                 {
                     Debug.WriteLine("Video editor probe failed: " + ex);
                     SentryConfig.CaptureHandled(ex, "videoeditor.open");
-                    ShowOpenFailure("Could not open the video: " + ex.Message);
+                    ShowOpenFailure(Loc.T("VideoExtra_Could_not_open_the_video_4c7cee2") + ex.Message);
                     return;
                 }
 
@@ -788,7 +789,7 @@ namespace Prisc.UI.VideoEditor
 
                 if (probe.VideoStreams == null || probe.VideoStreams.Count == 0)
                 {
-                    ShowOpenFailure("This file has no video track to edit.");
+                    ShowOpenFailure(Loc.T("VideoExtra_This_file_has_no_video_track_to_edit_47c0721"));
                     return;
                 }
 
@@ -811,7 +812,7 @@ namespace Prisc.UI.VideoEditor
                 {
                     Debug.WriteLine("Video editor load failed: " + ex);
                     SentryConfig.CaptureHandled(ex, "videoeditor.open");
-                    ShowOpenFailure("Could not open the video: " + ex.Message);
+                    ShowOpenFailure(Loc.T("VideoExtra_Could_not_open_the_video_4c7cee2") + ex.Message);
                     return;
                 }
             }
@@ -949,7 +950,7 @@ namespace Prisc.UI.VideoEditor
             {
                 Debug.WriteLine("Video editor open failed: " + ex);
                 SentryConfig.CaptureHandled(ex, "videoeditor.open");
-                ShowOpenFailure("Could not open the video: " + ex.Message);
+                ShowOpenFailure(Loc.T("VideoExtra_Could_not_open_the_video_4c7cee2") + ex.Message);
                 return;
             }
 
@@ -1147,18 +1148,18 @@ namespace Prisc.UI.VideoEditor
             if (_closing)
                 return;
 
-            var what = e.Key.Kind == AiSidecarKind.Denoise ? "Speech enhancer" : "Background matting";
+            var what = e.Key.Kind == AiSidecarKind.Denoise ? Loc.T("VideoExtra_Speech_enhancer_ed9cb47") : Loc.T("VideoExtra_Background_matting_f71dc99");
             _ = NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error,
-                $"{what} analysis failed.\n\n{e.Detail}",
-                "AI analysis failed");
+                Loc.T("VideoExtra_0_analysis_failed_1_23e7ef0", what, e.Detail),
+                Loc.T("VideoExtra_AI_analysis_failed_1de533a"));
         }
 
         private void ShowEmptyEditStatus()
         {
             _emptyEditShown = true;
             ShowStatus(IsProjectEdit
-                ? "Nothing on the timeline yet — import media, or add a text card, to start this video."
-                : "This edit keeps nothing of the recording. Undo, or add material back, to preview it.");
+                ? Loc.T("VideoExtra_Nothing_on_the_timeline_yet_import_media_or_add_a_te_2c9d63b")
+                : Loc.T("VideoExtra_This_edit_keeps_nothing_of_the_recording_Undo_or_add_845fb0c"));
         }
 
         private void Player_PositionChanged(object sender, EventArgs e)
@@ -1187,7 +1188,7 @@ namespace Prisc.UI.VideoEditor
             {
                 _playerFailedShown = true;
                 var reason = _player?.LastError?.Message;
-                ShowStatus("Video playback failed" + (String.IsNullOrEmpty(reason) ? "." : ": " + reason));
+                ShowStatus(Loc.T("VideoExtra_Video_playback_failed_dd20574") + (String.IsNullOrEmpty(reason) ? "." : ": " + reason));
             }
             else if (_playerFailedShown && state is PlayerState.Paused or PlayerState.Playing)
             {
@@ -1357,7 +1358,8 @@ namespace Prisc.UI.VideoEditor
             if (!CanAddToProject)
                 return;
 
-            var item = _editor.AddText(PlayheadTicks, AddedItemDurationTicks);
+            var item = _editor.AddText(PlayheadTicks, AddedItemDurationTicks,
+                initialText: Loc.T("VideoExtra_InitialTextTitle"));
             if (item == null)
                 return;
 
@@ -1400,7 +1402,7 @@ namespace Prisc.UI.VideoEditor
             if (!CanAddToProject)
                 return;
 
-            var picked = await NiceDialog.ShowSelectFilesDialog(this, "Add image",
+            var picked = await NiceDialog.ShowSelectFilesDialog(this, Loc.T("VideoExtra_Add_image_5375634"),
                 filter: new[] { MediaFileTypes.Images, FilePickerFileTypes.All });
             if (picked is not { Length: > 0 } || !CanAddToProject)
                 return;
@@ -1412,7 +1414,7 @@ namespace Prisc.UI.VideoEditor
             {
                 var (created, error) = await TryAddFileAsync(picked[0]);
                 if (error != null)
-                    await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning, error, "Can't add this file");
+                    await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning, error, Loc.T("VideoExtra_Can_t_add_this_file_c4e5e4b"));
                 else if (created.Count > 0)
                     RevealNewItem(created[0]);
                 return;
@@ -1489,7 +1491,7 @@ namespace Prisc.UI.VideoEditor
             CommandAddSpeedEffect.RaiseCanExecuteChanged();
             tipAddSpeed.DisabledReason = can
                 ? null
-                : "The playhead is inside an existing speed change. Move it to a free stretch of the Speed row to add another.";
+                : Loc.T("VideoExtra_The_playhead_is_inside_an_existing_speed_change_Move_430d4e4");
         }
 
         /// <summary>Adds a cursor overlay row — one per recording, for the first recording that can
@@ -1528,14 +1530,14 @@ namespace Prisc.UI.VideoEditor
 
             var hasCapture = _editor is { HasInputCapture: true };
             tipAddCursor.DisabledReason = !hasCapture
-                ? "This recording has no input capture data, which the cursor overlay needs."
+                ? Loc.T("VideoExtra_This_recording_has_no_input_capture_data_which_the_c_f74b02d")
                 : _editor is { CanAddCursorTrack: false }
-                    ? "Every recording on the timeline already has a Cursor row. Edit the existing row instead."
+                    ? Loc.T("VideoExtra_Every_recording_on_the_timeline_already_has_a_Cursor_dacb947")
                     : null;
             tipAddKeyboard.DisabledReason = !hasCapture
-                ? "This recording has no input capture data, which the keystroke overlay needs."
+                ? Loc.T("VideoExtra_This_recording_has_no_input_capture_data_which_the_k_2125082")
                 : _editor is { CanAddKeyboardTrack: false }
-                    ? "Every recording on the timeline already has a Keys row. Edit the existing row instead."
+                    ? Loc.T("VideoExtra_Every_recording_on_the_timeline_already_has_a_Keys_r_7545024")
                     : null;
         }
 
@@ -1557,7 +1559,7 @@ namespace Prisc.UI.VideoEditor
             var (created, error) = await TryAddFileAsync(picked[0]);
             if (error != null)
             {
-                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning, error, "Can't import this file");
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning, error, Loc.T("VideoExtra_Can_t_import_this_file_b214186"));
                 return;
             }
 
@@ -1593,7 +1595,7 @@ namespace Prisc.UI.VideoEditor
             catch (Exception ex)
             {
                 Debug.WriteLine("Import probe failed: " + ex);
-                return (Array.Empty<Item>(), "That file could not be read: " + ex.Message);
+                return (Array.Empty<Item>(), Loc.T("VideoExtra_That_file_could_not_be_read_58f1163") + ex.Message);
             }
 
             if (!CanAddToProject)
@@ -1607,7 +1609,7 @@ namespace Prisc.UI.VideoEditor
 
             var created = _editor.ImportMedia(path, probe, PlayheadTicks, silentAudioStreams);
             if (created.Count == 0)
-                return (created, "That file has no video or audio track to import.");
+                return (created, Loc.T("VideoExtra_That_file_has_no_video_or_audio_track_to_import_dfa51e4"));
 
             return (created, null);
         }
@@ -1678,7 +1680,7 @@ namespace Prisc.UI.VideoEditor
                 }
                 else
                 {
-                    firstError ??= "That file could not be added. The editor takes images, video and audio files.";
+                    firstError ??= Loc.T("VideoExtra_That_file_could_not_be_added_The_editor_takes_images_e6db836");
                     failed++;
                 }
             }
@@ -1690,8 +1692,8 @@ namespace Prisc.UI.VideoEditor
                 return;
 
             Toast.Show(this, failed == 1
-                ? firstError ?? "That file could not be added."
-                : failed + " files could not be added.", NotificationType.Error);
+                ? firstError ?? Loc.T("VideoExtra_That_file_could_not_be_added_f5f1bc3")
+                : Loc.T("VideoExtra_0_files_could_not_be_added_0988304", failed), NotificationType.Error);
         }
 
         /// <summary>Selects what was just created and scrolls it into view — an add the user cannot
@@ -1970,18 +1972,18 @@ namespace Prisc.UI.VideoEditor
         /// the key is what the settings file remembers.</summary>
         private (string Key, string Label, ToolButton Button)[] StripTools => new[]
         {
-            ("ImportMedia", "Video", btnImportMedia),
-            ("ImportAudio", "Audio", btnImportAudio),
-            ("AddImage", "Image", btnAddImage),
-            ("AddText", "Text", btnAddText),
-            ("AddShape", "Shape", btnAddShape),
-            ("AddObscure", "Obscure", btnAddObscure),
-            ("AddZoom", "Zoom", btnAddZoom),
-            ("AddSpeed", "Speed", btnAddSpeed),
-            ("AddCursor", "Cursor", btnAddCursor),
-            ("AddKeyboard", "Keyboard", btnAddKeyboard),
-            ("Voice", "Voice-over", btnVoice),
-            ("AddBackground", "Background", btnAddBackground),
+            ("ImportMedia", Loc.Translate("Video"), btnImportMedia),
+            ("ImportAudio", Loc.Translate("Audio"), btnImportAudio),
+            ("AddImage", Loc.Translate("Image"), btnAddImage),
+            ("AddText", Loc.Translate("Text"), btnAddText),
+            ("AddShape", Loc.Translate("Shape"), btnAddShape),
+            ("AddObscure", Loc.Translate("Obscure"), btnAddObscure),
+            ("AddZoom", Loc.Translate("Zoom"), btnAddZoom),
+            ("AddSpeed", Loc.Translate("Speed"), btnAddSpeed),
+            ("AddCursor", Loc.Translate("Cursor"), btnAddCursor),
+            ("AddKeyboard", Loc.Translate("Keyboard"), btnAddKeyboard),
+            ("Voice", Loc.Translate("Voice-over"), btnVoice),
+            ("AddBackground", Loc.Translate("Background"), btnAddBackground),
         };
 
         private static readonly string[] StripToolKeys =
@@ -2236,9 +2238,9 @@ namespace Prisc.UI.VideoEditor
             {
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
                     IsProjectEdit
-                        ? "There is nothing on the timeline to render — import media and try again."
-                        : "This edit keeps nothing of the recording — undo, or add material back, and try again.",
-                    "Can't render the video");
+                        ? Loc.T("VideoExtra_There_is_nothing_on_the_timeline_to_render_import_me_18cfecd")
+                        : Loc.T("VideoExtra_This_edit_keeps_nothing_of_the_recording_undo_or_add_1255fdb"),
+                    Loc.T("VideoExtra_Can_t_render_the_video_d406712"));
                 return;
             }
 
@@ -2246,9 +2248,9 @@ namespace Prisc.UI.VideoEditor
             if (missing.Count > 0)
             {
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                    "A file this edit uses could not be found. It may have been moved or deleted:" +
-                    Environment.NewLine + (String.IsNullOrEmpty(missing[0].Path) ? "(no path)" : missing[0].Path),
-                    "Can't render the video");
+                    Loc.T("VideoExtra_A_file_this_edit_uses_could_not_be_found_It_may_have_d14d0d2") +
+                    Environment.NewLine + (String.IsNullOrEmpty(missing[0].Path) ? Loc.T("VideoExtra_no_path_482e80c") : missing[0].Path),
+                    Loc.T("VideoExtra_Can_t_render_the_video_d406712"));
                 return;
             }
 
@@ -2399,7 +2401,7 @@ namespace Prisc.UI.VideoEditor
                 // skips a session open in an editor); it is deleted once the file is written. Not
                 // when the render in flight is an earlier one — its own request decides that.
                 if (request.DeleteSession && alreadyRunning)
-                    Toast.Show(this, "A render of this video is already running — the session was kept");
+                    Toast.Show(this, Loc.T("VideoExtra_A_render_of_this_video_is_already_running_the_sessio_05527ad"));
                 else if (request.DeleteSession && created.ActiveRender != null)
                     Close();
             }
@@ -2489,8 +2491,8 @@ namespace Prisc.UI.VideoEditor
             if (RenderTarget.IsInput(project, outputPath))
             {
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                    "This edit reads " + Path.GetFileName(outputPath) + ", so the harness can't render over it. Pick another name.",
-                    "Can't render the video");
+                    Loc.T("VideoExtra_This_edit_reads_0_so_the_harness_can_t_render_over_i_ee18578", Path.GetFileName(outputPath)),
+                    Loc.T("VideoExtra_Can_t_render_the_video_d406712"));
                 return;
             }
 
@@ -2531,7 +2533,7 @@ namespace Prisc.UI.VideoEditor
                             catch (RenderReplaceException ex)
                             {
                                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                                    ex.Message + " The render was left at " + written + ".", "Couldn't replace the video");
+                                    Loc.T("VideoExtra_0_The_render_was_left_at_1_d77f948", ex.Message, written), Loc.T("VideoExtra_Couldn_t_replace_the_video_aef60ba"));
                                 break;
                             }
                         }
@@ -2546,15 +2548,15 @@ namespace Prisc.UI.VideoEditor
                     default:
                         DeleteTempRender(renderPath, outputPath);
                         await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error,
-                            String.IsNullOrEmpty(result.Message) ? "The video render failed." : result.Message,
-                            "Video render failed");
+                            String.IsNullOrEmpty(result.Message) ? Loc.T("VideoExtra_The_video_render_failed_e2e6958") : result.Message,
+                            Loc.T("VideoExtra_Video_render_failed_182cd97"));
                         break;
                 }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine("Dev render failed: " + ex);
-                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, "Video render failed");
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, Loc.T("VideoExtra_Video_render_failed_182cd97"));
             }
             finally
             {
@@ -2803,7 +2805,7 @@ namespace Prisc.UI.VideoEditor
         {
             var muted = volumeSlider.Value <= 0;
             btnMute.IconPath = TimelineIcons.Find(muted ? "IconSpeakerDisabled" : "IconSpeakerEnabled");
-            ToolTip.SetTip(btnMute, muted ? "Unmute" : "Mute");
+            ToolTip.SetTip(btnMute, muted ? Loc.T("VideoExtra_Unmute_7044c31") : Loc.T("VideoExtra_Mute_0f09734"));
         }
 
         /// <summary>The transport's timeline collapse toggle: hides the whole timeline strip so
@@ -2820,7 +2822,7 @@ namespace Prisc.UI.VideoEditor
         {
             timelineBorder.IsVisible = show;
             btnTimelineCollapse.IconPath = TimelineIcons.Find(show ? "IconChevronDown" : "IconChevronUp");
-            ToolTip.SetTip(btnTimelineCollapse, show ? "Hide the timeline" : "Show the timeline");
+            ToolTip.SetTip(btnTimelineCollapse, show ? Loc.T("Ui_HideTheTimeline_44e76697") : Loc.T("VideoExtra_Show_the_timeline_97e35b6"));
         }
 
         /// <summary>Ties the timeline strip to what the project holds: an empty timeline is kept
@@ -2926,7 +2928,7 @@ namespace Prisc.UI.VideoEditor
 
                 var output = _editor.Project.Output;
                 ToolTip.SetTip(ddAspectRatio, output == null ? null :
-                    String.Format(CultureInfo.InvariantCulture, "Aspect ratio · canvas {0}×{1}", output.WidthPx, output.HeightPx));
+                    Loc.T("VideoExtra_Aspect_ratio_canvas_0_1_adfb469", output.WidthPx, output.HeightPx));
 
                 // a square has no other orientation
                 btnRotateAspect.IsEnabled = output != null && output.WidthPx != output.HeightPx;
@@ -3041,7 +3043,7 @@ namespace Prisc.UI.VideoEditor
         {
             var playing = _player?.State == PlayerState.Playing;
             btnPlayPause.IconPath = FindIconGeometry(playing ? "IconPause" : "IconPlay");
-            ToolTip.SetTip(btnPlayPause, playing ? "Pause (Space)" : "Play (Space)");
+            ToolTip.SetTip(btnPlayPause, playing ? Loc.T("VideoExtra_Pause_Space_dbb9efe") : Loc.T("VideoExtra_Play_Space_26d55d6"));
         }
 
         private void Session_PropertyChanged(object sender, PropertyChangedEventArgs e)

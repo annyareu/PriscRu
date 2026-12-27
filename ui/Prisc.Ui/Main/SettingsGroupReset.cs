@@ -130,7 +130,7 @@ namespace Prisc.UI.Config
                 _button.Theme = borderless;
             _button.Classes.Add("Tertiary");
             ToolTip.SetShowOnDisabled(_button, true);
-            AutomationProperties.SetName(_button, $"Reset {_title} settings");
+            AutomationProperties.SetName(_button, Prisc.Localization.Loc.T("SettingsExtra_67cecf80e1ec", Loc.Translate(_title)));
 
             _button.Click += OnClick;
             _button.AttachedToVisualTree += (_, _) => Attach();
@@ -156,8 +156,8 @@ namespace Prisc.UI.Config
                 return;
 
             if (!await NiceDialog.ShowDialogAsync(_button, NiceDialogIcon.Warning,
-                    $"Put every setting under {_title} back to its default? This can't be undone.",
-                    "Confirm reset", "Reset", "Cancel"))
+                    Prisc.Localization.Loc.T("SettingsExtra_2029a21dda6b", Loc.Translate(_title)),
+                    Prisc.Localization.Loc.T("SettingsExtra_fb5649be0c13"), Prisc.Localization.Loc.T("SettingsExtra_d1d440952955"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b")))
                 return;
 
             // the rows to reset are the ones shown when the user said yes: resetting one setting
@@ -233,8 +233,8 @@ namespace Prisc.UI.Config
             var changed = ShownEntries().Any(e => !e.IsDefault());
             _button.IsEnabled = changed;
             ToolTip.SetTip(_button, changed
-                ? $"Reset {_title} to the default settings"
-                : $"{_title} is already using the default settings");
+                ? Prisc.Localization.Loc.T("SettingsExtra_10f314c46da0", Loc.Translate(_title))
+                : Prisc.Localization.Loc.T("SettingsExtra_fb8c7adff9ef", Loc.Translate(_title)));
         }
 
         private sealed class Entry

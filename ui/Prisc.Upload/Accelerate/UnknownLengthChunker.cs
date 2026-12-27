@@ -44,7 +44,7 @@ namespace Prisc.Upload.Accelerate
         public async Task<(int Length, bool IsFinal)> ReadNextAsync(CancellationToken ct)
         {
             if (_finished)
-                throw new InvalidOperationException("The final chunk has already been read.");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_Message_4"));
 
             int filled = 0;
             if (_hasPending)

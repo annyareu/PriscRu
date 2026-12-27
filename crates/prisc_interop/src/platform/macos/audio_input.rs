@@ -155,20 +155,20 @@ impl Input {
         let status = permissions::authorization(true);
         if status == AVAuthorizationStatus::Denied || status == AVAuthorizationStatus::Restricted {
             return Err(Error::permission(
-                "Microphone access is denied for Prisc (System Settings > Privacy & Security > Microphone).",
+                prisc_ipc::language::text("Microphone access is denied for Prisc (System Settings > Privacy & Security > Microphone).", "Prisc не разрешён доступ к микрофону (Системные настройки → Конфиденциальность и безопасность → Микрофон)."),
             ));
         }
 
         let (device, used_default) = match devices::device_for_uid(uid) {
             Some(device) => (device, false),
             None => (
-                devices::default_device(false).ok_or_else(|| Error::capability("There is no default microphone."))?,
+                devices::default_device(false).ok_or_else(|| Error::capability(prisc_ipc::language::text("There is no default microphone.", "Не найден микрофон по умолчанию.")))?,
                 true,
             ),
         };
         let device_uid = devices::string_property(device, kAudioDevicePropertyDeviceUID)
             .filter(|uid| !uid.is_empty())
-            .ok_or_else(|| Error::capability("The microphone has no device UID."))?;
+            .ok_or_else(|| Error::capability(prisc_ipc::language::text("The microphone has no device UID.", "У микрофона отсутствует идентификатор устройства (UID).")))?;
         let name = devices::string_property(device, kAudioObjectPropertyName).unwrap_or_else(|| device_uid.clone());
         let channels = devices::input_channels(device).max(1);
 
@@ -296,7 +296,7 @@ impl Input {
     /// is on.
     pub(crate) fn start(&self) -> Result<bool> {
         if self.ended.load(Ordering::Acquire) {
-            return Err(Error::state("the microphone input has already stopped"));
+            return Err(Error::state(prisc_ipc::language::text("the microphone input has already stopped", "Захват микрофона уже остановлен")));
         }
         if self.started.load(Ordering::Acquire) {
             return Ok(self.listening.load(Ordering::Acquire));

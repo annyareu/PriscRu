@@ -31,7 +31,7 @@ pub(crate) fn enumerate(kind: PriscDeviceKind) -> Result<Vec<DeviceRecord>> {
     match kind {
         PriscDeviceKind::Video => video(),
         PriscDeviceKind::AudioInput | PriscDeviceKind::AudioOutput => Err(Error::unsupported(
-            "audio devices are listed through NAudio on Windows (prisc_devices_enumerate lists cameras only)",
+            prisc_ipc::language::text("audio devices are listed through NAudio on Windows (prisc_devices_enumerate lists cameras only)", "В Windows список звуковых устройств получаем через NAudio (prisc_devices_enumerate перечисляет только камеры)"),
         )),
     }
 }

@@ -122,13 +122,13 @@
                  to keep displaying them, and NOTICE term 1 (section 7(b)) requires a fork to add
                  "Based on Prisc by Caelan Sayler" here. Keep in step with the repository NOTICE. -->
             <TextBlock Classes="Body" TextWrapping="Wrap"
-                       Text="Copyright © 2014–2026 Caelan Sayler." />
+                       Text="{loc:T SettingsExtra_db9b2ed8c1fb}" />
             <TextBlock Classes="Body" TextWrapping="Wrap"
-                       Text="Prisc is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version, together with the additional terms in the NOTICE file." />
+                       Text="{loc:T SettingsExtra_5c3aa757339c}" />
             <TextBlock Classes="Body" TextWrapping="Wrap"
-                       Text="Prisc is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details." />
+                       Text="{loc:T SettingsExtra_399d52a46fdc}" />
             <TextBlock Classes="Body" TextWrapping="Wrap"
-                       Text="“Prisc” and the Prisc logo are trademarks of Caelan Sayler and are not licensed under the GNU General Public License." />
+                       Text="{loc:T AppExtra_TrademarkNotice}" />
 
             <StackPanel Orientation="Horizontal" Spacing="16">
                 <HyperlinkButton Padding="0" Content="{loc:T Ui_License_c011d609}" NavigateUri="https://github.com/priscapp/Prisc/blob/master/LICENSE" />
@@ -137,7 +137,7 @@
             </StackPanel>
 
             <TextBlock Classes="Body"
-                       Text="Prisc is made possible in part by these open source projects." />
+                       Text="{loc:T SettingsExtra_6f0de09c9ae5}" />
 
             <!-- One section per component (UI / capture engine); rows are generated from
                  Assets/credits.json — regenerate with tools/gen-credits.sh. -->
@@ -177,7 +177,7 @@
 
             <TextBlock Classes="Body"
                        Margin="0,8,0,0"
-                       Text="Missed your project in this list? Feel free to reach out through our GitHub." />
+                       Text="{loc:T SettingsExtra_77662a045b51}" />
         </StackPanel>
     </controls:FadeEdgeScrollViewer>
 </UserControl>

@@ -69,6 +69,9 @@ env_vars! {
     /// 1 makes the video renderer wait after its first encoded frame until it is told to quit, so a
     /// cancel lands mid-render; tests only.
     RENDER_TEST_HOLD_FOR_QUIT = "PRISC_RENDER_TEST_HOLD_FOR_QUIT" as "RenderTestHoldForQuit";
+
+    /// The interface language forwarded by PriscRu (ru or en); the fork defaults to Russian.
+    UI_LANGUAGE = "PRISC_UI_LANGUAGE" as "UiLanguage";
 }
 
 #[cfg(test)]

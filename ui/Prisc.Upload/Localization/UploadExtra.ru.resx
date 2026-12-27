@@ -1,0 +1,351 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="UploadExtra_AccountInvalid" xml:space="preserve">
+    <value>Укажите идентификатор аккаунта Cloudflare или конечную точку S3 бакета, например &lt;account&gt;.r2.cloudflarestorage.com.</value>
+  </data>
+  <data name="UploadExtra_AzureUploadProvider_Description" xml:space="preserve">
+    <value>Загружает любые файлы в публичный контейнер Azure</value>
+  </data>
+  <data name="UploadExtra_BackBlazeUploadProvider_Description" xml:space="preserve">
+    <value>Загружает любые файлы в публичный бакет B2</value>
+  </data>
+  <data name="UploadExtra_CatboxAnon" xml:space="preserve">
+    <value>catbox.moe отклонил анонимную загрузку из этой сети (код «Invalid uploader»). Такое бывает при использовании VPN и IP-адресов дата-центров. Добавьте хеш пользователя catbox.moe в настройках загрузки или используйте другую сеть.</value>
+  </data>
+  <data name="UploadExtra_CatboxFirewall" xml:space="preserve">
+    <value>Брандмауэр {0} отклонил загрузку {1}. Возможен сбой сервиса или временная блокировка этой сети. Повторите попытку позже.</value>
+  </data>
+  <data name="UploadExtra_CatboxRefused" xml:space="preserve">
+    <value>catbox.moe отклонил загрузку (код «Invalid uploader»). Проверьте правильность хеша пользователя в настройках загрузки.</value>
+  </data>
+  <data name="UploadExtra_CatboxUploadProvider_Description" xml:space="preserve">
+    <value>Анонимный хостинг файлов с возможностью задать срок хранения</value>
+  </data>
+  <data name="UploadExtra_CatboxUserHash" xml:space="preserve">
+    <value>catbox.moe не распознал хеш пользователя в настройках загрузки. Скопируйте его заново из catbox.moe → Manage account или очистите поле для анонимной загрузки.</value>
+  </data>
+  <data name="UploadExtra_ChunkError" xml:space="preserve">
+    <value>Не удалось загрузить часть {0} (ошибка {1}).{2}{3}</value>
+  </data>
+  <data name="UploadExtra_ChunkFailed" xml:space="preserve">
+    <value>Не удалось загрузить часть {0}.</value>
+  </data>
+  <data name="UploadExtra_CloudflareR2UploadProvider_Description" xml:space="preserve">
+    <value>Загружает любые файлы в публичный бакет Cloudflare R2</value>
+  </data>
+  <data name="UploadExtra_CompleteError" xml:space="preserve">
+    <value>Не удалось завершить загрузку (ошибка {0}).{1}{2}</value>
+  </data>
+  <data name="UploadExtra_CreateError" xml:space="preserve">
+    <value>Не удалось создать загрузку (ошибка {0}).{1}{2}</value>
+  </data>
+  <data name="UploadExtra_DeleteError" xml:space="preserve">
+    <value>Не удалось удалить загрузку (ошибка {0}).</value>
+  </data>
+  <data name="UploadExtra_DeleteLinkError" xml:space="preserve">
+    <value>Не удалось удалить ссылку на загрузку (ошибка {0}).{1}{2}</value>
+  </data>
+  <data name="UploadExtra_DeleteUnsupported" xml:space="preserve">
+    <value>{0} не поддерживает удаление загрузок.</value>
+  </data>
+  <data name="UploadExtra_Desc_10" xml:space="preserve">
+    <value>Сервер Prisc для хранения опубликованного текста. Меняйте только при использовании собственного сервера.</value>
+  </data>
+  <data name="UploadExtra_Desc_11" xml:space="preserve">
+    <value>Без ограничения срока файлы загружаются на catbox.moe (до 200 МБ). Для других сроков используется litterbox.catbox.moe (до 1 ГБ).</value>
+  </data>
+  <data name="UploadExtra_Desc_12" xml:space="preserve">
+    <value>Необязательно. Хеш пользователя вашего аккаунта catbox.moe (catbox.moe → Manage account). Catbox отклоняет анонимные загрузки из некоторых сетей (VPN, IP-адреса дата-центров); использование хеша помогает избежать этого. Применяется только при бессрочном хранении.</value>
+  </data>
+  <data name="UploadExtra_Desc_13" xml:space="preserve">
+    <value>1 час</value>
+  </data>
+  <data name="UploadExtra_Desc_14" xml:space="preserve">
+    <value>12 часов</value>
+  </data>
+  <data name="UploadExtra_Desc_15" xml:space="preserve">
+    <value>1 день</value>
+  </data>
+  <data name="UploadExtra_Desc_16" xml:space="preserve">
+    <value>3 дня</value>
+  </data>
+  <data name="UploadExtra_Desc_18" xml:space="preserve">
+    <value>Идентификатор аккаунта Cloudflare из панели R2 или конечная точка S3 бакета.</value>
+  </data>
+  <data name="UploadExtra_Desc_19" xml:space="preserve">
+    <value>Идентификатор ключа доступа токена R2 API с правами чтения и записи бакета.</value>
+  </data>
+  <data name="UploadExtra_Desc_20" xml:space="preserve">
+    <value>Секретный ключ доступа, соответствующий указанному выше идентификатору.</value>
+  </data>
+  <data name="UploadExtra_Desc_21" xml:space="preserve">
+    <value>Существующий бакет для загрузки файлов.</value>
+  </data>
+  <data name="UploadExtra_Desc_22" xml:space="preserve">
+    <value>Публичный URL r2.dev или собственный домен бакета, необходимый для работы ссылок.</value>
+  </data>
+  <data name="UploadExtra_Desc_23" xml:space="preserve">
+    <value>Загружать через clwd.app, чтобы ссылка была доступна сразу.</value>
+  </data>
+  <data name="UploadExtra_Desc_24" xml:space="preserve">
+    <value>Сервер для ускоренной загрузки.</value>
+  </data>
+  <data name="UploadExtra_Desc_25" xml:space="preserve">
+    <value>Идентификатор ключа доступа AWS или его аналог у S3-совместимого провайдера.</value>
+  </data>
+  <data name="UploadExtra_Desc_26" xml:space="preserve">
+    <value>Секретный ключ доступа, соответствующий указанному выше идентификатору.</value>
+  </data>
+  <data name="UploadExtra_Desc_27" xml:space="preserve">
+    <value>Регион бакета (например, eu-west-2) или регион, требуемый вашей конечной точкой.</value>
+  </data>
+  <data name="UploadExtra_Desc_28" xml:space="preserve">
+    <value>Загружать в S3-совместимый сервис вместо Amazon S3.</value>
+  </data>
+  <data name="UploadExtra_Desc_29" xml:space="preserve">
+    <value>URL конечной точки S3 вашего провайдера.</value>
+  </data>
+  <data name="UploadExtra_Desc_30" xml:space="preserve">
+    <value>Использовать URL bucket.endpoint/key вместо endpoint/bucket/key. Для большинства сторонних провайдеров оставьте выключенным.</value>
+  </data>
+  <data name="UploadExtra_Desc_31" xml:space="preserve">
+    <value>Включите, если провайдер отклоняет загрузки из-за ошибки контрольной суммы или подписи.</value>
+  </data>
+  <data name="UploadExtra_Desc_32" xml:space="preserve">
+    <value>Назначать публичный доступ на чтение (ACL) каждому файлу, чтобы ссылка работала без входа. Требуется бакет с включённым ACL.</value>
+  </data>
+  <data name="UploadExtra_Desc_33" xml:space="preserve">
+    <value>Необязательный домен для ссылок, например CDN, привязанная к корню бакета.</value>
+  </data>
+  <data name="UploadExtra_Desc_34" xml:space="preserve">
+    <value>Идентификатор keyID ключа приложения B2, а не главный ключ аккаунта.</value>
+  </data>
+  <data name="UploadExtra_Desc_35" xml:space="preserve">
+    <value>Секрет applicationKey, соответствующий указанному выше keyID.</value>
+  </data>
+  <data name="UploadExtra_Desc_36" xml:space="preserve">
+    <value>Конечная точка S3 со страницы бакета B2, например s3.us-west-004.backblazeb2.com.</value>
+  </data>
+  <data name="UploadExtra_ErrorCode" xml:space="preserve">
+    <value>, код ошибки {0}</value>
+  </data>
+  <data name="UploadExtra_ExpiryNever" xml:space="preserve">
+    <value>Бессрочно</value>
+  </data>
+  <data name="UploadExtra_FormError" xml:space="preserve">
+    <value>Не удалось отправить данные формы (ошибка {0}){1}{2}</value>
+  </data>
+  <data name="UploadExtra_HastebinUploadProvider_Description" xml:space="preserve">
+    <value>Анонимный обмен текстом на собственном сервере с подсветкой синтаксиса</value>
+  </data>
+  <data name="UploadExtra_HtmlMarker" xml:space="preserve">
+    <value>(страница ошибки HTML</value>
+  </data>
+  <data name="UploadExtra_HtmlTitle" xml:space="preserve">
+    <value>(страница ошибки HTML: {0})</value>
+  </data>
+  <data name="UploadExtra_ImgurUploadProvider_Description" xml:space="preserve">
+    <value>Обмен медиафайлами с отображением всех загрузок на главной странице</value>
+  </data>
+  <data name="UploadExtra_Label_AccelerateServerUrl" xml:space="preserve">
+    <value>URL сервера ускорения</value>
+  </data>
+  <data name="UploadExtra_Label_AccelerateUploads" xml:space="preserve">
+    <value>Ускоренная загрузка</value>
+  </data>
+  <data name="UploadExtra_Label_AccessKeyId" xml:space="preserve">
+    <value>Идентификатор ключа доступа</value>
+  </data>
+  <data name="UploadExtra_Label_AccountId" xml:space="preserve">
+    <value>Идентификатор аккаунта</value>
+  </data>
+  <data name="UploadExtra_Label_ApiKey" xml:space="preserve">
+    <value>Ключ API</value>
+  </data>
+  <data name="UploadExtra_Label_ApplicationKey" xml:space="preserve">
+    <value>Ключ приложения</value>
+  </data>
+  <data name="UploadExtra_Label_BaseUrl" xml:space="preserve">
+    <value>Базовый URL</value>
+  </data>
+  <data name="UploadExtra_Label_BucketName" xml:space="preserve">
+    <value>Имя бакета</value>
+  </data>
+  <data name="UploadExtra_Label_ClientId" xml:space="preserve">
+    <value>Идентификатор клиента</value>
+  </data>
+  <data name="UploadExtra_Label_ConnectionString" xml:space="preserve">
+    <value>Строка подключения</value>
+  </data>
+  <data name="UploadExtra_Label_ContainerName" xml:space="preserve">
+    <value>Имя контейнера</value>
+  </data>
+  <data name="UploadExtra_Label_CopyDirectLink" xml:space="preserve">
+    <value>Копировать прямую ссылку</value>
+  </data>
+  <data name="UploadExtra_Label_CustomDomain" xml:space="preserve">
+    <value>Собственный домен</value>
+  </data>
+  <data name="UploadExtra_Label_CustomEndpoint" xml:space="preserve">
+    <value>Собственная конечная точка</value>
+  </data>
+  <data name="UploadExtra_Label_DisableChecksumValidation" xml:space="preserve">
+    <value>Отключить проверку контрольных сумм</value>
+  </data>
+  <data name="UploadExtra_Label_DisablePathStyle" xml:space="preserve">
+    <value>Не использовать адреса с бакетом в пути</value>
+  </data>
+  <data name="UploadExtra_Label_Endpoint" xml:space="preserve">
+    <value>Конечная точка</value>
+  </data>
+  <data name="UploadExtra_Label_ExpireUploads" xml:space="preserve">
+    <value>Срок хранения</value>
+  </data>
+  <data name="UploadExtra_Label_HasteBinUrl" xml:space="preserve">
+    <value>Адрес Hastebin</value>
+  </data>
+  <data name="UploadExtra_Label_KeyId" xml:space="preserve">
+    <value>Идентификатор ключа</value>
+  </data>
+  <data name="UploadExtra_Label_MakeObjectsPublic" xml:space="preserve">
+    <value>Публичный доступ к объектам</value>
+  </data>
+  <data name="UploadExtra_Label_PublicUrl" xml:space="preserve">
+    <value>Публичный URL</value>
+  </data>
+  <data name="UploadExtra_Label_Region" xml:space="preserve">
+    <value>Регион</value>
+  </data>
+  <data name="UploadExtra_Label_SecretAccessKey" xml:space="preserve">
+    <value>Секретный ключ доступа</value>
+  </data>
+  <data name="UploadExtra_Label_ServerUrl" xml:space="preserve">
+    <value>URL сервера</value>
+  </data>
+  <data name="UploadExtra_Label_UseCustomEndpoint" xml:space="preserve">
+    <value>Использовать свою конечную точку</value>
+  </data>
+  <data name="UploadExtra_Label_UserKey" xml:space="preserve">
+    <value>Ключ пользователя</value>
+  </data>
+  <data name="UploadExtra_Label_Userhash" xml:space="preserve">
+    <value>Хеш пользователя (userhash)</value>
+  </data>
+  <data name="UploadExtra_LitterboxRefused" xml:space="preserve">
+    <value>litterbox.catbox.moe отклонил загрузку из этой сети (код «Invalid uploader»). Такое бывает при использовании VPN и IP-адресов дата-центров; litterbox не поддерживает аккаунты. Используйте другую сеть или выберите бессрочное хранение и добавьте хеш пользователя catbox.moe.</value>
+  </data>
+  <data name="UploadExtra_Message_0" xml:space="preserve">
+    <value>Необходимо задать URL сервера ускоренной загрузки.</value>
+  </data>
+  <data name="UploadExtra_Message_1" xml:space="preserve">
+    <value>Поток загрузки завершился до чтения всех частей.</value>
+  </data>
+  <data name="UploadExtra_Message_10" xml:space="preserve">
+    <value>Идентификатор клиента не может быть пустым.</value>
+  </data>
+  <data name="UploadExtra_Message_11" xml:space="preserve">
+    <value>Необходимо настроить ключ доступа и секретный ключ S3.</value>
+  </data>
+  <data name="UploadExtra_Message_12" xml:space="preserve">
+    <value>Необходимо задать имя бакета S3.</value>
+  </data>
+  <data name="UploadExtra_Message_13" xml:space="preserve">
+    <value>При включении параметра «Использовать свою конечную точку» необходимо указать её URL.</value>
+  </data>
+  <data name="UploadExtra_Message_14" xml:space="preserve">
+    <value>Необходимо выбрать регион AWS.</value>
+  </data>
+  <data name="UploadExtra_Message_15" xml:space="preserve">
+    <value>Указанный контейнер хранилища Azure не существует</value>
+  </data>
+  <data name="UploadExtra_Message_16" xml:space="preserve">
+    <value>Объект с таким ключом уже существует</value>
+  </data>
+  <data name="UploadExtra_Message_17" xml:space="preserve">
+    <value>Укажите keyID и applicationKey сервиса BackBlaze B2.</value>
+  </data>
+  <data name="UploadExtra_Message_18" xml:space="preserve">
+    <value>Укажите имя бакета BackBlaze B2.</value>
+  </data>
+  <data name="UploadExtra_Message_19" xml:space="preserve">
+    <value>Укажите конечную точку S3 со страницы бакета B2, например s3.us-west-004.backblazeb2.com.</value>
+  </data>
+  <data name="UploadExtra_Message_2" xml:space="preserve">
+    <value>Поток загрузки завершился, не предоставив данных.</value>
+  </data>
+  <data name="UploadExtra_Message_20" xml:space="preserve">
+    <value>Необходимо задать базовый URL в настройках Picsur.</value>
+  </data>
+  <data name="UploadExtra_Message_21" xml:space="preserve">
+    <value>Причина: </value>
+  </data>
+  <data name="UploadExtra_Message_22" xml:space="preserve">
+    <value>(пустой ответ)</value>
+  </data>
+  <data name="UploadExtra_Message_23" xml:space="preserve">
+    <value>(страница ошибки HTML)</value>
+  </data>
+  <data name="UploadExtra_Message_3" xml:space="preserve">
+    <value>Не удалось завершить загрузку.</value>
+  </data>
+  <data name="UploadExtra_Message_4" xml:space="preserve">
+    <value>Последняя часть уже прочитана.</value>
+  </data>
+  <data name="UploadExtra_Message_5" xml:space="preserve">
+    <value>Пустой ответ</value>
+  </data>
+  <data name="UploadExtra_Message_6" xml:space="preserve">
+    <value>Ключ пользователя не может быть пустым.</value>
+  </data>
+  <data name="UploadExtra_Message_7" xml:space="preserve">
+    <value>Укажите идентификатор и секретный ключ доступа Cloudflare R2.</value>
+  </data>
+  <data name="UploadExtra_Message_8" xml:space="preserve">
+    <value>Укажите имя бакета Cloudflare R2.</value>
+  </data>
+  <data name="UploadExtra_NoLink" xml:space="preserve">
+    <value>{0} принял загрузку, но не вернул ссылку.</value>
+  </data>
+  <data name="UploadExtra_PicsurUploadProvider_Description" xml:space="preserve">
+    <value>Обмен изображениями на собственном сервере с открытым исходным кодом</value>
+  </data>
+  <data name="UploadExtra_PriscUploadProvider_Description" xml:space="preserve">
+    <value>Быстрая отправка текста через clwd.app с автоматической подсветкой синтаксиса</value>
+  </data>
+  <data name="UploadExtra_Rejected" xml:space="preserve">
+    <value>{0} отклонил загрузку: {1}</value>
+  </data>
+  <data name="UploadExtra_RequestId" xml:space="preserve">
+    <value>, идентификатор запроса {0}</value>
+  </data>
+  <data name="UploadExtra_S3UploadProvider_Description" xml:space="preserve">
+    <value>Загружает любые файлы в бакет Amazon S3 или совместимого сервиса</value>
+  </data>
+  <data name="UploadExtra_TestError" xml:space="preserve">
+    <value>Проверка загрузки {0} не пройдена: публичный URL не получен.</value>
+  </data>
+  <data name="UploadExtra_UploadFailedMessage" xml:space="preserve">
+    <value>Не удалось загрузить файл. {0}</value>
+  </data>
+  <data name="UploadExtra_UploadFailedStatus" xml:space="preserve">
+    <value>Не удалось загрузить файл: {0}</value>
+  </data>
+  <data name="UploadExtra_UploadLimit" xml:space="preserve">
+    <value>Размер файла превышает ограничение ускоренной загрузки: {0} ГиБ.</value>
+  </data>
+  <data name="UploadExtra_VgyMeUploadProvider_Description" xml:space="preserve">
+    <value>Бесплатный хостинг изображений с приватными альбомами</value>
+  </data>
+</root>

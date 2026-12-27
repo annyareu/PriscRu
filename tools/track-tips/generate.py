@@ -16,8 +16,9 @@ Composition (logical 252x144, output 504x288, drawn at 4x and downsampled):
 Colours come from TimelinePalette.cs (dark variant).
 
 Usage:
-  python3 tools/track-tips/generate.py [--out DIR] [--sheet PNG] [name-filter ...]
+  python3 tools/track-tips/generate.py [--lang en|ru] [--out DIR] [--sheet PNG] [name-filter ...]
 
+  --lang en|ru  display language (default en; ru writes Assets/TrackTips/ru)
   --out DIR     output folder (default: ui/Prisc.Ui/Assets/TrackTips, relative to the repo)
   --sheet PNG   also write a review contact sheet (5 frames per GIF) to this path
   name-filter   only regenerate GIFs whose file name contains one of these (e.g. "speed")
@@ -36,6 +37,24 @@ OUT_SCALE = 2
 W, H = LW * SS, LH * SS
 OUT_W, OUT_H = LW * OUT_SCALE, LH * OUT_SCALE
 FRAME_MS = 70
+
+# Translate display text only. The underlying storyboard keys and mode/kind branches
+# stay English so the generated artwork and behavior do not change between locales.
+LANG = "en"
+RU = {
+    "Screen": "Экран", "Audio": "Звук", "clip": "клип", "music": "музыка",
+    "Image": "Изображение", "photo.png": "фото.png", "Text": "Текст",
+    "Hello!": "Привет!", "Zoom": "Масштаб", "Speed": "Скорость",
+    "Cursor": "Курсор", "Keys": "Клавиши", "Background": "Фон",
+    "Voice": "Голос", "Obscure": "Скрытие", "Mosaic": "Мозаика",
+    "Blur": "Размытие", "Blackout": "Зачернение", "Shape": "Фигура",
+    "Rectangle": "Прямоугольник", "Star": "Звезда", "Arrow": "Стрелка",
+    "Jane Doe": "Анна Иванова",
+}
+
+
+def tr(value):
+    return RU.get(value, value) if LANG == "ru" else value
 
 # ---------------------------------------------------------------------------- palette (dark)
 PREVIEW_BG = (30, 30, 30)        # #1e1e1e preview
@@ -166,7 +185,7 @@ def ellipse(d, box, fill=None, outline=None, width=1):
 
 
 def text(d, xy, s, f, fill, anchor="la"):
-    d.text((P(xy[0]), P(xy[1])), s, font=f, fill=fill, anchor=anchor)
+    d.text((P(xy[0]), P(xy[1])), tr(s), font=f, fill=fill, anchor=anchor)
 
 
 # ---------------------------------------------------------------------------- preview / canvas
@@ -336,6 +355,7 @@ def fitted_text(d, x, ymid, s, f, fill, max_w):
     max_w logical px. The header column is only 34px wide in this miniature, so a long row name
     like "Background" would otherwise spill over the row's items; squeezing it a little keeps the
     editor's real track name readable and inside its own column."""
+    s = tr(s)
     w = f.getlength(s) / SS
     if w <= max_w:
         text(d, (x, ymid), s, f, fill, anchor="lm")
@@ -400,7 +420,7 @@ class Timeline:
                 else:
                     rrect(d, box, 1.5, fill=row["fill"])
                 if label and w > 16:
-                    text(d, (box[0] + 2.5, (box[1] + box[3]) / 2 + 0.3), label, F_ITEM, ITEM_LABEL, anchor="lm")
+                    fitted_text(d, box[0] + 2.5, (box[1] + box[3]) / 2 + 0.3, label, F_ITEM, ITEM_LABEL, max(1, box[2] - box[0] - 5)) if LANG == "ru" else text(d, (box[0] + 2.5, (box[1] + box[3]) / 2 + 0.3), label, F_ITEM, ITEM_LABEL, anchor="lm")
                 if selected is row and gi >= 1:
                     rrect(d, box, 1.5, outline=SELECTION, width=0.8)
             # separator
@@ -610,7 +630,7 @@ def gif_image():
 
 # ---- 4. text ---------------------------------------------------------------------------------
 def gif_text():
-    msg = "Hello!"
+    msg = tr("Hello!")
 
     def preview(d, img, pop, sweep, i):
         if pop <= 0:
@@ -624,7 +644,7 @@ def gif_text():
         rrect(d, card, 2.5, fill=(28, 26, 40))
         if e > 0.6:
             caret = (i // 3) % 2 == 0 and sweep < 0.9
-            text(d, (cx - 23, cy + 0.5), shown + ("|" if caret else ""), F_CARD, (250, 250, 252), anchor="lm")
+            fitted_text(d, cx - 23, cy + 0.5, shown + ("|" if caret else ""), F_CARD, (250, 250, 252), 46) if LANG == "ru" else text(d, (cx - 23, cy + 0.5), shown + ("|" if caret else ""), F_CARD, (250, 250, 252), anchor="lm")
         if pop >= 1:
             rect(d, card, outline=ACCENT, width=0.6)
 
@@ -1124,7 +1144,7 @@ def obscure_desktop():
     d.ellipse((P(ax - ar), P(ay - ar), P(ax + ar), P(ay + ar)), fill=(40, 168, 150))
     d.ellipse((P(ax - 2.4), P(ay - 3.8), P(ax + 2.4), P(ay + 1.0)), fill=(214, 246, 238))
     d.pieslice((P(ax - 4.6), P(ay + 1.4), P(ax + 4.6), P(ay + 10.6)), start=180, end=360, fill=(214, 246, 238))
-    d.text((P(cx - 5.5), P(cy - 4)), "Jane Doe", font=F_SECRET, fill=(28, 30, 40), anchor="lm")
+    d.text((P(cx - 5.5), P(cy - 4)), tr("Jane Doe"), font=F_SECRET, fill=(28, 30, 40), anchor="lm")
     d.rounded_rectangle((P(cx - 5.5), P(cy + 1.4), P(cx + 18), P(cy + 3.6)), radius=P(1.1), fill=(66, 122, 236))
     d.rounded_rectangle((P(cx - 5.5), P(cy + 6), P(cx + 11), P(cy + 8.2)), radius=P(1.1), fill=(170, 174, 186))
     return img
@@ -1201,7 +1221,7 @@ def gif_obscure():
                     rect(d, (hx - 1.3, hy - 1.3, hx + 1.3, hy + 1.3), fill=(255, 255, 255), outline=ACCENT, width=0.4)
             if pop >= 1:
                 # the mode badge, in the row's slate, tucked above the box's top-left corner
-                bw = F_BADGE.getlength(mode) / SS + 8
+                bw = F_BADGE.getlength(tr(mode)) / SS + 8
                 bx, by = box[0], box[1] - 8.5
                 rrect(d, (bx, by - 5.5, bx + bw, by + 5.5), 3, fill=OBSCURE_KIND)
                 text(d, (bx + bw / 2, by + 0.4), mode, F_BADGE, (255, 255, 255), anchor="mm")
@@ -1549,7 +1569,7 @@ def gif_shape():
                 # the kind badge, in the row's coral, tucked above the box's top-left corner
                 badge = Image.new("RGBA", (W, H), (0, 0, 0, 0))
                 d = ImageDraw.Draw(badge)
-                bw = F_BADGE.getlength(kind) / SS + 8
+                bw = F_BADGE.getlength(tr(kind)) / SS + 8
                 bx0, by0 = box[0], box[1] - 8.5
                 rrect(d, (bx0, by0 - 5.5, bx0 + bw, by0 + 5.5), 3, fill=SHAPE_KIND)
                 text(d, (bx0 + bw / 2, by0 + 0.4), kind, F_BADGE, (255, 255, 255), anchor="mm")
@@ -1615,11 +1635,18 @@ DEFAULT_OUT = os.path.join(REPO_ROOT, "ui", "Prisc.Ui", "Assets", "TrackTips")
 
 
 def main(argv):
-    out, sheet, only = DEFAULT_OUT, None, []
+    global LANG
+    LANG = "en"
+    out, sheet, only = None, None, []
     i = 0
     while i < len(argv):
         a = argv[i]
-        if a == "--out":
+        if a == "--lang":
+            LANG = argv[i + 1]
+            if LANG not in ("en", "ru"):
+                raise ValueError("supported languages: en, ru")
+            i += 2
+        elif a == "--out":
             out = argv[i + 1]
             i += 2
         elif a == "--sheet":
@@ -1631,6 +1658,7 @@ def main(argv):
         else:
             only.append(a)
             i += 1
+    out = out or (DEFAULT_OUT if LANG == "en" else os.path.join(DEFAULT_OUT, LANG))
     os.makedirs(out, exist_ok=True)
     produced = {}
     for name, fn in GIFS.items():

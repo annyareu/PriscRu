@@ -46,7 +46,7 @@ namespace Prisc.Upload.Accelerate
         public AcceleratedUploadClient(string serverUrl)
         {
             if (string.IsNullOrWhiteSpace(serverUrl))
-                throw new InvalidOperationException("An accelerate server URL must be configured.");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_Message_0"));
             _baseUrl = serverUrl.Trim().TrimEnd('/');
         }
 
@@ -79,7 +79,7 @@ namespace Prisc.Upload.Accelerate
             using var resp = await http.SendAsync(msg, ct);
             var body = await resp.Content.ReadAsStringAsync();
             if (!resp.IsSuccessStatusCode)
-                throw new Exception($"Failed to create upload (error {resp.StatusCode}).{Environment.NewLine}{body}");
+                throw new Exception(UploadText.T("UploadExtra_CreateError", resp.StatusCode, Environment.NewLine, body));
 
             return JsonSerializer.Deserialize(body, AccelerateJsonContext.Default.CreateUploadResponse);
         }
@@ -105,7 +105,7 @@ namespace Prisc.Upload.Accelerate
 
                 int read = await ReadFullyAsync(source, buffer, chunkSize, ct);
                 if (read == 0 && n < chunkCount - 1)
-                    throw new IOException("The upload stream ended before all chunks were read.");
+                    throw new IOException(UploadText.T("UploadExtra_Message_1"));
 
                 baseOffset = n * chunkSize;
                 await PutChunkWithRetryAsync(http, id, uploadToken, n, buffer, read, false, null, ct);
@@ -141,7 +141,7 @@ namespace Prisc.Upload.Accelerate
                 // the server rejects zero-byte chunks, so an empty source has no valid final
                 // chunk to mark; the caller never produces one (a streamed zip is never empty).
                 if (length == 0)
-                    throw new IOException("The upload stream ended before producing any data.");
+                    throw new IOException(UploadText.T("UploadExtra_Message_2"));
 
                 baseOffset = n * chunkSize;
                 await PutChunkWithRetryAsync(http, id, uploadToken, n, chunker.Buffer, length, isFinal, partUrl?.Invoke(n), ct);
@@ -184,7 +184,7 @@ namespace Prisc.Upload.Accelerate
                         return;
 
                     var body = await resp.Content.ReadAsStringAsync();
-                    last = new Exception($"Chunk {n} upload failed (error {resp.StatusCode}).{Environment.NewLine}{body}");
+                    last = new Exception(UploadText.T("UploadExtra_ChunkError", n, resp.StatusCode, Environment.NewLine, body));
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
@@ -196,7 +196,7 @@ namespace Prisc.Upload.Accelerate
                 }
             }
 
-            throw last ?? new Exception($"Chunk {n} upload failed.");
+            throw last ?? new Exception(UploadText.T("UploadExtra_ChunkFailed", n));
         }
 
         public async Task<CompleteUploadResponse> CompleteAsync(string id, string uploadToken, CancellationToken ct)
@@ -217,7 +217,7 @@ namespace Prisc.Upload.Accelerate
                     if (resp.IsSuccessStatusCode)
                         return JsonSerializer.Deserialize(body, AccelerateJsonContext.Default.CompleteUploadResponse);
 
-                    last = new Exception($"Failed to complete upload (error {resp.StatusCode}).{Environment.NewLine}{body}");
+                    last = new Exception(UploadText.T("UploadExtra_CompleteError", resp.StatusCode, Environment.NewLine, body));
 
                     // a 4xx (other than 429) is a permanent rejection — retrying the same idempotent
                     // request won't change the answer, so fail fast instead of burning the retry budget.
@@ -238,7 +238,7 @@ namespace Prisc.Upload.Accelerate
                     await Task.Delay(CompleteRetryDelay, ct);
             }
 
-            throw last ?? new Exception("Failed to complete upload.");
+            throw last ?? new Exception(UploadText.T("UploadExtra_Message_3"));
         }
 
         /// <summary>Best-effort abort on cancellation/failure; never throws.</summary>
@@ -271,7 +271,7 @@ namespace Prisc.Upload.Accelerate
             if (!resp.IsSuccessStatusCode && resp.StatusCode != System.Net.HttpStatusCode.NotFound)
             {
                 var body = await resp.Content.ReadAsStringAsync();
-                throw new Exception($"Failed to delete upload link (error {resp.StatusCode}).{Environment.NewLine}{body}");
+                throw new Exception(UploadText.T("UploadExtra_DeleteLinkError", resp.StatusCode, Environment.NewLine, body));
             }
         }
 

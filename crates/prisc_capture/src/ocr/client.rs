@@ -124,6 +124,10 @@ fn spawn(paths: &ResponsePaths) -> std::io::Result<Child> {
 
     let mut command = Command::new(&binary);
     command
+        // The helper may be a warm process whose inherited environment is
+        // older than the current capture settings snapshot. Forward the
+        // current presentation language explicitly to each OCR child.
+        .env(prisc_ipc::env::UI_LANGUAGE, crate::language::text("en", "ru"))
         .arg("ocr")
         .arg("--out")
         .arg(&paths.response)

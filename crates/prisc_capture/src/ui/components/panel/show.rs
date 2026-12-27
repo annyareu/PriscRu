@@ -1456,6 +1456,46 @@ mod tests {
     }
 
     #[test]
+    fn russian_capture_panel_shows_unicode_and_keeps_actions_clickable() {
+        use crate::language::{with_test_language, UiLanguage};
+        with_test_language(UiLanguage::Russian, || {
+            for dpi in DPIS {
+                let mon = hd(dpi);
+                let mut h = Harness::new(mon);
+                let p = inputs(PanelButtonSet::Normal, PanelFeatures::ALL, ButtonStyle::KeyHint, row_selection(), mon);
+                h.run(&p, None);
+                let screen = h.ctx.viewport_rect();
+                let buttons = h.interactive_rects();
+                assert!(buttons.len() >= PanelButtonSet::Normal.visible_defs(PanelFeatures::ALL).count(), "all buttons have hitboxes at {dpi}");
+                let first = buttons.iter().copied()
+                    .filter(|r| r.height() <= tokens::DOUBLE_ROW + 0.5 && r.width() > tokens::KEY_TILE + 0.5)
+                    .min_by(|a, b| a.top().total_cmp(&b.top()).then_with(|| a.left().total_cmp(&b.left())))
+                    .expect("a labelled capture action");
+                assert!(screen.contains(first.center()), "first action remains on screen at {dpi}");
+                assert_eq!(h.press(&p, first.center()).clicked, Some(crate::ui::command::Command::Edit));
+                let def = &PanelButtonSet::Normal.defs()[0];
+                assert_eq!(widgets::underlined_label(def).text, "Редактор E/У");
+                assert_eq!(widgets::tip_job(def).text, "Открыть редактор изображений (E/У)");
+                let tile = widgets::key_hint_button(def, egui::Id::unique("dual"), Vec2::ZERO, ACCENT, tokens::HOVER_VEIL_PRIMARY);
+                assert_eq!(tile.text.text(), "E\nУ");
+                assert!(widgets::readout_job(Readout::Words(22)).text.contains("слова"));
+                for set in [PanelButtonSet::Ocr, PanelButtonSet::ScrollPick] {
+                    let mut h = Harness::new(mon);
+                    let p = inputs(set, PanelFeatures::ALL, ButtonStyle::Below, row_selection(), mon);
+                    h.run(&p, None);
+                    assert!(h.area_rect().width() > 0.0);
+                    for (_, def) in set.visible_defs(PanelFeatures::ALL) {
+                        let job = widgets::underlined_label(def);
+                        assert!(job.text.starts_with(def.label_ru));
+                        assert!(job.sections.iter().all(|section| job.text.is_char_boundary(section.byte_range.start.0)
+                            && job.text.is_char_boundary(section.byte_range.end.0)), "Unicode-safe label runs: {}", job.text);
+                    }
+                }
+            }
+        });
+    }
+
+    #[test]
     fn key_hint_letters_match_accelerators() {
         let mon = hd(1.0);
         let mut h = Harness::new(mon);

@@ -39,7 +39,7 @@ pub unsafe extern "C" fn prisc_process_assign_kill_on_close_job_windows(process_
         }
         #[cfg(not(windows))]
         {
-            Err(Error::unsupported("there are no job objects off Windows"))
+            Err(Error::unsupported(prisc_ipc::language::text("there are no job objects off Windows", "Объекты заданий (Job Objects) доступны только в Windows")))
         }
     })
 }
@@ -138,7 +138,7 @@ pub unsafe extern "C" fn prisc_process_package_full_name_windows(out_name: *mut 
         }
         #[cfg(not(windows))]
         {
-            Err(Error::unsupported("package identity exists only on Windows"))
+            Err(Error::unsupported(prisc_ipc::language::text("package identity exists only on Windows", "Идентификаторы пакетов существуют только в Windows")))
         }
     })
 }
@@ -196,7 +196,7 @@ pub unsafe extern "C" fn prisc_process_launch_unpackaged_windows(
         #[cfg(not(windows))]
         {
             let _ = args;
-            Err(Error::unsupported("package identity exists only on Windows"))
+            Err(Error::unsupported(prisc_ipc::language::text("package identity exists only on Windows", "Идентификаторы пакетов существуют только в Windows")))
         }
     })
 }

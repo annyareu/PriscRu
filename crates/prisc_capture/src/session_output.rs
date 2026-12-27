@@ -81,7 +81,7 @@ pub fn write_session(
         }
         Err(e) => {
             log::error!("session write failed: {e:#}");
-            ActionResult::Failed(format!("Failed to write session: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to write session", "Не удалось сохранить сеанс")))
         }
     }
 }
@@ -99,7 +99,7 @@ pub fn write_color_action(session_dir: &Path, r: u8, g: u8, b: u8) -> ActionResu
         }
         Err(e) => {
             log::error!("color action write failed: {e:#}");
-            ActionResult::Failed(format!("Failed to write color: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to write color", "Не удалось сохранить цвет")))
         }
     }
 }
@@ -137,7 +137,7 @@ pub fn write_video_action(
         }
         Err(e) => {
             log::error!("video action write failed: {e:#}");
-            ActionResult::Failed(format!("Failed to write video action: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to write video action", "Не удалось сохранить данные записи видео")))
         }
     }
 }
@@ -158,7 +158,7 @@ fn write_video_action_inner(
     // prisc_recorder records (prisc_recorder rejects W,H < 2 with exit 2, §1.1).
     let selection = selection
         .intersection(&buffer.bounds)
-        .ok_or_else(|| anyhow!("selection {:?} does not intersect desktop bounds {:?}", selection, buffer.bounds))?;
+        .ok_or_else(|| anyhow!("{} {:?} {} {:?}", crate::language::text("selection", "выделение"), selection, crate::language::text("does not intersect desktop bounds", "не пересекает границы рабочего стола"), buffer.bounds))?;
     let selection = ensure_min_video_size(selection, buffer.bounds)?;
 
     // cropped.png — poster frame. No peek compositing (see doc above);
@@ -166,7 +166,7 @@ fn write_video_action_inner(
     // screenshot preview.
     let preview_path = session_dir.join("cropped.png");
     {
-        let (mut rgba, w, h) = extract_selection_rgba(selection, buffer).ok_or_else(|| anyhow!("failed to extract selection preview"))?;
+        let (mut rgba, w, h) = extract_selection_rgba(selection, buffer).ok_or_else(|| anyhow!(crate::language::text("failed to extract selection preview", "не удалось извлечь предпросмотр выделения")))?;
         if cursor_visible {
             if let Some(cur) = buffer.cursor.as_ref() {
                 composite_cursor_rgba(&mut rgba, w, h, selection, cur);
@@ -213,7 +213,7 @@ fn ensure_min_video_size(selection: ScreenRect, bounds: ScreenRect) -> anyhow::R
         return Ok(selection);
     }
     if bounds.width() < MIN || bounds.height() < MIN {
-        return Err(anyhow!("desktop bounds {:?} cannot fit a {}x{} capture region", bounds, MIN, MIN));
+        return Err(anyhow!("{} {:?} {} {}x{} {}", crate::language::text("desktop bounds", "границы рабочего стола"), bounds, crate::language::text("cannot fit a", "не вмещают область"), MIN, MIN, crate::language::text("capture region", "захвата")));
     }
     // Extend forward to MIN, shifting back if that runs past the bounds edge.
     let grow = |min: i32, len: i32, b_min: i32, b_max: i32| -> (i32, i32) {
@@ -305,7 +305,7 @@ pub fn write_scroll_action(
         }
         Err(e) => {
             log::error!("scroll action write failed: {e:#}");
-            ActionResult::Failed(format!("Failed to write scroll action: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to write scroll action", "Не удалось сохранить данные прокрутки")))
         }
     }
 }
@@ -342,7 +342,7 @@ fn scroll_action_line(selection: ScreenRect, point: ScreenPoint, hwnd: isize, mo
     let desktop = virtual_desktop_bounds(monitors);
     let selection = selection
         .intersection(&desktop)
-        .ok_or_else(|| anyhow!("selection {:?} does not intersect desktop bounds {:?}", selection, desktop))?;
+        .ok_or_else(|| anyhow!("{} {:?} {} {:?}", crate::language::text("selection", "выделение"), selection, crate::language::text("does not intersect desktop bounds", "не пересекает границы рабочего стола"), desktop))?;
     let (x, y, w, h) = video_action_rect(selection, monitors);
     // Clamped rect, not the original: a point picked in the part of the
     // selection that hung off the desktop must land somewhere the driver
@@ -416,7 +416,7 @@ pub fn write_share_action(session_dir: &Path, selection: ScreenRect, monitors: &
         }
         Err(e) => {
             log::error!("share action write failed: {e:#}");
-            ActionResult::Failed(format!("Failed to write share action: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to write share action", "Не удалось сохранить данные общей области")))
         }
     }
 }
@@ -455,7 +455,7 @@ fn share_action_line(selection: ScreenRect, monitors: &[MonitorInfo]) -> anyhow:
     let desktop = virtual_desktop_bounds(monitors);
     let selection = selection
         .intersection(&desktop)
-        .ok_or_else(|| anyhow!("selection {:?} does not intersect desktop bounds {:?}", selection, desktop))?;
+        .ok_or_else(|| anyhow!("{} {:?} {} {:?}", crate::language::text("selection", "выделение"), selection, crate::language::text("does not intersect desktop bounds", "не пересекает границы рабочего стола"), desktop))?;
     let selection = ensure_min_video_size(selection, desktop)?;
     let (x, y, w, h) = video_action_rect(selection, monitors);
     Ok(format!("share {x},{y},{w},{h}\n"))
@@ -493,7 +493,7 @@ pub fn write_image_search_action(
         }
         Err(e) => {
             log::error!("search-image action write failed: {e:#}");
-            ActionResult::Failed(format!("Failed to write image search action: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to write image search action", "Не удалось сохранить данные поиска по изображению")))
         }
     }
 }
@@ -512,7 +512,7 @@ fn write_image_search_action_inner(
     let requested = selection;
     let selection = selection
         .intersection(&buffer.bounds)
-        .ok_or_else(|| anyhow!("selection {:?} does not intersect desktop bounds {:?}", selection, buffer.bounds))?;
+        .ok_or_else(|| anyhow!("{} {:?} {} {:?}", crate::language::text("selection", "выделение"), selection, crate::language::text("does not intersect desktop bounds", "не пересекает границы рабочего стола"), buffer.bounds))?;
     // A corner the clamp cut off is not a corner — the same rule
     // `write_session_inner` applies to the preview it shares this crop
     // with.
@@ -524,7 +524,7 @@ fn write_image_search_action_inner(
 
     let preview_path = session_dir.join("cropped.png");
     {
-        let (mut rgba, w, h) = extract_region(selection, buffer, peek).ok_or_else(|| anyhow!("failed to extract selection preview"))?;
+        let (mut rgba, w, h) = extract_region(selection, buffer, peek).ok_or_else(|| anyhow!(crate::language::text("failed to extract selection preview", "не удалось извлечь предпросмотр выделения")))?;
         if cursor_visible {
             if let Some(cur) = buffer.cursor.as_ref() {
                 composite_cursor_rgba(&mut rgba, w, h, selection, cur);
@@ -569,7 +569,7 @@ pub fn write_ocr_upload_action(session_dir: &Path, text: &str) -> ActionResult {
         }
         Err(e) => {
             log::error!("ocr-upload action write failed: {e:#}");
-            ActionResult::Failed(format!("Failed to write OCR upload action: {e}"))
+            ActionResult::Failed(format!("{}: {e}", crate::language::text("Failed to write OCR upload action", "Не удалось сохранить данные загрузки текста")))
         }
     }
 }
@@ -609,7 +609,7 @@ fn write_session_inner(
     let requested = selection;
     let selection = selection
         .intersection(&buffer.bounds)
-        .ok_or_else(|| anyhow!("selection {:?} does not intersect desktop bounds {:?}", selection, buffer.bounds))?;
+        .ok_or_else(|| anyhow!("{} {:?} {} {:?}", crate::language::text("selection", "выделение"), selection, crate::language::text("does not intersect desktop bounds", "не пересекает границы рабочего стола"), buffer.bounds))?;
     // A picked window's corners go transparent in the PREVIEW only (the
     // image UPLOAD ships and the editor shows first). desktop.png stays a
     // plain bitmap — the editor crops it by CroppedRect itself — and a
@@ -632,7 +632,7 @@ fn write_session_inner(
         // crop)), but never the cursor: the editor toggles cursor
         // visibility itself.
         let desktop_job = s.spawn(|| -> anyhow::Result<()> {
-            let (rgba, w, h) = extract_region(buffer.bounds, buffer, peek).ok_or_else(|| anyhow!("failed to extract desktop bitmap"))?;
+            let (rgba, w, h) = extract_region(buffer.bounds, buffer, peek).ok_or_else(|| anyhow!(crate::language::text("failed to extract desktop bitmap", "не удалось получить изображение рабочего стола")))?;
             save_png(&desktop_path, rgba, w, h)
         });
 
@@ -672,7 +672,7 @@ fn write_session_inner(
         // cropped.png — preview of the selection, peek composited, cursor
         // included only if the user has it visible (Dx `copyCursor`).
         let preview_job = s.spawn(|| -> anyhow::Result<()> {
-            let (mut rgba, w, h) = extract_region(selection, buffer, peek).ok_or_else(|| anyhow!("failed to extract selection preview"))?;
+            let (mut rgba, w, h) = extract_region(selection, buffer, peek).ok_or_else(|| anyhow!(crate::language::text("failed to extract selection preview", "не удалось извлечь предпросмотр выделения")))?;
             if cursor_visible {
                 if let Some(cur) = buffer.cursor.as_ref() {
                     composite_cursor_rgba(&mut rgba, w, h, selection, cur);

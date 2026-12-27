@@ -52,7 +52,7 @@ fn set_activation_policy(policy: i32, activate_if_regular: u8) -> Result {
     #[cfg(not(target_os = "macos"))]
     {
         let _ = (policy, activate_if_regular);
-        Err(crate::error::Error::unsupported("the activation policy exists only on macOS"))
+        Err(crate::error::Error::unsupported(prisc_ipc::language::text("the activation policy exists only on macOS", "Политика активации приложений существует только в macOS")))
     }
 }
 

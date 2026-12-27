@@ -107,9 +107,8 @@ namespace Prisc.Util
                     Debug.WriteLine("MutexArgsForwarder: the running instance refused the arguments: " + ex.Message);
                     SentryConfig.CaptureHandled(ex, "mutex.forward-denied");
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                        "Prisc is already running, but this copy cannot reach it (it may be running with administrator rights). " +
-                        "Exit Prisc from its tray icon and start it again.",
-                        "Prisc is already running");
+                        Prisc.Localization.Loc.T("SettingsExtra_bb97cefada3a"),
+                        Prisc.Localization.Loc.T("SettingsExtra_f15c09c4602b"));
                 }
                 finally
                 {

@@ -22,10 +22,10 @@ namespace Prisc.UI
         /// <summary>The old tile's label named the verb ("HIDE" while visible, "SHOW" while hidden);
         /// the tooltip and accessible name now do.</summary>
         public static string HideToolTip(bool hidden)
-            => hidden ? "Show the shared region" : "Hide the shared region";
+            => hidden ? Prisc.Localization.Loc.T("SettingsExtra_9fe480b72494") : Prisc.Localization.Loc.T("SettingsExtra_797b921100f1");
 
         /// <summary>The next press of Resize commits the pending rectangle while the mode is on.</summary>
         public static string ResizeToolTip(bool active)
-            => active ? "Apply the new region" : "Move or resize the region";
+            => active ? Prisc.Localization.Loc.T("SettingsExtra_4e85484d00df") : Prisc.Localization.Loc.T("SettingsExtra_3db7cdbefc1c");
     }
 }

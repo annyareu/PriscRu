@@ -1330,7 +1330,7 @@ namespace Prisc.VideoSDK.Editing
         /// against the canvas (8% of its height) — on the topmost video row with that span free
         /// (a fresh row when none is). Returns the live item, or null when the add was rolled
         /// back.</summary>
-        public Item AddText(long startTicks, long durationTicks, object origin = null)
+        public Item AddText(long startTicks, long durationTicks, object origin = null, string initialText = "Title")
         {
             Item created = null;
             var committed = Mutate("Add Text", ProjectChangeKind.Structural, null, origin, p =>
@@ -1343,7 +1343,7 @@ namespace Prisc.VideoSDK.Editing
                     DurationTicks = durationTicks,
                     Content = new TextContent
                     {
-                        Text = "Title",
+                        Text = initialText ?? "Title",
                         Size = p.Output.HeightPx * 0.08,
                         Color = "#FFFFFFFF",
                         Align = TextAlign.Center,

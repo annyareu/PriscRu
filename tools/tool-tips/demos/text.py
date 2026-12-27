@@ -13,12 +13,12 @@ ROT = 9.0                        # degrees, clockwise on screen: the handle is d
 CARET_W = 1.5                    # the edit caret, a touch wider than 1 px to survive the 1x display
 
 
-def _metrics():
+def _metrics(word):
     asc, desc = F_BIG.getmetrics()
-    return F_BIG.getlength(WORD) / SS, (asc + desc) / SS
+    return F_BIG.getlength(word) / SS, (asc + desc) / SS
 
 
-def frames():
+def frames(word=WORD):
     sb = Storyboard()
     sb.add("open", OPEN)        # 0-2
     sb.add("press", 2)          # 3-4
@@ -33,7 +33,7 @@ def frames():
     sb.add("hold", 6)           # 45-50
     out = []
 
-    tw, lh = _metrics()
+    tw, lh = _metrics(word)
     origin = (PRESS[0] + PAD, PRESS[1] + PAD)
     box = (PRESS[0], PRESS[1], PRESS[0] + tw + 2 * PAD, PRESS[1] + lh + 2 * PAD)
     center = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
@@ -57,9 +57,9 @@ def frames():
         if i < sb.start("type"):
             typed = ""
         elif sb.during(i, "type"):
-            typed = WORD[:min(len(WORD), (k + 1) // 2)]   # first key on 10, last on 20
+            typed = word[:min(len(word), (k + 1) // 2)]   # first key on 10, last on 20
         else:
-            typed = WORD
+            typed = word
         editing = sb.start("release") <= i < committed
 
         # --- cursor position and kind

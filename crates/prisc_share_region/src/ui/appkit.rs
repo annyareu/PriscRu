@@ -100,13 +100,7 @@ use crate::commands::Command;
 /// dialog at the same proportions.
 const PROMPT_SIZE: NSSize = NSSize::new(460.0, 188.0);
 
-/// Prompt phase (ui/mod.rs "PROMPT PHASE"): what the window's content view
-/// shows before it becomes the share surface. Heading + supporting line rather
-/// than one sentence, because the two say different things — what this window
-/// is, and what the user has to do with it. Same wording as win32.rs.
-const PROMPT_HEADING: &str = "Share this window";
-const PROMPT_SUBTITLE: &str = "Pick this window in your meeting app's share picker, then press OK.";
-const PROMPT_OK: &str = "OK";
+// Prompt wording is shared in ui/mod.rs, so both platforms stay in sync.
 
 /// How often the controller drains `ui::take_commands`.
 ///
@@ -709,7 +703,7 @@ fn install_prompt(
     let button = PromptButton::alloc(mtm).set_ivars(());
     let button: Retained<PromptButton> =
         unsafe { msg_send![super(button), initWithFrame: NSRect::ZERO] };
-    button.setTitle(&NSString::from_str(PROMPT_OK));
+    button.setTitle(&NSString::from_str(super::current_prompt().ok));
     button.setBezelStyle(NSBezelStyle::Push);
     button.setButtonType(NSButtonType::MomentaryPushIn);
     unsafe {
@@ -769,13 +763,13 @@ fn install_prompt(
     };
 
     let after_heading = add_label(
-        PROMPT_HEADING,
+        super::current_prompt().heading,
         NSFont::boldSystemFontOfSize(HEADING_PT),
         NSColor::labelColor(),
         h - PAD_TOP,
     );
     add_label(
-        PROMPT_SUBTITLE,
+        super::current_prompt().subtitle,
         NSFont::systemFontOfSize(SUBTITLE_PT),
         NSColor::secondaryLabelColor(),
         after_heading - TEXT_GAP,

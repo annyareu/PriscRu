@@ -9,6 +9,7 @@ mod gpu;
 mod gxi;
 mod image_extract;
 mod interaction;
+mod language;
 mod ocr;
 mod protocol;
 mod render;
@@ -58,6 +59,7 @@ fn main() {
     // avoids changing priority around every capture cycle.
     system::raise_process_priority_class();
     let mut args = settings::CliArgs::parse();
+    language::select(args.ui_language.as_deref());
     let logger = cycle_logger::CycleLogger::install();
     // Every exit goes through prisc_ipc::lifetime::exit, never a drop of this
     // guard, so the session is ended and the queue flushed by the exit hook.
@@ -201,6 +203,8 @@ fn run_cycle(
     event_loop: &mut winit::event_loop::EventLoop<()>,
     tear_down: bool,
 ) -> anyhow::Result<CycleAction> {
+    // A warm capture can receive a new language in its settings snapshot.
+    language::select(args.ui_language.as_deref());
     // Before any window exists, so the cycle cannot end without knowing who to
     // hand foreground rights back to.
     system::SystemInterop::set_shell_pid(args.shell_pid);
@@ -215,7 +219,7 @@ fn run_cycle(
         error!("Screen Recording permission has not been granted; refusing to capture");
         protocol::fail_exit(
             ErrorCode::Permission,
-            "Screen Recording permission has not been granted",
+            language::text("Screen Recording permission has not been granted", "Нет разрешения на запись экрана"),
             system::EXIT_NO_SCREEN_PERMISSION,
         );
     }

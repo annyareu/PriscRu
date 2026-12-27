@@ -102,7 +102,7 @@ namespace Prisc.UI
             lock (_gate)
             {
                 if (_disposed)
-                    return Registration.Failed("The hotkey host has been shut down.");
+                    return Registration.Failed(Prisc.Localization.Loc.T("SettingsExtra_a52db46d842e"));
 
                 EnsureStartedLocked();
                 if (_deadError != null)
@@ -118,7 +118,7 @@ namespace Prisc.UI
                 catch (Exception ex)
                 {
                     Debug.WriteLine("[NativeHotkeyHost] register threw: " + ex);
-                    return Registration.Failed("Could not register the hotkey: " + ex.Message);
+                    return Registration.Failed(Prisc.Localization.Loc.T("SettingsExtra_a90b0d88ce2d", ex.Message));
                 }
 
                 bool running = _state == HookState.Running;
@@ -186,7 +186,7 @@ namespace Prisc.UI
             {
                 if (_disposed)
                 {
-                    error = "The hotkey host has been shut down.";
+                    error = Prisc.Localization.Loc.T("SettingsExtra_a52db46d842e");
                     return null;
                 }
 
@@ -217,7 +217,7 @@ namespace Prisc.UI
                 catch (Exception ex)
                 {
                     Debug.WriteLine("[NativeHotkeyHost] start_recording threw: " + ex);
-                    error = "Could not start recording: " + ex.Message;
+                    error = Prisc.Localization.Loc.T("SettingsExtra_40211bd89115", ex.Message);
                     return null;
                 }
 

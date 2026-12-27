@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -131,10 +131,8 @@ namespace Prisc.UI
                 if (binary == null)
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error,
-                        $"The recording binary ({Prisc.Interop.NativeProbe.ExeName(HelperNames.Recorder)}) could not be found. " +
-                        $"Run 'cargo rec' in the Prisc repository, or set the {Prisc.Interop.EnvVars.HelpersDir} " +
-                        "environment variable to the folder holding it.",
-                        "Screen recording unavailable");
+                        Prisc.Localization.Loc.T("SettingsExtra_3317c57a2ea1", Prisc.Interop.NativeProbe.ExeName(HelperNames.Recorder), Prisc.Interop.EnvVars.HelpersDir),
+                        Prisc.Localization.Loc.T("SettingsExtra_23c5ef553699"));
                     DeleteDirectory(_sessionDir);
                     Close();
                     return;
@@ -144,7 +142,7 @@ namespace Prisc.UI
                 _binaryPath = binary;
 
                 _border = new BorderWindow(region);
-                _border.SetOverlayText("WAIT…");
+                _border.SetOverlayText(Prisc.Localization.Loc.T("SettingsExtra_a503e8eb0e2e"));
                 _border.Show();
 
                 _toolbar = new RecordingFloatingButtons();
@@ -186,7 +184,7 @@ namespace Prisc.UI
         {
             _initializing = true;
             _initialized = false;
-            SetPrimaryState(waiting: true, "WAIT…");
+            SetPrimaryState(waiting: true, Prisc.Localization.Loc.T("SettingsExtra_a503e8eb0e2e"));
             // a respawned capturer with audio removed never emits levels again — clear the
             // stale meters rather than freezing the last values through the WAIT phase.
             _toolbar?.SetAudioLevels(null, null);
@@ -401,16 +399,16 @@ namespace Prisc.UI
                 // folder is its own confirmation, and "None" means none.
                 var host = Toast.GetActiveOrMainWindow();
                 if (host != null)
-                    Toast.Show(host, "Recording saved");
+                    Toast.Show(host, Prisc.Localization.Loc.T("SettingsExtra_ad320f7379d4"));
 
                 // reported after the session exists and the toast has shown: the recording itself
                 // is safe either way, this only says it is not in the folder the user picked.
                 if (moveError != null)
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
-                        $"It was saved to {_savedPath} instead.{Environment.NewLine}{Environment.NewLine}" +
+                        Prisc.Localization.Loc.T("SettingsExtra_33209cbd274f", _savedPath, Environment.NewLine) +
                         $"Error:{Environment.NewLine}{moveError.Message}",
-                        "Unable to save the recording to your chosen folder");
+                        Prisc.Localization.Loc.T("SettingsExtra_3ad9871bfe7d"));
                 }
 
                 Close();
@@ -842,18 +840,18 @@ namespace Prisc.UI
         /// </summary>
         private void NotifyWebcamRejected(string recorderMessage)
         {
-            var message = "The webcam could not be added to this recording, so it has been turned off." +
+            var message = Prisc.Localization.Loc.T("SettingsExtra_0c8a799266f2") +
                 (String.IsNullOrEmpty(recorderMessage) ? "" : Environment.NewLine + Environment.NewLine + recorderMessage);
 
             var host = Toast.GetActiveOrMainWindow();
             if (host != null && !ReferenceEquals(host, _toolbar) && !ReferenceEquals(host, _border))
             {
-                Toast.Show(host, "Webcam capture unavailable — turned off");
+                Toast.Show(host, Prisc.Localization.Loc.T("SettingsExtra_397edd48df33"));
                 Debug.WriteLine(message);
                 return;
             }
 
-            _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning, message, "Webcam capture unavailable");
+            _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning, message, Prisc.Localization.Loc.T("SettingsExtra_3cec0513e28e"));
         }
 
         /// <summary>Applies the CaptureSpeaker/CaptureMicrophone toggles as live mutes — the
@@ -958,13 +956,13 @@ namespace Prisc.UI
                     DeleteDirectory(_sessionDir);
                 }
 
-                var content = "The recording has failed:\n" + message;
+                var content = Prisc.Localization.Loc.T("SettingsExtra_74ef43b5e30d") + message;
                 if (keepSession)
-                    content += "\n\nThe partial recording was kept and is available in Recent Sessions.";
+                    content += Prisc.Localization.Loc.T("SettingsExtra_e28f940eb87e");
 
                 if (logPath != null)
                 {
-                    if (await NiceDialog.ShowPromptAsync(null, NiceDialogIcon.Error, content, "Recording failed", "Open Error Log"))
+                    if (await NiceDialog.ShowPromptAsync(null, NiceDialogIcon.Error, content, Prisc.Localization.Loc.T("SettingsExtra_9bb6a57b3b1e"), Prisc.Localization.Loc.T("SettingsExtra_1b48c4e317be")))
                     {
                         try
                         {
@@ -979,7 +977,7 @@ namespace Prisc.UI
                 }
                 else
                 {
-                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, content, "Recording failed");
+                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, content, Prisc.Localization.Loc.T("SettingsExtra_9bb6a57b3b1e"));
                 }
 
                 Close();
@@ -1001,7 +999,7 @@ namespace Prisc.UI
             var session = SessionManager.Current.CreateSessionInDirectory(_sessionDir);
             // a composition capture is an editable project ("Screen Recording"); one captured with
             // composition off is already the finished, playable thing ("Screen Video").
-            session.Name = _appliedMultiTrack ? "Screen Recording" : "Screen Video";
+            session.Name = _appliedMultiTrack ? Prisc.Localization.Loc.T("SettingsExtra_1081d403af82") : Prisc.Localization.Loc.T("SettingsExtra_a5d2027077cd");
             session.CreatedUtc = DateTime.UtcNow;
             session.ContentKind = "video"; // IsUploadOnly=true → no *image* editor affordance (correct); the video editor is offered through CanEditVideo
             // outside the session dir for a "Screen Video" (issue #50), so the recording survives

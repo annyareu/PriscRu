@@ -75,11 +75,11 @@ pub fn create(device_id: &str, settings: &Settings) -> Result<Webcam, String> {
         // Opaque ABGR teal — visibly not screen content.
         s.set_int("color", 0xFFB1862Eu32 as i64);
         ObsSource::create("color_source", "webcam_0", Some(&s))
-            .map_err(|e| format!("Failed to create the webcam test source: {e}"))?
+            .map_err(|e| prisc_ipc::ui_format!("Failed to create the webcam test source: {e}", "Не удалось создать тестовый источник веб-камеры: {e}"))?
     } else {
         let s = platform::webcam_settings(device_id);
         ObsSource::create(platform::WEBCAM_SOURCE_ID, "webcam_0", Some(&s))
-            .map_err(|e| format!("Failed to create webcam source for '{device_id}': {e}"))?
+            .map_err(|e| prisc_ipc::ui_format!("Failed to create webcam source for '{device_id}': {e}", "Не удалось создать источник веб-камеры «{device_id}»: {e}"))?
     };
 
     // Audio gotcha (verified): libobs mixes every active audio-capable source
@@ -116,7 +116,7 @@ pub fn create(device_id: &str, settings: &Settings) -> Result<Webcam, String> {
     );
 
     let scene = ObsScene::create("webcam")
-        .map_err(|e| format!("Failed to create the webcam scene: {e}"))?;
+        .map_err(|e| prisc_ipc::ui_format!("Failed to create the webcam scene: {e}", "Не удалось создать сцену веб-камеры: {e}"))?;
     let item = scene.add(&source);
     // Inner-fit the camera into the full canvas: aspect-preserving, centered,
     // correct both when the canvas was derived from the native size (exact
@@ -126,7 +126,7 @@ pub fn create(device_id: &str, settings: &Settings) -> Result<Webcam, String> {
     item.set_bounds_alignment(0);
     item.set_bounds(canvas.0 as f32, canvas.1 as f32);
 
-    let mut view = ObsView::new().map_err(|e| format!("Failed to create the webcam view: {e}"))?;
+    let mut view = ObsView::new().map_err(|e| prisc_ipc::ui_format!("Failed to create the webcam view: {e}", "Не удалось создать представление веб-камеры: {e}"))?;
     view.set_source_raw(0, scene.get_source());
     let video = view
         .add2(&VideoInfo {
@@ -141,14 +141,14 @@ pub fn create(device_id: &str, settings: &Settings) -> Result<Webcam, String> {
             // created; `adapter` is only read when that device is built.
             adapter: 0,
         })
-        .map_err(|e| format!("Failed to create the webcam video mix: {e}"))?;
+        .map_err(|e| prisc_ipc::ui_format!("Failed to create the webcam video mix: {e}", "Не удалось создать видеомикс веб-камеры: {e}"))?;
 
     // Track 1 is always x264 (CRF): predictable, no second hardware-encoder
     // session contention with the screen track. The encoder name becomes the
     // mp4 track name (mp4_output writes it into the track's udta box).
     let encoder =
         ObsEncoder::create_video("obs_x264", "Webcam", Some(&encoder_settings(settings.crf)))
-            .map_err(|e| format!("Failed to create the webcam encoder: {e}"))?;
+            .map_err(|e| prisc_ipc::ui_format!("Failed to create the webcam encoder: {e}", "Не удалось создать кодировщик веб-камеры: {e}"))?;
     encoder.set_video(video);
 
     Ok(Webcam {

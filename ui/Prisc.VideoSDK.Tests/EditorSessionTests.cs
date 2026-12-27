@@ -913,6 +913,16 @@ namespace Prisc.VideoSDK.Tests
         // -------------------------------------------------------------------------- add / import
 
         [Fact]
+        public void AddText_accepts_localized_sample_in_same_undoable_creation()
+        {
+            var session = NewSession(out _, out _, out _, out _);
+            var text = session.AddText(Ms(12_000), Ms(5_000), initialText: "Заголовок");
+            Assert.Equal("Заголовок", Assert.IsType<TextContent>(text.Content).Text);
+            session.Undo();
+            Assert.DoesNotContain(session.Project.Items, item => item.Id == text.Id);
+        }
+
+        [Fact]
         public void AddText_defaults_land_on_the_topmost_free_video_track()
         {
             var session = NewSession(out _, out var webcam, out var audio, out _);

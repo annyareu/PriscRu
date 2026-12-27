@@ -2336,4 +2336,2681 @@
   <data name="Editor_PickPresetTip" xml:space="preserve">
     <value>Выберите профиль, затем место сохранения.</value>
   </data>
+  <data name="AppExtra_StartupError" xml:space="preserve">
+    <value>Не удалось запустить Prisc. Программа будет закрыта.</value>
+  </data>
+  <data name="AppExtra_InteropMissing" xml:space="preserve">
+    <value>Prisc не запускается: нативная библиотека prisc_interop отсутствует или несовместима с этой сборкой. Переустановите Prisc.</value>
+  </data>
+  <data name="AppExtra_ConfigPrompt" xml:space="preserve">
+    <value>Не удалось загрузить конфигурацию приложения.&#xD;
+Сбросить настройки до исходных или закрыть приложение?</value>
+  </data>
+  <data name="AppExtra_ConfigError" xml:space="preserve">
+    <value>Ошибка загрузки конфигурации</value>
+  </data>
+  <data name="AppExtra_ResetConfig" xml:space="preserve">
+    <value>Сбросить настройки</value>
+  </data>
+  <data name="AppExtra_ExitApp" xml:space="preserve">
+    <value>Закрыть приложение</value>
+  </data>
+  <data name="AppExtra_CloseWarning" xml:space="preserve">
+    <value>При закрытии Prisc текущие загрузки будут остановлены, а новые станут недоступны.</value>
+  </data>
+  <data name="AppExtra_CloseQuestion" xml:space="preserve">
+    <value>Закрыть Prisc?</value>
+  </data>
+  <data name="AppExtra_CloseApp" xml:space="preserve">
+    <value>Закрыть Prisc</value>
+  </data>
+  <data name="AppExtra_DontAsk" xml:space="preserve">
+    <value>Больше не спрашивать</value>
+  </data>
+  <data name="AppExtra_UploadsOffMessage" xml:space="preserve">
+    <value>Загрузка отключена в настройках Prisc, поэтому файлы не отправлены. Включите её заново на странице «Загрузки».</value>
+  </data>
+  <data name="AppExtra_UploadsOff" xml:space="preserve">
+    <value>Загрузка отключена</value>
+  </data>
+  <data name="AppExtra_SelectUpload" xml:space="preserve">
+    <value>Выберите файлы для загрузки</value>
+  </data>
+  <data name="AppExtra_ClipboardUpload" xml:space="preserve">
+    <value>Загрузка из буфера обмена</value>
+  </data>
+  <data name="AppExtra_NothingUploadMessage" xml:space="preserve">
+    <value>В буфере обмена нет содержимого, которое можно загрузить.</value>
+  </data>
+  <data name="AppExtra_NothingUpload" xml:space="preserve">
+    <value>Нет данных для загрузки</value>
+  </data>
+  <data name="AppExtra_UnhandledError" xml:space="preserve">
+    <value>Произошла ошибка.</value>
+  </data>
+  <data name="VideoExtra_0_1_Clips_85967fd" xml:space="preserve">
+    <value>{0}: клипов — {1}</value>
+  </data>
+  <data name="VideoExtra_0_The_render_was_left_at_1_d77f948" xml:space="preserve">
+    <value>{0} Результат рендеринга сохранён: {1}.</value>
+  </data>
+  <data name="VideoExtra_0_clips_selected_5f6566e" xml:space="preserve">
+    <value>Выделено клипов: {0}</value>
+  </data>
+  <data name="VideoExtra_0_files_could_not_be_added_0988304" xml:space="preserve">
+    <value>Не удалось добавить файлов: {0}.</value>
+  </data>
+  <data name="VideoExtra_0_shown_in_the_same_colour_Dragging_a_clip_moves_the_6d9baa0" xml:space="preserve">
+    <value>{0}, выделено одним цветом. При перетаскивании клипа перемещаются пересекающиеся клипы на этих дорожках. Измените сочетаниями {1}+G, {1}+Shift+G или в свойствах дорожки.</value>
+  </data>
+  <data name="VideoExtra_1_0_no_change_22972cd" xml:space="preserve">
+    <value>1,0× (без изменения)</value>
+  </data>
+  <data name="VideoExtra_1_0_normal_43c5f57" xml:space="preserve">
+    <value>1,0 (обычная)</value>
+  </data>
+  <data name="VideoExtra_AI_analysis_failed_1de533a" xml:space="preserve">
+    <value>Ошибка анализа ИИ</value>
+  </data>
+  <data name="VideoExtra_AI_engine_unavailable_8db109c" xml:space="preserve">
+    <value>Модуль ИИ недоступен</value>
+  </data>
+  <data name="VideoExtra_A_file_this_edit_uses_could_not_be_found_It_may_have_d14d0d2" xml:space="preserve">
+    <value>Не найден файл, используемый в монтаже. Возможно, он перемещён или удалён:</value>
+  </data>
+  <data name="VideoExtra_A_render_of_this_video_is_already_running_the_sessio_05527ad" xml:space="preserve">
+    <value>Рендеринг этого видео уже выполняется. Сеанс сохранён.</value>
+  </data>
+  <data name="VideoExtra_Add_Background_6f13b24" xml:space="preserve">
+    <value>Добавить _фон</value>
+  </data>
+  <data name="VideoExtra_Add_Cursor_Track_63e2c83" xml:space="preserve">
+    <value>Добавить дорожку _курсора</value>
+  </data>
+  <data name="VideoExtra_Add_Image_6311a49" xml:space="preserve">
+    <value>Добавить _изображение</value>
+  </data>
+  <data name="VideoExtra_Add_Keyboard_Track_19ab9d4" xml:space="preserve">
+    <value>Добавить дорожку _клавиш</value>
+  </data>
+  <data name="VideoExtra_Add_Obscure_9ef4bee" xml:space="preserve">
+    <value>Добавить _скрытие</value>
+  </data>
+  <data name="VideoExtra_Add_S_hape_83a95a7" xml:space="preserve">
+    <value>Добавить _фигуру</value>
+  </data>
+  <data name="VideoExtra_Add_Speed_8c53272" xml:space="preserve">
+    <value>Добавить _скорость</value>
+  </data>
+  <data name="VideoExtra_Add_Text_73ab452" xml:space="preserve">
+    <value>Добавить _текст</value>
+  </data>
+  <data name="VideoExtra_Add_Zoom_025ea4e" xml:space="preserve">
+    <value>Добавить _масштабирование</value>
+  </data>
+  <data name="VideoExtra_Add_image_5375634" xml:space="preserve">
+    <value>Добавить изображение</value>
+  </data>
+  <data name="VideoExtra_Analysis_failed_cfc1e65" xml:space="preserve">
+    <value>Не удалось выполнить анализ</value>
+  </data>
+  <data name="VideoExtra_Analyzing_audio_2788bfc" xml:space="preserve">
+    <value>Анализ аудио</value>
+  </data>
+  <data name="VideoExtra_Analyzing_background_70866f1" xml:space="preserve">
+    <value>Анализ фона</value>
+  </data>
+  <data name="VideoExtra_Another_track_in_this_group_has_a_clip_in_this_gap_1c626a1" xml:space="preserve">
+    <value>В этом разрыве находится клип другой дорожки группы.</value>
+  </data>
+  <data name="VideoExtra_Another_track_in_this_group_has_a_clip_in_this_gap_R_7489a67" xml:space="preserve">
+    <value>В этом разрыве находится клип другой дорожки группы. Закрытие разрыва со сдвигом удаляет этот интервал на всех дорожках.</value>
+  </data>
+  <data name="VideoExtra_Aspect_ratio_canvas_0_1_adfb469" xml:space="preserve">
+    <value>Соотношение сторон · холст {0}×{1}</value>
+  </data>
+  <data name="VideoExtra_Audio_acdac20" xml:space="preserve">
+    <value>Аудио</value>
+  </data>
+  <data name="VideoExtra_Background_matting_f71dc99" xml:space="preserve">
+    <value>Удаление фона</value>
+  </data>
+  <data name="VideoExtra_Blackout_92de6d7" xml:space="preserve">
+    <value>Зачернение</value>
+  </data>
+  <data name="VideoExtra_Bubble_c763b21" xml:space="preserve">
+    <value>Речевая выноска</value>
+  </data>
+  <data name="VideoExtra_Can_t_add_this_file_c4e5e4b" xml:space="preserve">
+    <value>Не удалось добавить файл</value>
+  </data>
+  <data name="VideoExtra_Can_t_edit_the_video_92f23c1" xml:space="preserve">
+    <value>Не удалось отредактировать видео</value>
+  </data>
+  <data name="VideoExtra_Can_t_import_this_file_b214186" xml:space="preserve">
+    <value>Не удалось импортировать файл</value>
+  </data>
+  <data name="VideoExtra_Can_t_open_the_video_editor_1f0a943" xml:space="preserve">
+    <value>Не удалось открыть видеоредактор</value>
+  </data>
+  <data name="VideoExtra_Can_t_paste_a_Speed_effect_is_already_there_6ec5f45" xml:space="preserve">
+    <value>Не удалось вставить: здесь уже есть эффект изменения скорости.</value>
+  </data>
+  <data name="VideoExtra_Can_t_record_voice_over_6431610" xml:space="preserve">
+    <value>Не удалось записать голос</value>
+  </data>
+  <data name="VideoExtra_Can_t_render_the_video_d406712" xml:space="preserve">
+    <value>Не удалось сохранить видео</value>
+  </data>
+  <data name="VideoExtra_Can_t_save_the_video_there_365c52c" xml:space="preserve">
+    <value>Невозможно сохранить видео в этом месте</value>
+  </data>
+  <data name="VideoExtra_Can_t_use_this_file_1ba475f" xml:space="preserve">
+    <value>Невозможно использовать этот файл</value>
+  </data>
+  <data name="VideoExtra_Close_Gap_41a7cdf" xml:space="preserve">
+    <value>Закрыть разрыв</value>
+  </data>
+  <data name="VideoExtra_Close_Gap_Move_to_End_06a5f5a" xml:space="preserve">
+    <value>Закрыть разрыв (сдвинуть до конца)</value>
+  </data>
+  <data name="VideoExtra_Closing_this_time_would_run_a_clip_on_another_track__31c974e" xml:space="preserve">
+    <value>Закрытие этого интервала приведёт к перекрытию клипов на другой дорожке.</value>
+  </data>
+  <data name="VideoExtra_Could_not_open_the_video_4c7cee2" xml:space="preserve">
+    <value>Не удалось открыть видео: </value>
+  </data>
+  <data name="VideoExtra_Could_not_open_this_project_262881d" xml:space="preserve">
+    <value>Не удалось открыть проект: </value>
+  </data>
+  <data name="VideoExtra_Couldn_t_cut_one_group_a_clip_edge_is_too_close_to_t_de5af82" xml:space="preserve">
+    <value>Не удалось разделить одну группу: граница клипа слишком близко к указателю.</value>
+  </data>
+  <data name="VideoExtra_Couldn_t_replace_the_video_aef60ba" xml:space="preserve">
+    <value>Не удалось заменить видео</value>
+  </data>
+  <data name="VideoExtra_Crop_item_a664205" xml:space="preserve">
+    <value>Обрезать элемент</value>
+  </data>
+  <data name="VideoExtra_Cu_t_7b551fa" xml:space="preserve">
+    <value>Вы_резать</value>
+  </data>
+  <data name="VideoExtra_CubicInOut_2067c6a" xml:space="preserve">
+    <value>Ускорение и замедление</value>
+  </data>
+  <data name="VideoExtra_CubicIn_25f2507" xml:space="preserve">
+    <value>Ускорение</value>
+  </data>
+  <data name="VideoExtra_CubicOut_6e07513" xml:space="preserve">
+    <value>Замедление</value>
+  </data>
+  <data name="VideoExtra_Cursor_2239943" xml:space="preserve">
+    <value>Курсор</value>
+  </data>
+  <data name="VideoExtra_Custom_dce04fd" xml:space="preserve">
+    <value>Произвольный…</value>
+  </data>
+  <data name="VideoExtra_Cut_38d13bd" xml:space="preserve">
+    <value>Вырезать</value>
+  </data>
+  <data name="VideoExtra_Cuts_this_clip_only_0_K_cuts_every_track_so_the_two__d7b8f8a" xml:space="preserve">
+    <value>Разделяет только этот клип. {0}+K разделяет все дорожки, чтобы обе части можно было перемещать отдельно.</value>
+  </data>
+  <data name="VideoExtra_Dashed_7b0a09b" xml:space="preserve">
+    <value>Штриховая</value>
+  </data>
+  <data name="VideoExtra_Default_device_594308a" xml:space="preserve">
+    <value>Устройство по умолчанию</value>
+  </data>
+  <data name="VideoExtra_Delete_this_row_and_everything_on_it_f0b52b9" xml:space="preserve">
+    <value>Удалить дорожку со всем содержимым</value>
+  </data>
+  <data name="VideoExtra_Diamond_b3850e0" xml:space="preserve">
+    <value>Ромб</value>
+  </data>
+  <data name="VideoExtra_Disable_this_effect_2b8b025" xml:space="preserve">
+    <value>Отключить эффект</value>
+  </data>
+  <data name="VideoExtra_Dotted_1494923" xml:space="preserve">
+    <value>Пунктирная</value>
+  </data>
+  <data name="VideoExtra_Double_arrow_68969ec" xml:space="preserve">
+    <value>Двусторонняя стрелка</value>
+  </data>
+  <data name="VideoExtra_Draw_bfa50c7" xml:space="preserve">
+    <value>Прорисовка</value>
+  </data>
+  <data name="VideoExtra_Duplicate_this_row_and_its_clips_edf3aa1" xml:space="preserve">
+    <value>Дублировать дорожку и её клипы</value>
+  </data>
+  <data name="VideoExtra_Enable_this_effect_a1c0ef6" xml:space="preserve">
+    <value>Включить эффект</value>
+  </data>
+  <data name="VideoExtra_Enter_a_name_for_the_video_file_1b8744e" xml:space="preserve">
+    <value>Укажите имя видеофайла.</value>
+  </data>
+  <data name="VideoExtra_Enter_the_maximum_frame_rate_for_the_video_or_pick_o_57cba25" xml:space="preserve">
+    <value>Укажите максимальную частоту кадров видео или выберите другую частоту.</value>
+  </data>
+  <data name="VideoExtra_Enter_the_maximum_height_for_the_video_or_pick_one_o_3cfa875" xml:space="preserve">
+    <value>Укажите максимальную высоту видео или выберите другой размер.</value>
+  </data>
+  <data name="VideoExtra_Enter_where_the_video_should_be_saved_49e09cf" xml:space="preserve">
+    <value>Укажите, куда сохранить видео.</value>
+  </data>
+  <data name="VideoExtra_Every_recording_on_the_timeline_already_has_a_Cursor_dacb947" xml:space="preserve">
+    <value>У каждой записи уже есть дорожка курсора. Отредактируйте существующую.</value>
+  </data>
+  <data name="VideoExtra_Every_recording_on_the_timeline_already_has_a_Keys_r_7545024" xml:space="preserve">
+    <value>У каждой записи уже есть дорожка клавиш. Отредактируйте существующую.</value>
+  </data>
+  <data name="VideoExtra_Extend_Left_Clip_52ede4f" xml:space="preserve">
+    <value>Продлить левый клип</value>
+  </data>
+  <data name="VideoExtra_Extend_Right_Clip_6f15d5e" xml:space="preserve">
+    <value>Продлить правый клип</value>
+  </data>
+  <data name="VideoExtra_Fade_5298d08" xml:space="preserve">
+    <value>Затухание</value>
+  </data>
+  <data name="VideoExtra_Fit_the_whole_project_in_view_0547b41" xml:space="preserve">
+    <value>Показать весь проект</value>
+  </data>
+  <data name="VideoExtra_Freeze_First_Frame_of_Right_Clip_1d8b6d8" xml:space="preserve">
+    <value>Заморозить первый кадр правого клипа</value>
+  </data>
+  <data name="VideoExtra_Freeze_Frame_f927cff" xml:space="preserve">
+    <value>Стоп-кадр</value>
+  </data>
+  <data name="VideoExtra_Freeze_Last_Frame_of_Left_Clip_48d6deb" xml:space="preserve">
+    <value>Заморозить последний кадр левого клипа</value>
+  </data>
+  <data name="VideoExtra_Group_Tracks_07d19fb" xml:space="preserve">
+    <value>С_группировать дорожки</value>
+  </data>
+  <data name="VideoExtra_Grouped_with_0_other_tracks_3d80a0d" xml:space="preserve">
+    <value>Сгруппировано с другими дорожками: {0}</value>
+  </data>
+  <data name="VideoExtra_Grouped_with_1_other_track_4a83cc2" xml:space="preserve">
+    <value>Сгруппировано с одной другой дорожкой</value>
+  </data>
+  <data name="VideoExtra_Heart_2a37335" xml:space="preserve">
+    <value>Сердце</value>
+  </data>
+  <data name="VideoExtra_Hide_this_row_cf898dc" xml:space="preserve">
+    <value>Скрыть дорожку</value>
+  </data>
+  <data name="VideoExtra_Import_Audio_47a0ace" xml:space="preserve">
+    <value>Импорт _аудио</value>
+  </data>
+  <data name="VideoExtra_Import_Media_30fc280" xml:space="preserve">
+    <value>_Импорт медиа</value>
+  </data>
+  <data name="VideoExtra_Import_audio_4fbd518" xml:space="preserve">
+    <value>Импорт аудио</value>
+  </data>
+  <data name="VideoExtra_Import_media_5e8235e" xml:space="preserve">
+    <value>Импорт медиа</value>
+  </data>
+  <data name="VideoExtra_Include_this_audio_in_the_mix_d0cf1a1" xml:space="preserve">
+    <value>Включить звук дорожки в микс</value>
+  </data>
+  <data name="VideoExtra_Item_ecdda59" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
+  <data name="VideoExtra_Jump_to_end_3563421" xml:space="preserve">
+    <value>Перейти к концу</value>
+  </data>
+  <data name="VideoExtra_Jump_to_start_2a95561" xml:space="preserve">
+    <value>Перейти к началу</value>
+  </data>
+  <data name="VideoExtra_Keys_e5651c6" xml:space="preserve">
+    <value>Клавиши</value>
+  </data>
+  <data name="VideoExtra_LINE_528a45a" xml:space="preserve">
+    <value>ЛИНИЯ</value>
+  </data>
+  <data name="VideoExtra_Linear_af502f2" xml:space="preserve">
+    <value>Линейная</value>
+  </data>
+  <data name="VideoExtra_Loading_video_be99072" xml:space="preserve">
+    <value>Загрузка видео…</value>
+  </data>
+  <data name="VideoExtra_Locate_9815cd9" xml:space="preserve">
+    <value>Найти </value>
+  </data>
+  <data name="VideoExtra_Lock_Placement_68cf271" xml:space="preserve">
+    <value>Заблокировать положение</value>
+  </data>
+  <data name="VideoExtra_MKV_video_59d75b7" xml:space="preserve">
+    <value>Видео MKV</value>
+  </data>
+  <data name="VideoExtra_MP4_video_7697531" xml:space="preserve">
+    <value>Видео MP4</value>
+  </data>
+  <data name="VideoExtra_Microphone_2428053" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="VideoExtra_Mosaic_eede504" xml:space="preserve">
+    <value>Мозаика</value>
+  </data>
+  <data name="VideoExtra_Move_76cdb95" xml:space="preserve">
+    <value>Переместить</value>
+  </data>
+  <data name="VideoExtra_Move_Down_4158bed" xml:space="preserve">
+    <value>Переместить ниже</value>
+  </data>
+  <data name="VideoExtra_Move_Up_c6370ad" xml:space="preserve">
+    <value>Переместить выше</value>
+  </data>
+  <data name="VideoExtra_Move_item_3259cd5" xml:space="preserve">
+    <value>Переместить элемент</value>
+  </data>
+  <data name="VideoExtra_Move_zoom_focus_02f8361" xml:space="preserve">
+    <value>Переместить центр масштабирования</value>
+  </data>
+  <data name="VideoExtra_Moving_0_linked_clips_Hold_Alt_as_you_press_to_move__4b36115" xml:space="preserve">
+    <value>Перемещается связанных клипов: {0}. Удерживайте Alt при нажатии, чтобы переместить только {1}.</value>
+  </data>
+  <data name="VideoExtra_Moving_0_selected_clips_1d20b51" xml:space="preserve">
+    <value>Перемещается выделенных клипов: {0}.</value>
+  </data>
+  <data name="VideoExtra_Moving_only_the_selected_clips_a11f9f4" xml:space="preserve">
+    <value>Перемещаются только выделенные клипы.</value>
+  </data>
+  <data name="VideoExtra_Mute_0f09734" xml:space="preserve">
+    <value>Отключить звук</value>
+  </data>
+  <data name="VideoExtra_Mute_this_row_e13a952" xml:space="preserve">
+    <value>Отключить звук дорожки</value>
+  </data>
+  <data name="VideoExtra_Native_4fc6e7f" xml:space="preserve">
+    <value>Системный</value>
+  </data>
+  <data name="VideoExtra_Next_frame_c195ea1" xml:space="preserve">
+    <value>Следующий кадр</value>
+  </data>
+  <data name="VideoExtra_No_microphone_was_found_Connect_one_and_reopen_the_e_098ed58" xml:space="preserve">
+    <value>Микрофон не найден. Подключите микрофон и снова откройте редактор.</value>
+  </data>
+  <data name="VideoExtra_Not_grouped_0_click_a_clip_on_another_track_then_pre_9922489" xml:space="preserve">
+    <value>Без группы. Щёлкните клип другой дорожки с {0}, затем нажмите {0}+G.</value>
+  </data>
+  <data name="VideoExtra_Nothing_on_the_timeline_yet_import_media_or_add_a_te_2c9d63b" xml:space="preserve">
+    <value>На шкале времени пока ничего нет. Импортируйте медиа или добавьте текст, чтобы начать монтаж.</value>
+  </data>
+  <data name="VideoExtra_Only_available_on_Apple_Silicon_c5950a5" xml:space="preserve">
+    <value>Доступно только на Apple Silicon</value>
+  </data>
+  <data name="VideoExtra_Paste_0_Clips_at_Cursor_5b0dbae" xml:space="preserve">
+    <value>Вставить по курсору: клипов — {0}</value>
+  </data>
+  <data name="VideoExtra_Paste_at_Cursor_dbbd698" xml:space="preserve">
+    <value>Вставить по курсору</value>
+  </data>
+  <data name="VideoExtra_Paste_at_Playhead_f976cb9" xml:space="preserve">
+    <value>Вставить по указателю</value>
+  </data>
+  <data name="VideoExtra_Pause_Space_dbb9efe" xml:space="preserve">
+    <value>Пауза (пробел)</value>
+  </data>
+  <data name="VideoExtra_Placement_locked_can_t_move_on_the_preview_can_still_a1c3bdb" xml:space="preserve">
+    <value>Положение заблокировано: перемещение в предпросмотре запрещено, но можно перемещать во времени. Измените в свойствах дорожки.</value>
+  </data>
+  <data name="VideoExtra_Play_Pause_ebb1e1e" xml:space="preserve">
+    <value>Воспроизведение/пауза</value>
+  </data>
+  <data name="VideoExtra_Play_Space_26d55d6" xml:space="preserve">
+    <value>Воспроизвести (пробел)</value>
+  </data>
+  <data name="VideoExtra_Point_f79a284" xml:space="preserve">
+    <value>Точка</value>
+  </data>
+  <data name="VideoExtra_Polygon_85066b2" xml:space="preserve">
+    <value>Многоугольник</value>
+  </data>
+  <data name="VideoExtra_Pressure_d122217" xml:space="preserve">
+    <value>Нажатие</value>
+  </data>
+  <data name="VideoExtra_Previous_frame_07ea371" xml:space="preserve">
+    <value>Предыдущий кадр</value>
+  </data>
+  <data name="VideoExtra_Pulse_b3cc660" xml:space="preserve">
+    <value>Пульсация</value>
+  </data>
+  <data name="VideoExtra_Ramp_96eea79" xml:space="preserve">
+    <value>Плавное изменение</value>
+  </data>
+  <data name="VideoExtra_Record_1c54132" xml:space="preserve">
+    <value>Записать</value>
+  </data>
+  <data name="VideoExtra_Recorder_settings_280c79a" xml:space="preserve">
+    <value>Настройки записи</value>
+  </data>
+  <data name="VideoExtra_Redo_0_0b3ad93" xml:space="preserve">
+    <value>Повторить ({0})</value>
+  </data>
+  <data name="VideoExtra_Rejoin_Clips_Undo_Cut_ebc1e6b" xml:space="preserve">
+    <value>Объединить клипы (отменить разрез)</value>
+  </data>
+  <data name="VideoExtra_Relinked_to_ed78844" xml:space="preserve">
+    <value>Путь заменён на </value>
+  </data>
+  <data name="VideoExtra_Removed_from_the_edit_eeda9d1" xml:space="preserve">
+    <value>Удалено из монтажа.</value>
+  </data>
+  <data name="VideoExtra_Render_37a60fe" xml:space="preserve">
+    <value>_Рендеринг</value>
+  </data>
+  <data name="VideoExtra_Render_edited_video_7eac97a" xml:space="preserve">
+    <value>Сохранить смонтированное видео</value>
+  </data>
+  <data name="VideoExtra_Render_video_2b9301a" xml:space="preserve">
+    <value>Сохранить видео</value>
+  </data>
+  <data name="VideoExtra_Reset_to_the_default_zoom_ceede0b" xml:space="preserve">
+    <value>Вернуть стандартный масштаб</value>
+  </data>
+  <data name="VideoExtra_Resize_item_7495880" xml:space="preserve">
+    <value>Изменить размер элемента</value>
+  </data>
+  <data name="VideoExtra_Ring_96ddacc" xml:space="preserve">
+    <value>Кольцо</value>
+  </data>
+  <data name="VideoExtra_Ripple_7148d08" xml:space="preserve">
+    <value>Волна</value>
+  </data>
+  <data name="VideoExtra_Ripple_Close_Gap_All_Tracks_aeb4c9a" xml:space="preserve">
+    <value>Закрыть разрыв со сдвигом (все дорожки)</value>
+  </data>
+  <data name="VideoExtra_Ripple_Delete_2a30857" xml:space="preserve">
+    <value>Удалить со сдвигом</value>
+  </data>
+  <data name="VideoExtra_Ripple_Delete_works_on_one_clip_at_a_time_0d4f8ed" xml:space="preserve">
+    <value>Удаление со сдвигом применяется только к одному клипу.</value>
+  </data>
+  <data name="VideoExtra_Rotate_item_36ba52b" xml:space="preserve">
+    <value>Повернуть элемент</value>
+  </data>
+  <data name="VideoExtra_STROKE_39def1a" xml:space="preserve">
+    <value>ОБВОДКА</value>
+  </data>
+  <data name="VideoExtra_Select_All_Clips_3f2847b" xml:space="preserve">
+    <value>Выделить _все клипы</value>
+  </data>
+  <data name="VideoExtra_Select_Linked_Clips_ba05752" xml:space="preserve">
+    <value>Выделить связанные клипы</value>
+  </data>
+  <data name="VideoExtra_Shape_ea5c1a2" xml:space="preserve">
+    <value>Фигура</value>
+  </data>
+  <data name="VideoExtra_Show_the_timeline_97e35b6" xml:space="preserve">
+    <value>Показать шкалу времени</value>
+  </data>
+  <data name="VideoExtra_Show_this_track_in_the_picture_717476b" xml:space="preserve">
+    <value>Показывать дорожку в кадре</value>
+  </data>
+  <data name="VideoExtra_Skipped_its_rows_are_hidden_until_the_file_is_found_b2101d8" xml:space="preserve">
+    <value>Пропущено: дорожки скрыты, пока файл не будет найден.</value>
+  </data>
+  <data name="VideoExtra_SlideDown_5c603a3" xml:space="preserve">
+    <value>Сдвиг вниз</value>
+  </data>
+  <data name="VideoExtra_SlideLeft_8356c75" xml:space="preserve">
+    <value>Сдвиг влево</value>
+  </data>
+  <data name="VideoExtra_SlideRight_c38864a" xml:space="preserve">
+    <value>Сдвиг вправо</value>
+  </data>
+  <data name="VideoExtra_SlideUp_0397c1b" xml:space="preserve">
+    <value>Сдвиг вверх</value>
+  </data>
+  <data name="VideoExtra_Snap_dragged_clips_to_other_edges_and_the_playhead_p_b8c7976" xml:space="preserve">
+    <value>Привязка клипов к границам и указателю (удерживайте Alt при перетаскивании, чтобы отключить)</value>
+  </data>
+  <data name="VideoExtra_Softness_41f71e0" xml:space="preserve">
+    <value>Мягкость</value>
+  </data>
+  <data name="VideoExtra_Solid_d006358" xml:space="preserve">
+    <value>Сплошная</value>
+  </data>
+  <data name="VideoExtra_Speech_bubble_133e091" xml:space="preserve">
+    <value>Речевая выноска</value>
+  </data>
+  <data name="VideoExtra_Speech_enhancer_ed9cb47" xml:space="preserve">
+    <value>Улучшение речи</value>
+  </data>
+  <data name="VideoExtra_Split_Every_Track_at_Playhead_638b3c7" xml:space="preserve">
+    <value>_Разделить все дорожки по указателю</value>
+  </data>
+  <data name="VideoExtra_Split_at_Cursor_0c85742" xml:space="preserve">
+    <value>Разделить по курсору</value>
+  </data>
+  <data name="VideoExtra_Split_at_Playhead_da9d770" xml:space="preserve">
+    <value>Разделить по указателю</value>
+  </data>
+  <data name="VideoExtra_Split_every_track_at_playhead_0_right_click_a_clip_t_5a4355f" xml:space="preserve">
+    <value>Разделить все дорожки по указателю ({0}) — щёлкните клип правой кнопкой, чтобы разделить только его</value>
+  </data>
+  <data name="VideoExtra_Spread_2bde101" xml:space="preserve">
+    <value>Рассеивание</value>
+  </data>
+  <data name="VideoExtra_Star_85a7de6" xml:space="preserve">
+    <value>Звезда</value>
+  </data>
+  <data name="VideoExtra_Starts_where_you_clicked_Clips_return_to_their_own_t_c5acf97" xml:space="preserve">
+    <value>Вставка в точке щелчка. Клипы возвращаются на свои дорожки или на новые, если прежние заняты.</value>
+  </data>
+  <data name="VideoExtra_Starts_where_you_clicked_or_earlier_if_it_needs_the__7e7d4c1" xml:space="preserve">
+    <value>Вставка в точке щелчка или раньше, если нужно место; клип обрезается, если разрыв слишком короткий.</value>
+  </data>
+  <data name="VideoExtra_Stop_9e25347" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="VideoExtra_System_Audio_d4c0875" xml:space="preserve">
+    <value>Системный звук</value>
+  </data>
+  <data name="VideoExtra_That_file_could_not_be_added_The_editor_takes_images_e6db836" xml:space="preserve">
+    <value>Не удалось добавить файл. Редактор поддерживает изображения, видео и аудио.</value>
+  </data>
+  <data name="VideoExtra_That_file_could_not_be_added_f5f1bc3" xml:space="preserve">
+    <value>Не удалось добавить файл.</value>
+  </data>
+  <data name="VideoExtra_That_file_could_not_be_read_58f1163" xml:space="preserve">
+    <value>Не удалось прочитать файл: </value>
+  </data>
+  <data name="VideoExtra_That_file_has_no_video_or_audio_track_to_edit_46dc902" xml:space="preserve">
+    <value>В файле нет видео- или аудиодорожки для монтажа.</value>
+  </data>
+  <data name="VideoExtra_That_file_has_no_video_or_audio_track_to_import_dfa51e4" xml:space="preserve">
+    <value>В файле нет видео- или аудиодорожки для импорта.</value>
+  </data>
+  <data name="VideoExtra_That_image_could_not_be_added_to_a_video_project_524ed9c" xml:space="preserve">
+    <value>Не удалось добавить изображение в видеопроект.</value>
+  </data>
+  <data name="VideoExtra_The_built_in_video_editor_is_not_available_0_3c9247b" xml:space="preserve">
+    <value>Встроенный видеоредактор недоступен ({0}).</value>
+  </data>
+  <data name="VideoExtra_The_custom_frame_rate_needs_a_number_71be2ab" xml:space="preserve">
+    <value>Укажите числовое значение частоты кадров</value>
+  </data>
+  <data name="VideoExtra_The_custom_size_needs_a_height_413c7e5" xml:space="preserve">
+    <value>Для произвольного размера нужна высота</value>
+  </data>
+  <data name="VideoExtra_The_file_was_relinked_but_it_does_not_have_the_same__89e0dad" xml:space="preserve">
+    <value>Путь заменён, но дорожки файла отличаются от исходных:</value>
+  </data>
+  <data name="VideoExtra_The_full_path_this_render_is_written_to_b0fb57d" xml:space="preserve">
+    <value>Полный путь для сохранения видео</value>
+  </data>
+  <data name="VideoExtra_The_microphone_could_not_start_recording_63cac5e" xml:space="preserve">
+    <value>Не удалось начать запись с микрофона: </value>
+  </data>
+  <data name="VideoExtra_The_microphone_stopped_responding_so_the_take_was_no_2b9c786" xml:space="preserve">
+    <value>Микрофон перестал отвечать, поэтому запись не началась.</value>
+  </data>
+  <data name="VideoExtra_The_playhead_is_inside_an_existing_speed_change_Move_430d4e4" xml:space="preserve">
+    <value>Указатель находится внутри изменения скорости. Переместите его на свободный участок дорожки скорости.</value>
+  </data>
+  <data name="VideoExtra_The_recording_could_not_be_added_to_the_timeline_0921aae" xml:space="preserve">
+    <value>Не удалось добавить запись на шкалу времени:</value>
+  </data>
+  <data name="VideoExtra_The_recording_could_not_be_added_to_the_timeline_8b40df0" xml:space="preserve">
+    <value>Не удалось добавить запись на шкалу времени.</value>
+  </data>
+  <data name="VideoExtra_The_recording_could_not_be_found_It_may_have_been_mo_aec69d9" xml:space="preserve">
+    <value>Запись не найдена. Возможно, она перемещена или удалена.</value>
+  </data>
+  <data name="VideoExtra_The_recording_has_been_opened_in_your_default_video__92ae9c9" xml:space="preserve">
+    <value> Вместо этого запись открыта в видеопроигрывателе по умолчанию.</value>
+  </data>
+  <data name="VideoExtra_The_video_editor_is_turned_off_Turn_recording_back_o_8f067de" xml:space="preserve">
+    <value>Видеоредактор отключён. Включите запись в настройках, чтобы редактировать видео.</value>
+  </data>
+  <data name="VideoExtra_The_video_render_failed_e2e6958" xml:space="preserve">
+    <value>Не удалось выполнить рендеринг видео.</value>
+  </data>
+  <data name="VideoExtra_There_is_nothing_on_the_timeline_to_render_import_me_18cfecd" xml:space="preserve">
+    <value>На шкале времени нечего сохранять. Импортируйте медиа и повторите попытку.</value>
+  </data>
+  <data name="VideoExtra_Thickness_ad48f34" xml:space="preserve">
+    <value>Толщина</value>
+  </data>
+  <data name="VideoExtra_This_edit_keeps_nothing_of_the_recording_Undo_or_add_845fb0c" xml:space="preserve">
+    <value>В монтаже не осталось материала записи. Отмените изменение или добавьте материал для предпросмотра.</value>
+  </data>
+  <data name="VideoExtra_This_edit_keeps_nothing_of_the_recording_undo_or_add_1255fdb" xml:space="preserve">
+    <value>В монтаже не осталось материала записи. Отмените изменение или добавьте материал и повторите попытку.</value>
+  </data>
+  <data name="VideoExtra_This_edit_reads_0_so_the_harness_can_t_render_over_i_ee18578" xml:space="preserve">
+    <value>Монтаж использует файл {0}, поэтому нельзя перезаписать его при рендеринге. Выберите другое имя.</value>
+  </data>
+  <data name="VideoExtra_This_file_66d8ea0" xml:space="preserve">
+    <value>Этот файл</value>
+  </data>
+  <data name="VideoExtra_This_file_could_not_be_found_373e61c" xml:space="preserve">
+    <value>Файл не найден:</value>
+  </data>
+  <data name="VideoExtra_This_file_has_no_video_track_to_edit_47c0721" xml:space="preserve">
+    <value>В файле нет видеодорожки для редактирования.</value>
+  </data>
+  <data name="VideoExtra_This_file_is_not_quite_the_same_941fac2" xml:space="preserve">
+    <value>Этот файл отличается от исходного</value>
+  </data>
+  <data name="VideoExtra_This_file_name_can_t_be_used_9eef336" xml:space="preserve">
+    <value>Недопустимое имя файла: </value>
+  </data>
+  <data name="VideoExtra_This_path_can_t_be_used_9e1762a" xml:space="preserve">
+    <value>Недопустимый путь:</value>
+  </data>
+  <data name="VideoExtra_This_recording_has_no_input_capture_data_which_the_c_f74b02d" xml:space="preserve">
+    <value>В записи нет данных ввода, необходимых для отображения курсора.</value>
+  </data>
+  <data name="VideoExtra_This_recording_has_no_input_capture_data_which_the_k_2125082" xml:space="preserve">
+    <value>В записи нет данных ввода, необходимых для отображения нажатий клавиш.</value>
+  </data>
+  <data name="VideoExtra_This_track_has_AI_features_enabled_62d2d9b" xml:space="preserve">
+    <value>На дорожке включены функции ИИ</value>
+  </data>
+  <data name="VideoExtra_Triangle_73d3ae2" xml:space="preserve">
+    <value>Треугольник</value>
+  </data>
+  <data name="VideoExtra_Trim_0266abd" xml:space="preserve">
+    <value>Обрезать</value>
+  </data>
+  <data name="VideoExtra_Un_group_Tracks_40f3851" xml:space="preserve">
+    <value>Раз_группировать дорожки</value>
+  </data>
+  <data name="VideoExtra_Undo_0_c839ba3" xml:space="preserve">
+    <value>Отменить ({0})</value>
+  </data>
+  <data name="VideoExtra_Ungroup_0_Tracks_2d4009d" xml:space="preserve">
+    <value>Разгруппировать дорожки: {0}</value>
+  </data>
+  <data name="VideoExtra_Ungroup_All_49f9da5" xml:space="preserve">
+    <value>Разгруппировать все</value>
+  </data>
+  <data name="VideoExtra_Ungroup_Track_ce5c074" xml:space="preserve">
+    <value>Разгруппировать дорожку</value>
+  </data>
+  <data name="VideoExtra_Unlock_Placement_2c12027" xml:space="preserve">
+    <value>Разблокировать положение</value>
+  </data>
+  <data name="VideoExtra_Unmute_7044c31" xml:space="preserve">
+    <value>Включить звук</value>
+  </data>
+  <data name="VideoExtra_Video_playback_failed_dd20574" xml:space="preserve">
+    <value>Ошибка воспроизведения видео</value>
+  </data>
+  <data name="VideoExtra_Video_playback_unavailable_e1ea2eb" xml:space="preserve">
+    <value>Воспроизведение видео недоступно: </value>
+  </data>
+  <data name="VideoExtra_Video_render_failed_182cd97" xml:space="preserve">
+    <value>Ошибка рендеринга видео</value>
+  </data>
+  <data name="VideoExtra_Voice_recording_is_not_available_on_this_platform_ye_8007e09" xml:space="preserve">
+    <value>Запись голоса пока недоступна на этой платформе.</value>
+  </data>
+  <data name="VideoExtra_Window_34290fb" xml:space="preserve">
+    <value>Окно </value>
+  </data>
+  <data name="VideoExtra_Zoom_9b3cbed" xml:space="preserve">
+    <value>Масштабирование</value>
+  </data>
+  <data name="VideoExtra_is_not_in_this_recording_s_window_list_so_no_crop_is_d370f65" xml:space="preserve">
+    <value> отсутствует в списке окон записи, поэтому обрезка не применяется.</value>
+  </data>
+  <data name="VideoExtra_missing_afd75d1" xml:space="preserve">
+    <value> (отсутствует)</value>
+  </data>
+  <data name="VideoExtra_no_path_482e80c" xml:space="preserve">
+    <value>(нет пути)</value>
+  </data>
+  <data name="VideoExtra_on_0_tracks_8359c1d" xml:space="preserve">
+    <value>на дорожках: {0}</value>
+  </data>
+  <data name="VideoExtra_on_1_track_9f3b772" xml:space="preserve">
+    <value>на одной дорожке</value>
+  </data>
+  <data name="VideoExtra_the_selected_clips_4dd0990" xml:space="preserve">
+    <value>выделенные клипы</value>
+  </data>
+  <data name="VideoExtra_this_clip_ba0e307" xml:space="preserve">
+    <value>этот клип</value>
+  </data>
+  <data name="VideoExtra_0_1_2_3_fps_1aff274" xml:space="preserve">
+    <value>{0} · {1}×{2} · {3} кадр/с</value>
+  </data>
+  <data name="VideoExtra_0_analysis_failed_1_23e7ef0" xml:space="preserve">
+    <value>Не удалось выполнить анализ ({0}).
+
+{1}</value>
+  </data>
+  <data name="VideoExtra_0_couldn_t_be_replaced_Prisc_doesn_t_have_permission_2ade78d" xml:space="preserve">
+    <value>Не удалось заменить {0}: у Prisc нет прав на запись или файл доступен только для чтения.</value>
+  </data>
+  <data name="VideoExtra_0_couldn_t_be_replaced_because_another_program_has_i_9b2f3dc" xml:space="preserve">
+    <value>Не удалось заменить {0}: файл открыт другой программой. Закройте его и повторите рендеринг.</value>
+  </data>
+  <data name="VideoExtra_Abyss_030d931" xml:space="preserve">
+    <value>Бездна</value>
+  </data>
+  <data name="VideoExtra_Amber_27a01d4" xml:space="preserve">
+    <value>Янтарный</value>
+  </data>
+  <data name="VideoExtra_Amber_R_0bf1170" xml:space="preserve">
+    <value>Янтарная R</value>
+  </data>
+  <data name="VideoExtra_Amber_S_b610eee" xml:space="preserve">
+    <value>Янтарная S</value>
+  </data>
+  <data name="VideoExtra_Bend_arrow_e438f86" xml:space="preserve">
+    <value>Изогнуть стрелку</value>
+  </data>
+  <data name="VideoExtra_Bend_line_e21ba74" xml:space="preserve">
+    <value>Изогнуть линию</value>
+  </data>
+  <data name="VideoExtra_Blush_dac7609" xml:space="preserve">
+    <value>Румянец</value>
+  </data>
+  <data name="VideoExtra_Breathing_Field_d8e8e41" xml:space="preserve">
+    <value>Пульсирующее поле</value>
+  </data>
+  <data name="VideoExtra_Classic_R_dbe06ef" xml:space="preserve">
+    <value>Классическая R</value>
+  </data>
+  <data name="VideoExtra_Classic_S_8470a78" xml:space="preserve">
+    <value>Классическая S</value>
+  </data>
+  <data name="VideoExtra_Cyan_8e1fe2d" xml:space="preserve">
+    <value>Голубой</value>
+  </data>
+  <data name="VideoExtra_Default_808d7dc" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="VideoExtra_Ember_20632bc" xml:space="preserve">
+    <value>Угли</value>
+  </data>
+  <data name="VideoExtra_Explode_9aef04a" xml:space="preserve">
+    <value>Взрыв</value>
+  </data>
+  <data name="VideoExtra_Forest_f41c4e4" xml:space="preserve">
+    <value>Лес</value>
+  </data>
+  <data name="VideoExtra_Fuchsia_b952954" xml:space="preserve">
+    <value>Фуксия</value>
+  </data>
+  <data name="VideoExtra_Glacier_a390537" xml:space="preserve">
+    <value>Ледник</value>
+  </data>
+  <data name="VideoExtra_Gradient_36463cf" xml:space="preserve">
+    <value>Градиент</value>
+  </data>
+  <data name="VideoExtra_Grape_c051e8c" xml:space="preserve">
+    <value>Виноград</value>
+  </data>
+  <data name="VideoExtra_Grouped_0_tracks_1179291" xml:space="preserve">
+    <value>Сгруппировано дорожек: {0}.</value>
+  </data>
+  <data name="VideoExtra_Grouped_1_track_fba4c19" xml:space="preserve">
+    <value>Сгруппирована одна дорожка.</value>
+  </data>
+  <data name="VideoExtra_Ice_R_ca57c7d" xml:space="preserve">
+    <value>Ледяная R</value>
+  </data>
+  <data name="VideoExtra_Ice_S_a11ba32" xml:space="preserve">
+    <value>Ледяная S</value>
+  </data>
+  <data name="VideoExtra_Indigo_Dusk_3ed90d3" xml:space="preserve">
+    <value>Сумерки индиго</value>
+  </data>
+  <data name="VideoExtra_Keyboard_6662c40" xml:space="preserve">
+    <value>Клавиатура</value>
+  </data>
+  <data name="VideoExtra_Layered_Steps_49b8876" xml:space="preserve">
+    <value>Слоистые ступени</value>
+  </data>
+  <data name="VideoExtra_Magenta_Wedge_e64448c" xml:space="preserve">
+    <value>Пурпурный клин</value>
+  </data>
+  <data name="VideoExtra_Midnight_558287d" xml:space="preserve">
+    <value>Полночь</value>
+  </data>
+  <data name="VideoExtra_Midnight_Bloom_d2915e7" xml:space="preserve">
+    <value>Полуночный цветок</value>
+  </data>
+  <data name="VideoExtra_Mono_c5c5533" xml:space="preserve">
+    <value>Монохром</value>
+  </data>
+  <data name="VideoExtra_Move_arrow_753d07e" xml:space="preserve">
+    <value>Переместить стрелку</value>
+  </data>
+  <data name="VideoExtra_Move_arrow_end_5d9cba1" xml:space="preserve">
+    <value>Переместить конец стрелки</value>
+  </data>
+  <data name="VideoExtra_Move_arrow_start_ac43107" xml:space="preserve">
+    <value>Переместить начало стрелки</value>
+  </data>
+  <data name="VideoExtra_Move_line_4225637" xml:space="preserve">
+    <value>Переместить линию</value>
+  </data>
+  <data name="VideoExtra_Move_line_end_c798985" xml:space="preserve">
+    <value>Переместить конец линии</value>
+  </data>
+  <data name="VideoExtra_Move_line_start_93d1f54" xml:space="preserve">
+    <value>Переместить начало линии</value>
+  </data>
+  <data name="VideoExtra_Moving_Blob_d1f25b6" xml:space="preserve">
+    <value>Движущееся пятно</value>
+  </data>
+  <data name="VideoExtra_Moving_Corners_866aa74" xml:space="preserve">
+    <value>Движущиеся углы</value>
+  </data>
+  <data name="VideoExtra_Neon_00706b5" xml:space="preserve">
+    <value>Неон</value>
+  </data>
+  <data name="VideoExtra_No_microphone_c694788" xml:space="preserve">
+    <value>Микрофон не выбран</value>
+  </data>
+  <data name="VideoExtra_Orchid_2d8a65c" xml:space="preserve">
+    <value>Орхидея</value>
+  </data>
+  <data name="VideoExtra_Original_c0a8060" xml:space="preserve">
+    <value>Исходная</value>
+  </data>
+  <data name="VideoExtra_Pasted_on_0_new_tracks_e5e18f0" xml:space="preserve">
+    <value>Вставлено на новых дорожках: {0}.</value>
+  </data>
+  <data name="VideoExtra_Pasted_on_0_new_tracks_the_original_tracks_are_occup_aeb8759" xml:space="preserve">
+    <value>Вставлено на новых дорожках: {0}. Исходные дорожки здесь заняты.</value>
+  </data>
+  <data name="VideoExtra_Pasted_on_a_new_track_01a9788" xml:space="preserve">
+    <value>Вставлено на новую дорожку.</value>
+  </data>
+  <data name="VideoExtra_Pasted_on_a_new_track_the_original_track_is_occupied_23593a2" xml:space="preserve">
+    <value>Вставлено на новую дорожку: исходная дорожка здесь занята.</value>
+  </data>
+  <data name="VideoExtra_Peach_Cream_742248b" xml:space="preserve">
+    <value>Персиковый крем</value>
+  </data>
+  <data name="VideoExtra_Periwinkle_20559fe" xml:space="preserve">
+    <value>Барвинок</value>
+  </data>
+  <data name="VideoExtra_Pink_5407635" xml:space="preserve">
+    <value>Розовый</value>
+  </data>
+  <data name="VideoExtra_Pop_267a64d" xml:space="preserve">
+    <value>Поп</value>
+  </data>
+  <data name="VideoExtra_Solid_Color_01b20fd" xml:space="preserve">
+    <value>Однотонный фон</value>
+  </data>
+  <data name="VideoExtra_Stacked_Waves_31404ae" xml:space="preserve">
+    <value>Слоистые волны</value>
+  </data>
+  <data name="VideoExtra_Sunrise_fadf71c" xml:space="preserve">
+    <value>Рассвет</value>
+  </data>
+  <data name="VideoExtra_Sunset_181bcd5" xml:space="preserve">
+    <value>Закат</value>
+  </data>
+  <data name="VideoExtra_Teal_df0ad37" xml:space="preserve">
+    <value>Бирюзовый</value>
+  </data>
+  <data name="VideoExtra_The_pasted_cursor_shows_only_over_a_clip_of_its_reco_126be83" xml:space="preserve">
+    <value>Вставленный курсор отображается только поверх клипа его записи.</value>
+  </data>
+  <data name="VideoExtra_The_recording_has_no_video_stream_ce4b5e6" xml:space="preserve">
+    <value>В записи нет видеопотока.</value>
+  </data>
+  <data name="VideoExtra_The_rendered_video_went_missing_before_it_could_repl_d4f83e7" xml:space="preserve">
+    <value>Результат рендеринга пропал до замены файла {0}.</value>
+  </data>
+  <data name="VideoExtra_Ungrouped_0_tracks_36ba808" xml:space="preserve">
+    <value>Разгруппировано дорожек: {0}.</value>
+  </data>
+  <data name="VideoExtra_Ungrouped_1_track_f6dd40b" xml:space="preserve">
+    <value>Разгруппирована одна дорожка.</value>
+  </data>
+  <data name="VideoExtra_Video_Project_b1f056c" xml:space="preserve">
+    <value>Видеопроект</value>
+  </data>
+  <data name="VideoExtra_Violet_ddcd2f2" xml:space="preserve">
+    <value>Фиолетовый</value>
+  </data>
+  <data name="VideoExtra_Vision_40b0906" xml:space="preserve">
+    <value>Вижн</value>
+  </data>
+  <data name="VideoExtra_Voice_over_3e6861b" xml:space="preserve">
+    <value>Озвучка</value>
+  </data>
+  <data name="SettingsExtra_001fd23e5727" xml:space="preserve">
+    <value>Будет удалена только запись из недавних. Связанный файл ({0}) сохранится: {1}</value>
+  </data>
+  <data name="SettingsExtra_0041942e51f2" xml:space="preserve">
+    <value>Открыть {0} в простом режиме</value>
+  </data>
+  <data name="SettingsExtra_004a3f122614" xml:space="preserve">
+    <value>В буфере обмена есть настройки сервисов Prisc, но ни одного из них нет в этой версии.</value>
+  </data>
+  <data name="SettingsExtra_015b83379e61" xml:space="preserve">
+    <value>Не поддерживается этой версией Prisc.</value>
+  </data>
+  <data name="SettingsExtra_027ac236b77a" xml:space="preserve">
+    <value>Сохранить настройки как новый пресет</value>
+  </data>
+  <data name="SettingsExtra_02b52007520d" xml:space="preserve">
+    <value>Esc или «Завершить» для остановки</value>
+  </data>
+  <data name="SettingsExtra_033ab5758784" xml:space="preserve">
+    <value>Прокрутка к началу…</value>
+  </data>
+  <data name="SettingsExtra_03a520b2b494" xml:space="preserve">
+    <value>Позволяет Prisc делать снимки экрана, записывать видео и брать цвета с экрана.</value>
+  </data>
+  <data name="SettingsExtra_03c2ffaeb0a2" xml:space="preserve">
+    <value>Смещение</value>
+  </data>
+  <data name="SettingsExtra_05cf10fc2efd" xml:space="preserve">
+    <value>Скачать обновление</value>
+  </data>
+  <data name="SettingsExtra_07587e78f319" xml:space="preserve">
+    <value>Не удалось прочитать сочетание</value>
+  </data>
+  <data name="SettingsExtra_079a44cc160c" xml:space="preserve">
+    <value>Подписи и значки клавиш.</value>
+  </data>
+  <data name="SettingsExtra_07bfec99821e" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="SettingsExtra_08a1b434a383" xml:space="preserve">
+    <value>Обновление загружено. Перезапустите Prisc для завершения установки.</value>
+  </data>
+  <data name="SettingsExtra_08beb9c221ca" xml:space="preserve">
+    <value>Не удалось загрузить</value>
+  </data>
+  <data name="SettingsExtra_08c60c4c5f8a" xml:space="preserve">
+    <value>экспортированное видео</value>
+  </data>
+  <data name="SettingsExtra_0946c4bc993f" xml:space="preserve">
+    <value>Другое приложение включило защищённый ввод (обычно в поле пароля), поэтому клавиши не поступают в Prisc до его окончания.</value>
+  </data>
+  <data name="SettingsExtra_09a3766e4a79" xml:space="preserve">
+    <value>Не удалось удалить {0}: {1}</value>
+  </data>
+  <data name="SettingsExtra_0b2bddfbe3da" xml:space="preserve">
+    <value>Автоматическая проверка обновлений отключена.</value>
+  </data>
+  <data name="SettingsExtra_0b440c604dea" xml:space="preserve">
+    <value>Укажите имя пресета или снимите флажок «{0}».</value>
+  </data>
+  <data name="SettingsExtra_0c5b2de6d842" xml:space="preserve">
+    <value>Штрих</value>
+  </data>
+  <data name="SettingsExtra_0c8a799266f2" xml:space="preserve">
+    <value>Не удалось добавить веб-камеру к записи, поэтому она отключена.</value>
+  </data>
+  <data name="SettingsExtra_0ddce186963c" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
+  <data name="SettingsExtra_0e49443263e8" xml:space="preserve">
+    <value>Буфер обмена недоступен.</value>
+  </data>
+  <data name="SettingsExtra_102ebfbbd6db" xml:space="preserve">
+    <value>Куда отправить файл? Сервис по умолчанию изменится, только если отметить флажок ниже.</value>
+  </data>
+  <data name="SettingsExtra_1081d403af82" xml:space="preserve">
+    <value>Запись экрана</value>
+  </data>
+  <data name="SettingsExtra_10f314c46da0" xml:space="preserve">
+    <value>Сбросить «{0}» до настроек по умолчанию</value>
+  </data>
+  <data name="SettingsExtra_11b5a1f36dbc" xml:space="preserve">
+    <value>Добавьте элемент в избранное, чтобы сохранить его здесь и защитить от автоочистки.</value>
+  </data>
+  <data name="SettingsExtra_12815782881c" xml:space="preserve">
+    <value>В избранное</value>
+  </data>
+  <data name="SettingsExtra_13bd9a995cc4" xml:space="preserve">
+    <value>Показать всё</value>
+  </data>
+  <data name="SettingsExtra_140946d6cca7" xml:space="preserve">
+    <value>Не удалось запустить обработчик глобальных горячих клавиш: </value>
+  </data>
+  <data name="SettingsExtra_14438f94d874" xml:space="preserve">
+    <value>Малый файл</value>
+  </data>
+  <data name="SettingsExtra_147cf267464f" xml:space="preserve">
+    <value>загрузка текста</value>
+  </data>
+  <data name="SettingsExtra_155299f9b9f7" xml:space="preserve">
+    <value>Воспроизводится везде</value>
+  </data>
+  <data name="SettingsExtra_169134224445" xml:space="preserve">
+    <value>GIF-файл</value>
+  </data>
+  <data name="SettingsExtra_172c0bd304d3" xml:space="preserve">
+    <value>Расстояние от верхней части клавиши до верхнего и нижнего краёв с учётом смещения.</value>
+  </data>
+  <data name="SettingsExtra_17e2a53b9410" xml:space="preserve">
+    <value>Исходный файл не найден. Возможно, его переместили или удалили.</value>
+  </data>
+  <data name="SettingsExtra_180c6d403974" xml:space="preserve">
+    <value>Клавишу «{0}» нельзя использовать для глобального сочетания.</value>
+  </data>
+  <data name="SettingsExtra_1816df2a5b4e" xml:space="preserve">
+    <value>Ожидание</value>
+  </data>
+  <data name="SettingsExtra_18f998ff2248" xml:space="preserve">
+    <value>Область</value>
+  </data>
+  <data name="SettingsExtra_1979379c9ef2" xml:space="preserve">
+    <value>Выберите сервисы для импорта. Их текущие настройки будут заменены.</value>
+  </data>
+  <data name="SettingsExtra_19a4af377760" xml:space="preserve">
+    <value>снимок</value>
+  </data>
+  <data name="SettingsExtra_19e9f9348568" xml:space="preserve">
+    <value>Экспортировано {0}</value>
+  </data>
+  <data name="SettingsExtra_1a206a20daf9" xml:space="preserve">
+    <value>экспортированный</value>
+  </data>
+  <data name="SettingsExtra_1a56c015eb34" xml:space="preserve">
+    <value>Активный экран</value>
+  </data>
+  <data name="SettingsExtra_1a78d08a8427" xml:space="preserve">
+    <value>Prisc — изменение размера области</value>
+  </data>
+  <data name="SettingsExtra_1aaed5e161e0" xml:space="preserve">
+    <value>Захват с прокруткой остановился, не создав изображение.</value>
+  </data>
+  <data name="SettingsExtra_1b48c4e317be" xml:space="preserve">
+    <value>Открыть журнал ошибок</value>
+  </data>
+  <data name="SettingsExtra_1c1f6feb4e94" xml:space="preserve">
+    <value>Записи и GIF</value>
+  </data>
+  <data name="SettingsExtra_1d30739228aa" xml:space="preserve">
+    <value>Высокое</value>
+  </data>
+  <data name="SettingsExtra_1e2b731cc1c5" xml:space="preserve">
+    <value>0 — без ограничения. При превышении снижается качество, затем размер.</value>
+  </data>
+  <data name="SettingsExtra_1f2f597ebba2" xml:space="preserve">
+    <value>Размытие: {0:0} пикс.</value>
+  </data>
+  <data name="SettingsExtra_1f7a3f920818" xml:space="preserve">
+    <value>Воспроизводится везде, разумный размер · до 1080p</value>
+  </data>
+  <data name="SettingsExtra_1fb000399961" xml:space="preserve">
+    <value>⚠ Недопустимый шаблон формата даты .NET.</value>
+  </data>
+  <data name="SettingsExtra_201fa3693818" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="SettingsExtra_2029a21dda6b" xml:space="preserve">
+    <value>Восстановить все настройки раздела «{0}» по умолчанию? Действие необратимо.</value>
+  </data>
+  <data name="SettingsExtra_20a8ec9fad45" xml:space="preserve">
+    <value>Выберите сервис загрузки:</value>
+  </data>
+  <data name="SettingsExtra_219781801bc3" xml:space="preserve">
+    <value>Эта функция отключена в настройках.</value>
+  </data>
+  <data name="SettingsExtra_21ea8b8345d2" xml:space="preserve">
+    <value>Снимков пока нет</value>
+  </data>
+  <data name="SettingsExtra_227eed52565e" xml:space="preserve">
+    <value>Разблокировать</value>
+  </data>
+  <data name="SettingsExtra_22daee695e4a" xml:space="preserve">
+    <value>Не удалось переместить</value>
+  </data>
+  <data name="SettingsExtra_232dcf521cce" xml:space="preserve">
+    <value>сохранённый</value>
+  </data>
+  <data name="SettingsExtra_23748995b8e1" xml:space="preserve">
+    <value>Ошибка поиска по изображению</value>
+  </data>
+  <data name="SettingsExtra_23c5ef553699" xml:space="preserve">
+    <value>Запись экрана недоступна</value>
+  </data>
+  <data name="SettingsExtra_23f599053d76" xml:space="preserve">
+    <value>{0}: нажмите сочетание клавиш</value>
+  </data>
+  <data name="SettingsExtra_2428cdff9cb4" xml:space="preserve">
+    <value>Ошибка экспорта</value>
+  </data>
+  <data name="SettingsExtra_245da1c2ec71" xml:space="preserve">
+    <value>СИСТЕМНЫЙ ЗВУК</value>
+  </data>
+  <data name="SettingsExtra_24c5c254304d" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="SettingsExtra_24f1683fe702" xml:space="preserve">
+    <value>Преобразование…</value>
+  </data>
+  <data name="SettingsExtra_250803ab2e4f" xml:space="preserve">
+    <value>Нет файлов для загрузки</value>
+  </data>
+  <data name="SettingsExtra_25ef24d657f5" xml:space="preserve">
+    <value>Для YouTube или сохранения мастера</value>
+  </data>
+  <data name="SettingsExtra_2631c1293ddf" xml:space="preserve">
+    <value>Загрузка версии {0}…</value>
+  </data>
+  <data name="SettingsExtra_2643e04800a7" xml:space="preserve">
+    <value>Ожидание страницы…</value>
+  </data>
+  <data name="SettingsExtra_265f7b6d2be2" xml:space="preserve">
+    <value>Демонстрация области</value>
+  </data>
+  <data name="SettingsExtra_2748e03003c1" xml:space="preserve">
+    <value>РАСТР</value>
+  </data>
+  <data name="SettingsExtra_286a62371514" xml:space="preserve">
+    <value>Ошибка создания GIF</value>
+  </data>
+  <data name="SettingsExtra_29264c04facd" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="SettingsExtra_2a0c4127a272" xml:space="preserve">
+    <value>Новый видеоредактор</value>
+  </data>
+  <data name="SettingsExtra_2a4d70f721c1" xml:space="preserve">
+    <value>Системный звук</value>
+  </data>
+  <data name="SettingsExtra_2a72b0dab3fd" xml:space="preserve">
+    <value>В этой сборке автоматические обновления недоступны.</value>
+  </data>
+  <data name="SettingsExtra_2afa049df2b2" xml:space="preserve">
+    <value>Меньше значение — выше качество и больше файл. Рекомендуется 18–28.</value>
+  </data>
+  <data name="SettingsExtra_2b5e30db9498" xml:space="preserve">
+    <value>Пауза: прекратите двигать мышь для продолжения</value>
+  </data>
+  <data name="SettingsExtra_2b5f8194413f" xml:space="preserve">
+    <value>Снимки экрана и изображения</value>
+  </data>
+  <data name="SettingsExtra_2c75b917316d" xml:space="preserve">
+    <value>Предустановка частоты кадров {0}</value>
+  </data>
+  <data name="SettingsExtra_2e82d3c09f57" xml:space="preserve">
+    <value>Открыть в простом режиме</value>
+  </data>
+  <data name="SettingsExtra_2fe0fb69e224" xml:space="preserve">
+    <value>Удалить эту загрузку с удалённого сервера? Ссылка перестанет работать.</value>
+  </data>
+  <data name="SettingsExtra_2fef61a828d8" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="SettingsExtra_305790756e5d" xml:space="preserve">
+    <value>Захват с прокруткой</value>
+  </data>
+  <data name="SettingsExtra_319368a69839" xml:space="preserve">
+    <value>Отступ по высоте</value>
+  </data>
+  <data name="SettingsExtra_31dd98d5e6d1" xml:space="preserve">
+    <value>Нечего показать</value>
+  </data>
+  <data name="SettingsExtra_3249fe272d33" xml:space="preserve">
+    <value>Отступ панели</value>
+  </data>
+  <data name="SettingsExtra_32648c3d9189" xml:space="preserve">
+    <value>Захват с прокруткой недоступен</value>
+  </data>
+  <data name="SettingsExtra_3317c57a2ea1" xml:space="preserve">
+    <value>Не найден исполняемый файл записи экрана ({0}). Выполните cargo rec в репозитории Prisc или задайте переменную среды {1}, указав папку с этим файлом.</value>
+  </data>
+  <data name="SettingsExtra_33209cbd274f" xml:space="preserve">
+    <value>Запись сохранена в {0}.{1}{1}</value>
+  </data>
+  <data name="SettingsExtra_33ccc5d6dcd6" xml:space="preserve">
+    <value>Остановить демонстрацию</value>
+  </data>
+  <data name="SettingsExtra_346bf151abd4" xml:space="preserve">
+    <value>Сочетание уже назначено другой команде.</value>
+  </data>
+  <data name="SettingsExtra_3499c1ac6ac6" xml:space="preserve">
+    <value>Скопировать настройки сервисов в буфер обмена в виде строки Prisc</value>
+  </data>
+  <data name="SettingsExtra_34dbc09e06f0" xml:space="preserve">
+    <value>После сохранения</value>
+  </data>
+  <data name="SettingsExtra_35dcd006c528" xml:space="preserve">
+    <value>или вставьте изображение сочетанием Ctrl+V</value>
+  </data>
+  <data name="SettingsExtra_35f8eedc9ee7" xml:space="preserve">
+    <value>Активное окно</value>
+  </data>
+  <data name="SettingsExtra_36f109b5965b" xml:space="preserve">
+    <value>Среднее</value>
+  </data>
+  <data name="SettingsExtra_371507f9d8e3" xml:space="preserve">
+    <value>Ожидание…</value>
+  </data>
+  <data name="SettingsExtra_37693600bebc" xml:space="preserve">
+    <value>WebP-файл</value>
+  </data>
+  <data name="SettingsExtra_38af1144be21" xml:space="preserve">
+    <value>Из файла</value>
+  </data>
+  <data name="SettingsExtra_38b2185f7564" xml:space="preserve">
+    <value>Исходный</value>
+  </data>
+  <data name="SettingsExtra_38b39ad6da35" xml:space="preserve">
+    <value>Поиск камер…</value>
+  </data>
+  <data name="SettingsExtra_39112733bb66" xml:space="preserve">
+    <value>Масштаб</value>
+  </data>
+  <data name="SettingsExtra_3939fc1e8a97" xml:space="preserve">
+    <value>Недавние</value>
+  </data>
+  <data name="SettingsExtra_394e440cb629" xml:space="preserve">
+    <value>Установлена актуальная версия Prisc.</value>
+  </data>
+  <data name="SettingsExtra_397edd48df33" xml:space="preserve">
+    <value>Запись с веб-камеры недоступна — отключена</value>
+  </data>
+  <data name="SettingsExtra_399d52a46fdc" xml:space="preserve">
+    <value>Prisc распространяется в надежде, что будет полезен, но БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, даже подразумеваемых гарантий ТОВАРНОЙ ПРИГОДНОСТИ или ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ. Подробнее см. GNU General Public License.</value>
+  </data>
+  <data name="SettingsExtra_39d3428fc9fa" xml:space="preserve">
+    <value>Верх клавиши</value>
+  </data>
+  <data name="SettingsExtra_3a22fe51fe5d" xml:space="preserve">
+    <value>Своя частота как верхний предел, не выше самого быстрого клипа.</value>
+  </data>
+  <data name="SettingsExtra_3aa01d08fa61" xml:space="preserve">
+    <value>Экспериментальные версии доступны только в установленной копии Prisc.</value>
+  </data>
+  <data name="SettingsExtra_3ad9871bfe7d" xml:space="preserve">
+    <value>Не удалось сохранить запись в выбранную папку</value>
+  </data>
+  <data name="SettingsExtra_3cd57280d748" xml:space="preserve">
+    <value>Настройки сервиса {0}</value>
+  </data>
+  <data name="SettingsExtra_3cec0513e28e" xml:space="preserve">
+    <value>Запись с веб-камеры недоступна</value>
+  </data>
+  <data name="SettingsExtra_3d0c2eb162ed" xml:space="preserve">
+    <value>Щёлкните, затем нажмите новое сочетание клавиш</value>
+  </data>
+  <data name="SettingsExtra_3d23d8f405c0" xml:space="preserve">
+    <value>Не удалось экспортировать видео</value>
+  </data>
+  <data name="SettingsExtra_3db7cdbefc1c" xml:space="preserve">
+    <value>Переместить или изменить размер области</value>
+  </data>
+  <data name="SettingsExtra_401e07e88781" xml:space="preserve">
+    <value>Перетащите для изменения порядка</value>
+  </data>
+  <data name="SettingsExtra_42bd6cf9a427" xml:space="preserve">
+    <value>Поделиться</value>
+  </data>
+  <data name="SettingsExtra_42f7905302c8" xml:space="preserve">
+    <value>Своя высота как верхний предел, без увеличения разрешения.</value>
+  </data>
+  <data name="SettingsExtra_43a7433382fa" xml:space="preserve">
+    <value>Использовать этот сервис по умолчанию для «{0}»</value>
+  </data>
+  <data name="SettingsExtra_43fedc01190a" xml:space="preserve">
+    <value>Проверка обновлений…</value>
+  </data>
+  <data name="SettingsExtra_441ef7475af8" xml:space="preserve">
+    <value>Окно не прокручивалось, поэтому захвачен только один экран. Окна, запущенные от имени администратора, игнорируют программную прокрутку.</value>
+  </data>
+  <data name="SettingsExtra_444f306fee91" xml:space="preserve">
+    <value>Пункт «Upload with Prisc» в Проводнике доступен только в установленной копии Prisc.</value>
+  </data>
+  <data name="SettingsExtra_46ce85d86b0a" xml:space="preserve">
+    <value>Загруженное и ожидающее загрузки</value>
+  </data>
+  <data name="SettingsExtra_47ba132b421a" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="SettingsExtra_47c6463c2ed5" xml:space="preserve">
+    <value>Не удалось проверить обновления: {0}</value>
+  </data>
+  <data name="SettingsExtra_4828bba7a1ba" xml:space="preserve">
+    <value>Загрузки</value>
+  </data>
+  <data name="SettingsExtra_4835d767fc7f" xml:space="preserve">
+    <value>Макс. ширина</value>
+  </data>
+  <data name="SettingsExtra_48547e62fd41" xml:space="preserve">
+    <value>Буфер обмена</value>
+  </data>
+  <data name="SettingsExtra_495139d9d96e" xml:space="preserve">
+    <value>Макс. высота</value>
+  </data>
+  <data name="SettingsExtra_49d789256652" xml:space="preserve">
+    <value>Радиус углов панели ввода как доля высоты строки.</value>
+  </data>
+  <data name="SettingsExtra_4ab003467e9d" xml:space="preserve">
+    <value>Экспорт сервисов загрузки</value>
+  </data>
+  <data name="SettingsExtra_4de465dbb8a1" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="SettingsExtra_4e7e20490f25" xml:space="preserve">
+    <value>На экране</value>
+  </data>
+  <data name="SettingsExtra_4e85484d00df" xml:space="preserve">
+    <value>Применить новую область</value>
+  </data>
+  <data name="SettingsExtra_4ebf883532be" xml:space="preserve">
+    <value>Частота кадров: {0} кадр/с · щёлкните для {1}</value>
+  </data>
+  <data name="SettingsExtra_4ed019a3e128" xml:space="preserve">
+    <value>Не удалось зарегистрировать горячую клавишу ({0}).</value>
+  </data>
+  <data name="SettingsExtra_504f5dab59e0" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="SettingsExtra_5272975cac4f" xml:space="preserve">
+    <value>Запуск Prisc при входе в систему доступен только в установленной копии.</value>
+  </data>
+  <data name="SettingsExtra_53d3984f09b8" xml:space="preserve">
+    <value>Не удалось изменить настройку автозапуска: {0}</value>
+  </data>
+  <data name="SettingsExtra_5414335d2f17" xml:space="preserve">
+    <value>Необходимо разрешение универсального доступа</value>
+  </data>
+  <data name="SettingsExtra_562ae9b4f417" xml:space="preserve">
+    <value>Радиус панели</value>
+  </data>
+  <data name="SettingsExtra_56d039b037df" xml:space="preserve">
+    <value>Добавить сочетание для «{0}»</value>
+  </data>
+  <data name="SettingsExtra_58654945a82d" xml:space="preserve">
+    <value>Не выбран сервис загрузки по умолчанию для «{0}». Куда отправить файл?</value>
+  </data>
+  <data name="SettingsExtra_58aa8bc0644a" xml:space="preserve">
+    <value>Лучшее качество</value>
+  </data>
+  <data name="SettingsExtra_59f87919f726" xml:space="preserve">
+    <value>Ссылка, скопированная в буфер обмена, больше не действительна.</value>
+  </data>
+  <data name="SettingsExtra_5a2f3bc83dfd" xml:space="preserve">
+    <value>Лет назад: {0}</value>
+  </data>
+  <data name="SettingsExtra_5a988eb934d4" xml:space="preserve">
+    <value>Старт</value>
+  </data>
+  <data name="SettingsExtra_5b64e0a7dc58" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="SettingsExtra_5c3aa757339c" xml:space="preserve">
+    <value>Prisc — свободное программное обеспечение: его можно распространять и изменять на условиях GNU General Public License, опубликованной Free Software Foundation, версии 3 или (по вашему выбору) любой последующей версии, с дополнительными условиями в файле NOTICE.</value>
+  </data>
+  <data name="SettingsExtra_5ced4e8aeafb" xml:space="preserve">
+    <value>Продолжение через {0}…</value>
+  </data>
+  <data name="SettingsExtra_5dc6d6193578" xml:space="preserve">
+    <value>После редактирования ничего не осталось. Сократите обрезку и повторите попытку.</value>
+  </data>
+  <data name="SettingsExtra_5e618ee2a397" xml:space="preserve">
+    <value>Это сочетание зарезервировано системой и не может быть глобальным.</value>
+  </data>
+  <data name="SettingsExtra_5f6559b344b8" xml:space="preserve">
+    <value>Разрешено</value>
+  </data>
+  <data name="SettingsExtra_5fd1ec85c8fb" xml:space="preserve">
+    <value>Удалить этот элемент ({0})?</value>
+  </data>
+  <data name="SettingsExtra_5ff116808179" xml:space="preserve">
+    <value>Текущая частота кадров</value>
+  </data>
+  <data name="SettingsExtra_6211cb8f0b74" xml:space="preserve">
+    <value>Окно не прокручивалось, поэтому захвачен только один экран. Попробуйте направить точку прокрутки на прокручиваемую часть страницы.</value>
+  </data>
+  <data name="SettingsExtra_622d93c7732d" xml:space="preserve">
+    <value>Недель назад: {0}</value>
+  </data>
+  <data name="SettingsExtra_628e63de752c" xml:space="preserve">
+    <value>Заменить существующий файл?</value>
+  </data>
+  <data name="SettingsExtra_64d971f70687" xml:space="preserve">
+    <value>Появляется при щелчке правой кнопкой мыши по файлу или папке.</value>
+  </data>
+  <data name="SettingsExtra_656d19351fda" xml:space="preserve">
+    <value>Кодировщик</value>
+  </data>
+  <data name="SettingsExtra_67344dac268f" xml:space="preserve">
+    <value>Отменить захват с прокруткой</value>
+  </data>
+  <data name="SettingsExtra_676f2d0acd40" xml:space="preserve">
+    <value>Нет загрузок</value>
+  </data>
+  <data name="SettingsExtra_6791841740d7" xml:space="preserve">
+    <value>Этот элемент ({0}) хранится вместе с записью. Удаление необратимо.</value>
+  </data>
+  <data name="SettingsExtra_67cecf80e1ec" xml:space="preserve">
+    <value>Сбросить настройки «{0}»</value>
+  </data>
+  <data name="SettingsExtra_68006666d4ce" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="SettingsExtra_693673bddabc" xml:space="preserve">
+    <value>Заливка</value>
+  </data>
+  <data name="SettingsExtra_695c3e6be3f0" xml:space="preserve">
+    <value>Микрофоны не найдены</value>
+  </data>
+  <data name="SettingsExtra_6a8cd9dd540e" xml:space="preserve">
+    <value>Открытие</value>
+  </data>
+  <data name="SettingsExtra_6a929ef31f31" xml:space="preserve">
+    <value>загрузка файла</value>
+  </data>
+  <data name="SettingsExtra_6b6395c7f4cb" xml:space="preserve">
+    <value>Кромка и объём каждой клавиши.</value>
+  </data>
+  <data name="SettingsExtra_6bfc36e15cd4" xml:space="preserve">
+    <value>запись экрана</value>
+  </data>
+  <data name="SettingsExtra_6c478197b9a2" xml:space="preserve">
+    <value>Загрузка: {0}</value>
+  </data>
+  <data name="SettingsExtra_6ca2958dad18" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="SettingsExtra_6e477fbe6ae8" xml:space="preserve">
+    <value>Демонстрация области недоступна</value>
+  </data>
+  <data name="SettingsExtra_6f0b5abcbfdb" xml:space="preserve">
+    <value>Отступ по ширине</value>
+  </data>
+  <data name="SettingsExtra_6f0de09c9ae5" xml:space="preserve">
+    <value>Prisc создан в том числе благодаря этим проектам с открытым исходным кодом.</value>
+  </data>
+  <data name="SettingsExtra_70691bf77678" xml:space="preserve">
+    <value>Удалить сочетание {0} для действия «{1}»</value>
+  </data>
+  <data name="SettingsExtra_71085171edd9" xml:space="preserve">
+    <value>Экспорт…</value>
+  </data>
+  <data name="SettingsExtra_71a18f2a766b" xml:space="preserve">
+    <value>Переименовано: пресет с таким именем уже существует</value>
+  </data>
+  <data name="SettingsExtra_72042d645dd1" xml:space="preserve">
+    <value>Отступ</value>
+  </data>
+  <data name="SettingsExtra_732f453b8148" xml:space="preserve">
+    <value>Позволяет использовать горячие клавиши Prisc, пока активны другие приложения.</value>
+  </data>
+  <data name="SettingsExtra_76472738f3be" xml:space="preserve">
+    <value>Использует GPU, если доступен. При одинаковых настройках качество ниже, а файл больше; в основном полезно на ноутбуках.</value>
+  </data>
+  <data name="SettingsExtra_76a6b6881779" xml:space="preserve">
+    <value>Низкое</value>
+  </data>
+  <data name="SettingsExtra_76c6137fa61e" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="SettingsExtra_7714ff116e81" xml:space="preserve">
+    <value>Радиус углов верхней части клавиши как доля её высоты.</value>
+  </data>
+  <data name="SettingsExtra_77662a045b51" xml:space="preserve">
+    <value>Не нашли свой проект в списке? Свяжитесь с нами через GitHub.</value>
+  </data>
+  <data name="SettingsExtra_7771bc97afb4" xml:space="preserve">
+    <value>Ошибка загрузки: {0}</value>
+  </data>
+  <data name="SettingsExtra_797b921100f1" xml:space="preserve">
+    <value>Скрыть область демонстрации</value>
+  </data>
+  <data name="SettingsExtra_7a13e7b5155b" xml:space="preserve">
+    <value>Этот элемент открыт, удалить его нельзя.</value>
+  </data>
+  <data name="SettingsExtra_7a3b1b669dbd" xml:space="preserve">
+    <value>Сделайте первый снимок экрана с помощью значка в трее.</value>
+  </data>
+  <data name="SettingsExtra_7ab34f7e6670" xml:space="preserve">
+    <value>Инструмент демонстрации области неожиданно завершился ({0}).</value>
+  </data>
+  <data name="SettingsExtra_7aeb51ad175f" xml:space="preserve">
+    <value>Не удалось запустить обновление: {0}</value>
+  </data>
+  <data name="SettingsExtra_7b620dca41c5" xml:space="preserve">
+    <value>Не найден исполняемый файл захвата с прокруткой ({0}). Выполните cargo build в репозитории Prisc или задайте переменную среды {1}, указав папку с этим файлом.</value>
+  </data>
+  <data name="SettingsExtra_7bd2a387b2d0" xml:space="preserve">
+    <value>Цветовой круг</value>
+  </data>
+  <data name="SettingsExtra_7c6797eaeb7c" xml:space="preserve">
+    <value>Область транслируется</value>
+  </data>
+  <data name="SettingsExtra_7c7b11731f28" xml:space="preserve">
+    <value>Фон за группой клавиш. Полностью прозрачный фон не отрисовывается.</value>
+  </data>
+  <data name="SettingsExtra_7cfa0e78c406" xml:space="preserve">
+    <value>Нет сервисов загрузки для экспорта.</value>
+  </data>
+  <data name="SettingsExtra_7d25c3611d44" xml:space="preserve">
+    <value>Демонстрация области остановлена. Приложение видеовстреч больше не получает изображение области.</value>
+  </data>
+  <data name="SettingsExtra_7d5d87bf96d0" xml:space="preserve">
+    <value>Убрать этот элемент ({0})?</value>
+  </data>
+  <data name="SettingsExtra_7dbc438cb968" xml:space="preserve">
+    <value>Прокрутка…</value>
+  </data>
+  <data name="SettingsExtra_7e0919ffac52" xml:space="preserve">
+    <value>Не настроен или не включён сервис загрузки для «{0}». Открыть настройки и настроить его?</value>
+  </data>
+  <data name="SettingsExtra_7ed757ff1a2e" xml:space="preserve">
+    <value>Смещение по вертикали: видимая нижняя часть клавиши, создающая объём.</value>
+  </data>
+  <data name="SettingsExtra_7f4f0520e6c2" xml:space="preserve">
+    <value>Перезапустить для обновления</value>
+  </data>
+  <data name="SettingsExtra_7f6319a2cef4" xml:space="preserve">
+    <value>Остановить прокрутку и сохранить захваченное</value>
+  </data>
+  <data name="SettingsExtra_803e87bdaa52" xml:space="preserve">
+    <value>Убрать из избранного</value>
+  </data>
+  <data name="SettingsExtra_80a5252944a7" xml:space="preserve">
+    <value>Настроить панель инструментов</value>
+  </data>
+  <data name="SettingsExtra_81df15d5795a" xml:space="preserve">
+    <value>Запуск…</value>
+  </data>
+  <data name="SettingsExtra_83c343f2bcad" xml:space="preserve">
+    <value>Настройки скопированы в буфер обмена. Сервисов: {0}.</value>
+  </data>
+  <data name="SettingsExtra_8441a8eabd38" xml:space="preserve">
+    <value>Prisc — панель записи</value>
+  </data>
+  <data name="SettingsExtra_8460d940be15" xml:space="preserve">
+    <value>Подходит для чатов · до 720p</value>
+  </data>
+  <data name="SettingsExtra_8474b29303f7" xml:space="preserve">
+    <value>Толщина</value>
+  </data>
+  <data name="SettingsExtra_85ec30c02fa5" xml:space="preserve">
+    <value>удалить сеанс</value>
+  </data>
+  <data name="SettingsExtra_867642773996" xml:space="preserve">
+    <value>Экспериментальные версии раньше получают новые функции, но могут содержать больше ошибок.</value>
+  </data>
+  <data name="SettingsExtra_86e36fe0d211" xml:space="preserve">
+    <value>Объединение последних кадров</value>
+  </data>
+  <data name="SettingsExtra_88fdcc780b10" xml:space="preserve">
+    <value>Нет записей</value>
+  </data>
+  <data name="SettingsExtra_895ec2e31210" xml:space="preserve">
+    <value>Режим</value>
+  </data>
+  <data name="SettingsExtra_8a4ba0ffddef" xml:space="preserve">
+    <value>видеопроект</value>
+  </data>
+  <data name="SettingsExtra_8a9e282c0ae0" xml:space="preserve">
+    <value>Видеофайл хранится вместе с записью и также будет удалён. Это действие необратимо.</value>
+  </data>
+  <data name="SettingsExtra_8b6ee9387e68" xml:space="preserve">
+    <value>⚠ Шаблон содержит символы, недопустимые в именах файлов.</value>
+  </data>
+  <data name="SettingsExtra_8edfbb916ee8" xml:space="preserve">
+    <value>Импортированные файлы сохранятся на диске.</value>
+  </data>
+  <data name="SettingsExtra_8f0bad5e842f" xml:space="preserve">
+    <value>Размытие</value>
+  </data>
+  <data name="SettingsExtra_8f36915809d0" xml:space="preserve">
+    <value>Контейнер</value>
+  </data>
+  <data name="SettingsExtra_8fa96840a048" xml:space="preserve">
+    <value>Заменить пресет «{0}»?</value>
+  </data>
+  <data name="SettingsExtra_8ff28e002c8f" xml:space="preserve">
+    <value>Минимальный размер фотографий. Прозрачность теряется.</value>
+  </data>
+  <data name="SettingsExtra_909514562e0f" xml:space="preserve">
+    <value>Вчера</value>
+  </data>
+  <data name="SettingsExtra_914ea78ecbb5" xml:space="preserve">
+    <value>Удалить оба</value>
+  </data>
+  <data name="SettingsExtra_9195b472ce05" xml:space="preserve">
+    <value>Это предел: проект меньшего размера экспортируется в исходном размере.</value>
+  </data>
+  <data name="SettingsExtra_926da0f7295f" xml:space="preserve">
+    <value>Объединение…</value>
+  </data>
+  <data name="SettingsExtra_92acba86cae8" xml:space="preserve">
+    <value>Выберите изображение</value>
+  </data>
+  <data name="SettingsExtra_92d4da8d87b5" xml:space="preserve">
+    <value>Не зарегистрировано: {0}</value>
+  </data>
+  <data name="SettingsExtra_92f0df0e6355" xml:space="preserve">
+    <value>Дополнительные параметры…</value>
+  </data>
+  <data name="SettingsExtra_930232ee964a" xml:space="preserve">
+    <value>Текст клавиши</value>
+  </data>
+  <data name="SettingsExtra_95fa41c7f4c4" xml:space="preserve">
+    <value>Отступ между краем панели и клавишами как доля высоты строки.</value>
+  </data>
+  <data name="SettingsExtra_96ba6a069a72" xml:space="preserve">
+    <value>Скрытие недоступно</value>
+  </data>
+  <data name="SettingsExtra_96f6ce8dea9f" xml:space="preserve">
+    <value>Свой</value>
+  </data>
+  <data name="SettingsExtra_990861351fea" xml:space="preserve">
+    <value>Радиус углов внешней клавиши как доля её высоты.</value>
+  </data>
+  <data name="SettingsExtra_99f89017baba" xml:space="preserve">
+    <value>Загрузка</value>
+  </data>
+  <data name="SettingsExtra_9a2af5edd78d" xml:space="preserve">
+    <value>Преобразование… {0}%</value>
+  </data>
+  <data name="SettingsExtra_9a6c342a46d4" xml:space="preserve">
+    <value>Одна клавиша-модификатор не может быть глобальным сочетанием.</value>
+  </data>
+  <data name="SettingsExtra_9ab439795089" xml:space="preserve">
+    <value>Файл {0} уже есть в этой папке. Заменить?</value>
+  </data>
+  <data name="SettingsExtra_9ac818ea7bc5" xml:space="preserve">
+    <value>Не удалось выполнить захват с прокруткой</value>
+  </data>
+  <data name="SettingsExtra_9bb6a57b3b1e" xml:space="preserve">
+    <value>Ошибка записи</value>
+  </data>
+  <data name="SettingsExtra_9beb7dd8c8e0" xml:space="preserve">
+    <value>Это видеопроект, а не готовое видео. Откройте его в редакторе или экспортируйте.</value>
+  </data>
+  <data name="SettingsExtra_9c334317deb8" xml:space="preserve">
+    <value>Ошибка проверки загрузки</value>
+  </data>
+  <data name="SettingsExtra_9cc9d15b8a17" xml:space="preserve">
+    <value>Цвет</value>
+  </data>
+  <data name="SettingsExtra_9d51fd14ff83" xml:space="preserve">
+    <value>Угол</value>
+  </data>
+  <data name="SettingsExtra_9e092ba7ff0f" xml:space="preserve">
+    <value>Проект хранится вместе с записью и будет удалён с ней. </value>
+  </data>
+  <data name="SettingsExtra_9e5b95872f36" xml:space="preserve">
+    <value>Не удалось заменить видео</value>
+  </data>
+  <data name="SettingsExtra_9e7a7e941dd4" xml:space="preserve">
+    <value>автозаливка</value>
+  </data>
+  <data name="SettingsExtra_9e9cacca2249" xml:space="preserve">
+    <value>Нажмите сочетание клавиш…</value>
+  </data>
+  <data name="SettingsExtra_9ef5816f13db" xml:space="preserve">
+    <value>«{0}» — встроенный пресет, его нельзя заменить. Выберите другое имя.</value>
+  </data>
+  <data name="SettingsExtra_9f0ac3c09b95" xml:space="preserve">
+    <value>Импорт сервисов загрузки</value>
+  </data>
+  <data name="SettingsExtra_9f7773dee963" xml:space="preserve">
+    <value>Меньше PNG, с потерями или без. Некоторые старые приложения не поддерживают.</value>
+  </data>
+  <data name="SettingsExtra_9fe480b72494" xml:space="preserve">
+    <value>Показать область демонстрации</value>
+  </data>
+  <data name="SettingsExtra_a0a8cd71157f" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="SettingsExtra_a129abf90cfa" xml:space="preserve">
+    <value>Сегодня</value>
+  </data>
+  <data name="SettingsExtra_a2892bb0e98b" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="SettingsExtra_a2e2914c25bd" xml:space="preserve">
+    <value>Активно</value>
+  </data>
+  <data name="SettingsExtra_a4775faf9580" xml:space="preserve">
+    <value>Выбрать всё</value>
+  </data>
+  <data name="SettingsExtra_a503e8eb0e2e" xml:space="preserve">
+    <value>ОЖИДАНИЕ…</value>
+  </data>
+  <data name="SettingsExtra_a5ae16907699" xml:space="preserve">
+    <value>Не удалось изменить настройку контекстного меню: {0}</value>
+  </data>
+  <data name="SettingsExtra_a5ba468bcd84" xml:space="preserve">
+    <value>Prisc — демонстрация области</value>
+  </data>
+  <data name="SettingsExtra_a5c79a275a4e" xml:space="preserve">
+    <value>Файл ({0}) сохранён вне этой записи, в {1}. Можно убрать запись из недавних и сохранить файл или удалить оба.</value>
+  </data>
+  <data name="SettingsExtra_a5d2027077cd" xml:space="preserve">
+    <value>Видео экрана</value>
+  </data>
+  <data name="SettingsExtra_a7aa26027d8b" xml:space="preserve">
+    <value>{0} После предоставления разрешения перезапустите Prisc.</value>
+  </data>
+  <data name="SettingsExtra_a7ae14420653" xml:space="preserve">
+    <value>Изображения</value>
+  </data>
+  <data name="SettingsExtra_a8342a23485e" xml:space="preserve">
+    <value>К ближайшей палитре: {0}</value>
+  </data>
+  <data name="SettingsExtra_a891045ba20a" xml:space="preserve">
+    <value>Не удалось экспортировать видео.</value>
+  </data>
+  <data name="SettingsExtra_a8fa555744fe" xml:space="preserve">
+    <value>Для пункта «Upload with Prisc» в Проводнике требуется Windows 11.</value>
+  </data>
+  <data name="SettingsExtra_a93791bb45a2" xml:space="preserve">
+    <value>Радиус углов панели клавиш как доля высоты строки.</value>
+  </data>
+  <data name="SettingsExtra_a9b8f18294af" xml:space="preserve">
+    <value>изображение</value>
+  </data>
+  <data name="SettingsExtra_a9bed6f6f610" xml:space="preserve">
+    <value>На этой неделе</value>
+  </data>
+  <data name="SettingsExtra_a9eb7119dc30" xml:space="preserve">
+    <value>В буфере обмена нет изображения.</value>
+  </data>
+  <data name="SettingsExtra_aa2aa9b734c9" xml:space="preserve">
+    <value>Нет избранного</value>
+  </data>
+  <data name="SettingsExtra_aa6856e6f164" xml:space="preserve">
+    <value>Доступна версия {0}.</value>
+  </data>
+  <data name="SettingsExtra_abb769861904" xml:space="preserve">
+    <value>Качество</value>
+  </data>
+  <data name="SettingsExtra_abd5ed56a0ec" xml:space="preserve">
+    <value> Файл ({0}) сохранится: {1}</value>
+  </data>
+  <data name="SettingsExtra_ac29d8edc149" xml:space="preserve">
+    <value>Matroska: поддерживается меньшим числом плееров и сайтов</value>
+  </data>
+  <data name="SettingsExtra_acd1bb6f4240" xml:space="preserve">
+    <value>Отменить и удалить</value>
+  </data>
+  <data name="SettingsExtra_ad197d3a7f46" xml:space="preserve">
+    <value>Записи</value>
+  </data>
+  <data name="SettingsExtra_ad320f7379d4" xml:space="preserve">
+    <value>Запись сохранена</value>
+  </data>
+  <data name="SettingsExtra_ad580fb194a1" xml:space="preserve">
+    <value>Захват</value>
+  </data>
+  <data name="SettingsExtra_ad7a3fd40f83" xml:space="preserve">
+    <value>Не удалось загрузить FFmpeg; экспорт проекта невозможен.</value>
+  </data>
+  <data name="SettingsExtra_ade2d6b4fe95" xml:space="preserve">
+    <value>На MacBook верхний ряд управляет яркостью, громкостью и другими функциями без Fn. Для сочетаний с F-клавишами удерживайте Fn или включите «Использовать F1, F2 и т. д. как стандартные функциональные клавиши» в Системных настройках → Клавиатура → Сочетания клавиш → Функциональные клавиши.</value>
+  </data>
+  <data name="SettingsExtra_ade2de29755a" xml:space="preserve">
+    <value>Используется акцентный цвет Windows.</value>
+  </data>
+  <data name="SettingsExtra_ae74be299c2f" xml:space="preserve">
+    <value>Неизвестная ошибка</value>
+  </data>
+  <data name="SettingsExtra_af7e920af44f" xml:space="preserve">
+    <value>Нет разрешения</value>
+  </data>
+  <data name="SettingsExtra_b0622f39eb57" xml:space="preserve">
+    <value>Завершить и сохранить</value>
+  </data>
+  <data name="SettingsExtra_b23b152246df" xml:space="preserve">
+    <value>Включён защищённый ввод</value>
+  </data>
+  <data name="SettingsExtra_b2531fdca7d3" xml:space="preserve">
+    <value>Фон</value>
+  </data>
+  <data name="SettingsExtra_b272c84a3632" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="SettingsExtra_b2b05ed3047d" xml:space="preserve">
+    <value>Параметры</value>
+  </data>
+  <data name="SettingsExtra_b3e21d85177c" xml:space="preserve">
+    <value>Не удалось создать GIF.</value>
+  </data>
+  <data name="SettingsExtra_b3f4caf5c29f" xml:space="preserve">
+    <value>Невозможно сохранить сюда</value>
+  </data>
+  <data name="SettingsExtra_b543eebab1e6" xml:space="preserve">
+    <value>Макс. размер файла</value>
+  </data>
+  <data name="SettingsExtra_b590e156e0a5" xml:space="preserve">
+    <value>показать в папке</value>
+  </data>
+  <data name="SettingsExtra_b5f8135a4397" xml:space="preserve">
+    <value>Настройки одного сервиса скопированы в буфер обмена.</value>
+  </data>
+  <data name="SettingsExtra_b69359a438ae" xml:space="preserve">
+    <value>Ошибка экспорта видео</value>
+  </data>
+  <data name="SettingsExtra_b6c3d5a98d55" xml:space="preserve">
+    <value>Экспорт</value>
+  </data>
+  <data name="SettingsExtra_b748fe24edcf" xml:space="preserve">
+    <value>Панель</value>
+  </data>
+  <data name="SettingsExtra_b77a36df3e10" xml:space="preserve">
+    <value>Успешно</value>
+  </data>
+  <data name="SettingsExtra_baf9e08ee63a" xml:space="preserve">
+    <value>Рисование</value>
+  </data>
+  <data name="SettingsExtra_bb0b14d88914" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="SettingsExtra_bb2da7262148" xml:space="preserve">
+    <value>Нет доступных сервисов загрузки</value>
+  </data>
+  <data name="SettingsExtra_bb492a5969bf" xml:space="preserve">
+    <value>Сжатие…</value>
+  </data>
+  <data name="SettingsExtra_bb97cefada3a" xml:space="preserve">
+    <value>Prisc уже запущен, но эта копия не может связаться с ним (возможно, он запущен от имени администратора). Закройте Prisc через значок в трее и запустите снова.</value>
+  </data>
+  <data name="SettingsExtra_be772a5ceec4" xml:space="preserve">
+    <value>У вас уже есть пресет «{0}». Заменить его этими настройками?</value>
+  </data>
+  <data name="SettingsExtra_bede228d7135" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="SettingsExtra_bfe145cca62e" xml:space="preserve">
+    <value>Введённый текст.</value>
+  </data>
+  <data name="SettingsExtra_c0fcfe20fb6b" xml:space="preserve">
+    <value>Загрузка…</value>
+  </data>
+  <data name="SettingsExtra_c2db5d059bb4" xml:space="preserve">
+    <value>Щёлкните и перетащите к точке на экране</value>
+  </data>
+  <data name="SettingsExtra_c3b25a956c6b" xml:space="preserve">
+    <value>Перетащите кружок, чтобы взять цвет в другом месте. Перетащите или вставьте другое изображение для замены.</value>
+  </data>
+  <data name="SettingsExtra_c48d8f270132" xml:space="preserve">
+    <value>Камеры не найдены</value>
+  </data>
+  <data name="SettingsExtra_c50914535851" xml:space="preserve">
+    <value>Частота кадров: {0} кадр/с</value>
+  </data>
+  <data name="SettingsExtra_c5336e6d4229" xml:space="preserve">
+    <value>Кромка клавиши</value>
+  </data>
+  <data name="SettingsExtra_c5ea2aafbb19" xml:space="preserve">
+    <value>Не удалось записать сочетание: {0}</value>
+  </data>
+  <data name="SettingsExtra_c78dcb98a4fb" xml:space="preserve">
+    <value>Это имя встроенного пресета.</value>
+  </data>
+  <data name="SettingsExtra_c831684cd534" xml:space="preserve">
+    <value>Этой папки нет:</value>
+  </data>
+  <data name="SettingsExtra_ca4f70226cce" xml:space="preserve">
+    <value>Prisc — рамка области демонстрации</value>
+  </data>
+  <data name="SettingsExtra_cb18c966c213" xml:space="preserve">
+    <value>На мгновенном снимке</value>
+  </data>
+  <data name="SettingsExtra_cb762c919462" xml:space="preserve">
+    <value>Удалить сочетание</value>
+  </data>
+  <data name="SettingsExtra_cb7978249956" xml:space="preserve">
+    <value>Не удалось удалить</value>
+  </data>
+  <data name="SettingsExtra_cb9ab99ed610" xml:space="preserve">
+    <value>Динамики не найдены</value>
+  </data>
+  <data name="SettingsExtra_cc68ffedcfea" xml:space="preserve">
+    <value>неизвестная ошибка</value>
+  </data>
+  <data name="SettingsExtra_cc8bd7fa7b88" xml:space="preserve">
+    <value>Начать / остановить запись</value>
+  </data>
+  <data name="SettingsExtra_cd498bdb53eb" xml:space="preserve">
+    <value>Отмена…</value>
+  </data>
+  <data name="SettingsExtra_cd6df3ab6491" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="SettingsExtra_cf2e43476d77" xml:space="preserve">
+    <value>Экспорт закроет редактор. После записи видео исходная запись и её метаданные будут удалены.</value>
+  </data>
+  <data name="SettingsExtra_cf70f435a52d" xml:space="preserve">
+    <value>Запись и демонстрация</value>
+  </data>
+  <data name="SettingsExtra_cfd3fa102320" xml:space="preserve">
+    <value>+ Добавить сочетание</value>
+  </data>
+  <data name="SettingsExtra_d0afd2d76ac3" xml:space="preserve">
+    <value>Нет изображений</value>
+  </data>
+  <data name="SettingsExtra_d161fea048c0" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
+  <data name="SettingsExtra_d1948533a3cb" xml:space="preserve">
+    <value>АаБбЯя 123</value>
+  </data>
+  <data name="SettingsExtra_d1d440952955" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="SettingsExtra_d25fa87bc267" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="SettingsExtra_d2d409db4546" xml:space="preserve">
+    <value>Проверить</value>
+  </data>
+  <data name="SettingsExtra_d3090e91a3b9" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="SettingsExtra_d31f11066f15" xml:space="preserve">
+    <value>Импорт</value>
+  </data>
+  <data name="SettingsExtra_d32d4f1621b9" xml:space="preserve">
+    <value>Захват с прокруткой завершён, но изображение не сохранено.</value>
+  </data>
+  <data name="SettingsExtra_d3647bd18a6a" xml:space="preserve">
+    <value>Выбрать камеру</value>
+  </data>
+  <data name="SettingsExtra_d36df0cee391" xml:space="preserve">
+    <value>Обработчик глобальных горячих клавиш остановлен</value>
+  </data>
+  <data name="SettingsExtra_d3a27756ca5d" xml:space="preserve">
+    <value>Другие действия</value>
+  </data>
+  <data name="SettingsExtra_d4a98b2caf85" xml:space="preserve">
+    <value>Лицевая поверхность клавиши.</value>
+  </data>
+  <data name="SettingsExtra_d4f4b1573885" xml:space="preserve">
+    <value>Выбрать устройство системного звука</value>
+  </data>
+  <data name="SettingsExtra_d5356f50af6b" xml:space="preserve">
+    <value>Избранное и связанные элементы</value>
+  </data>
+  <data name="SettingsExtra_d5447f02aeeb" xml:space="preserve">
+    <value>Шрифт</value>
+  </data>
+  <data name="SettingsExtra_d6804d7e693c" xml:space="preserve">
+    <value>Создать свою копию пресета «{0}» для редактирования</value>
+  </data>
+  <data name="SettingsExtra_d7464e98638b" xml:space="preserve">
+    <value>Нет элементов по этому фильтру.</value>
+  </data>
+  <data name="SettingsExtra_d895797ef61c" xml:space="preserve">
+    <value>Не найден исполняемый файл демонстрации области ({0}). Выполните cargo rec в репозитории Prisc или задайте переменную среды {1}, указав папку с этим файлом.</value>
+  </data>
+  <data name="SettingsExtra_d9275d5bcd25" xml:space="preserve">
+    <value>Выбрать микрофон</value>
+  </data>
+  <data name="SettingsExtra_d94e6dd835c4" xml:space="preserve">
+    <value>Открыть системные настройки</value>
+  </data>
+  <data name="SettingsExtra_da816fea9cd2" xml:space="preserve">
+    <value>Исходный размер проекта</value>
+  </data>
+  <data name="SettingsExtra_dacc905d95bf" xml:space="preserve">
+    <value>Ссылка на загрузку скопирована в буфер обмена</value>
+  </data>
+  <data name="SettingsExtra_daf5c4facbe8" xml:space="preserve">
+    <value>Prisc — захват с прокруткой</value>
+  </data>
+  <data name="SettingsExtra_db9b2ed8c1fb" xml:space="preserve">
+    <value>© 2014–2026 Caelan Sayler.</value>
+  </data>
+  <data name="SettingsExtra_dbb23eede925" xml:space="preserve">
+    <value>Внешний радиус</value>
+  </data>
+  <data name="SettingsExtra_dc059f2195f3" xml:space="preserve">
+    <value>Обновить список камер…</value>
+  </data>
+  <data name="SettingsExtra_dc2c9b6f158e" xml:space="preserve">
+    <value>Экспорт… {0}%</value>
+  </data>
+  <data name="SettingsExtra_dc89f0daf0c6" xml:space="preserve">
+    <value>На этой платформе запуск Prisc при входе в систему не поддерживается.</value>
+  </data>
+  <data name="SettingsExtra_dd1c4170e12c" xml:space="preserve">
+    <value>Скруглённая панель под введённым текстом. Полностью прозрачная панель не отрисовывается.</value>
+  </data>
+  <data name="SettingsExtra_deeff10299ce" xml:space="preserve">
+    <value>Вернуть инструмент «{0}» к стилю по умолчанию</value>
+  </data>
+  <data name="SettingsExtra_df484538b65b" xml:space="preserve">
+    <value>или вставьте изображение сочетанием ⌘V</value>
+  </data>
+  <data name="SettingsExtra_e02457717c79" xml:space="preserve">
+    <value> Перезапустите Prisc для восстановления глобальных горячих клавиш.</value>
+  </data>
+  <data name="SettingsExtra_e07015f6e34d" xml:space="preserve">
+    <value>Выберите сервисы для копирования. Скопированный текст содержит учётные данные, делитесь им только с теми, кому доверяете.</value>
+  </data>
+  <data name="SettingsExtra_e08438bcc414" xml:space="preserve">
+    <value>Инструмент демонстрации области остановился до начала демонстрации.</value>
+  </data>
+  <data name="SettingsExtra_e096afaab619" xml:space="preserve">
+    <value>видеофайл</value>
+  </data>
+  <data name="SettingsExtra_e0e5846cdeb5" xml:space="preserve">
+    <value>ОСНОВА</value>
+  </data>
+  <data name="SettingsExtra_e165cafa3088" xml:space="preserve">
+    <value>Не найден один из файлов проекта. Возможно, его переместили или удалили:</value>
+  </data>
+  <data name="SettingsExtra_e1ba022d7116" xml:space="preserve">
+    <value>Prisc — панель демонстрации</value>
+  </data>
+  <data name="SettingsExtra_e2347d433fea" xml:space="preserve">
+    <value>Сбросить до значения по умолчанию ({0})</value>
+  </data>
+  <data name="SettingsExtra_e276f587c9ef" xml:space="preserve">
+    <value>Достигнут предел длины снимка; всё до этого момента сохранено.</value>
+  </data>
+  <data name="SettingsExtra_e349ed1e65d0" xml:space="preserve">
+    <value>Отступ по обеим сторонам текста как доля высоты строки.</value>
+  </data>
+  <data name="SettingsExtra_e38a80a12d3a" xml:space="preserve">
+    <value>Ошибка демонстрации области</value>
+  </data>
+  <data name="SettingsExtra_e409c6023ab4" xml:space="preserve">
+    <value>Используется панелью захвата и панелью записи.</value>
+  </data>
+  <data name="SettingsExtra_e487be369033" xml:space="preserve">
+    <value>Настройки демонстрации области</value>
+  </data>
+  <data name="SettingsExtra_e5b6e7ad5869" xml:space="preserve">
+    <value>Остановить прокрутку и сохранить захваченное (Esc делает то же)</value>
+  </data>
+  <data name="SettingsExtra_e6522f3e4d54" xml:space="preserve">
+    <value>Не найдена запись, из которой нужно создать GIF. Возможно, её переместили или удалили.</value>
+  </data>
+  <data name="SettingsExtra_e6bd3029d362" xml:space="preserve">
+    <value>Новый редактор изображений</value>
+  </data>
+  <data name="SettingsExtra_e72969c693a2" xml:space="preserve">
+    <value>Месяцев назад: {0}</value>
+  </data>
+  <data name="SettingsExtra_e72d75ae16cf" xml:space="preserve">
+    <value>Время ожидания тестовой загрузки {0} истекло (30 секунд).</value>
+  </data>
+  <data name="SettingsExtra_e85935af8d6b" xml:space="preserve">
+    <value>Завершение…</value>
+  </data>
+  <data name="SettingsExtra_e8dd24ee1505" xml:space="preserve">
+    <value>Запуск записи…</value>
+  </data>
+  <data name="SettingsExtra_ea423d31a14c" xml:space="preserve">
+    <value>Добавьте в избранное, чтобы сохранить элемент или защитить его от автоочистки.</value>
+  </data>
+  <data name="SettingsExtra_ea8fbc57093b" xml:space="preserve">
+    <value>Камера</value>
+  </data>
+  <data name="SettingsExtra_eb1253267acd" xml:space="preserve">
+    <value>Проверка…</value>
+  </data>
+  <data name="SettingsExtra_ebbaf074d2bc" xml:space="preserve">
+    <value>Сохраняются все пиксели и прозрачность. Открывается везде.</value>
+  </data>
+  <data name="SettingsExtra_ec6ecbd92bdb" xml:space="preserve">
+    <value>Ссылка на загрузку скопирована</value>
+  </data>
+  <data name="SettingsExtra_ecfb415b7cd6" xml:space="preserve">
+    <value>Не найдена исходная запись для экспорта. Возможно, её переместили или удалили.</value>
+  </data>
+  <data name="SettingsExtra_ed4e2aaeb934" xml:space="preserve">
+    <value>Год назад</value>
+  </data>
+  <data name="SettingsExtra_edab8f6c2a8c" xml:space="preserve">
+    <value>0 — без ограничения</value>
+  </data>
+  <data name="SettingsExtra_ee0471b49e09" xml:space="preserve">
+    <value>Устройство по умолчанию</value>
+  </data>
+  <data name="SettingsExtra_ee76506289b2" xml:space="preserve">
+    <value>GIF сохранён</value>
+  </data>
+  <data name="SettingsExtra_ee91c43f5f3e" xml:space="preserve">
+    <value>В буфере обмена нет настроек сервисов.</value>
+  </data>
+  <data name="SettingsExtra_eecb09e65e8c" xml:space="preserve">
+    <value>(нет пути)</value>
+  </data>
+  <data name="SettingsExtra_ef11cdcb6d72" xml:space="preserve">
+    <value>В проекте пока нет материала для экспорта.</value>
+  </data>
+  <data name="SettingsExtra_ef600abd8dc3" xml:space="preserve">
+    <value>Не удалось открыть как изображение.</value>
+  </data>
+  <data name="SettingsExtra_efb9a8ab23ba" xml:space="preserve">
+    <value>Без потерь</value>
+  </data>
+  <data name="SettingsExtra_f00dafc02d89" xml:space="preserve">
+    <value>После экспорта</value>
+  </data>
+  <data name="SettingsExtra_f0dee9ca9e74" xml:space="preserve">
+    <value>файл изображения</value>
+  </data>
+  <data name="SettingsExtra_f0df9de17f8e" xml:space="preserve">
+    <value>Не экспортировано</value>
+  </data>
+  <data name="SettingsExtra_f15c09c4602b" xml:space="preserve">
+    <value>Prisc уже запущен</value>
+  </data>
+  <data name="SettingsExtra_f17140b0ad38" xml:space="preserve">
+    <value>Демонстрация остановлена</value>
+  </data>
+  <data name="SettingsExtra_f1f10538e6bf" xml:space="preserve">
+    <value>Частота кадров самого быстрого клипа</value>
+  </data>
+  <data name="SettingsExtra_f22fa0f5d5a4" xml:space="preserve">
+    <value>Расстояние от верхней части клавиши до боковых краёв.</value>
+  </data>
+  <data name="SettingsExtra_f234f7285e31" xml:space="preserve">
+    <value>Радиус верхней части</value>
+  </data>
+  <data name="SettingsExtra_f31e1edb0d36" xml:space="preserve">
+    <value>Глобальные горячие клавиши пока не поддерживаются в Linux.</value>
+  </data>
+  <data name="SettingsExtra_f3322fb242d9" xml:space="preserve">
+    <value>Захват с прокруткой аварийно завершился (код {0}).</value>
+  </data>
+  <data name="SettingsExtra_f3789b70c143" xml:space="preserve">
+    <value>Прочитать настройки сервисов из строки Prisc в буфере обмена</value>
+  </data>
+  <data name="SettingsExtra_f385e4197300" xml:space="preserve">
+    <value>Prisc — рамка записи</value>
+  </data>
+  <data name="SettingsExtra_f448b10c6870" xml:space="preserve">
+    <value>В сочетании нет клавиши.</value>
+  </data>
+  <data name="SettingsExtra_f4506989cad7" xml:space="preserve">
+    <value>Эту клавишу нельзя использовать для глобального сочетания.</value>
+  </data>
+  <data name="SettingsExtra_f475c03bbfac" xml:space="preserve">
+    <value>Обновление загружено и будет применено после перезапуска Prisc.</value>
+  </data>
+  <data name="SettingsExtra_f4b00c75e46b" xml:space="preserve">
+    <value>В избранном — сохранится до снятия отметки. Нажмите, чтобы убрать.</value>
+  </data>
+  <data name="SettingsExtra_f668af194d99" xml:space="preserve">
+    <value>видео</value>
+  </data>
+  <data name="SettingsExtra_f6a4651a928b" xml:space="preserve">
+    <value>Месяц назад</value>
+  </data>
+  <data name="SettingsExtra_f7849cc33c58" xml:space="preserve">
+    <value>Укажите имя пресета</value>
+  </data>
+  <data name="SettingsExtra_f7d8e4f7438b" xml:space="preserve">
+    <value>Нажмите {0} или используйте значок в трее, чтобы сделать первый снимок экрана.</value>
+  </data>
+  <data name="SettingsExtra_f9545056a57f" xml:space="preserve">
+    <value>Убрать из недавних</value>
+  </data>
+  <data name="SettingsExtra_f9c3bd8f700e" xml:space="preserve">
+    <value>Заблокировать</value>
+  </data>
+  <data name="SettingsExtra_fb36ca752d11" xml:space="preserve">
+    <value>Радиус: {0:0} пикс.</value>
+  </data>
+  <data name="SettingsExtra_fb5649be0c13" xml:space="preserve">
+    <value>Подтверждение сброса</value>
+  </data>
+  <data name="SettingsExtra_fb67c75199ba" xml:space="preserve">
+    <value>Начать запись</value>
+  </data>
+  <data name="SettingsExtra_fb8c7adff9ef" xml:space="preserve">
+    <value>В разделе «{0}» уже используются настройки по умолчанию</value>
+  </data>
+  <data name="SettingsExtra_fe1ebc9a3c1f" xml:space="preserve">
+    <value>Частота кадров</value>
+  </data>
+  <data name="SettingsExtra_fe2655c03abf" xml:space="preserve">
+    <value>Формат</value>
+  </data>
+  <data name="SettingsExtra_ff0f946d55b5" xml:space="preserve">
+    <value>Не удалось проверить обновления. Prisc повторит попытку позже.</value>
+  </data>
+  <data name="SettingsExtra_ff4932c15f47" xml:space="preserve">
+    <value>Требуется разрешение</value>
+  </data>
+  <data name="SettingsExtra_082d0b850cda" xml:space="preserve">
+    <value>Светлый</value>
+  </data>
+  <data name="SettingsExtra_165b8ba59005" xml:space="preserve">
+    <value>без прозрачности</value>
+  </data>
+  <data name="SettingsExtra_1761da451396" xml:space="preserve">
+    <value>Ускорение</value>
+  </data>
+  <data name="SettingsExtra_17653ad71583" xml:space="preserve">
+    <value>Наклонный</value>
+  </data>
+  <data name="SettingsExtra_1e1f0c3417c8" xml:space="preserve">
+    <value>Копировать «{0}»</value>
+  </data>
+  <data name="SettingsExtra_208074a3442d" xml:space="preserve">
+    <value>Замедление</value>
+  </data>
+  <data name="SettingsExtra_21fd4d3b0492" xml:space="preserve">
+    <value>Сверхсветлый</value>
+  </data>
+  <data name="SettingsExtra_225cf95c17f0" xml:space="preserve">
+    <value> — выкл.</value>
+  </data>
+  <data name="SettingsExtra_2bf10bd93047" xml:space="preserve">
+    <value>Полужирный</value>
+  </data>
+  <data name="SettingsExtra_36851c2c0a33" xml:space="preserve">
+    <value>без потерь</value>
+  </data>
+  <data name="SettingsExtra_37a439901939" xml:space="preserve">
+    <value>Пункт «Upload with Prisc» находится в разделе «Службы» контекстного меню файлов Finder. Отключается в Системных настройках → Клавиатура → Сочетания клавиш → Службы.</value>
+  </data>
+  <data name="SettingsExtra_380932193c3f" xml:space="preserve">
+    <value> · заблокировано во время записи</value>
+  </data>
+  <data name="SettingsExtra_38bad7714048" xml:space="preserve">
+    <value>высота до {0} пикс.</value>
+  </data>
+  <data name="SettingsExtra_407769a08ccb" xml:space="preserve">
+    <value>Лучшее сжатие</value>
+  </data>
+  <data name="SettingsExtra_4334d7a873a0" xml:space="preserve">
+    <value>Тяжёлый</value>
+  </data>
+  <data name="SettingsExtra_45071a5253d1" xml:space="preserve">
+    <value>Средний</value>
+  </data>
+  <data name="SettingsExtra_46e1b958f094" xml:space="preserve">
+    <value>Растянуть</value>
+  </data>
+  <data name="SettingsExtra_4fd0433d5675" xml:space="preserve">
+    <value>Сбалансированный</value>
+  </data>
+  <data name="SettingsExtra_512eec2451c7" xml:space="preserve">
+    <value>Экономия места</value>
+  </data>
+  <data name="SettingsExtra_51cec78d9445" xml:space="preserve">
+    <value>Справа</value>
+  </data>
+  <data name="SettingsExtra_55d516022309" xml:space="preserve">
+    <value>Изменить {0}</value>
+  </data>
+  <data name="SettingsExtra_5bbfd00de8c8" xml:space="preserve">
+    <value>до </value>
+  </data>
+  <data name="SettingsExtra_671c99a7a56b" xml:space="preserve">
+    <value>{0}: сочетание {1}</value>
+  </data>
+  <data name="SettingsExtra_6812dc999586" xml:space="preserve">
+    <value>Линейный</value>
+  </data>
+  <data name="SettingsExtra_69371c95cf20" xml:space="preserve">
+    <value>Горизонтально</value>
+  </data>
+  <data name="SettingsExtra_6d47b2cdc5f7" xml:space="preserve">
+    <value>Копировать {0}</value>
+  </data>
+  <data name="SettingsExtra_74ef43b5e30d" xml:space="preserve">
+    <value>Ошибка записи:
+</value>
+  </data>
+  <data name="SettingsExtra_76c6fed2013c" xml:space="preserve">
+    <value>Заполнить</value>
+  </data>
+  <data name="SettingsExtra_7bff92ed8925" xml:space="preserve">
+    <value>Штрихпунктирный</value>
+  </data>
+  <data name="SettingsExtra_7d0a809148d4" xml:space="preserve">
+    <value>Образец {0}, {1}</value>
+  </data>
+  <data name="SettingsExtra_7d38b207bdb2" xml:space="preserve">
+    <value>до {0}×{1}</value>
+  </data>
+  <data name="SettingsExtra_8807fe9dbe6f" xml:space="preserve">
+    <value>Почти такое же изображение, но меньше размер. Прозрачность сохраняется.</value>
+  </data>
+  <data name="SettingsExtra_88f680612d9a" xml:space="preserve">
+    <value>качество {0}</value>
+  </data>
+  <data name="SettingsExtra_8a6f8d28b318" xml:space="preserve">
+    <value>КАМЕРА</value>
+  </data>
+  <data name="SettingsExtra_900acc2a32da" xml:space="preserve">
+    <value>Обычный</value>
+  </data>
+  <data name="SettingsExtra_913b6959265d" xml:space="preserve">
+    <value>Удалить «{0}»</value>
+  </data>
+  <data name="SettingsExtra_9322b0324cd0" xml:space="preserve">
+    <value>МИКРОФОН</value>
+  </data>
+  <data name="SettingsExtra_94d4919ee5aa" xml:space="preserve">
+    <value>ширина до {0} пикс.</value>
+  </data>
+  <data name="SettingsExtra_95245cc64e52" xml:space="preserve">
+    <value>Используется панелью захвата и панелью записи. Цвет {0} затемнён, чтобы белые подписи оставались читаемыми.</value>
+  </data>
+  <data name="SettingsExtra_95db428b5154" xml:space="preserve">
+    <value>показ в папке</value>
+  </data>
+  <data name="SettingsExtra_96bb525ac04d" xml:space="preserve">
+    <value>копирование</value>
+  </data>
+  <data name="SettingsExtra_96e8d970ceee" xml:space="preserve">
+    <value>Копировать ссылку</value>
+  </data>
+  <data name="SettingsExtra_99d01d398966" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="SettingsExtra_a1d0e477720a" xml:space="preserve">
+    <value>Снизу</value>
+  </data>
+  <data name="SettingsExtra_a4619f7161bc" xml:space="preserve">
+    <value>Пунктирный</value>
+  </data>
+  <data name="SettingsExtra_a46f3b7a81f0" xml:space="preserve">
+    <value>Обычный</value>
+  </data>
+  <data name="SettingsExtra_ab2e0bfc8be4" xml:space="preserve">
+    <value>Вертикально</value>
+  </data>
+  <data name="SettingsExtra_afc30ef90408" xml:space="preserve">
+    <value>Узкий</value>
+  </data>
+  <data name="SettingsExtra_b611d83e025b" xml:space="preserve">
+    <value>Пикселизация</value>
+  </data>
+  <data name="SettingsExtra_bfa4ff0a9955" xml:space="preserve">
+    <value> — вкл.</value>
+  </data>
+  <data name="SettingsExtra_ca529dcf20e1" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="SettingsExtra_ce5a360124c4" xml:space="preserve">
+    <value>По центру</value>
+  </data>
+  <data name="SettingsExtra_d5b020e4504b" xml:space="preserve">
+    <value>Слева</value>
+  </data>
+  <data name="SettingsExtra_d5cc1bd5a6eb" xml:space="preserve">
+    <value>Сверху</value>
+  </data>
+  <data name="SettingsExtra_d936e5d7646f" xml:space="preserve">
+    <value>Все пиксели и прозрачность в меньшем файле. Некоторые старые приложения не поддерживают.</value>
+  </data>
+  <data name="SettingsExtra_d9e0c418e412" xml:space="preserve">
+    <value>Полужирный</value>
+  </data>
+  <data name="SettingsExtra_dd246e673c83" xml:space="preserve">
+    <value>Тонкий</value>
+  </data>
+  <data name="SettingsExtra_e0417b994821" xml:space="preserve">
+    <value>Вписать</value>
+  </data>
+  <data name="SettingsExtra_e25520c481c5" xml:space="preserve">
+    <value>Ускорение и замедление</value>
+  </data>
+  <data name="SettingsExtra_e28f940eb87e" xml:space="preserve">
+    <value>
+
+Частичная запись сохранена и доступна в недавних сеансах.</value>
+  </data>
+  <data name="SettingsExtra_e3bde5620d83" xml:space="preserve">
+    <value>Не удалось закодировать изображение в формате {0}.</value>
+  </data>
+  <data name="SettingsExtra_e70a31179367" xml:space="preserve">
+    <value>Сплошной</value>
+  </data>
+  <data name="SettingsExtra_e995d0600329" xml:space="preserve">
+    <value>Максимальное качество</value>
+  </data>
+  <data name="SettingsExtra_f34106f701fb" xml:space="preserve">
+    <value>Штриховой</value>
+  </data>
+  <data name="SettingsExtra_f3e14ef57683" xml:space="preserve">
+    <value>Без имени</value>
+  </data>
+  <data name="SettingsExtra_f6ec337b41b9" xml:space="preserve">
+    <value>Широкий</value>
+  </data>
+  <data name="SettingsExtra_fa03585d1b6a" xml:space="preserve">
+    <value>Меньше 1 МБ, при необходимости уменьшает разрешение. Прозрачность теряется.</value>
+  </data>
+  <data name="SettingsExtra_fbdc50d84e8f" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="SettingsExtra_fc51674f064b" xml:space="preserve">
+    <value>Курсив</value>
+  </data>
+
+  <data name="SettingsExtra_034bb9060503" xml:space="preserve">
+    <value>Новый пресет</value>
+  </data>
+  <data name="SettingsExtra_08767493f5d2" xml:space="preserve">
+    <value>Сохранить изображение</value>
+  </data>
+  <data name="SettingsExtra_0d2fdefd3e5f" xml:space="preserve">
+    <value>Файл {0} уже существует. Заменить его?</value>
+  </data>
+  <data name="SettingsExtra_0ec4f2bb5263" xml:space="preserve">
+    <value>Информация</value>
+  </data>
+  <data name="SettingsExtra_15653dcf0210" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="SettingsExtra_2fcea8d45404" xml:space="preserve">
+    <value>Документ</value>
+  </data>
+  <data name="SettingsExtra_4f48719697cf" xml:space="preserve">
+    <value>Не удалось запустить обработчик глобальных горячих клавиш. Предоставьте Prisc разрешение универсального доступа в разделе {0}; горячие клавиши заработают сразу.</value>
+  </data>
+  <data name="SettingsExtra_7278a9613a20" xml:space="preserve">
+    <value>байт</value>
+  </data>
+  <data name="SettingsExtra_87aeabee5e56" xml:space="preserve">
+    <value>Для прокрутки окна Prisc требуется разрешение универсального доступа.
+
+Включите Prisc в разделе «Конфиденциальность и безопасность → Универсальный доступ», затем повторите захват с прокруткой.</value>
+  </data>
+  <data name="SettingsExtra_94eb948c130a" xml:space="preserve">
+    <value>Переименовать «{0}»</value>
+  </data>
+  <data name="SettingsExtra_aaef978a0dd7" xml:space="preserve">
+    <value>Не удалось передать снимок в Google Lens.
+
+{0}</value>
+  </data>
+  <data name="SettingsExtra_d32e8e52ee85" xml:space="preserve">
+    <value>Предупреждение</value>
+  </data>
+  <data name="SettingsExtra_d673c6b3a781" xml:space="preserve">
+    <value>Не удалось запустить обработчик глобальных горячих клавиш. macOS показывает, что у Prisc есть разрешение универсального доступа, но оно больше не работает. Удалите Prisc из Системных настроек → Конфиденциальность и безопасность → Универсальный доступ и добавьте снова.</value>
+  </data>
+  <data name="SettingsExtra_d6e384d7224a" xml:space="preserve">
+    <value>Подтверждение сохранения</value>
+  </data>
+  <data name="SettingsExtra_e633aa802230" xml:space="preserve">
+    <value>Не удалось экспортировать проект: {0}</value>
+  </data>
+  <data name="SettingsExtra_e829b914973a" xml:space="preserve">
+    <value>Изображение {0}</value>
+  </data>
+  <data name="SettingsExtra_f58653280539" xml:space="preserve">
+    <value>Да</value>
+  </data>
+
+  <data name="VideoExtra_InitialTextTitle" xml:space="preserve">
+    <value>Заголовок</value>
+  </data>
+  <data name="AppExtra_GrantLocation" xml:space="preserve">
+    <value>Настройки → {0} (страница «{1}»)</value>
+  </data>
+  <data name="AppExtra_EyedropperPermission" xml:space="preserve">
+    <value>Для выбора цвета с экрана Prisc нужен доступ к записи экрана. Разрешите его здесь: {0}.</value>
+  </data>
+  <data name="SettingsExtra_13c888f133f5" xml:space="preserve">
+    <value>идёт захват</value>
+  </data>
+  <data name="SettingsExtra_15396f03e142" xml:space="preserve">
+    <value>Средство записи отклонило новые настройки.</value>
+  </data>
+  <data name="SettingsExtra_1cc53da65725" xml:space="preserve">
+    <value>идёт демонстрация области</value>
+  </data>
+  <data name="SettingsExtra_1e76fb574593" xml:space="preserve">
+    <value>открыты окна редактора, которые не будут восстановлены при запуске</value>
+  </data>
+  <data name="SettingsExtra_2dafe6146007" xml:space="preserve">
+    <value>компьютер используется</value>
+  </data>
+  <data name="SettingsExtra_33544ccea8bc" xml:space="preserve">
+    <value>идёт запись</value>
+  </data>
+  <data name="SettingsExtra_37045999018d" xml:space="preserve">
+    <value>Prisc недавно использовался</value>
+  </data>
+  <data name="SettingsExtra_40211bd89115" xml:space="preserve">
+    <value>Не удалось начать запись сочетания: {0}</value>
+  </data>
+  <data name="SettingsExtra_478108a7f44a" xml:space="preserve">
+    <value>Аудио</value>
+  </data>
+  <data name="SettingsExtra_5295e2635842" xml:space="preserve">
+    <value>Скопировано в буфер обмена</value>
+  </data>
+  <data name="SettingsExtra_64ed7edf38ee" xml:space="preserve">
+    <value>Видео сохранено</value>
+  </data>
+  <data name="SettingsExtra_659a20726fe0" xml:space="preserve">
+    <value>Архив</value>
+  </data>
+  <data name="SettingsExtra_6f6849ac3eef" xml:space="preserve">
+    <value>Простой</value>
+  </data>
+  <data name="SettingsExtra_7105e17b4c05" xml:space="preserve">
+    <value>Скопировано в буфер обмена · показано в папке</value>
+  </data>
+  <data name="SettingsExtra_7ed84dab4daa" xml:space="preserve">
+    <value>недавно открывалось окно захвата</value>
+  </data>
+  <data name="SettingsExtra_8932c23057bd" xml:space="preserve">
+    <value>Процесс записи не остановился вовремя и был завершён.</value>
+  </data>
+  <data name="SettingsExtra_9dd1af7442e0" xml:space="preserve">
+    <value>Видео и аудио</value>
+  </data>
+  <data name="SettingsExtra_a52db46d842e" xml:space="preserve">
+    <value>Обработчик горячих клавиш остановлен.</value>
+  </data>
+  <data name="SettingsExtra_a90b0d88ce2d" xml:space="preserve">
+    <value>Не удалось зарегистрировать горячую клавишу: {0}</value>
+  </data>
+  <data name="SettingsExtra_ab5d259233d1" xml:space="preserve">
+    <value>Загрузка · {0}</value>
+  </data>
+  <data name="SettingsExtra_abfd27cbf191" xml:space="preserve">
+    <value>Обновление готово — Prisc перезапустится в простое для его применения (ожидание: {0}).</value>
+  </data>
+  <data name="SettingsExtra_ac95b556432f" xml:space="preserve">
+    <value>Своя высота</value>
+  </data>
+  <data name="SettingsExtra_afdce4d18bfb" xml:space="preserve">
+    <value>Средство демонстрации отклонило команду.</value>
+  </data>
+  <data name="SettingsExtra_bd9977e86e5f" xml:space="preserve">
+    <value>Палитра</value>
+  </data>
+  <data name="SettingsExtra_becc40c88e1e" xml:space="preserve">
+    <value>Видео сохранено · показано в папке</value>
+  </data>
+  <data name="SettingsExtra_c12469f51f92" xml:space="preserve">
+    <value>Для выбора цвета с экрана Prisc требуется разрешение на запись экрана. Предоставьте его в разделе {0}.</value>
+  </data>
+  <data name="SettingsExtra_c28a270f2f0c" xml:space="preserve">
+    <value>Своя частота кадров</value>
+  </data>
+  <data name="SettingsExtra_c9d18310817d" xml:space="preserve">
+    <value>Процесс записи неожиданно завершился.</value>
+  </data>
+  <data name="SettingsExtra_e8207d437512" xml:space="preserve">
+    <value>Процесс записи неожиданно завершился ({0}).</value>
+  </data>
+  <data name="SettingsExtra_ea45e6c3c0e1" xml:space="preserve">
+    <value>идёт загрузка</value>
+  </data>
+  <data name="SettingsExtra_fd724a001972" xml:space="preserve">
+    <value>Изображение</value>
+  </data>
+
+  <data name="ScreenExtra_CaptureBinaryMissing" xml:space="preserve">
+    <value>Не найден исполняемый файл захвата экрана ({0}). Выполните 'cargo build' в репозитории Prisc или укажите переменную среды {1}, содержащую путь к папке с ним.</value>
+  </data>
+  <data name="ScreenExtra_CaptureCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ScreenExtra_CaptureFailed" xml:space="preserve">
+    <value>Не удалось захватить экран</value>
+  </data>
+  <data name="ScreenExtra_CaptureNoDiagnostics" xml:space="preserve">
+    <value>Диагностические данные отсутствуют.</value>
+  </data>
+  <data name="ScreenExtra_CaptureOpenSystemSettings" xml:space="preserve">
+    <value>Открыть системные настройки</value>
+  </data>
+  <data name="ScreenExtra_CapturePermissionMessage" xml:space="preserve">
+    <value>Для съёмки экрана Prisc требуется разрешение на запись экрана.
+
+Разрешите Prisc доступ в разделе «Конфиденциальность и безопасность» → «Запись экрана и системного звука», затем перезапустите Prisc.</value>
+  </data>
+  <data name="ScreenExtra_CapturePermissionTitle" xml:space="preserve">
+    <value>Требуется разрешение на запись экрана</value>
+  </data>
+  <data name="ScreenExtra_CaptureProcessingError" xml:space="preserve">
+    <value>Ошибка при обработке снимка</value>
+  </data>
+  <data name="ScreenExtra_CaptureScreenError" xml:space="preserve">
+    <value>Ошибка при захвате экрана</value>
+  </data>
+  <data name="ScreenExtra_CaptureScreenshotName" xml:space="preserve">
+    <value>Снимок экрана</value>
+  </data>
+  <data name="ScreenExtra_CaptureSessionMissing" xml:space="preserve">
+    <value>Не найден сеанс захвата в режиме ожидания: {0}</value>
+  </data>
+  <data name="ScreenExtra_CaptureUnavailable" xml:space="preserve">
+    <value>Захват экрана недоступен</value>
+  </data>
+  <data name="ScreenExtra_CaptureUnexpectedExit" xml:space="preserve">
+    <value>Программа захвата экрана неожиданно завершилась ({0}).
+
+{1}</value>
+  </data>
+  <data name="ScreenExtra_CapturedText" xml:space="preserve">
+    <value>Распознанный текст</value>
+  </data>
+
+  <data name="AppExtra_TrademarkNotice" xml:space="preserve">
+    <value>«Prisc» и логотип Prisc являются товарными знаками Caelan Sayler и не распространяются по Стандартной общественной лицензии GNU (GPL).</value>
+  </data>
+  <data name="ScreenExtra_ReverseSearchPageFailed" xml:space="preserve">
+    <value>Не удалось начать поиск ({0}). Можно перетащить снимок на страницу lens.google.com.</value>
+  </data>
+  <data name="ScreenExtra_ReverseSearchPageTitle" xml:space="preserve">
+    <value>Поиск по изображению</value>
+  </data>
+  <data name="ScreenExtra_ReverseSearchSending" xml:space="preserve">
+    <value>Отправка снимка в Google Lens…</value>
+  </data>
+  <data name="ScreenExtra_ReverseSearchUnsupported" xml:space="preserve">
+    <value>этот браузер не может передавать файлы через форму</value>
+  </data>
+
 </root>

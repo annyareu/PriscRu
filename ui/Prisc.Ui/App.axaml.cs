@@ -150,10 +150,20 @@ namespace Prisc
                 || String.Equals(a, UI.Dialogs.ColorPicker.ColorDialogSnapshot.ArgName, StringComparison.OrdinalIgnoreCase)
                 || String.Equals(a, UI.Harness.InteropProbe.ArgName, StringComparison.OrdinalIgnoreCase));
 
+        // Native helper processes inherit the effective UI language; no serialized settings or
+        // numeric/date culture is changed. The capture helper also receives updated arguments.
+        private static void ApplyUiLanguage(string language)
+        {
+            Loc.ApplyCulture(language);
+            Environment.SetEnvironmentVariable(Prisc.Interop.EnvVars.UiLanguage,
+                Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "ru" : "en");
+        }
+
         private async void Startup(string[] args)
         {
             try
             {
+                ApplyUiLanguage("ru");
                 // prisc_interop: found, loaded and ABI-checked now, before the first real caller (the
                 // foreground hand-off right after a helper starts runs inside the Windows
                 // foreground-lock window and must not pay for a directory walk and a dlopen).
@@ -170,6 +180,7 @@ namespace Prisc
                 if (IsHarnessLaunch(args) && Prisc.Interop.InteropLibrary.IsAvailable)
                 {
                     await SetupSettings();
+                    ApplyUiLanguage(SettingsRoot.Current.General.Language);
                     DiscoverUploadProviders();
                     ApplyTheme();
                 }
@@ -227,7 +238,7 @@ namespace Prisc
 
                 // must run before anything resolves a string. An empty Language setting keeps the
                 // OS UI language, which Loc captured on first touch just now.
-                Loc.ApplyCulture(SettingsRoot.Current.General.Language);
+                ApplyUiLanguage(SettingsRoot.Current.General.Language);
 
                 // the hotkeys come first: until the hook is in, a PrintScreen pressed right after
                 // launch goes to the OS (the Snipping Tool) instead. They need only the settings
@@ -274,7 +285,7 @@ namespace Prisc
                     if (e.PropertyName == nameof(SettingsGeneral.Theme))
                         Dispatcher.UIThread.Post(ApplyTheme);
                     else if (e.PropertyName == nameof(SettingsGeneral.Language))
-                        Dispatcher.UIThread.Post(() => Loc.ApplyCulture(SettingsRoot.Current.General.Language));
+                        Dispatcher.UIThread.Post(() => ApplyUiLanguage(SettingsRoot.Current.General.Language));
                     else if (ForkIdentity.MayUseOfficialIntegration && e.PropertyName == nameof(SettingsGeneral.RegisterAutoStart))
                         AutoStartManager.TrySetEnabled(SettingsRoot.Current.General.RegisterAutoStart);
                     else if (e.PropertyName == nameof(SettingsGeneral.RegisterExplorerContextMenu))
@@ -396,7 +407,7 @@ namespace Prisc
                 Debug.WriteLine("Fatal error during startup: " + ex);
                 SentryConfig.CaptureHandled(ex, "startup");
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.ToString(),
-                    "Error starting Prisc. The program will now exit.");
+                    Loc.T("AppExtra_StartupError"));
                 ExitApp();
             }
         }
@@ -417,7 +428,7 @@ namespace Prisc
                 try
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, ex.Reason,
-                        "Prisc cannot start: its native library (prisc_interop) is missing or does not match this build. Reinstalling Prisc fixes this.");
+                        Loc.T("AppExtra_InteropMissing"));
                 }
                 catch (Exception dialogEx)
                 {
@@ -461,8 +472,8 @@ namespace Prisc
                 Debug.WriteLine("Failed to load settings: " + ex);
                 SentryConfig.CaptureHandled(ex, "settings.load");
                 if (await NiceDialog.ShowDialogAsync(null, NiceDialogIcon.Error,
-                        "There was an error loading the application configuration.\r\nWould you like to reset the config to default or exit the application?",
-                        "Error loading app config", "Reset Config", "Exit Application", NiceDialogIcon.Information, ex.ToString()))
+                        Loc.T("AppExtra_ConfigPrompt"),
+                        Loc.T("AppExtra_ConfigError"), Loc.T("AppExtra_ResetConfig"), Loc.T("AppExtra_ExitApp"), NiceDialogIcon.Information, ex.ToString()))
                 {
                     SettingsRoot.Current = new SettingsRoot();
                     SettingsService.Save(SettingsRoot.Current);
@@ -910,9 +921,9 @@ namespace Prisc
             if (SettingsRoot.Current?.General?.ConfirmClose == true)
             {
                 var prompt = await NiceDialog.ShowVerifiableDialogAsync(null, NiceDialogIcon.Warning,
-                    "If you close Prisc, it will stop any in-progress uploads and you will be unable to upload anything new.",
-                    "Are you sure you wish to close Prisc?", "Close Prisc", "Cancel",
-                    "Don't ask again");
+                    Loc.T("AppExtra_CloseWarning"),
+                    Loc.T("AppExtra_CloseQuestion"), Loc.T("AppExtra_CloseApp"), Loc.T("Ui_Cancel_19766ed6"),
+                    Loc.T("AppExtra_DontAsk"));
 
                 if (prompt.Result)
                 {
@@ -1156,8 +1167,8 @@ namespace Prisc
             if (!SettingsRoot.Current.Uploads.IsEnabled)
             {
                 await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Information,
-                    "Uploads are turned off in Prisc's settings, so nothing was uploaded. You can turn them back on from the Uploads page.",
-                    "Uploads are off");
+                    Loc.T("AppExtra_UploadsOffMessage"),
+                    Loc.T("AppExtra_UploadsOff"));
                 return;
             }
 
@@ -1218,7 +1229,7 @@ namespace Prisc
             if (!SettingsRoot.Current.Uploads.IsEnabled)
                 return;
 
-            var files = await NiceDialog.ShowSelectFilesDialog(null, "Select files to upload",
+            var files = await NiceDialog.ShowSelectFilesDialog(null, Loc.T("AppExtra_SelectUpload"),
                 SettingsRoot.Current.General.LastSavePath, true);
 
             if (files != null)
@@ -1239,14 +1250,14 @@ namespace Prisc
                 var (bitmap, _) = await ClipboardImpl.GetClipboardCanvasData(clipboard);
                 if (bitmap != null)
                 {
-                    await UploadManager.UploadImage(bitmap, "Clipboard Upload");
+                    await UploadManager.UploadImage(bitmap, Loc.T("AppExtra_ClipboardUpload"));
                     return;
                 }
 
                 var text = clipboard != null ? await clipboard.TryGetTextAsync() : null;
                 if (!String.IsNullOrEmpty(text))
                 {
-                    await UploadManager.UploadText(text, "Clipboard Upload");
+                    await UploadManager.UploadText(text, Loc.T("AppExtra_ClipboardUpload"));
                     return;
                 }
             }
@@ -1257,7 +1268,7 @@ namespace Prisc
             }
 
             await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Information,
-                "The clipboard does not contain content that can be uploaded.", "Nothing to upload");
+                Loc.T("AppExtra_NothingUploadMessage"), Loc.T("AppExtra_NothingUpload"));
         }
 
         // decision table #68: replaces WPF DispatcherUnhandledException.
@@ -1287,7 +1298,7 @@ namespace Prisc
                 e.Handled = true;
                 Debug.WriteLine("DispatcherUnhandledException: " + e.Exception);
                 SentryConfig.CaptureUnhandled(e.Exception, "Dispatcher.UnhandledException");
-                NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, e.Exception.ToString(), "An error has occurred.");
+                NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Error, e.Exception.ToString(), Loc.T("AppExtra_UnhandledError"));
             };
         }
 

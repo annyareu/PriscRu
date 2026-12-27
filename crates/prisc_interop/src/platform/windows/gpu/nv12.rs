@@ -495,7 +495,7 @@ fn build(device: &Arc<DeviceInner>, ring: &Arc<RingInner>) -> Result<Arc<Convert
     let info = ring.info();
     if info.shareable == 0 {
         return Err(Error::capability(
-            "the readback ring's textures and fences are not shareable on this driver",
+            prisc_ipc::language::text("the readback ring's textures and fences are not shareable on this driver", "Драйвер не поддерживает совместный доступ к текстурам и объектам синхронизации буфера чтения"),
         ));
     }
 

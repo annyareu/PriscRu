@@ -298,7 +298,7 @@ namespace Prisc.Imaging
             };
 
             if (data == null)
-                throw new InvalidOperationException($"The image could not be encoded as {ImageSaveFormats.Label(preset.Format)}.");
+                throw new InvalidOperationException(Prisc.Localization.Loc.T("SettingsExtra_e3bde5620d83", ImageSaveFormats.Label(preset.Format)));
 
             return data.ToArray();
         }

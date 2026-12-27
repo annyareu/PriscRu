@@ -55,8 +55,8 @@ namespace Prisc.UI.Dialogs.ColorPicker
         private const double RingSize = 22;
         private const double SelectedRingSize = 30;
 
-        private static readonly string DropHint = OperatingSystem.IsMacOS() ? "or paste one with ⌘V" : "or paste one with Ctrl+V";
-        private const string RingHint = "Drag a ring to sample a different spot. Drop or paste another image to replace it.";
+        private static string DropHint => OperatingSystem.IsMacOS() ? Prisc.Localization.Loc.T("SettingsExtra_df484538b65b") : Prisc.Localization.Loc.T("SettingsExtra_35dcd006c528");
+        private static string RingHint => Prisc.Localization.Loc.T("SettingsExtra_c3b25a956c6b");
 
         private readonly Border[] _rings = new Border[ImagePalette.ColorCount];
 
@@ -195,7 +195,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
         private async Task BrowseAsync()
         {
-            var picked = await NiceDialog.ShowSelectFilesDialog(this, "Choose an image",
+            var picked = await NiceDialog.ShowSelectFilesDialog(this, Prisc.Localization.Loc.T("SettingsExtra_92acba86cae8"),
                 filter: new[] { MediaFileTypes.Images, FilePickerFileTypes.All });
             if (picked is { Length: > 0 })
                 await LoadImageFileAsync(picked[0]);
@@ -231,7 +231,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
                 // covers it as well as an empty one
             }
 
-            ShowMessage("There's no image on the clipboard.");
+            ShowMessage(Prisc.Localization.Loc.T("SettingsExtra_a9eb7119dc30"));
         }
 
         private void OnDragOver(object sender, DragEventArgs e)
@@ -269,7 +269,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
             if (bitmap != null)
                 await LoadAsync(() => bitmap);
             else
-                ShowMessage("That can't be opened as an image.");
+                ShowMessage(Prisc.Localization.Loc.T("SettingsExtra_ef600abd8dc3"));
         }
 
         /// <summary>
@@ -309,7 +309,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
             catch (Exception)
             {
                 if (version == _loadVersion)
-                    ShowMessage("That can't be opened as an image.");
+                    ShowMessage(Prisc.Localization.Loc.T("SettingsExtra_ef600abd8dc3"));
             }
         }
 
@@ -424,7 +424,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
             _closest = ColorHarmony.FitClosest(colors);
             var name = ColorHarmony.DisplayName(_closest.Palette.Preset);
             closestName.Text = name;
-            AutomationProperties.SetName(btnClosest, "To closest palette: " + name);
+            AutomationProperties.SetName(btnClosest, Prisc.Localization.Loc.T("SettingsExtra_a8342a23485e", name));
 
             UpdateRings();
             SyncSelection();
@@ -458,7 +458,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
                 ring.Classes.Set("halo", !selected && i == bars.HoveredIndex);
                 Canvas.SetLeft(ring, sample.X * SlotWidth - size / 2);
                 Canvas.SetTop(ring, sample.Y * SlotHeight - size / 2);
-                AutomationProperties.SetName(ring, $"Sample {i + 1}, {ColorTextHelper.GetHex(sample.Color)}");
+                AutomationProperties.SetName(ring, Prisc.Localization.Loc.T("SettingsExtra_7d0a809148d4", i + 1, ColorTextHelper.GetHex(sample.Color)));
             }
         }
 

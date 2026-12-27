@@ -38,7 +38,7 @@ pub fn run() -> ! {
 
 fn list_cameras() -> Result<Vec<prisc_obs::properties::ListItem>, String> {
     platform::init_process()?;
-    let context = ObsContext::new("en-US").map_err(|e| format!("Failed to initialize OBS: {e}"))?;
+    let context = ObsContext::new("en-US").map_err(|e| prisc_ipc::ui_format!("Failed to initialize OBS: {e}", "Не удалось инициализировать OBS: {e}"))?;
 
     // Same init order as Recorder::new — data path before reset_video
     // (graphics init resolves default.effect through the data path), modules
@@ -46,7 +46,7 @@ fn list_cameras() -> Result<Vec<prisc_obs::properties::ListItem>, String> {
     let exe_dir = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(|p| p.to_path_buf()))
-        .ok_or_else(|| "Could not determine the executable directory".to_string())?;
+        .ok_or_else(|| prisc_ipc::language::text("Could not determine the executable directory", "Не удалось определить папку исполняемого файла").to_string())?;
     let paths = platform::default_obs_paths(&exe_dir);
     if let Some(ref libobs_data) = paths.libobs_data {
         context.add_data_path(libobs_data);
@@ -67,21 +67,20 @@ fn list_cameras() -> Result<Vec<prisc_obs::properties::ListItem>, String> {
             // is as good as any.
             adapter: 0,
         })
-        .map_err(|e| format!("Failed to reset OBS video: {e}"))?;
+        .map_err(|e| prisc_ipc::ui_format!("Failed to reset OBS video: {e}", "Не удалось сбросить параметры видео OBS: {e}"))?;
     context
         .reset_audio(&AudioInfo {
             samples_per_sec: crate::encoder_config::AUDIO_SAMPLE_RATE,
         })
-        .map_err(|e| format!("Failed to reset OBS audio: {e}"))?;
+        .map_err(|e| prisc_ipc::ui_format!("Failed to reset OBS audio: {e}", "Не удалось сбросить параметры звука OBS: {e}"))?;
 
     context.load_modules(&paths.module_bin, &paths.module_data);
 
     // Registration check (same as Recorder::new).
     let source_id = platform::WEBCAM_SOURCE_ID;
     if !prisc_obs::source::is_registered(source_id) {
-        return Err(format!(
-            "Camera source '{source_id}' is not registered — the camera capture plugin failed \
-             to load.\n  module bin:  {}\n  module data: {}",
+        return Err(prisc_ipc::ui_format!("Camera source '{source_id}' is not registered — the camera capture plugin failed \
+             to load.\n  module bin:  {}\n  module data: {}", "Источник камеры «{source_id}» не зарегистрирован — модуль захвата камеры не загрузился.\n  Файлы модулей: {}\n  Данные модулей: {}",
             paths.module_bin, paths.module_data
         ));
     }
@@ -106,5 +105,5 @@ fn list_cameras() -> Result<Vec<prisc_obs::properties::ListItem>, String> {
         }
     }
     prisc_obs::properties::source_instance_list_property(source_id, key)
-        .ok_or_else(|| "Failed to enumerate camera devices".to_string())
+        .ok_or_else(|| prisc_ipc::language::text("Failed to enumerate camera devices", "Не удалось получить список камер").to_string())
 }

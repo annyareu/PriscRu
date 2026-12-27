@@ -14,10 +14,11 @@ namespace Prisc.Upload
     public class VgyMeUploadProvider : UploadProviderBase
     {
         public override string Name => "vgy.me";
-        public override string Description => "A free image hosting service with private albums";
+        public override string Description => UploadText.T("UploadExtra_VgyMeUploadProvider_Description");
         public override SupportedUploadType SupportedUpload => SupportedUploadType.Image;
         public override Stream Icon => new Resource().VgyMeIcon;
 
+        [UploadDisplayName("UploadExtra_Label_UserKey")]
         public string UserKey
         {
             get => _userKey;
@@ -29,7 +30,7 @@ namespace Prisc.Upload
         public override async Task<UploadResult> UploadAsync(Stream fileStream, UploadProgressHandler progress, string uploadName, CancellationToken cancelToken)
         {
             if (UserKey == null)
-                throw new ArgumentNullException("UserKey must not be empty.");
+                throw new ArgumentNullException(UploadText.T("UploadExtra_Message_6"));
 
             Dictionary<string, string> args = new()
             {
@@ -59,7 +60,7 @@ namespace Prisc.Upload
             using var http = GetHttpClient(TimeSpan.FromSeconds(30));
             using var resp = await http.GetAsync(info.DeleteKey, cancelToken);
             if (!resp.IsSuccessStatusCode)
-                throw new Exception($"Failed to delete upload (error {resp.StatusCode}).");
+                throw new Exception(UploadText.T("UploadExtra_DeleteError", resp.StatusCode));
         }
     }
 

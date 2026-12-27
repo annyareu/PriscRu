@@ -55,7 +55,7 @@ namespace Prisc.UI
                     var flow = type == TypeSpeaker ? DataFlow.Render : DataFlow.Capture;
                     using var enumerator = new MMDeviceEnumerator();
 
-                    var defName = "Default device";
+                    var defName = Prisc.Localization.Loc.T("SettingsExtra_ee0471b49e09");
                     try
                     {
                         using var def = enumerator.GetDefaultAudioEndpoint(flow, Role.Multimedia);
@@ -99,7 +99,7 @@ namespace Prisc.UI
                     return list;
                 }
 
-                list.Add(new AudioDeviceInfo(DefaultDeviceId, type, "Default device"));
+                list.Add(new AudioDeviceInfo(DefaultDeviceId, type, Prisc.Localization.Loc.T("SettingsExtra_ee0471b49e09")));
 
                 if (OperatingSystem.IsMacOS())
                     list.AddRange(GetCoreAudioDevices(type));
@@ -109,7 +109,7 @@ namespace Prisc.UI
                 Debug.WriteLine("Failed to enumerate audio devices (" + type + "): " + ex.Message);
                 ReportOnce(ex, "audio.enumerate");
                 if (list.Count == 0)
-                    list.Add(new AudioDeviceInfo(DefaultDeviceId, type, "Default device"));
+                    list.Add(new AudioDeviceInfo(DefaultDeviceId, type, Prisc.Localization.Loc.T("SettingsExtra_ee0471b49e09")));
             }
 
             return list;

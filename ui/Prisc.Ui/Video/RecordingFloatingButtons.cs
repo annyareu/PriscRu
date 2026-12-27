@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -56,7 +56,7 @@ namespace Prisc.UI
         /// opened the settings page because no camera has been picked yet.</summary>
         public event EventHandler<bool> WebcamToggled;
 
-        private const string LockedSuffix = " · locked while recording";
+        private static string LockedSuffix => Prisc.Localization.Loc.T("SettingsExtra_380932193c3f");
 
         private readonly RecordingSources _sources;
         private readonly TrayFpsButton _fps;
@@ -91,7 +91,7 @@ namespace Prisc.UI
         private IReadOnlyList<int> FpsOptions => FpsCycleRules.Options(_regionHz, _sources?.FpsPresets);
 
         public RecordingFloatingButtons()
-            : base(new FloatingTrayOptions { Title = "Prisc Recording Toolbar", Intro = true })
+            : base(new FloatingTrayOptions { Title = Prisc.Localization.Loc.T("SettingsExtra_8441a8eabd38"), Intro = true })
         {
             // the model first: its constructor audits the capture toggles against the attached devices
             // and writes the result back before the recorder is spawned, so the settings file the
@@ -113,9 +113,9 @@ namespace Prisc.UI
                     StartClicked?.Invoke(this, EventArgs.Empty);
             };
 
-            _mic = BuildSource(CaptureSource.Microphone, TrayGlyphs.Mic, TrayGlyphs.MicOff, "Microphone");
-            _spk = BuildSource(CaptureSource.Speaker, TrayGlyphs.Spk, TrayGlyphs.SpkOff, "System audio");
-            _cam = BuildSource(CaptureSource.Webcam, TrayGlyphs.Cam, TrayGlyphs.CamOff, "Camera");
+            _mic = BuildSource(CaptureSource.Microphone, TrayGlyphs.Mic, TrayGlyphs.MicOff, Prisc.Localization.Loc.T("SettingsExtra_76c6137fa61e"));
+            _spk = BuildSource(CaptureSource.Speaker, TrayGlyphs.Spk, TrayGlyphs.SpkOff, Prisc.Localization.Loc.T("SettingsExtra_2a4d70f721c1"));
+            _cam = BuildSource(CaptureSource.Webcam, TrayGlyphs.Cam, TrayGlyphs.CamOff, Prisc.Localization.Loc.T("SettingsExtra_ea8fbc57093b"));
             // a camera has no level: its bar is a full-width state light, never a meter
             _cam.IsStatusOnly = true;
 
@@ -130,8 +130,8 @@ namespace Prisc.UI
                 _draw.Bind(IsVisibleProperty, CompiledBinding.Create<SettingsDrawOnScreen, bool>(d => d.IsEnabled, source: drawSettings));
 
             _options = new TrayButton { Glyph = TrayGlyphs.Sliders };
-            ToolTip.SetTip(_options, "Options");
-            AutomationProperties.SetName(_options, "Options");
+            ToolTip.SetTip(_options, Prisc.Localization.Loc.T("SettingsExtra_b2b05ed3047d"));
+            AutomationProperties.SetName(_options, Prisc.Localization.Loc.T("SettingsExtra_b2b05ed3047d"));
             _options.Click += (s, e) => SettingsClicked?.Invoke(this, EventArgs.Empty);
 
             // one slot, two verbs, fixed glyphs (stop | X): the stop is Finish (save) once recording and
@@ -140,11 +140,11 @@ namespace Prisc.UI
             _end = new TraySplitButton
             {
                 Glyph = TrayGlyphs.Stop,
-                MainToolTip = "Finish and save",
-                MainName = "Finish and save",
+                MainToolTip = Prisc.Localization.Loc.T("SettingsExtra_b0622f39eb57"),
+                MainName = Prisc.Localization.Loc.T("SettingsExtra_b0622f39eb57"),
                 SideGlyph = TrayGlyphs.X,
-                SideToolTip = "Cancel and discard",
-                SideName = "Cancel",
+                SideToolTip = Prisc.Localization.Loc.T("SettingsExtra_acd1bb6f4240"),
+                SideName = Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"),
             };
             _end.MainClicked += (s, e) =>
             {
@@ -267,15 +267,15 @@ namespace Prisc.UI
             _primary.State = state;
             _primary.Label = _recording
                 ? RecordingSourceRules.FormatElapsed(_elapsed)
-                : state == TrayPrimaryState.Waiting ? "Wait…" : "Start";
+                : state == TrayPrimaryState.Waiting ? Prisc.Localization.Loc.T("SettingsExtra_371507f9d8e3") : Prisc.Localization.Loc.T("SettingsExtra_5a988eb934d4");
 
             // at rest the glyph is the status and on hover it is the verb; the tooltip names the verb.
             var tip = state switch
             {
-                TrayPrimaryState.Active => "Pause",
-                TrayPrimaryState.Paused => "Resume",
-                TrayPrimaryState.Waiting => "Starting the recorder…",
-                _ => "Start recording",
+                TrayPrimaryState.Active => Prisc.Localization.Loc.T("SettingsExtra_29264c04facd"),
+                TrayPrimaryState.Paused => Prisc.Localization.Loc.T("SettingsExtra_68006666d4ce"),
+                TrayPrimaryState.Waiting => Prisc.Localization.Loc.T("SettingsExtra_e8dd24ee1505"),
+                _ => Prisc.Localization.Loc.T("SettingsExtra_fb67c75199ba"),
             };
             ToolTip.SetTip(_primary, tip);
             AutomationProperties.SetName(_primary, tip);
@@ -315,15 +315,15 @@ namespace Prisc.UI
             if (_recording)
             {
                 _fps.Value = _actualFps.HasValue ? FpsCycleRules.FormatFps(_actualFps.Value) : FpsCycleRules.FormatFps(target);
-                tip = "Current frame rate";
+                tip = Prisc.Localization.Loc.T("SettingsExtra_5ff116808179");
             }
             else
             {
                 _fps.Value = FpsCycleRules.FormatFps(target);
                 var next = FpsCycleRules.Next(target, FpsOptions);
                 tip = next == target
-                    ? $"Frame rate: {target} fps"
-                    : $"Frame rate: {target} fps · click for {next}";
+                    ? Prisc.Localization.Loc.T("SettingsExtra_c50914535851", target)
+                    : Prisc.Localization.Loc.T("SettingsExtra_4ebf883532be", target, next);
             }
 
             ToolTip.SetTip(_fps, tip);
@@ -435,14 +435,14 @@ namespace Prisc.UI
         /// chevron half the choice it opens, and both say so when a recording has locked them.</summary>
         private void UpdateSourceToolTips()
         {
-            SetSourceToolTips(_mic, "Mic", "Choose microphone device");
-            SetSourceToolTips(_spk, "System", "Choose system audio device");
-            SetSourceToolTips(_cam, "Camera", "Choose camera device");
+            SetSourceToolTips(_mic, Prisc.Localization.Loc.T("SettingsExtra_d25fa87bc267"), Prisc.Localization.Loc.T("SettingsExtra_d9275d5bcd25"));
+            SetSourceToolTips(_spk, Prisc.Localization.Loc.T("SettingsExtra_6ca2958dad18"), Prisc.Localization.Loc.T("SettingsExtra_d4f4b1573885"));
+            SetSourceToolTips(_cam, Prisc.Localization.Loc.T("SettingsExtra_ea8fbc57093b"), Prisc.Localization.Loc.T("SettingsExtra_d3647bd18a6a"));
         }
 
         private static void SetSourceToolTips(TraySplitToggle slot, string name, string chevronTip)
         {
-            slot.ToggleToolTip = name + (slot.IsOn ? " on" : " off") + (slot.IsEnabled ? "" : LockedSuffix);
+            slot.ToggleToolTip = name + (slot.IsOn ? Prisc.Localization.Loc.T("SettingsExtra_bfa4ff0a9955") : Prisc.Localization.Loc.T("SettingsExtra_225cf95c17f0")) + (slot.IsEnabled ? "" : LockedSuffix);
             slot.ChevronToolTip = chevronTip + (slot.IsChevronEnabled ? "" : LockedSuffix);
             // The accessible name is the bare label (spec §10) and never grows the lock suffix: a screen
             // reader announcing "Choose microphone device · locked while recording" as the control's NAME

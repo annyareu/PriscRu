@@ -112,7 +112,7 @@ pub fn inputs(index: usize, monitor: &UiMonitor, c: &InputCtx<'_>) -> HintsInput
         if i.zoom > 1.0 {
             // Yes, that way round: under Q the overlays are hidden and the
             // chip offers the way back in.
-            let text = if i.overlays_visible { "Enter Magnifier" } else { "Exit Magnifier" };
+            let text = if i.overlays_visible { crate::language::text("Enter Magnifier", "Включить лупу") } else { crate::language::text("Exit Magnifier", "Выключить лупу") };
             out.hints
                 .push(hint(Some("Q"), text.into(), Anchor::MonitorBottom, !i.has_used_magnifier));
             if !i.overlays_visible {
@@ -122,14 +122,14 @@ pub fn inputs(index: usize, monitor: &UiMonitor, c: &InputCtx<'_>) -> HintsInput
         } else if c.hovered_monitor_name.is_some() {
             out.hints.push(hint(
                 Some("F"),
-                model::render_hint_text(model::HINT_MONITOR.template, c.hovered_window_title, c.hovered_monitor_name),
+                model::render_hint_text(crate::language::text(model::HINT_MONITOR.template, "Выбрать {monitor}"), c.hovered_window_title, c.hovered_monitor_name),
                 Anchor::MonitorTop,
                 false,
             ));
         }
         let (text, swatch) = match c.hovered_pixel_bgra {
-            Some([b, g, r, _]) => (format!("Select #{r:02X}{g:02X}{b:02X}"), Some(Color32::from_rgb(r, g, b))),
-            None => ("Select #------".to_owned(), None),
+            Some([b, g, r, _]) => (format!("{} #{r:02X}{g:02X}{b:02X}", crate::language::text("Select", "Выбрать")), Some(Color32::from_rgb(r, g, b))),
+            None => (crate::language::text("Select #------", "Выбрать #------").to_owned(), None),
         };
         out.hints.push(Hint {
             swatch,
@@ -141,7 +141,7 @@ pub fn inputs(index: usize, monitor: &UiMonitor, c: &InputCtx<'_>) -> HintsInput
     // after a slow mouse, and hidden forever on the first scroll.
     if i.show_scroll_hint && i.overlays_visible && !i.captured && !i.mouse_down && here {
         out.hints
-            .push(hint(Some("\u{2195}"), "Scroll to zoom".into(), Anchor::MonitorBottom, true));
+            .push(hint(Some("\u{2195}"), crate::language::text("Scroll to zoom", "Колесо мыши — масштаб").into(), Anchor::MonitorBottom, true));
     }
 
     // `[M]` survives a capture, needs the cursor image fully inside the
@@ -156,7 +156,7 @@ pub fn inputs(index: usize, monitor: &UiMonitor, c: &InputCtx<'_>) -> HintsInput
                 let (image, selection) = (local.rect(img), local.rect(sel));
                 let side = image.width().max(image.height()) / 2.0 + place::CURSOR_SQUARE_PAD;
                 out.dashed_square = Some((Rect::from_center_size(image.center(), Vec2::splat(2.0 * side)), alpha));
-                let text = if c.cursor_overlay_visible { "Hide Cursor" } else { "Show Cursor" };
+                let text = if c.cursor_overlay_visible { crate::language::text("Hide Cursor", "Скрыть курсор") } else { crate::language::text("Show Cursor", "Показать курсор") };
                 out.hints.push(Hint {
                     alpha,
                     ..hint(
@@ -227,7 +227,12 @@ pub fn show(ctx: &Context, p: &Painter, h: &HintsInputs, notice: Option<&NoticeI
         let galley = p.layout_no_wrap(hint.text.clone(), pill::font(), Color32::PLACEHOLDER);
         let swatch = (pill::FONT_PT * 1.4).floor();
         let extra = if hint.swatch.is_some() { pill::SWATCH_GAP + swatch } else { 0.0 };
-        let size = place::chip_size(galley.size() + vec2(extra, 0.0), hint.key.is_some());
+        let key = hint.key.map(|k| crate::language::key_legend(k, crate::language::current()));
+        let key_width = key.map_or(0.0, |k| {
+            let width = p.layout_no_wrap(k.to_owned(), pill::key_font(), Color32::WHITE).size().x;
+            pill::KEYCAP.max(width + 2.0 * pill::KEYCAP_INSET)
+        });
+        let size = place::chip_size_with_key_width(galley.size() + vec2(extra, 0.0), key_width);
         let rect = place::place(hint.anchor, size, screen, &placed);
         placed.push(rect);
         let a = hint.alpha;
@@ -238,14 +243,14 @@ pub fn show(ctx: &Context, p: &Painter, h: &HintsInputs, notice: Option<&NoticeI
             animating = true;
         }
         let mut x = rect.left() + pill::PAD_H;
-        if let Some(k) = hint.key {
+        if let Some(k) = key {
             pill::keycap(
                 p,
-                Rect::from_min_size(pos2(x, rect.center().y - pill::KEYCAP / 2.0), Vec2::splat(pill::KEYCAP)),
+                Rect::from_min_size(pos2(x, rect.center().y - pill::KEYCAP / 2.0), vec2(key_width, pill::KEYCAP)),
                 k,
                 a,
             );
-            x += pill::KEYCAP + pill::KEYCAP_GAP;
+            x += key_width + pill::KEYCAP_GAP;
         }
         let text_w = galley.size().x;
         let text_h = galley.size().y;

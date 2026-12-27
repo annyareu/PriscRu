@@ -85,7 +85,7 @@ namespace Prisc.UI
         {
             if (VideoCapturePage.ActiveInstance != null)
             {
-                reason = "a recording is in progress";
+                reason = Prisc.Localization.Loc.T("SettingsExtra_33544ccea8bc");
                 return false;
             }
 
@@ -94,19 +94,19 @@ namespace Prisc.UI
                 // restarting would kill the mirror window a meeting app is bound to, and the
                 // one-HWND invariant means it cannot be handed back afterwards: the user would have
                 // to re-point their meeting app at a new window, mid-call, with no idea why.
-                reason = "a region is being shared";
+                reason = Prisc.Localization.Loc.T("SettingsExtra_1cc53da65725");
                 return false;
             }
 
             if (ScreenCapturePage.IsCaptureActive)
             {
-                reason = "a capture is in progress";
+                reason = Prisc.Localization.Loc.T("SettingsExtra_13c888f133f5");
                 return false;
             }
 
             if (SessionManager.Current.Sessions.Any(s => s.ActiveUpload != null))
             {
-                reason = "an upload is still running";
+                reason = Prisc.Localization.Loc.T("SettingsExtra_ea45e6c3c0e1");
                 return false;
             }
 
@@ -115,13 +115,13 @@ namespace Prisc.UI
             {
                 // reopening the editors after the restart is what makes this non-destructive; without
                 // session restore the update would silently throw away the user's open annotations.
-                reason = "editor windows are open and are not set to reopen on start";
+                reason = Prisc.Localization.Loc.T("SettingsExtra_1e76fb574593");
                 return false;
             }
 
             if (TimeSinceCapture < IdleThreshold)
             {
-                reason = "a capture window was open recently";
+                reason = Prisc.Localization.Loc.T("SettingsExtra_7ed84dab4daa");
                 return false;
             }
 
@@ -129,14 +129,14 @@ namespace Prisc.UI
             {
                 if (systemIdle < IdleThreshold)
                 {
-                    reason = "the computer is in use";
+                    reason = Prisc.Localization.Loc.T("SettingsExtra_2dafe6146007");
                     return false;
                 }
             }
             else if (TimeSinceInteraction < IdleThreshold)
             {
                 // no system-wide idle API here — fall back to how long ago Prisc itself was touched.
-                reason = "Prisc was used recently";
+                reason = Prisc.Localization.Loc.T("SettingsExtra_37045999018d");
                 return false;
             }
 

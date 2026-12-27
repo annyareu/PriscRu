@@ -41,7 +41,7 @@ unsafe fn cursor_position(out_point: *mut PriscPoint) -> Result {
     #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = out_point;
-        Err(crate::error::Error::unsupported("there is no cursor backend on this platform"))
+        Err(crate::error::Error::unsupported(prisc_ipc::language::text("there is no cursor backend on this platform", "На этой платформе недоступны данные о курсоре")))
     }
 }
 

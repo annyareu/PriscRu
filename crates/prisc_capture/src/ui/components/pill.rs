@@ -99,7 +99,7 @@ pub fn keycap(p: &Painter, cap: Rect, letter: &str, alpha: f32) {
         ((KEYCAP_RADIUS - KEYCAP_INSET).max(1.0) + KEYCAP_INNER_RADIUS) * 0.5,
         KEYCAP_DARK.gamma_multiply(alpha),
     );
-    let face = Rect::from_min_size(face_min, Vec2::splat(KEYCAP - 2.0 * KEYCAP_INSET));
+    let face = Rect::from_min_size(face_min, vec2(cap.width() - 2.0 * KEYCAP_INSET, KEYCAP - 2.0 * KEYCAP_INSET));
     p.rect(
         face,
         KEYCAP_INNER_RADIUS,

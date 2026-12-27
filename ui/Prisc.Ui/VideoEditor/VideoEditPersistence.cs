@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -350,7 +351,7 @@ namespace Prisc.UI.VideoEditor
         {
             var videoStreams = probe.VideoStreams ?? Array.Empty<VideoStreamProbe>();
             if (videoStreams.Count == 0)
-                throw new InvalidOperationException("The recording has no video stream.");
+                throw new InvalidOperationException(Loc.T("VideoExtra_The_recording_has_no_video_stream_ce4b5e6"));
 
             // the screen is always the first video stream — the one rule every recorder version
             // shares, and the one the session never needs to hint at.

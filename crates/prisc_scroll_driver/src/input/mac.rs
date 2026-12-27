@@ -99,18 +99,16 @@ impl WindowEntry {
 /// `AXIsProcessTrusted` and post-event access, the pair a posted event needs.
 pub fn preflight() -> anyhow::Result<()> {
     if !permissions::state(Permission::ScreenRecording).is_usable() {
-        bail!(
-            "Prisc needs Screen Recording permission to photograph the page while it scrolls. Enable Prisc under Privacy & \
-             Security → Screen & System Audio Recording, then restart Prisc."
-        );
+        bail!(prisc_ipc::ui_format!("Prisc needs Screen Recording permission to photograph the page while it scrolls. Enable Prisc under Privacy & \
+             Security → Screen & System Audio Recording, then restart Prisc.", "Для съёмки страницы при прокрутке Prisc нужно разрешение на запись экрана. В системных настройках откройте «Конфиденциальность и безопасность» → «Запись экрана и системного звука», разрешите Prisc доступ и перезапустите программу."
+        ));
     }
     // Without Accessibility the window server drops every event we post and
     // the run would end as a single screenshot with no reason attached.
     if !permissions::state(Permission::Accessibility).is_usable() {
-        bail!(
-            "Prisc needs Accessibility permission to scroll the window for you. Enable Prisc under Privacy & Security → \
-             Accessibility, then start the scroll capture again."
-        );
+        bail!(prisc_ipc::ui_format!("Prisc needs Accessibility permission to scroll the window for you. Enable Prisc under Privacy & Security → \
+             Accessibility, then start the scroll capture again.", "Для автоматической прокрутки окна Prisc нужно разрешение универсального доступа. В системных настройках откройте «Конфиденциальность и безопасность» → «Универсальный доступ», разрешите Prisc доступ и повторите захват с прокруткой."
+        ));
     }
     Ok(())
 }

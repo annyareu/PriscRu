@@ -68,13 +68,13 @@ namespace Prisc.UI.Helpers
         public static string DescribeOutcome(bool copied, bool revealed)
         {
             if (copied && revealed)
-                return "Copied to clipboard · shown in folder";
+                return Prisc.Localization.Loc.T("SettingsExtra_7105e17b4c05");
             if (copied)
-                return "Copied to clipboard";
+                return Prisc.Localization.Loc.T("SettingsExtra_5295e2635842");
             if (revealed)
-                return "Video saved · shown in folder";
+                return Prisc.Localization.Loc.T("SettingsExtra_becc40c88e1e");
 
-            return "Video saved";
+            return Prisc.Localization.Loc.T("SettingsExtra_64ed7edf38ee");
         }
 
         /// <summary>Where a render with no window of its own reports: the video editor if one is

@@ -1,7 +1,7 @@
 [package]
 name = "prisc_shell_ext"
 # The installed DLL is named PriscShellExt_<this version>.dll, so bump this on any behavior change - a fresh filename is what keeps Explorer's lock on the old copy from blocking an update.
-version = "1.2.0"
+version = "1.2.1"
 authors.workspace = true
 repository.workspace = true
 license.workspace = true
@@ -18,6 +18,8 @@ prisc_platform.workspace = true
 
 # Entirely #[cfg(windows)]; elsewhere the crate builds as an empty library so workspace-wide builds stay green.
 [target.'cfg(windows)'.dependencies]
+# Presentation-only language selection for the Explorer command titles.
+prisc_ipc.workspace = true
 windows = { workspace = true, features = [
     "Win32_Foundation",
     "Win32_System_Com",

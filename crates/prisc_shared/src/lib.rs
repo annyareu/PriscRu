@@ -28,3 +28,6 @@ pub mod geometry;
 pub mod ocr;
 pub mod session;
 pub mod share_region;
+
+// Presentation language used by the shared desktop capture errors.
+pub use prisc_ipc::{language, ui_format};

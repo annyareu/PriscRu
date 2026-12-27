@@ -69,7 +69,7 @@ namespace Prisc.UI.Controls
         }
 
         public static readonly StyledProperty<string> OverflowLabelProperty =
-            AvaloniaProperty.Register<CollapsingButtonBar, string>(nameof(OverflowLabel), "More actions");
+            AvaloniaProperty.Register<CollapsingButtonBar, string>(nameof(OverflowLabel), Prisc.Localization.Loc.T("SettingsExtra_d3a27756ca5d"));
 
         /// <summary>Tooltip / automation name of the ⋮ button.</summary>
         public string OverflowLabel

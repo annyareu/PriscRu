@@ -1,4 +1,4 @@
-﻿using Prisc.Localization;
+using Prisc.Localization;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -432,7 +432,7 @@ namespace Prisc.UI.Config
         private CustomPresetsList CreateImagePresetsList(SettingsEditor editor)
         {
             var list = new CustomPresetsList<ImageSavePreset>(new ImagePresetKind(editor), ImagePresetFields.Instance, _changed,
-                builtInTip: p => p.Description);
+                builtInTip: p => Loc.Translate(p.Description));
             ForwardPropertyChange(list, editor, nameof(SettingsEditor.CustomImageSavePresets), list.OnCustomChanged);
             return list;
         }
@@ -491,7 +491,7 @@ namespace Prisc.UI.Config
                 var txt = new PreferredWidthBox(280, SimpleControlBinding(new TextBox(), pd, TextBox.TextProperty));
                 if (pd.Name.EndsWith("Directory"))
                 {
-                    var btn = ButtonControl("Browse", "Secondary", async (s, e) =>
+                    var btn = ButtonControl(Prisc.Localization.Loc.T("SettingsExtra_cd6df3ab6491"), "Secondary", async (s, e) =>
                     {
                         var storage = _wndFn()?.StorageProvider;
                         if (storage == null)
@@ -753,13 +753,13 @@ namespace Prisc.UI.Config
 
                 var name = DateTime.Now.ToString(System.IO.Path.GetFileNameWithoutExtension(pattern), CultureInfo.InvariantCulture);
                 if (name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
-                    return "⚠ The pattern produces characters that are not allowed in file names.";
+                    return Prisc.Localization.Loc.T("SettingsExtra_8b6ee9387e68");
 
                 return $"Example: {name}.{extension}";
             }
             catch
             {
-                return "⚠ Invalid .NET date format pattern.";
+                return Prisc.Localization.Loc.T("SettingsExtra_1fb000399961");
             }
         }
 
@@ -832,7 +832,7 @@ namespace Prisc.UI.Config
                 ShowButtonSpinner = false,
                 PlaceholderText = "—",
             };
-            Avalonia.Automation.AutomationProperties.SetName(box, $"Frame rate preset {ordinal}");
+            Avalonia.Automation.AutomationProperties.SetName(box, Prisc.Localization.Loc.T("SettingsExtra_2c75b917316d", ordinal));
             return SimpleControlBinding(box, pd, ScrollableUrsaSpinner.ValueProperty, new FpsPresetConverter());
         }
 
@@ -980,7 +980,7 @@ namespace Prisc.UI.Config
                 if (!String.IsNullOrEmpty(current) && !items.Any(d => d.DeviceId == current))
                     items.Add(new CameraDeviceInfo(current, current));
 
-                items.Add(new CameraDeviceInfo(RefreshId, "Refresh camera list…"));
+                items.Add(new CameraDeviceInfo(RefreshId, Prisc.Localization.Loc.T("SettingsExtra_dc059f2195f3")));
                 return items;
             }
 
@@ -1111,7 +1111,7 @@ namespace Prisc.UI.Config
                 DockPanel.SetDock(reset, Dock.Right);
                 reset.Margin = new Thickness(5, 0, 0, 0);
                 reset.Padding = new Thickness(10, 0, 10, 0);
-                reset.Content = "Clear";
+                reset.Content = Prisc.Localization.Loc.T("SettingsExtra_a0a8cd71157f");
                 reset.Click += (s, e) => { combo.SelectedIndex = -1; };
                 panel.Children.Add(reset);
                 panel.Children.Add(new PreferredWidthBox(160, combo));

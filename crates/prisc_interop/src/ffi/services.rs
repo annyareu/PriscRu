@@ -60,7 +60,7 @@ unsafe fn register_provider(port_name: *const u8, len: usize, on_files: PriscSer
     #[cfg(not(target_os = "macos"))]
     {
         let _ = (on_files, user);
-        Err(Error::unsupported("the Services provider exists only on macOS"))
+        Err(Error::unsupported(prisc_ipc::language::text("the Services provider exists only on macOS", "Системный поставщик «Службы» существует только в macOS")))
     }
 }
 

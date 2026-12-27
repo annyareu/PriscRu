@@ -14,6 +14,17 @@ use prisc_shared::geometry::{RectExt, ScreenPointF, ScreenRect};
 
 pub const COLOR_WHITE: Color32 = Color32::WHITE;
 
+macro_rules! localized_line {
+    ($out:expr, $en:literal, $ru:literal $(, $($args:tt)*)?) => {{
+        if crate::language::current() == crate::language::UiLanguage::Russian {
+            $out.push(format_args!($ru $(, $($args)*)?));
+        } else {
+            $out.push(format_args!($en $(, $($args)*)?));
+        }
+    }};
+}
+
+
 /// Reusable line buffer with per-line color. Holds `Vec<String>` across
 /// frames so the debug panel's per-line `format!` calls can write into
 /// existing allocations via `String::clear()` + `write!`. After the first
@@ -73,6 +84,10 @@ impl LineBuf {
     }
 }
 
+fn local_bool(value: bool) -> &'static str {
+    if value { crate::language::text("true", "да") } else { crate::language::text("false", "нет") }
+}
+
 fn write_stats_row(out: &mut LineBuf, label: &str, s: PerfStats) {
     write_stats_row_colored(out, label, s, COLOR_WHITE);
 }
@@ -80,7 +95,7 @@ fn write_stats_row(out: &mut LineBuf, label: &str, s: PerfStats) {
 fn write_stats_row_colored(out: &mut LineBuf, label: &str, s: PerfStats, color: Color32) {
     const LABEL_WIDTH: usize = 7;
     if s.count == 0 {
-        out.push(format_args!("{:<width$} n/a", label, width = LABEL_WIDTH));
+        out.push(format_args!("{:<width$} {}", label, crate::language::text("n/a", "н/д"), width = LABEL_WIDTH));
         return;
     }
     out.push_colored(
@@ -110,7 +125,7 @@ struct DisplayMs(Duration);
 
 impl std::fmt::Display for DisplayMs {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:.2}ms", self.0.as_secs_f64() * 1000.0)
+        write!(f, "{:.2}{}", self.0.as_secs_f64() * 1000.0, crate::language::text("ms", " мс"))
     }
 }
 
@@ -132,11 +147,11 @@ impl std::fmt::Display for DisplaySessionElapsed {
         let m = (secs / 60) % 60;
         let s = secs % 60;
         if h > 0 {
-            write!(f, "{}h{:02}m{:02}s", h, m, s)
+            write!(f, "{}{}{:02}{}{:02}{}", h, crate::language::text("h", "ч"), m, crate::language::text("m", "м"), s, crate::language::text("s", "с"))
         } else if m > 0 {
-            write!(f, "{}m{:02}s", m, s)
+            write!(f, "{}{}{:02}{}", m, crate::language::text("m", "м"), s, crate::language::text("s", "с"))
         } else {
-            write!(f, "{}s", s)
+            write!(f, "{}{}", s, crate::language::text("s", "с"))
         }
     }
 }
@@ -147,7 +162,7 @@ struct DisplayRect(ScreenRect);
 impl std::fmt::Display for DisplayRect {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let r = self.0;
-        write!(f, "RECT[{}, {}, {}, {}]", r.left(), r.top(), r.width(), r.height())
+        write!(f, "{}[{}, {}, {}, {}]", crate::language::text("RECT", "РАМКА"), r.left(), r.top(), r.width(), r.height())
     }
 }
 
@@ -171,26 +186,26 @@ impl<'a> MonitorPanelData<'a> {
         out.reset();
 
         if self.is_primary {
-            out.push(format_args!("{}: {} (PRIMARY)", self.index, self.name));
+            localized_line!(out, "{}: {} (PRIMARY)", "{}: {} (ОСНОВНОЙ)", self.index, self.name);
         } else {
             out.push(format_args!("{}: {}", self.index, self.name));
         }
         out.push(format_args!("{}", self.adapter));
         match self.vram {
-            Some((used, budget)) => out.push(format_args!("vram {}", super::resources::DisplayMb(used, budget))),
-            None => out.push(format_args!("vram n/a")),
+            Some((used, budget)) => localized_line!(out, "vram {}", "Видеопамять {}", super::resources::DisplayMb(used, budget)),
+            None => localized_line!(out, "vram n/a", "Видеопамять н/д"),
         }
         match self.target_period {
             Some(p) => {
                 let hz = 1.0 / p.as_secs_f64();
-                out.push(format_args!("dpi: {}  refresh: {:.0} Hz", self.dpi, hz));
+                localized_line!(out, "dpi: {}  refresh: {:.0} Hz", "DPI: {}  частота: {:.0} Гц", self.dpi, hz);
             }
-            None => out.push(format_args!("dpi: {}", self.dpi)),
+            None => localized_line!(out, "dpi: {}", "DPI: {}", self.dpi),
         }
-        out.push(format_args!("pos: {}", DisplayRect(self.bounds)));
+        localized_line!(out, "pos: {}", "Позиция: {}", DisplayRect(self.bounds));
         match self.time_to_first_render {
-            Some(d) => out.push(format_args!("first render: {}", DisplayMs(d))),
-            None => out.push(format_args!("first render: ...")),
+            Some(d) => localized_line!(out, "first render: {}", "Первый кадр: {}", DisplayMs(d)),
+            None => localized_line!(out, "first render: ...", "Первый кадр: ..."),
         }
         out.push_empty();
 
@@ -199,30 +214,29 @@ impl<'a> MonitorPanelData<'a> {
         let fps = if recent_ms > 0.0 { 1000.0 / recent_ms } else { 0.0 };
         let low1_fps = if overall.low1_ms > 0.0 { 1000.0 / overall.low1_ms } else { 0.0 };
         let session = &self.perf.session;
-        out.push(format_args!(
-            "fps: {:04.0}  1%low: {:04.0}  dropped: {}  session: {}",
+        localized_line!(out, "fps: {:04.0}  1%low: {:04.0}  dropped: {}  session: {}", "кадр/с: {:04.0}  1% мин.: {:04.0}  пропущено: {}  сеанс: {}",
             fps,
             low1_fps,
             session.drops,
             DisplaySessionElapsed(session.started.elapsed()),
-        ));
+        );
 
         let count = self.perf.sample_count;
         let secs = self.perf.sample_time_secs;
         if secs > 0.0 {
-            out.push(format_args!("samples: {} ({:.0}s)", count, secs));
+            localized_line!(out, "samples: {} ({:.0}s)", "Замеров: {} ({:.0} с)", count, secs);
         } else {
-            out.push(format_args!("samples: {}", count));
+            localized_line!(out, "samples: {}", "Замеров: {}", count);
         }
         out.push_empty();
 
         let cpu_stats = self.perf.cpu;
-        write_stats_row(out, "cpu", cpu_stats);
+        write_stats_row(out, crate::language::text("cpu", "ЦП"), cpu_stats);
         let gpu_stats = self.perf.gpu;
         if gpu_stats.count > 0 {
-            write_stats_row(out, "gpu", gpu_stats);
+            write_stats_row(out, crate::language::text("gpu", "ГП"), gpu_stats);
         } else {
-            out.push(format_args!("gpu     n/a"));
+            localized_line!(out, "gpu     n/a", "ГП      н/д");
         }
 
         // "overall" = total work time (cpu + gpu). Summing percentiles
@@ -246,19 +260,18 @@ impl<'a> MonitorPanelData<'a> {
             Some(b) if b > 0.0 => budget_color((work.p50_ms / b) as f32),
             _ => COLOR_WHITE,
         };
-        write_stats_row_colored(out, "overall", work, color);
+        write_stats_row_colored(out, crate::language::text("overall", "всего"), work, color);
 
         // Session footer
         out.push_empty();
         if session.seen[Series::Overall as usize] {
             let min = session.min_ms[Series::Overall as usize];
             let max = session.max_ms[Series::Overall as usize];
-            out.push(format_args!(
-                "session overall: min {:.2}  max {:.2}  frames {}",
+            localized_line!(out, "session overall: min {:.2}  max {:.2}  frames {}", "Сеанс: мин. {:.2}  макс. {:.2}  кадров {}",
                 min, max, session.total_frames,
-            ));
+            );
         } else {
-            out.push(format_args!("session frames: {}", session.total_frames));
+            localized_line!(out, "session frames: {}", "Кадров в сеансе: {}", session.total_frames);
         }
     }
 }
@@ -288,25 +301,25 @@ impl<'a> PrimaryPanelData<'a> {
         out.reset();
 
         let total = self.startup.total();
-        out.push(format_args!("startup: {} total", DisplayMs(total)));
+        localized_line!(out, "startup: {} total", "Запуск: {} всего", DisplayMs(total));
 
         let init_end = self.startup.t_initialize.get();
 
         if let Some(d) = phase_between(init_end, None) {
-            out.push(format_args!("  initialize:      {}", DisplayMs(d)));
+            localized_line!(out, "  initialize:      {}", "  Инициализация:   {}", DisplayMs(d));
         }
 
         let bg = &self.startup.background;
         let bg_start = init_end.unwrap_or(Duration::ZERO);
         let bg_gate = bg.gate();
         if let Some(d) = phase_between(bg_gate, Some(bg_start)) {
-            out.push(format_args!("  background:      {}", DisplayMs(d)));
+            localized_line!(out, "  background:      {}", "  Фоновые задачи:  {}", DisplayMs(d));
         }
         if let Some(d) = phase_between(bg.screenshot.get(), bg.screenshot_start.get()) {
-            out.push(format_args!("    screenshot:    {}", DisplayMs(d)));
+            localized_line!(out, "    screenshot:    {}", "    Снимок:        {}", DisplayMs(d));
         }
         if let Some(d) = phase_between(bg.walker.get(), bg.walker_start.get()) {
-            out.push(format_args!("    walker:        {}", DisplayMs(d)));
+            localized_line!(out, "    walker:        {}", "    Поиск окон:    {}", DisplayMs(d));
         }
         let multi = bg.workers.len() > 1;
         for (i, w) in bg.workers.iter().enumerate() {
@@ -323,19 +336,19 @@ impl<'a> PrimaryPanelData<'a> {
             .flatten()
             .max();
             if let Some(d) = phase_between(worker_end, Some(worker_start)) {
-                out.push(format_args!("    worker{}:      {}", suffix, DisplayMs(d)));
+                localized_line!(out, "    worker{}:      {}", "    Поток{}:       {}", suffix, DisplayMs(d));
             }
             if let Some(d) = phase_between(w.render_prep.get(), w.prep_start.get()) {
-                out.push(format_args!("      prep:        {}", DisplayMs(d)));
+                localized_line!(out, "      prep:        {}", "      Подготовка:  {}", DisplayMs(d));
             }
             if let Some(d) = phase_between(w.prep_adapter.get(), w.prep_start.get()) {
-                out.push(format_args!("        adapter:   {}", DisplayMs(d)));
+                localized_line!(out, "        adapter:   {}", "        Адаптер:   {}", DisplayMs(d));
             }
             if let Some(d) = phase_between(w.prep_device.get(), w.prep_adapter.get()) {
-                out.push(format_args!("        device:    {}", DisplayMs(d)));
+                localized_line!(out, "        device:    {}", "        Устройство: {}", DisplayMs(d));
             }
             if let Some(d) = phase_between(w.prep_pipelines.get(), w.prep_device.get()) {
-                out.push(format_args!("        pipes:     {}", DisplayMs(d)));
+                localized_line!(out, "        pipes:     {}", "        Конвейеры: {}", DisplayMs(d));
             }
             // `prep_ui_pipelines` moved off the critical path onto the deferred
             // builder thread, so it is no longer a phase BETWEEN neighboring
@@ -346,61 +359,61 @@ impl<'a> PrimaryPanelData<'a> {
             // total that deliberately excludes it. Mirrors
             // `WorkerTimings::stages`.
             if let Some(d) = phase_between(w.upload.get(), w.upload_start.get()) {
-                out.push(format_args!("      upload:      {}", DisplayMs(d)));
+                localized_line!(out, "      upload:      {}", "      Загрузка:    {}", DisplayMs(d));
             }
             if let Some(d) = phase_between(w.surface_bind.get(), w.surface_start.get()) {
-                out.push(format_args!("      surface:     {}", DisplayMs(d)));
+                localized_line!(out, "      surface:     {}", "      Поверхность: {}", DisplayMs(d));
             }
             if let Some(d) = phase_between(w.handoff.get(), w.surface_bind.get()) {
-                out.push(format_args!("      handoff:     {}", DisplayMs(d)));
+                localized_line!(out, "      handoff:     {}", "      Передача:    {}", DisplayMs(d));
             }
             if let Some(d) = phase_between(w.first_render.get(), w.first_render_start.get()) {
-                out.push(format_args!("      first render: {}", DisplayMs(d)));
+                localized_line!(out, "      first render: {}", "      Первый кадр: {}", DisplayMs(d));
             }
             // An absolute offset from process start, not a delta — see the note
             // above the critical-path rows.
             if let Some(d) = w.prep_ui_pipelines.get() {
-                out.push(format_args!("      deferred_ready@ {}", DisplayMs(d)));
+                localized_line!(out, "      deferred_ready@ {}", "      Отложенная подготовка@ {}", DisplayMs(d));
             }
         }
 
         if let Some(d) = phase_between(self.startup.t_window_create.get(), self.startup.t_window_create_start.get()) {
-            out.push(format_args!("  window create:  {}", DisplayMs(d)));
+            localized_line!(out, "  window create:  {}", "  Создание окна:   {}", DisplayMs(d));
         }
         if let Some(d) = phase_between(self.startup.t_shown.get(), self.startup.t_show_start.get()) {
-            out.push(format_args!("  shown:          {}", DisplayMs(d)));
+            localized_line!(out, "  shown:          {}", "  Отображение:     {}", DisplayMs(d));
         }
         out.push_empty();
 
-        out.push(format_args!("zoom: {:.2}", self.zoom));
-        out.push(format_args!("mouse: {:.2}, {:.2}", self.cursor.x, self.cursor.y));
+        localized_line!(out, "zoom: {:.2}", "Масштаб: {:.2}", self.zoom);
+        localized_line!(out, "mouse: {:.2}, {:.2}", "Мышь: {:.2}, {:.2}", self.cursor.x, self.cursor.y);
         match self.color_bgra {
-            Some([b, g, r, _]) => out.push(format_args!("color: rgb({}, {}, {})", r, g, b)),
-            None => out.push(format_args!("color: rgb(-, -, -)")),
+            Some([b, g, r, _]) => localized_line!(out, "color: rgb({}, {}, {})", "Цвет: rgb({}, {}, {})", r, g, b),
+            None => localized_line!(out, "color: rgb(-, -, -)", "Цвет: rgb(-, -, -)"),
         }
-        out.push(format_args!("dragging: {}", self.dragging));
-        out.push(format_args!("captured: {}", self.captured));
+        localized_line!(out, "dragging: {}", "Перетаскивание: {}", local_bool(self.dragging));
+        localized_line!(out, "captured: {}", "Захвачено: {}", local_bool(self.captured));
         match self.ram {
-            Some(used) => out.push(format_args!("ram {}", super::resources::DisplayMbOne(used))),
-            None => out.push(format_args!("ram n/a")),
+            Some(used) => localized_line!(out, "ram {}", "ОЗУ {}", super::resources::DisplayMbOne(used)),
+            None => localized_line!(out, "ram n/a", "ОЗУ н/д"),
         }
         match self.vram_total {
-            Some(used) => out.push(format_args!("vram {}", super::resources::DisplayMbOne(used))),
-            None => out.push(format_args!("vram n/a")),
+            Some(used) => localized_line!(out, "vram {}", "Видеопамять {}", super::resources::DisplayMbOne(used)),
+            None => localized_line!(out, "vram n/a", "Видеопамять н/д"),
         }
         match self.selection {
-            Some(s) => out.push(format_args!("select: {}", DisplayRect(s))),
-            None => out.push(format_args!("select: (none)")),
+            Some(s) => localized_line!(out, "select: {}", "Выделение: {}", DisplayRect(s)),
+            None => localized_line!(out, "select: (none)", "Выделение: (нет)"),
         }
 
         if let Some(title) = self.hovered_window_title {
             out.push_empty();
-            out.push(format_args!("wnd_title: {}", TruncatedTitle(title, 60)));
+            localized_line!(out, "wnd_title: {}", "Заголовок окна: {}", TruncatedTitle(title, 60));
             if let Some(b) = self.hovered_window_bounds {
-                out.push(format_args!("wnd_bounds: {}", DisplayRect(b)));
+                localized_line!(out, "wnd_bounds: {}", "Границы окна: {}", DisplayRect(b));
             }
             if let Some(idx) = self.hovered_window_index {
-                out.push(format_args!("wnd_index: {}  obstructed: {}", idx, self.hovered_window_obstructed));
+                localized_line!(out, "wnd_index: {}  obstructed: {}", "Индекс окна: {}  перекрыто: {}", idx, local_bool(self.hovered_window_obstructed));
             }
         }
     }

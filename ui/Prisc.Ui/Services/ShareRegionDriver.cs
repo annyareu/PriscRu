@@ -477,7 +477,7 @@ namespace Prisc.UI
                     break;
 
                 case ShareRegionEvent.Error { Fatal: false } error:
-                    var message = String.IsNullOrEmpty(error.Message) ? "The share helper rejected a command." : error.Message;
+                    var message = String.IsNullOrEmpty(error.Message) ? Prisc.Localization.Loc.T("SettingsExtra_afdce4d18bfb") : error.Message;
                     // kept in the log as well as raised: a rejected command is exactly the context
                     // an error report a minute later is missing.
                     log?.Append("[prisc] command refused: " + error.Code + ": " + message);

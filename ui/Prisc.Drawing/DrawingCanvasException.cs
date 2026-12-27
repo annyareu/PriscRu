@@ -16,7 +16,7 @@ namespace Prisc.Drawing
         { }
 
         public DrawingCanvasException()
-            : base("Unknown error")
+            : base(Prisc.Localization.EditorText.T("Extra_UnknownError"))
         { }
     }
 }

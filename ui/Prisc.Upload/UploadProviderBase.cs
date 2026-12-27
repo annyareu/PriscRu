@@ -67,7 +67,7 @@ namespace Prisc
             using var stream = new MemoryStream(payload, false);
             var result = await UploadAsync(stream, _ => { }, fileName, cancelToken);
             if (String.IsNullOrWhiteSpace(result?.PublicUrl))
-                throw new InvalidOperationException($"{Name} upload test failed because no public URL was returned.");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_TestError", Name));
 
             var deleteInfo = new UploadDeleteInfo
             {
@@ -95,15 +95,15 @@ namespace Prisc
             for (var e = ex; e != null; e = e.InnerException)
             {
                 if (sb.Length > 0)
-                    sb.AppendLine().Append("Caused by ");
+                    sb.AppendLine().Append(UploadText.T("UploadExtra_Message_21"));
                 sb.Append(e.GetType().Name).Append(": ").Append(e.Message);
                 if (e is AmazonServiceException aws)
                 {
                     sb.Append($" (HTTP {(int)aws.StatusCode}");
                     if (!String.IsNullOrEmpty(aws.ErrorCode))
-                        sb.Append($", error code {aws.ErrorCode}");
+                        sb.Append(UploadText.T("UploadExtra_ErrorCode", aws.ErrorCode));
                     if (!String.IsNullOrEmpty(aws.RequestId))
-                        sb.Append($", request id {aws.RequestId}");
+                        sb.Append(UploadText.T("UploadExtra_RequestId", aws.RequestId));
                     sb.Append(')');
                 }
                 else if (e is HttpRequestException { StatusCode: not null } http)
@@ -133,14 +133,14 @@ namespace Prisc
         public virtual bool CanDelete(UploadDeleteInfo info) => false;
 
         public virtual Task DeleteAsync(UploadDeleteInfo info, CancellationToken cancelToken)
-            => throw new NotSupportedException($"{Name} does not support deleting uploads.");
+            => throw new NotSupportedException(UploadText.T("UploadExtra_DeleteUnsupported", Name));
 
         /// <summary>Error bodies are shown to the user; a WAF / proxy error page is kilobytes of
         /// inline css and svg, so an HTML body is reduced to its &lt;title&gt;.</summary>
         public static string SummarizeErrorBody(string body)
         {
             if (String.IsNullOrWhiteSpace(body))
-                return "(empty response)";
+                return UploadText.T("UploadExtra_Message_22");
 
             var trimmed = body.TrimStart();
             if (!trimmed.StartsWith("<", StringComparison.Ordinal))
@@ -148,7 +148,7 @@ namespace Prisc
 
             var m = System.Text.RegularExpressions.Regex.Match(body, @"<title[^>]*>\s*(.*?)\s*</title>",
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
-            return m.Success ? $"(HTML error page: {System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)})" : "(HTML error page)";
+            return m.Success ? UploadText.T("UploadExtra_HtmlTitle", System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)) : UploadText.T("UploadExtra_Message_23");
         }
 
         protected HttpClient GetHttpClient(
@@ -212,7 +212,7 @@ namespace Prisc
             var str = await resp.Content.ReadAsStringAsync(cancelToken);
 
             if (!resp.IsSuccessStatusCode)
-                throw new Exception($"Send form data failed (error {resp.StatusCode}){Environment.NewLine}{SummarizeErrorBody(str)}");
+                throw new Exception(UploadText.T("UploadExtra_FormError", resp.StatusCode, Environment.NewLine, SummarizeErrorBody(str)));
 
             return str;
         }
@@ -235,7 +235,7 @@ namespace Prisc
             var str = await resp.Content.ReadAsStringAsync(cancelToken);
 
             if (!resp.IsSuccessStatusCode)
-                throw new Exception($"Send form data failed (error {resp.StatusCode}){Environment.NewLine}{SummarizeErrorBody(str)}");
+                throw new Exception(UploadText.T("UploadExtra_FormError", resp.StatusCode, Environment.NewLine, SummarizeErrorBody(str)));
 
             return str;
         }

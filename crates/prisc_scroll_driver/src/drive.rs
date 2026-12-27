@@ -242,13 +242,13 @@ impl DriveArgs {
         let session_dir = args
             .session_dir
             .clone()
-            .ok_or_else(|| anyhow!("the scrolling capture driver requires --session-dir"))?;
+            .ok_or_else(|| anyhow!(prisc_ipc::ui_format!("the scrolling capture driver requires --session-dir", "Для прокручиваемого захвата необходим параметр --session-dir")))?;
         let region = args
             .region
-            .ok_or_else(|| anyhow!("the scrolling capture driver requires --region X,Y,W,H"))?;
+            .ok_or_else(|| anyhow!(prisc_ipc::ui_format!("the scrolling capture driver requires --region X,Y,W,H", "Для прокручиваемого захвата необходим параметр --region X,Y,W,H")))?;
         let point = args
             .point
-            .ok_or_else(|| anyhow!("the scrolling capture driver requires --point PX,PY"))?;
+            .ok_or_else(|| anyhow!(prisc_ipc::ui_format!("the scrolling capture driver requires --point PX,PY", "Для прокручиваемого захвата необходим параметр --point PX,PY")))?;
         // The overlay clamps the point into the region before writing the
         // marker, so this only fires if the two arguments disagree. Clamping
         // aims the wheel at the region's edge instead of somewhere the user
@@ -349,7 +349,7 @@ fn drive(cfg: DriveArgs, signals: &Signals) -> Result<Outcome, Failure> {
 
     let target = input::resolve_target(cfg.hwnd, cfg.point).ok_or_else(|| Failure {
         code: ErrorCode::InitFailed,
-        error: anyhow!("no window at scroll point {:?}", cfg.point),
+        error: anyhow!(prisc_ipc::ui_format!("no window at scroll point {:?}", "В точке прокрутки {:?} не найдено окно", cfg.point)),
     })?;
     // Sampled once: a window that moves or resizes mid-run has invalidated
     // the fixed rect we are photographing, and everything after that point
@@ -380,11 +380,10 @@ fn drive(cfg: DriveArgs, signals: &Signals) -> Result<Outcome, Failure> {
     // plausible-looking picture of entirely the wrong window. Refusing is the
     // only honest outcome.
     if !input::raise_over_point(target, cfg.point) {
-        return Err(Failure::from(anyhow!(
-            "the window you selected could not be brought in front of the scroll point (window {} is over it). \
-             Move whatever is covering it, or pick a scroll point on a visible part of the window.",
+        return Err(Failure::from(anyhow!(prisc_ipc::ui_format!("the window you selected could not be brought in front of the scroll point (window {} is over it). \
+             Move whatever is covering it, or pick a scroll point on a visible part of the window.", "Не удалось вывести выбранное окно на передний план в точке прокрутки (его перекрывает окно {}). Уберите перекрывающее окно или выберите точку на видимой части окна.",
             input::describe_window_at(cfg.point)
-        )));
+        ))));
     }
     input::park_cursor(cfg.point);
     wait_latching_escape(START_DELAY, &esc_latch);

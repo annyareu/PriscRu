@@ -25,7 +25,7 @@ namespace Prisc.UI.Controls.Presets
             AvaloniaProperty.Register<PresetOptionsLayout, string>(nameof(PathTip));
 
         public static readonly StyledProperty<string> SavePresetTextProperty =
-            AvaloniaProperty.Register<PresetOptionsLayout, string>(nameof(SavePresetText), "Save these settings as a new preset");
+            AvaloniaProperty.Register<PresetOptionsLayout, string>(nameof(SavePresetText), Prisc.Localization.Loc.T("SettingsExtra_027ac236b77a"));
 
         public PresetOptionsLayout()
         {

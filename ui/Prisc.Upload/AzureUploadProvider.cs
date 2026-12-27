@@ -16,11 +16,12 @@ namespace Prisc.Upload
     public class AzureUploadProvider : UploadProviderBase, IAccelerateProvider
     {
         public override string Name => "Azure Storage";
-        public override string Description => "Uploads any file to a public Azure container";
+        public override string Description => UploadText.T("UploadExtra_AzureUploadProvider_Description");
         public override SupportedUploadType SupportedUpload => SupportedUploadType.All;
         public override Stream Icon => new Resource().AzureIcon;
         public override bool SupportsUnseekableUpload => true;
 
+        [UploadDisplayName("UploadExtra_Label_ConnectionString")]
         public string ConnectionString
         {
             get => _connectionString;
@@ -34,6 +35,7 @@ namespace Prisc.Upload
             }
         }
 
+        [UploadDisplayName("UploadExtra_Label_ContainerName")]
         public string ContainerName
         {
             get => _containerName;
@@ -47,6 +49,7 @@ namespace Prisc.Upload
             }
         }
 
+        [UploadDisplayName("UploadExtra_Label_CustomDomain")]
         public string CustomDomain
         {
             get => _customDomain;
@@ -60,14 +63,16 @@ namespace Prisc.Upload
             }
         }
 
-        [Description("Route uploads through clwd.app so the link is ready immediately.")]
+        [UploadDescription("UploadExtra_Desc_23")]
+        [UploadDisplayName("UploadExtra_Label_AccelerateUploads")]
         public bool AccelerateUploads
         {
             get => _accelerateUploads;
             set => Set(ref _accelerateUploads, value);
         }
 
-        [Description("Server used for accelerated uploads.")]
+        [UploadDescription("UploadExtra_Desc_24")]
+        [UploadDisplayName("UploadExtra_Label_AccelerateServerUrl")]
         public string AccelerateServerUrl
         {
             get => _accelerateServerUrl;
@@ -233,11 +238,11 @@ namespace Prisc.Upload
 
             var container = storage.GetBlobContainerClient(ContainerName);
             if (!await container.ExistsAsync(cancelToken))
-                throw new InvalidOperationException("Configured Azure storage container does not exist");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_Message_15"));
 
             var existing = container.GetBlobClient(key);
             if (await existing.ExistsAsync(cancelToken))
-                throw new InvalidOperationException("A blob with this key already exists");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_Message_16"));
 
             return container;
         }

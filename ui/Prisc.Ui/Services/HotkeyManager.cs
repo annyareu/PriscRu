@@ -458,7 +458,7 @@ namespace Prisc.UI
             if (_switchedOff.Contains(entry.Id))
             {
                 foreach (var shortcut in bindable)
-                    shortcut.SetStatus(false, "This feature is turned off in settings.");
+                    shortcut.SetStatus(false, Prisc.Localization.Loc.T("SettingsExtra_219781801bc3"));
                 return;
             }
 
@@ -466,8 +466,8 @@ namespace Prisc.UI
                 shortcut.AttachRegistration(_host.RegisterTrigger(shortcut.Gesture, action));
         }
 
-        private const string ReservedMessage =
-            "This combination is reserved by the system, so it cannot be a global hotkey.";
+        private static string ReservedMessage =>
+            Prisc.Localization.Loc.T("SettingsExtra_5e618ee2a397");
 
         public void Dispose()
         {

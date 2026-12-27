@@ -143,10 +143,10 @@ impl PanelButtonSet {
     }
 
     /// What sits between the emblem and the buttons.
-    pub const fn body(self) -> Body {
+    pub fn body(self) -> Body {
         match self {
             Self::Normal | Self::Ocr => Body::Readout,
-            Self::ScrollPick => Body::Hint(SCROLL_PICK_HINT),
+            Self::ScrollPick => Body::Hint(crate::language::text(SCROLL_PICK_HINT, "Измените рамку по области прокрутки, затем щёлкните в месте прокрутки.")),
         }
     }
 
@@ -288,17 +288,14 @@ pub enum ButtonStyle {
 pub struct ButtonDef {
     /// Command this button emits on click.
     pub command: Command,
-    /// Display label: Title case, ASCII, no whitespace. ASCII is a hard
-    /// requirement: `widgets::underlined_label` splits them by byte index
-    /// and `accel_key` reads that index as a char index, so bytes and
-    /// glyphs must agree. `labels_are_title_case_ascii_and_underline_index_is_in_range`
-    /// pins it.
+    /// Neutral display label (kept for the English UI). Its byte index is
+    /// used ONLY to underline the original English rendering.
     pub label: &'static str,
-    /// BYTE index into `label` of the accelerator glyph:
-    /// [`super::widgets::underlined_label`] splits the label there to
-    /// underline it, and `accel_key` reads the same index as a `chars()`
-    /// index (equal only because labels are ASCII).
     pub underline_idx: usize,
+    /// Unicode display label, never sliced and never used to derive a key.
+    pub label_ru: &'static str,
+    /// Physical Latin accelerator, independent of every display label.
+    pub accel: char,
     /// The icon's embedded SVG, from the table in `assets.rs`. egui's
     /// image loader rasterises it per host at the size the button draws
     /// it, keyed by the mark's uri.
@@ -306,6 +303,7 @@ pub struct ButtonDef {
     /// What the button does, as the `key` style's hover tooltip says it:
     /// a short verb phrase, one line, no trailing stop.
     pub tip: &'static str,
+    pub tip_ru: &'static str,
 }
 
 /// The capture-mode panel buttons in strip order, cut by
@@ -318,7 +316,7 @@ pub struct ButtonDef {
 /// hands the image to the shell's reverse image search. The last group is
 /// the two ways out.
 ///
-/// Accelerator keys (not stored — derived from `underline_idx`):
+/// Accelerator keys (stored explicitly, independent of display labels):
 ///   0: Edit   — E
 ///   1: Video  — V   (0x56)
 ///   2: Copy   — C   (0x43)
@@ -344,78 +342,111 @@ const NORMAL_DEFS: &[ButtonDef] = &[
         command: Command::Edit,
         label: "Edit",
         underline_idx: 0,
+        label_ru: "Редактор",
+        accel: 'e',
         icon: &super::assets::EDIT,
         tip: "Open image editor",
+        tip_ru: "Открыть редактор изображений",
     },
     ButtonDef {
         command: Command::Video,
         label: "Video",
         underline_idx: 0,
+        label_ru: "Видео",
+        accel: 'v',
         icon: &super::assets::VIDEO,
         tip: "Record screen video",
+        tip_ru: "Записать видео экрана",
     },
     ButtonDef {
         command: Command::Copy,
         label: "Copy",
         underline_idx: 0,
+        label_ru: "Копировать",
+        accel: 'c',
         icon: &super::assets::COPY,
         tip: "Copy to clipboard",
+        tip_ru: "Копировать в буфер обмена",
     },
     ButtonDef {
         command: Command::Save,
         label: "Save",
         underline_idx: 0,
+        label_ru: "Сохранить",
+        accel: 's',
         icon: &super::assets::SAVE,
         tip: "Save image to a file",
+        tip_ru: "Сохранить изображение в файл",
     },
     ButtonDef {
         command: Command::Upload,
         label: "Upload",
         underline_idx: 0,
+        label_ru: "Загрузить",
+        accel: 'u',
         icon: &super::assets::UPLOAD,
         tip: "Upload to default destination",
+        tip_ru: "Загрузить на сервис по умолчанию",
     },
     ButtonDef {
         command: Command::Share,
         label: "Share",
         underline_idx: 1,
+        label_ru: "Показать",
+        accel: 'h',
         icon: &super::assets::SHARE,
         tip: "Share region to meeting app",
+        tip_ru: "Показать область в видеоконференции",
     },
     ButtonDef {
         command: Command::ScrollCapture,
         label: "Scroll",
         underline_idx: 4,
+        label_ru: "Прокрутка",
+        accel: 'l',
         icon: &super::assets::SCROLL,
         tip: "Capture scrolling content",
+        tip_ru: "Снимок области с прокруткой",
     },
     ButtonDef {
         command: Command::Ocr,
         label: "OCR",
         underline_idx: 0,
+        label_ru: "Распознать",
+        accel: 'o',
         icon: &super::assets::OCR,
         tip: "Recognize text (OCR)",
+        tip_ru: "Распознать текст (OCR)",
     },
     ButtonDef {
         command: Command::SearchImage,
         label: "Search",
         underline_idx: 2,
+        label_ru: "Поиск",
+        accel: 'a',
         icon: &crate::ui::components::panel::assets::IMAGE_SEARCH,
         tip: "Reverse image search on the web",
+        tip_ru: "Поиск по изображению в интернете",
     },
     ButtonDef {
         command: Command::Reset,
         label: "Reset",
         underline_idx: 0,
+        label_ru: "Сбросить",
+        accel: 'r',
         icon: &super::assets::RESET,
         tip: "Reset selection",
+        tip_ru: "Сбросить выделение",
     },
     ButtonDef {
         command: Command::Exit,
         label: "Exit",
         underline_idx: 1,
+        label_ru: "Выход",
+        accel: 'x',
         icon: &super::assets::EXIT,
         tip: "Cancel and exit",
+        tip_ru: "Отменить и выйти",
     },
 ];
 
@@ -463,36 +494,51 @@ const OCR_DEFS: &[ButtonDef] = &[
         command: Command::OcrUpload,
         label: "Upload",
         underline_idx: 0,
+        label_ru: "Загрузить",
+        accel: 'u',
         icon: &super::assets::UPLOAD,
         tip: "Upload text to default destination",
+        tip_ru: "Загрузить текст на сервис по умолчанию",
     },
     ButtonDef {
         command: Command::OcrSearch,
         label: "Search",
         underline_idx: 0,
+        label_ru: "Поиск",
+        accel: 's',
         icon: &super::assets::SEARCH,
         tip: "Search the web for this text",
+        tip_ru: "Найти этот текст в интернете",
     },
     ButtonDef {
         command: Command::OcrCopy,
         label: "Copy",
         underline_idx: 0,
+        label_ru: "Копировать",
+        accel: 'c',
         icon: &super::assets::COPY,
         tip: "Copy text to clipboard",
+        tip_ru: "Копировать текст в буфер обмена",
     },
     ButtonDef {
         command: Command::OcrBack,
         label: "Back",
         underline_idx: 0,
+        label_ru: "Назад",
+        accel: 'b',
         icon: &super::assets::BACK,
         tip: "Back to previous options",
+        tip_ru: "Вернуться к предыдущим действиям",
     },
     ButtonDef {
         command: Command::Exit,
         label: "Exit",
         underline_idx: 1,
+        label_ru: "Выход",
+        accel: 'x',
         icon: &super::assets::EXIT,
         tip: "Cancel and exit",
+        tip_ru: "Отменить и выйти",
     },
 ];
 
@@ -540,15 +586,21 @@ const SCROLL_PICK_DEFS: &[ButtonDef] = &[
         command: Command::ScrollBack,
         label: "Back",
         underline_idx: 0,
+        label_ru: "Назад",
+        accel: 'b',
         icon: &super::assets::BACK,
         tip: "Back to previous options",
+        tip_ru: "Вернуться к предыдущим действиям",
     },
     ButtonDef {
         command: Command::Exit,
         label: "Exit",
         underline_idx: 1,
+        label_ru: "Выход",
+        accel: 'x',
         icon: &super::assets::EXIT,
         tip: "Cancel and exit",
+        tip_ru: "Отменить и выйти",
     },
 ];
 
@@ -559,14 +611,14 @@ const SCROLL_PICK_GROUPS: &[ButtonGroup] = &[ButtonGroup {
 }];
 
 impl ButtonDef {
-    /// The keyboard accelerator character for this button, derived from
-    /// the underlined position in the label. Always lowercase.
-    pub fn accel_key(&self) -> char {
-        self.label
-            .chars()
-            .nth(self.underline_idx)
-            .expect("underline_idx out of bounds")
-            .to_ascii_lowercase()
+    /// Always lowercase; never computed from translated text.
+    pub fn accel_key(&self) -> char { self.accel }
+
+    pub fn display_label(&self, language: crate::language::UiLanguage) -> &'static str {
+        language.text(self.label, self.label_ru)
+    }
+    pub fn display_tip(&self, language: crate::language::UiLanguage) -> &'static str {
+        language.text(self.tip, self.tip_ru)
     }
 }
 

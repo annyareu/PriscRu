@@ -97,7 +97,7 @@ namespace Prisc.Config
 
         /// <summary>"Maximum quality (PNG)": what a dropdown lists the preset as.</summary>
         [JsonIgnore]
-        public string DisplayName => $"{(String.IsNullOrWhiteSpace(Name) ? "Untitled" : Name)} ({ImageSaveFormats.Label(Format)})";
+        public string DisplayName => $"{(String.IsNullOrWhiteSpace(Name) ? Prisc.Localization.Loc.T("SettingsExtra_f3e14ef57683") : IsBuiltIn ? Prisc.Localization.Loc.Translate(Name) : Name)} ({ImageSaveFormats.Label(Format)})";
 
         /// <summary>Whether this is one of the four built-in presets (by its id).</summary>
         [JsonIgnore]
@@ -175,30 +175,30 @@ namespace Prisc.Config
 
             var parts = new List<string> { ImageSaveFormats.Label(preset.Format) };
             if (preset.Format == ImageSaveFormat.WebP && preset.Lossless)
-                parts.Add("lossless");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_36851c2c0a33"));
             else if (preset.IsLossy)
-                parts.Add($"quality {preset.Quality}");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_88f680612d9a", preset.Quality));
 
             if (preset.ScalePercent < 100)
                 parts.Add($"{preset.ScalePercent}%");
             if (preset.MaxWidth > 0 && preset.MaxHeight > 0)
-                parts.Add($"fits {preset.MaxWidth}×{preset.MaxHeight}");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_7d38b207bdb2", preset.MaxWidth, preset.MaxHeight));
             else if (preset.MaxWidth > 0)
-                parts.Add($"at most {preset.MaxWidth} px wide");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_94d4919ee5aa", preset.MaxWidth));
             else if (preset.MaxHeight > 0)
-                parts.Add($"at most {preset.MaxHeight} px tall");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_38bad7714048", preset.MaxHeight));
 
             if (preset.MaxFileSizeKB > 0)
-                parts.Add("up to " + (preset.MaxFileSizeKB >= 1024 && preset.MaxFileSizeKB % 1024 == 0
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_5bbfd00de8c8") + (preset.MaxFileSizeKB >= 1024 && preset.MaxFileSizeKB % 1024 == 0
                     ? $"{preset.MaxFileSizeKB / 1024} MB"
                     : $"{preset.MaxFileSizeKB} KB"));
 
             if (!preset.KeepsTransparency)
-                parts.Add("no transparency");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_165b8ba59005"));
             if (preset.CopyToClipboard)
-                parts.Add("copies");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_96bb525ac04d"));
             if (preset.ShowInFolder)
-                parts.Add("shows in folder");
+                parts.Add(Prisc.Localization.Loc.T("SettingsExtra_95db428b5154"));
 
             return String.Join(" · ", parts);
         }
@@ -331,7 +331,7 @@ namespace Prisc.Config
         public static bool IsNewLocation(string path, string destination) => !SaveDestinations.PathsEqual(path, destination);
 
         /// <summary>The save dialog's name for a format's file type: "PNG image".</summary>
-        public static string FileTypeLabel(ImageSaveFormat format) => Label(format) + " image";
+        public static string FileTypeLabel(ImageSaveFormat format) => Prisc.Localization.Loc.T("SettingsExtra_e829b914973a", Label(format));
 
         /// <summary>
         /// The full path an options dialog's "Save to" box names, or null with the reason in

@@ -24,7 +24,7 @@ namespace Prisc.Upload
     {
         public override string Name => "Amazon S3";
 
-        public override string Description => "Uploads any file to an Amazon S3 or S3-compatible bucket";
+        public override string Description => UploadText.T("UploadExtra_S3UploadProvider_Description");
 
         public override SupportedUploadType SupportedUpload => SupportedUploadType.All;
 
@@ -32,21 +32,24 @@ namespace Prisc.Upload
 
         public override bool SupportsUnseekableUpload => true;
 
-        [Description("Your AWS access key ID, or your S3-compatible provider's equivalent.")]
+        [UploadDescription("UploadExtra_Desc_25")]
+        [UploadDisplayName("UploadExtra_Label_AccessKeyId")]
         public string AccessKeyId
         {
             get => _accessKeyId;
             set => Set(ref _accessKeyId, value);
         }
 
-        [Description("The secret access key paired with the access key ID above.")]
+        [UploadDescription("UploadExtra_Desc_26")]
+        [UploadDisplayName("UploadExtra_Label_SecretAccessKey")]
         public string SecretAccessKey
         {
             get => _secretAccessKey;
             set => Set(ref _secretAccessKey, value);
         }
 
-        [Description("An existing bucket to upload into.")]
+        [UploadDescription("UploadExtra_Desc_21")]
+        [UploadDisplayName("UploadExtra_Label_BucketName")]
         public string BucketName
         {
             get => _bucketName;
@@ -54,63 +57,72 @@ namespace Prisc.Upload
         }
 
         [SuggestedValues(typeof(S3UploadProvider), nameof(GetKnownRegions))]
-        [Description("The bucket's region, like eu-west-2, or the region your custom endpoint expects.")]
+        [UploadDescription("UploadExtra_Desc_27")]
+        [UploadDisplayName("UploadExtra_Label_Region")]
         public string Region
         {
             get => _region;
             set => Set(ref _region, value);
         }
 
-        [Description("Upload to an S3-compatible service instead of Amazon S3.")]
+        [UploadDescription("UploadExtra_Desc_28")]
+        [UploadDisplayName("UploadExtra_Label_UseCustomEndpoint")]
         public bool UseCustomEndpoint
         {
             get => _useCustomEndpoint;
             set => Set(ref _useCustomEndpoint, value);
         }
 
-        [Description("Your provider's S3 endpoint URL.")]
+        [UploadDescription("UploadExtra_Desc_29")]
+        [UploadDisplayName("UploadExtra_Label_CustomEndpoint")]
         public string CustomEndpoint
         {
             get => _customEndpoint;
             set => Set(ref _customEndpoint, value);
         }
 
-        [Description("Use bucket.endpoint/key URLs instead of endpoint/bucket/key. Leave off for most third-party providers.")]
+        [UploadDescription("UploadExtra_Desc_30")]
+        [UploadDisplayName("UploadExtra_Label_DisablePathStyle")]
         public bool DisablePathStyle
         {
             get => _disablePathStyle;
             set => Set(ref _disablePathStyle, value);
         }
 
-        [Description("Turn on if your provider rejects uploads with a checksum or signature error.")]
+        [UploadDescription("UploadExtra_Desc_31")]
+        [UploadDisplayName("UploadExtra_Label_DisableChecksumValidation")]
         public bool DisableChecksumValidation
         {
             get => _disableChecksumValidation;
             set => Set(ref _disableChecksumValidation, value);
         }
 
-        [Description("Set a public-read ACL on each upload so its link works without signing in. Requires a bucket with ACLs enabled.")]
+        [UploadDescription("UploadExtra_Desc_32")]
+        [UploadDisplayName("UploadExtra_Label_MakeObjectsPublic")]
         public bool MakeObjectsPublic
         {
             get => _makeObjectsPublic;
             set => Set(ref _makeObjectsPublic, value);
         }
 
-        [Description("Optional domain for links, such as a CDN mapped to the bucket root.")]
+        [UploadDescription("UploadExtra_Desc_33")]
+        [UploadDisplayName("UploadExtra_Label_CustomDomain")]
         public string CustomDomain
         {
             get => _customDomain;
             set => Set(ref _customDomain, value);
         }
 
-        [Description("Route uploads through clwd.app so the link is ready immediately.")]
+        [UploadDescription("UploadExtra_Desc_23")]
+        [UploadDisplayName("UploadExtra_Label_AccelerateUploads")]
         public bool AccelerateUploads
         {
             get => _accelerateUploads;
             set => Set(ref _accelerateUploads, value);
         }
 
-        [Description("Server used for accelerated uploads.")]
+        [UploadDescription("UploadExtra_Desc_24")]
+        [UploadDisplayName("UploadExtra_Label_AccelerateServerUrl")]
         public string AccelerateServerUrl
         {
             get => _accelerateServerUrl;
@@ -475,10 +487,10 @@ namespace Prisc.Upload
         internal AmazonS3Client CreateClient()
         {
             if (String.IsNullOrWhiteSpace(_accessKeyId) || String.IsNullOrWhiteSpace(_secretAccessKey))
-                throw new InvalidOperationException("The S3 access key and secret key must be configured.");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_Message_11"));
 
             if (String.IsNullOrWhiteSpace(_bucketName))
-                throw new InvalidOperationException("An S3 bucket name must be configured.");
+                throw new InvalidOperationException(UploadText.T("UploadExtra_Message_12"));
 
             var config = new AmazonS3Config
             {
@@ -490,7 +502,7 @@ namespace Prisc.Upload
             if (_useCustomEndpoint)
             {
                 if (String.IsNullOrWhiteSpace(_customEndpoint))
-                    throw new InvalidOperationException("A custom endpoint URL must be provided when 'Use custom endpoint' is enabled.");
+                    throw new InvalidOperationException(UploadText.T("UploadExtra_Message_13"));
 
                 config.ServiceURL = _customEndpoint.Trim();
 
@@ -502,7 +514,7 @@ namespace Prisc.Upload
             else
             {
                 if (String.IsNullOrWhiteSpace(_region))
-                    throw new InvalidOperationException("An AWS region must be selected.");
+                    throw new InvalidOperationException(UploadText.T("UploadExtra_Message_14"));
 
                 config.RegionEndpoint = RegionEndpoint.GetBySystemName(_region.Trim());
             }

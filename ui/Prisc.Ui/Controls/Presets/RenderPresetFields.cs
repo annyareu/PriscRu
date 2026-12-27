@@ -41,8 +41,8 @@ namespace Prisc.UI.Controls.Presets
     /// </summary>
     public sealed class RenderPresetFields : IPresetFieldEditor<RenderUserPreset>
     {
-        public const string CustomHeightName = "Custom height";
-        public const string CustomFpsName = "Custom frame rate";
+        public static string CustomHeightName => Prisc.Localization.Loc.T("SettingsExtra_ac95b556432f");
+        public static string CustomFpsName => Prisc.Localization.Loc.T("SettingsExtra_c28a270f2f0c");
 
         private readonly RenderFieldsProject _project;
 
@@ -75,20 +75,20 @@ namespace Prisc.UI.Controls.Presets
             });
 
             // +6: level with the text inside the segment bar beside it
-            form.AddRow("Quality", QualityField(preset, Set), labelTop: 6);
-            form.AddRow("Size", SizeField(form, preset, Set), labelTop: 6);
-            form.AddRow("Frame rate", FpsField(form, preset, Set), labelTop: 6);
+            form.AddRow(Prisc.Localization.Loc.T("SettingsExtra_abb769861904"), QualityField(preset, Set), labelTop: 6);
+            form.AddRow(Prisc.Localization.Loc.T("SettingsExtra_504f5dab59e0"), SizeField(form, preset, Set), labelTop: 6);
+            form.AddRow(Prisc.Localization.Loc.T("SettingsExtra_fe1ebc9a3c1f"), FpsField(form, preset, Set), labelTop: 6);
 
             var hardware = new CheckBox { Content = Loc.T("Ui_UseHardwareEncoder_e1d3c922"), IsChecked = preset.HardwareEncoder };
             hardware.IsCheckedChanged += (_, _) => Set(p => p.HardwareEncoder = hardware.IsChecked == true);
-            form.AddRow("Encoder", new StackPanel
+            form.AddRow(Prisc.Localization.Loc.T("SettingsExtra_656d19351fda"), new StackPanel
             {
                 Spacing = 2,
                 Children =
                 {
                     hardware,
                     WithIndent(PresetFieldsForm<RenderUserPreset>.Hint(
-                        "Encodes on the GPU when one is available. Lower quality and a larger file at the same setting; mainly useful on laptops.", 360)),
+                        Prisc.Localization.Loc.T("SettingsExtra_76472738f3be"), 360)),
                 },
             }, labelTop: 5);
 
@@ -97,14 +97,14 @@ namespace Prisc.UI.Controls.Presets
             var container = new SegmentBar<VideoContainer>(
                 new[]
                 {
-                    (VideoContainer.Mp4, "MP4", "Plays everywhere"),
-                    (VideoContainer.Mkv, "MKV", "Matroska: fewer players and sites accept it"),
+                    (VideoContainer.Mp4, "MP4", Prisc.Localization.Loc.T("SettingsExtra_155299f9b9f7")),
+                    (VideoContainer.Mkv, "MKV", Prisc.Localization.Loc.T("SettingsExtra_ac29d8edc149")),
                 },
                 c => Set(p => p.Container = c));
             container.Select(preset.Container);
-            form.AddRow("Container", container.Root);
+            form.AddRow(Prisc.Localization.Loc.T("SettingsExtra_8f36915809d0"), container.Root);
 
-            form.AddRow("After render", AfterRenderField(preset, Set), labelTop: 5);
+            form.AddRow(Prisc.Localization.Loc.T("SettingsExtra_f00dafc02d89"), AfterRenderField(preset, Set), labelTop: 5);
 
             return form.Finish();
         }
@@ -137,9 +137,9 @@ namespace Prisc.UI.Controls.Presets
             var segments = new SegmentBar<RenderQualitySegment>(
                 new[]
                 {
-                    (RenderQualitySegment.Low, "Low", SegmentTip(RenderQualitySegment.Low)),
-                    (RenderQualitySegment.Medium, "Medium", SegmentTip(RenderQualitySegment.Medium)),
-                    (RenderQualitySegment.High, "High", SegmentTip(RenderQualitySegment.High)),
+                    (RenderQualitySegment.Low, Prisc.Localization.Loc.T("SettingsExtra_76a6b6881779"), SegmentTip(RenderQualitySegment.Low)),
+                    (RenderQualitySegment.Medium, Prisc.Localization.Loc.T("SettingsExtra_36f109b5965b"), SegmentTip(RenderQualitySegment.Medium)),
+                    (RenderQualitySegment.High, Prisc.Localization.Loc.T("SettingsExtra_1d30739228aa"), SegmentTip(RenderQualitySegment.High)),
                 },
                 segment =>
                 {
@@ -163,7 +163,7 @@ namespace Prisc.UI.Controls.Presets
                 {
                     segments.Root,
                     new StackPanel { Orientation = Orientation.Horizontal, Children = { slider, value } },
-                    PresetFieldsForm<RenderUserPreset>.Hint("Lower is better quality and a bigger file. 18–28 is the useful range.", 360),
+                    PresetFieldsForm<RenderUserPreset>.Hint(Prisc.Localization.Loc.T("SettingsExtra_2afa049df2b2"), 360),
                 },
             };
 
@@ -195,11 +195,11 @@ namespace Prisc.UI.Controls.Presets
             segments = new SegmentBar<RenderSizeChoice>(
                 new[]
                 {
-                    (RenderSizeChoice.Actual, "Actual", "The project's own size"),
+                    (RenderSizeChoice.Actual, Prisc.Localization.Loc.T("SettingsExtra_38b2185f7564"), Prisc.Localization.Loc.T("SettingsExtra_da816fea9cd2")),
                     (RenderSizeChoice.P1080, "1080p", null),
                     (RenderSizeChoice.P720, "720p", null),
                     (RenderSizeChoice.P480, "480p", null),
-                    (RenderSizeChoice.Custom, "Custom", "A height of your own, still a cap: never an upscale"),
+                    (RenderSizeChoice.Custom, Prisc.Localization.Loc.T("SettingsExtra_96f6ce8dea9f"), Prisc.Localization.Loc.T("SettingsExtra_42f7905302c8")),
                 },
                 choice =>
                 {
@@ -230,7 +230,7 @@ namespace Prisc.UI.Controls.Presets
                     {
                         segments.Root,
                         height,
-                        PresetFieldsForm<RenderUserPreset>.Hint("A cap: a smaller project renders at its own size.", 360),
+                        PresetFieldsForm<RenderUserPreset>.Hint(Prisc.Localization.Loc.T("SettingsExtra_9195b472ce05"), 360),
                     },
                 };
             }
@@ -285,11 +285,11 @@ namespace Prisc.UI.Controls.Presets
 
             var cells = new List<(RenderFpsSelection, string, string)>
             {
-                (new RenderFpsSelection(RenderFpsChoice.Actual, -1), "Actual", "The fastest clip's own rate"),
+                (new RenderFpsSelection(RenderFpsChoice.Actual, -1), Prisc.Localization.Loc.T("SettingsExtra_38b2185f7564"), Prisc.Localization.Loc.T("SettingsExtra_f1f10538e6bf")),
             };
             for (var i = 0; i < rates.Count; i++)
                 cells.Add((new RenderFpsSelection(RenderFpsChoice.Preset, i), rates[i].ToString(CultureInfo.InvariantCulture) + " fps", null));
-            cells.Add((new RenderFpsSelection(RenderFpsChoice.Custom, -1), "Custom", "A rate of your own, still a cap: never above the fastest clip"));
+            cells.Add((new RenderFpsSelection(RenderFpsChoice.Custom, -1), Prisc.Localization.Loc.T("SettingsExtra_96f6ce8dea9f"), Prisc.Localization.Loc.T("SettingsExtra_3a22fe51fe5d")));
 
             segments = new SegmentBar<RenderFpsSelection>(cells, selection =>
             {
@@ -345,7 +345,7 @@ namespace Prisc.UI.Controls.Presets
             ToolTip.SetTip(delete, Loc.T("Ui_ClosesTheEditorAndDeletesTheSessionFromRecentsOn_265e7867"));
             // the one row here that destroys something
             var warningText = PresetFieldsForm<RenderUserPreset>.Hint(
-                "Rendering closes the editor. Once the video is written, the source recording and all its metadata are deleted.", 360);
+                Prisc.Localization.Loc.T("SettingsExtra_cf2e43476d77"), 360);
             warningText.Bind(TextBlock.ForegroundProperty, warningText.GetResourceObservable("SemiColorWarning"));
             var warning = WithIndent(warningText);
             warning.IsVisible = delete.IsChecked == true;

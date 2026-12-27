@@ -122,7 +122,7 @@ impl Output {
         // SAFETY: a lookup with a description on the stack.
         let component = unsafe { AudioComponentFindNext(ptr::null_mut(), NonNull::from(&mut description)) };
         if component.is_null() {
-            return Err(Error::capability("No default CoreAudio output unit is available."));
+            return Err(Error::capability(prisc_ipc::language::text("No default CoreAudio output unit is available.", "Устройство вывода CoreAudio по умолчанию недоступно.")));
         }
         let mut unit: AudioComponentInstance = ptr::null_mut();
         // SAFETY: the out pointer is a local.

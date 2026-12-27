@@ -20,7 +20,7 @@ def _typed(s, i, start, every):
     return s[:min(len(s), (i - start) // every + 1)] if i >= start else ""
 
 
-def frames():
+def frames(text1=TEXT1, text2=TEXT2):
     sb = Storyboard()
     sb.add("open", OPEN)        # 0-2
     sb.add("press1", 2)         # 3-4: the note is stuck on at the press
@@ -41,7 +41,7 @@ def frames():
         # --- note 1: pops in from the press, edited until Enter, then committed and selected
         if i >= sb.start("press1"):
             s1 = back_out(clamp01((i - sb.start("press1")) / 4))
-            typed1 = _typed(TEXT1, i, sb.start("type1"), 2)
+            typed1 = _typed(text1, i, sb.start("type1"), 2)
             editing1 = sb.start("press1") + 2 <= i < sb.start("enter")
             sticky_note(img, NOTE1, SIDE, paper=0, text=typed1, angle=ANGLE1, look="lift_r",
                         caret=editing1 and blink(i - sb.start("press1") - 2), scale=s1)
@@ -49,7 +49,7 @@ def frames():
         # --- note 2: the next paper and a different look, left in edit mode
         if i >= sb.start("press2"):
             s2 = back_out(clamp01((i - sb.start("press2")) / 4))
-            typed2 = _typed(TEXT2, i, sb.start("type2"), 2)
+            typed2 = _typed(text2, i, sb.start("type2"), 2)
             sticky_note(img, NOTE2, SIDE, paper=1, text=typed2, angle=ANGLE2, look="dogear",
                         caret=i >= sb.start("press2") + 2 and blink(i - sb.start("press2") - 2), scale=s2)
 

@@ -33,13 +33,14 @@ namespace Prisc.Upload
             }
         }
 
-        public override string Description => "Fast text sharing on clwd.app with automatic syntax highlighting";
+        public override string Description => UploadText.T("UploadExtra_PriscUploadProvider_Description");
 
         public override SupportedUploadType SupportedUpload => SupportedUploadType.Text;
 
         public override Stream Icon => new Resource().PriscIcon;
 
-        [Description("The Prisc server to store pastes on. Change this only if you are self-hosting.")]
+        [UploadDescription("UploadExtra_Desc_10")]
+        [UploadDisplayName("UploadExtra_Label_ServerUrl")]
         public string ServerUrl
         {
             get => _serverUrl;
@@ -55,7 +56,7 @@ namespace Prisc.Upload
             var resp = JsonSerializer.Deserialize(result, UploadJsonContext.Default.HasebinResponse);
 
             if (resp?.key == null)
-                throw new Exception("Empty response");
+                throw new Exception(UploadText.T("UploadExtra_Message_5"));
 
             var fileUrl = url + "/" + resp.key;
 

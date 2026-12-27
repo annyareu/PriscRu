@@ -103,7 +103,7 @@ namespace Prisc.UI.Dialogs
 
             var selectAll = new CheckBox
             {
-                Content = "Select all",
+                Content = Prisc.Localization.Loc.T("SettingsExtra_a4775faf9580"),
                 IsThreeState = false,
                 Margin = new Avalonia.Thickness(0, 0, 0, 4),
                 IsEnabled = boxes.Any(b => b.Item.IsAvailable),
@@ -191,7 +191,7 @@ namespace Prisc.UI.Dialogs
 
             var cancel = new Button
             {
-                Content = "Cancel",
+                Content = Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"),
                 MinWidth = 80,
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 IsCancel = true,

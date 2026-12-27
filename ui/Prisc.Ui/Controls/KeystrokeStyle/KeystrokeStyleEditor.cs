@@ -75,12 +75,12 @@ namespace Prisc.UI.Controls
     {
         /// <summary>The four style tiles, in the 2x2 picker's reading order.</summary>
         public static readonly IReadOnlyList<KeystrokeStyleOption> StyleOptions = KeystrokeStyles.Styles
-            .Select(s => new KeystrokeStyleOption(s, KeystrokeStyles.StyleDisplayName(s)))
+            .Select(s => new KeystrokeStyleOption(s, Prisc.Localization.Loc.Translate(KeystrokeStyles.StyleDisplayName(s))))
             .ToArray();
 
         /// <summary>The theme tiles, in menu order.</summary>
         public static readonly IReadOnlyList<KeystrokeStyleOption> ThemeOptions = KeystrokeStyles.Themes
-            .Select(t => new KeystrokeStyleOption(t, KeystrokeStyles.ThemeDisplayName(t)))
+            .Select(t => new KeystrokeStyleOption(t, Prisc.Localization.Loc.Translate(KeystrokeStyles.ThemeDisplayName(t))))
             .ToArray();
 
         private readonly IKeystrokeStyleHost _host;
@@ -97,39 +97,39 @@ namespace Prisc.UI.Controls
 
             ShapeRows = new[]
             {
-                Number("outer", "Outer radius", "Corner radius of the outer key, as a share of the key's height.",
+                Number("outer", Prisc.Localization.Loc.T("SettingsExtra_dbb23eede925"), Prisc.Localization.Loc.T("SettingsExtra_990861351fea"),
                     KeystrokeLook.MaxRadius, l => l.OuterRadius, (l, v) => l with { OuterRadius = v }),
-                Number("top", "Top radius", "Corner radius of the key top, as a share of the key's height.",
+                Number("top", Prisc.Localization.Loc.T("SettingsExtra_f234f7285e31"), Prisc.Localization.Loc.T("SettingsExtra_7714ff116e81"),
                     KeystrokeLook.MaxRadius, l => l.TopRadius, (l, v) => l with { TopRadius = v }),
-                Number("padw", "Padding W", "How far the key top sits in from the outer key's sides.",
+                Number("padw", Prisc.Localization.Loc.T("SettingsExtra_6f0b5abcbfdb"), Prisc.Localization.Loc.T("SettingsExtra_f22fa0f5d5a4"),
                     KeystrokeLook.MaxPadding, l => l.PaddingX, (l, v) => l with { PaddingX = v }),
-                Number("padh", "Padding H", "How far the key top sits down from the outer key's top edge (and up from the bottom, with the offset added).",
+                Number("padh", Prisc.Localization.Loc.T("SettingsExtra_319368a69839"), Prisc.Localization.Loc.T("SettingsExtra_172c0bd304d3"),
                     KeystrokeLook.MaxPadding, l => l.PaddingY, (l, v) => l with { PaddingY = v }),
-                Number("drop", "Offset", "Vertical offset: how much of the outer key shows below the key top — the 3D drop.",
+                Number("drop", Prisc.Localization.Loc.T("SettingsExtra_03c2ffaeb0a2"), Prisc.Localization.Loc.T("SettingsExtra_7ed757ff1a2e"),
                     KeystrokeLook.MaxDrop, l => l.Drop, (l, v) => l with { Drop = v }),
             };
 
             KeyRows = new KeystrokeStyleRow[]
             {
-                Color("keytop", "Key top", "The face of every keycap.", l => l.KeyTopColor, (l, v) => l with { KeyTopColor = v }),
-                Color("keyouter", "Key outer", "The rim and drop of every keycap.", l => l.KeyOuterColor, (l, v) => l with { KeyOuterColor = v }),
-                Color("keytext", "Key text", "Keycap legends and icons.", l => l.KeyTextColor, (l, v) => l with { KeyTextColor = v }),
-                Color("keytrack", "Track", "The panel behind each run of keycaps. Fully transparent draws none.",
+                Color("keytop", Prisc.Localization.Loc.T("SettingsExtra_39d3428fc9fa"), Prisc.Localization.Loc.T("SettingsExtra_d4a98b2caf85"), l => l.KeyTopColor, (l, v) => l with { KeyTopColor = v }),
+                Color("keyouter", Prisc.Localization.Loc.T("SettingsExtra_c5336e6d4229"), Prisc.Localization.Loc.T("SettingsExtra_6b6395c7f4cb"), l => l.KeyOuterColor, (l, v) => l with { KeyOuterColor = v }),
+                Color("keytext", Prisc.Localization.Loc.T("SettingsExtra_930232ee964a"), Prisc.Localization.Loc.T("SettingsExtra_079a44cc160c"), l => l.KeyTextColor, (l, v) => l with { KeyTextColor = v }),
+                Color("keytrack", Prisc.Localization.Loc.T("SettingsExtra_b748fe24edcf"), Prisc.Localization.Loc.T("SettingsExtra_7c7b11731f28"),
                     l => l.KeyTrackColor, (l, v) => l with { KeyTrackColor = v }),
-                Number("keytrackpad", "Track padding", "Space between the key track's edge and the keycaps on it, as a share of the row's height.",
+                Number("keytrackpad", Prisc.Localization.Loc.T("SettingsExtra_3249fe272d33"), Prisc.Localization.Loc.T("SettingsExtra_95fa41c7f4c4"),
                     KeystrokeLook.MaxKeyTrackPadding, l => l.KeyTrackPadding, (l, v) => l with { KeyTrackPadding = v }),
-                Number("keytrackradius", "Track radius", "Corner radius of the key track, as a share of the row's height.",
+                Number("keytrackradius", Prisc.Localization.Loc.T("SettingsExtra_562ae9b4f417"), Prisc.Localization.Loc.T("SettingsExtra_a93791bb45a2"),
                     KeystrokeLook.MaxRadius, l => l.KeyTrackRadius, (l, v) => l with { KeyTrackRadius = v }),
             };
 
             TypingRows = new KeystrokeStyleRow[]
             {
-                Color("typetext", "Text", "Typed text.", l => l.TypingTextColor, (l, v) => l with { TypingTextColor = v }),
-                Color("typetrack", "Track", "The rounded panel typed text sits on. Fully transparent draws none.",
+                Color("typetext", Prisc.Localization.Loc.T("SettingsExtra_4de465dbb8a1"), Prisc.Localization.Loc.T("SettingsExtra_bfe145cca62e"), l => l.TypingTextColor, (l, v) => l with { TypingTextColor = v }),
+                Color("typetrack", Prisc.Localization.Loc.T("SettingsExtra_b748fe24edcf"), Prisc.Localization.Loc.T("SettingsExtra_dd1c4170e12c"),
                     l => l.TypingTrackColor, (l, v) => l with { TypingTrackColor = v }),
-                Number("typepad", "Padding", "Space either side of the typed text, as a share of the row's height.",
+                Number("typepad", Prisc.Localization.Loc.T("SettingsExtra_72042d645dd1"), Prisc.Localization.Loc.T("SettingsExtra_e349ed1e65d0"),
                     KeystrokeLook.MaxTypingPadding, l => l.TypingPadding, (l, v) => l with { TypingPadding = v }),
-                Number("typeradius", "Radius", "Corner radius of the typing track, as a share of the row's height.",
+                Number("typeradius", Prisc.Localization.Loc.T("SettingsExtra_0ddce186963c"), Prisc.Localization.Loc.T("SettingsExtra_49d789256652"),
                     KeystrokeLook.MaxRadius, l => l.TypingRadius, (l, v) => l with { TypingRadius = v }),
             };
 

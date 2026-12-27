@@ -28,7 +28,7 @@ namespace Prisc.UI.Dialogs
         {
             var wnd = new SystemThemedWindow
             {
-                Title = $"{type} Upload",
+                Title = Prisc.Localization.Loc.T("SettingsExtra_6c478197b9a2", Prisc.Localization.Loc.Translate(type.ToString())),
                 Width = 420,
                 // the SystemThemedWindow default MinWidth (460) would silently win over Width
                 MinWidth = 420,
@@ -43,7 +43,7 @@ namespace Prisc.UI.Dialogs
 
             panel.Children.Add(new TextBlock
             {
-                Text = "Select an upload destination:",
+                Text = Prisc.Localization.Loc.T("SettingsExtra_20a8ec9fad45"),
                 FontWeight = Avalonia.Media.FontWeight.Bold,
             });
 
@@ -51,13 +51,13 @@ namespace Prisc.UI.Dialogs
             panel.Children.Add(new TextBlock
             {
                 Text = hasDefault
-                    ? "Where would you like to send your file? Your default is only changed if you tick the box below."
-                    : $"You have not selected a default upload provider for '{type}', where would you like to send your file?",
+                    ? Prisc.Localization.Loc.T("SettingsExtra_102ebfbbd6db")
+                    : Prisc.Localization.Loc.T("SettingsExtra_58654945a82d", Prisc.Localization.Loc.Translate(type.ToString())),
                 TextWrapping = Avalonia.Media.TextWrapping.Wrap,
                 Opacity = 0.8,
             });
 
-            var setDefault = new CheckBox { Content = $"Set choice as default for {type}" };
+            var setDefault = new CheckBox { Content = Prisc.Localization.Loc.T("SettingsExtra_43a7433382fa", Prisc.Localization.Loc.Translate(type.ToString())) };
 
             foreach (var p in providers)
             {
@@ -100,7 +100,7 @@ namespace Prisc.UI.Dialogs
             // footer strip matching MessageDialog (tinted bar, action right-aligned)
             var cancel = new Button
             {
-                Content = "Cancel",
+                Content = Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"),
                 MinWidth = 80,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 HorizontalContentAlignment = HorizontalAlignment.Center,

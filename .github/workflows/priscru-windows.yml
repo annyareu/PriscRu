@@ -19,12 +19,14 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   PRISC_DISABLE_TELEMETRY: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
 
 jobs:
   native:
     name: Windows x64 native helpers
     runs-on: windows-2022
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       LIBCLANG_PATH: 'C:\Program Files\LLVM\bin'
       # Exact upstream source that produced the pinned CI artifact below.
@@ -120,6 +122,23 @@ jobs:
           tools/staging/stage-app.sh verify-isolated win-x64 target/x86_64-pc-windows-msvc/release
           tools/staging/stage-app.sh stage win-x64 target/x86_64-pc-windows-msvc/release native
 
+      # The checked-in locale tests cover explicit English/Russian rendering,
+      # including the warm capture override. Keep legacy non-locale tests in
+      # English, and check the Russian-default selection in its own run.
+      - name: Test native capture and helper localization
+        if: steps.reuse.outputs.reused != 'true'
+        env:
+          PRISC_UI_LANGUAGE: en
+        shell: bash
+        run: |
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_ipc
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_capture
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_scroll_driver
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_interop --lib
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_shell_ext
+          PRISC_UI_LANGUAGE=ru cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_ipc language::tests
+          cargo codegen --check
+
       - name: Checkout recorder submodules for fallback
         if: steps.reuse.outputs.reused != 'true'
         shell: bash
@@ -140,6 +159,18 @@ jobs:
           cargo build --locked --release -p prisc_recorder -p prisc_share_region -p prisc_vid2gif
           tools/staging/stage-recorder.sh win-x64 target/release native/recorder
           printf 'Native files built from fork commit %s\n' "$GITHUB_SHA" > native/NATIVE-PROVENANCE.txt
+
+      - name: Test recorder, share prompt and export localization
+        if: steps.reuse.outputs.reused != 'true'
+        env:
+          PRISC_UI_LANGUAGE: en
+        shell: bash
+        run: |
+          cargo test --locked --release -p prisc_recorder
+          cargo test --locked --release -p prisc_share_region
+          cargo test --locked --release -p prisc_vid2gif
+          PRISC_UI_LANGUAGE=ru cargo test --locked --release -p prisc_share_region native_prompt_keeps_both_languages
+          PRISC_UI_LANGUAGE=ru cargo test --locked --release -p prisc_recorder stop_code_messages
 
       - name: Save recorder cache
         if: steps.reuse.outputs.reused != 'true' && steps.recorder-cache.outputs.cache-hit != 'true'
@@ -179,6 +210,12 @@ jobs:
           name: priscru-native-win-x64
           path: native
 
+      - name: Audit Russian resource coverage and formatting
+        shell: bash
+        run: |
+          mkdir -p test-results
+          python tools/localization-audit.py . --strict-resources --json test-results/localization-audit.json
+
       - name: Run editor, shared settings and UI tests on Windows
         shell: pwsh
         run: |
@@ -189,6 +226,8 @@ jobs:
           dotnet test ui/Prisc.Shared.Tests/Prisc.Shared.Tests.csproj -c Release --nologo --logger "trx;LogFileName=shared.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test ui/Prisc.Ui.Tests/Prisc.Ui.Tests.csproj -c Release --nologo --logger "trx;LogFileName=ui.trx" --results-directory test-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test ui/Prisc.VideoSDK.Tests/Prisc.VideoSDK.Tests.csproj -c Release --nologo --filter "FullyQualifiedName~AddText_accepts_localized_sample" --logger "trx;LogFileName=video-locale.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows test logs
@@ -217,6 +256,7 @@ jobs:
         run: |
           tools/staging/verify-package.sh win-x64 publish --local
           test -f publish/ru/Prisc.Shared.resources.dll
+          test -f publish/ru/Prisc.Upload.resources.dll
           test -f publish/msvcp140.dll
           test -f publish/vcruntime140.dll
           test -f publish/recorder/msvcp140.dll

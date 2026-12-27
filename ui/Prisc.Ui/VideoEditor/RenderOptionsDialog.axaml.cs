@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -47,13 +48,13 @@ namespace Prisc.UI.VideoEditor
     /// </summary>
     public partial class RenderOptionsDialog : PresetOptionsDialog
     {
-        private static readonly FilePickerFileType Mp4FileType = new FilePickerFileType("MP4 video")
+        private static readonly FilePickerFileType Mp4FileType = new FilePickerFileType(Loc.T("VideoExtra_MP4_video_7697531"))
         {
             Patterns = new[] { "*.mp4" },
             MimeTypes = new[] { "video/mp4" },
         };
 
-        private static readonly FilePickerFileType MkvFileType = new FilePickerFileType("MKV video")
+        private static readonly FilePickerFileType MkvFileType = new FilePickerFileType(Loc.T("VideoExtra_MKV_video_59d75b7"))
         {
             Patterns = new[] { "*.mkv" },
             MimeTypes = new[] { "video/x-matroska" },
@@ -91,7 +92,7 @@ namespace Prisc.UI.VideoEditor
             AttachLayout(layout);
 
             NoPromptPath = currentDestination;
-            NoticeTitle = "Can't save the video there";
+            NoticeTitle = Loc.T("VideoExtra_Can_t_save_the_video_there_365c52c");
             DefaultDirectory = RenderOutputPath.DirectoryOf(defaultOutputPath);
 
             RebuildFields();
@@ -137,7 +138,7 @@ namespace Prisc.UI.VideoEditor
         /// and its frame rate. The cap's effect on the size is shown on the Size row itself, which
         /// is where the user is choosing it.</summary>
         private static string DescribeProject(RenderProjectInfo project) =>
-            String.Format(CultureInfo.InvariantCulture, "{0} · {1}×{2} · {3} fps",
+            String.Format(CultureInfo.InvariantCulture, Loc.T("VideoExtra_0_1_2_3_fps_1aff274"),
                 FormatDuration(project.Duration), project.WidthPx, project.HeightPx, FormatFps(project));
 
         private static string FormatDuration(TimeSpan duration)
@@ -213,9 +214,9 @@ namespace Prisc.UI.VideoEditor
             var height = AutomationProperties.GetName(empty) == RenderPresetFields.CustomHeightName;
             await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
                 height
-                    ? "Enter the maximum height for the video, or pick one of the other sizes."
-                    : "Enter the maximum frame rate for the video, or pick one of the other rates.",
-                height ? "The custom size needs a height" : "The custom frame rate needs a number");
+                    ? Loc.T("VideoExtra_Enter_the_maximum_height_for_the_video_or_pick_one_o_3cfa875")
+                    : Loc.T("VideoExtra_Enter_the_maximum_frame_rate_for_the_video_or_pick_o_57cba25"),
+                height ? Loc.T("VideoExtra_The_custom_size_needs_a_height_413c7e5") : Loc.T("VideoExtra_The_custom_frame_rate_needs_a_number_71be2ab"));
             empty.Focus();
             return false;
         }
@@ -227,7 +228,7 @@ namespace Prisc.UI.VideoEditor
 
         protected override FilePickerSaveOptions CreateBrowseOptions(string currentPath) => new FilePickerSaveOptions
         {
-            Title = "Render video",
+            Title = Loc.T("VideoExtra_Render_video_2b9301a"),
             SuggestedFileName = String.IsNullOrEmpty(currentPath) ? null : System.IO.Path.GetFileName(currentPath),
             DefaultExtension = _values.Container.ToExtension().TrimStart('.'),
             // the checked container first, so it is the one the picker opens on

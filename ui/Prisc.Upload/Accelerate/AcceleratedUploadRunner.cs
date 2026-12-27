@@ -33,7 +33,7 @@ namespace Prisc.Upload.Accelerate
             // enforces the cap cumulatively as their chunks arrive.
             if (contentLength.HasValue && contentLength.Value > AcceleratedUploadClient.MaxUploadBytes)
                 throw new InvalidOperationException(
-                    $"The file is larger than the {AcceleratedUploadClient.MaxUploadBytes / (1024 * 1024 * 1024)} GiB accelerated-upload limit.");
+                    UploadText.T("UploadExtra_UploadLimit", AcceleratedUploadClient.MaxUploadBytes / (1024 * 1024 * 1024)));
 
             chunkSize = AcceleratedUploadClient.ClampChunkSize(chunkSize);
 

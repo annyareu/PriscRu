@@ -100,7 +100,7 @@ pub(crate) fn package_full_name() -> Result<Option<String>> {
 /// `PRISC_E_OS` carrying the Win32 code `GetCurrentPackageFullName` returned (an
 /// `APPMODEL_ERROR_*` or `ERROR_*` value, not an HRESULT), so the caller reports it as is.
 fn package_error(code: u32, call: &str) -> Error {
-    Error::os(i64::from(code), format!("{call} failed ({code})."))
+    Error::os(i64::from(code), prisc_ipc::ui_format!("{call} failed ({code}).", "Ошибка вызова {call} ({code})."))
 }
 
 /// Asks explorer.exe to start `exe` with `args` (quoted here) from the exe's directory, so the new

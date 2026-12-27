@@ -34,14 +34,16 @@ pub const NOTICE_GAP_Y: f32 = 8.0;
 /// its gap collapse to nothing for a chip that describes an action with no
 /// key behind it.
 pub fn chip_size(text: Vec2, with_keycap: bool) -> Vec2 {
-    let (cap, gap) = if with_keycap {
-        (pill::KEYCAP, pill::KEYCAP_GAP)
-    } else {
-        (0.0, 0.0)
-    };
+    chip_size_with_key_width(text, if with_keycap { pill::KEYCAP } else { 0.0 })
+}
+
+/// A dual-layout key legend is wider than a one-letter cap, but retains
+/// its original height. Measuring the legend keeps hitboxes and chips aligned.
+pub fn chip_size_with_key_width(text: Vec2, cap: f32) -> Vec2 {
+    let gap = if cap > 0.0 { pill::KEYCAP_GAP } else { 0.0 };
     vec2(
         2.0 * pill::PAD_H + cap + gap + text.x,
-        2.0 * pill::PAD_V + if with_keycap { cap.max(text.y) } else { text.y },
+        2.0 * pill::PAD_V + if cap > 0.0 { pill::KEYCAP.max(text.y) } else { text.y },
     )
 }
 

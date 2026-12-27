@@ -164,7 +164,7 @@ fn run(
     if !args.input.is_file() {
         return Err(Failure {
             code: ErrorCode::IoFailed,
-            error: anyhow::anyhow!("input file not found: {}", args.input.display()),
+            error: anyhow::anyhow!(prisc_ipc::ui_format!("input file not found: {}", "Входной файл не найден: {}", args.input.display())),
         });
     }
     let format = args
@@ -173,7 +173,7 @@ fn run(
     let output =
         derive_output(&args.input, args.output.as_deref(), format).map_err(coded(ErrorCode::Usage))?;
     let info = convert::probe(&args.input)
-        .with_context(|| format!("could not read {}", args.input.display()))
+        .with_context(|| prisc_ipc::ui_format!("could not read {}", "Не удалось прочитать {}", args.input.display()))
         .map_err(coded(ErrorCode::InitFailed))?;
 
     let fps = args.fps.unwrap_or(args.quality.fps());
@@ -182,7 +182,7 @@ fn run(
 
     if let Some(parent) = output.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)
-            .with_context(|| format!("could not create {}", parent.display()))
+            .with_context(|| prisc_ipc::ui_format!("could not create {}", "Не удалось создать {}", parent.display()))
             .map_err(coded(ErrorCode::IoFailed))?;
     }
 
@@ -209,7 +209,7 @@ fn run(
     emit(100);
 
     let bytes = std::fs::metadata(&output)
-        .with_context(|| format!("output missing after conversion: {}", output.display()))
+        .with_context(|| prisc_ipc::ui_format!("output missing after conversion: {}", "После преобразования выходной файл отсутствует: {}", output.display()))
         .map_err(coded(ErrorCode::IoFailed))?
         .len();
     Ok((output, bytes))
@@ -221,10 +221,9 @@ fn derive_output(input: &Path, explicit: Option<&Path>, format: Format) -> anyho
         None => input.with_extension(format.extension()),
     };
     if output == input {
-        bail!(
-            "output path equals input path ({}); pass an explicit output",
+        bail!(prisc_ipc::ui_format!("output path equals input path ({}); pass an explicit output", "Путь выходного файла совпадает с входным ({}); укажите другой путь",
             input.display()
-        );
+        ));
     }
     Ok(output)
 }
@@ -271,7 +270,7 @@ mod tests {
     #[test]
     fn derive_output_rejects_gif_input_without_output() {
         let err = derive_output(Path::new("clip.gif"), None, Format::Gif).unwrap_err();
-        assert!(err.to_string().contains("equals input"), "{err}");
+        assert!(err.to_string().contains(prisc_ipc::language::text("equals input", "совпадает с входным")), "{err}");
     }
 
     #[test]

@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -233,7 +234,7 @@ namespace Prisc.UI.VideoEditor.Timeline
             // two clusters carry one weight — plain white read brighter than the ruler row.
             var buttonBrush = palette.RulerLabelBrush;
             var delete = RowIconButton.Build(TimelineIcons.Find("IconDelete"), buttonBrush,
-                "Delete this row and everything on it", buttonSize);
+                Loc.T("VideoExtra_Delete_this_row_and_everything_on_it_f0b52b9"), buttonSize);
             delete.Click += (_, _) => _session?.DeleteTrack(trackId, this);
             DockPanel.SetDock(delete, Dock.Right);
             dock.Children.Add(delete);
@@ -248,10 +249,10 @@ namespace Prisc.UI.VideoEditor.Timeline
                     : (enabled ? "IconEye" : "IconEyeOff")),
                 buttonBrush,
                 isAudio
-                    ? (enabled ? "Mute this row" : "Include this audio in the mix")
+                    ? (enabled ? Loc.T("VideoExtra_Mute_this_row_e13a952") : Loc.T("VideoExtra_Include_this_audio_in_the_mix_d0cf1a1"))
                     : isEffect
-                        ? (enabled ? "Disable this effect" : "Enable this effect")
-                        : (enabled ? "Hide this row" : "Show this track in the picture"),
+                        ? (enabled ? Loc.T("VideoExtra_Disable_this_effect_2b8b025") : Loc.T("VideoExtra_Enable_this_effect_a1c0ef6"))
+                        : (enabled ? Loc.T("VideoExtra_Hide_this_row_cf898dc") : Loc.T("VideoExtra_Show_this_track_in_the_picture_717476b")),
                 buttonSize,
                 // white when on, faded back when off: at the label's weight the "on" state read as
                 // dirt rather than as a lit control.
@@ -275,7 +276,7 @@ namespace Prisc.UI.VideoEditor.Timeline
             if (row.Kind != TimelineRowKind.Speed)
             {
                 var duplicate = RowIconButton.Build(TimelineIcons.Find("IconCopy"), buttonBrush,
-                    "Duplicate this row and its clips", buttonSize);
+                    Loc.T("VideoExtra_Duplicate_this_row_and_its_clips_edf3aa1"), buttonSize);
                 duplicate.Click += (_, _) => _session?.DuplicateTrack(trackId, this);
                 DockPanel.SetDock(duplicate, Dock.Right);
                 dock.Children.Add(duplicate);

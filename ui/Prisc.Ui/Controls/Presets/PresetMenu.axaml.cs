@@ -266,7 +266,7 @@ namespace Prisc.UI.Controls.Presets
             {
                 AddSeparator();
                 _moreIndex = _rows.Count;
-                AddRow(null, "More options…", null, _source.CheckMore, deletable: false);
+                AddRow(null, Prisc.Localization.Loc.T("SettingsExtra_92f0df0e6355"), null, _source.CheckMore, deletable: false);
             }
 
             bool IsChecked(PresetMenuItem item) =>
@@ -330,7 +330,7 @@ namespace Prisc.UI.Controls.Presets
                     Focusable = false,
                 };
                 ToolTip.SetTip(delete, Loc.T("Ui_DeletePreset_f307af85"));
-                AutomationProperties.SetName(delete, "Delete " + title);
+                AutomationProperties.SetName(delete, Prisc.Localization.Loc.T("SettingsExtra_913b6959265d", title));
                 delete.Click += (_, e) =>
                 {
                     // the X sits inside the row button: the row must not run as well

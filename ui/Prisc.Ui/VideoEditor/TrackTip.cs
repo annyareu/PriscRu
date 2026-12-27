@@ -1,5 +1,7 @@
 using System;
 using Avalonia;
+using Avalonia.VisualTree;
+using Prisc.Localization;
 using Prisc.UI.Controls;
 
 namespace Prisc.UI.VideoEditor
@@ -30,9 +32,30 @@ namespace Prisc.UI.VideoEditor
             {
                 // tools/track-tips/generate.py renders them; tools/track-tips/README.md documents
                 // the storyboard, the style rules and how to add a demo for a new tool.
-                var name = DemoName;
-                DemoSource = String.IsNullOrEmpty(name) ? null : DemoUri("TrackTips", "track-" + name);
+                UpdateDemo();
             }
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            Loc.CultureChanged += OnCultureChanged;
+            UpdateDemo();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            Loc.CultureChanged -= OnCultureChanged;
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        private void OnCultureChanged(object sender, EventArgs e) => UpdateDemo();
+
+        private void UpdateDemo()
+        {
+            var name = DemoName;
+            var folder = Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "TrackTips/ru" : "TrackTips";
+            DemoSource = String.IsNullOrEmpty(name) ? null : DemoUri(folder, "track-" + name);
         }
     }
 }

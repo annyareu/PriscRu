@@ -81,16 +81,14 @@ namespace Prisc.UI.Config
         public event EventHandler<HotkeyGesture> ListeningEnded;
 
         private readonly string _actionName;
-        private const string StatusActive = "Active";
-        private const string StatusListening = "Listening";
-        private const string StatusError = "Error";
+        private static string StatusActive => Prisc.Localization.Loc.T("SettingsExtra_a2e2914c25bd");
+        private static string StatusListening => Prisc.Localization.Loc.T("SettingsExtra_1816df2a5b4e");
+        private static string StatusError => Prisc.Localization.Loc.T("SettingsExtra_d3090e91a3b9");
 
         /// <summary>What the field shows while it records under macOS Secure Input
         /// (<see cref="HotkeyManager.SecureInputProbe"/>), and the reason in its status tooltip.</summary>
-        internal const string SecureInputPrompt = "Secure keyboard entry is on";
-        internal const string SecureInputMessage =
-            "Another app has secure keyboard entry on (usually a password field), so no key reaches "
-            + "Prisc until it ends.";
+        internal static string SecureInputPrompt => Prisc.Localization.Loc.T("SettingsExtra_b23b152246df");
+        internal static string SecureInputMessage => Prisc.Localization.Loc.T("SettingsExtra_0946c4bc993f");
 
         private readonly Button _button;
         private readonly Border _listenRing;
@@ -130,7 +128,7 @@ namespace Prisc.UI.Config
                 VerticalContentAlignment = VerticalAlignment.Center,
             };
             _button.Click += OnButtonClick;
-            ToolTip.SetTip(_button, "Click, then press a new key combination");
+            ToolTip.SetTip(_button, Prisc.Localization.Loc.T("SettingsExtra_3d0c2eb162ed"));
 
             // drawn over the button rather than set as its border: Semi's button states restyle
             // the template's border on hover and press, which would blink the ring away while the
@@ -164,7 +162,7 @@ namespace Prisc.UI.Config
             };
             _removeButton.Classes.Add("Tertiary");
             _removeButton.Click += (_, _) => RemoveRequested?.Invoke(this, EventArgs.Empty);
-            ToolTip.SetTip(_removeButton, "Remove this shortcut");
+            ToolTip.SetTip(_removeButton, Prisc.Localization.Loc.T("SettingsExtra_cb762c919462"));
             Grid.SetColumn(_removeButton, 2);
             grid.Children.Add(_removeButton);
 
@@ -444,8 +442,8 @@ namespace Prisc.UI.Config
                 var held = HotkeyGesture.ModifiersText(_editModifiers);
                 _button.Content = held.Length != 0 ? held + " …"
                     : _secureInput ? SecureInputPrompt
-                    : "Press a key combination…";
-                AutomationProperties.SetName(_button, _actionName + ": press a key combination");
+                    : Prisc.Localization.Loc.T("SettingsExtra_9e9cacca2249");
+                AutomationProperties.SetName(_button, Prisc.Localization.Loc.T("SettingsExtra_23f599053d76", _actionName));
                 AutomationProperties.SetHelpText(_button, why);
                 return;
             }
@@ -469,20 +467,20 @@ namespace Prisc.UI.Config
             var text = shortcut.Gesture.ToString();
             _button.Content = text;
             SetRemoveVisible(true);
-            AutomationProperties.SetName(_button, _actionName + " shortcut " + text);
-            AutomationProperties.SetName(_removeButton, "Remove shortcut " + text + " from " + _actionName);
+            AutomationProperties.SetName(_button, Prisc.Localization.Loc.T("SettingsExtra_671c99a7a56b", _actionName, text));
+            AutomationProperties.SetName(_removeButton, Prisc.Localization.Loc.T("SettingsExtra_70691bf77678", text, _actionName));
             // the status is otherwise only the dot, the word beside it and the error tooltip, none
             // of which the keyboard reaches
             if (!shortcut.IsRegistered && !String.IsNullOrEmpty(shortcut.Error))
             {
                 // the word is kept short for the column; the reason is in the tooltip
                 SetStatus("error", StatusError, shortcut.Error);
-                AutomationProperties.SetHelpText(_button, "Not registered: " + shortcut.Error);
+                AutomationProperties.SetHelpText(_button, Prisc.Localization.Loc.T("SettingsExtra_92d4da8d87b5", shortcut.Error));
             }
             else
             {
                 SetStatus("active", StatusActive, null);
-                AutomationProperties.SetHelpText(_button, "Active");
+                AutomationProperties.SetHelpText(_button, Prisc.Localization.Loc.T("SettingsExtra_a2e2914c25bd"));
             }
 
             ShowRecordingError();
@@ -496,7 +494,7 @@ namespace Prisc.UI.Config
                 return;
 
             SetStatus("error", StatusError, _recordingError);
-            AutomationProperties.SetHelpText(_button, "Cannot record a shortcut: " + _recordingError);
+            AutomationProperties.SetHelpText(_button, Prisc.Localization.Loc.T("SettingsExtra_c5ea2aafbb19", _recordingError));
         }
     }
 }

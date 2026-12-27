@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -61,7 +61,7 @@ namespace Prisc.UI
         public ScrollStatusStrip()
             : base(new FloatingTrayOptions
             {
-                Title = "Prisc Scrolling Capture",
+                Title = Prisc.Localization.Loc.T("SettingsExtra_daf5c4facbe8"),
                 HasGrip = false,
                 FixedTraySize = TraySize,
             })
@@ -71,8 +71,8 @@ namespace Prisc.UI
             _status = new TrayStatusBlock
             {
                 Width = StatusWidth,
-                PrimaryText = "Starting…",
-                SecondaryText = "Esc or Finish to stop",
+                PrimaryText = Prisc.Localization.Loc.T("SettingsExtra_81df15d5795a"),
+                SecondaryText = Prisc.Localization.Loc.T("SettingsExtra_02b52007520d"),
             };
             Tray.Items.Add(_status);
 
@@ -83,8 +83,8 @@ namespace Prisc.UI
                 Glyph = TrayGlyphs.Stop,
                 Look = TrayButtonLook.DangerFilled,
             };
-            ToolTip.SetTip(finish, "Stop scrolling and keep what has been captured (Esc does the same)");
-            AutomationProperties.SetName(finish, "Stop scrolling and keep what has been captured");
+            ToolTip.SetTip(finish, Prisc.Localization.Loc.T("SettingsExtra_e5b6e7ad5869"));
+            AutomationProperties.SetName(finish, Prisc.Localization.Loc.T("SettingsExtra_7f6319a2cef4"));
             finish.Click += (s, e) => FinishClicked?.Invoke(this, EventArgs.Empty);
             Tray.Items.Add(finish);
 
@@ -93,8 +93,8 @@ namespace Prisc.UI
                 Glyph = TrayGlyphs.X,
                 Look = TrayButtonLook.Quiet,
             };
-            ToolTip.SetTip(cancel, "Discard the scrolling capture");
-            AutomationProperties.SetName(cancel, "Discard the scrolling capture");
+            ToolTip.SetTip(cancel, Prisc.Localization.Loc.T("SettingsExtra_67344dac268f"));
+            AutomationProperties.SetName(cancel, Prisc.Localization.Loc.T("SettingsExtra_67344dac268f"));
             cancel.Click += (s, e) => CancelClicked?.Invoke(this, EventArgs.Empty);
             Tray.Items.Add(cancel);
         }

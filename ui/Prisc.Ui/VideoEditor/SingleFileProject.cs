@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.IO;
 using System.Text;
@@ -43,7 +44,7 @@ namespace Prisc.UI.VideoEditor
             }
             catch (Exception ex)
             {
-                return (null, "That file could not be read: " + ex.Message);
+                return (null, Loc.T("VideoExtra_That_file_could_not_be_read_58f1163") + ex.Message);
             }
 
             var editor = new EditorSession(VideoEditPersistence.LoadOrCreateBlank(null), null, null);
@@ -60,7 +61,7 @@ namespace Prisc.UI.VideoEditor
 
                 var still = editor.AddImage(path, 0, StillDurationTicks);
                 if (still == null)
-                    return (null, "That image could not be added to a video project.");
+                    return (null, Loc.T("VideoExtra_That_image_could_not_be_added_to_a_video_project_524ed9c"));
 
                 editor.EditItem(still.Id, item => item.Transform = new Transform());
                 return (editor.Project, null);
@@ -70,7 +71,7 @@ namespace Prisc.UI.VideoEditor
             var created = editor.ImportMedia(path, probe, 0, silent);
             return created.Count > 0
                 ? (editor.Project, null)
-                : (null, "That file has no video or audio track to edit.");
+                : (null, Loc.T("VideoExtra_That_file_has_no_video_or_audio_track_to_edit_46dc902"));
         }
 
         /// <summary>Writes <paramref name="project"/> as a session's <c>videoedit.json</c>, the

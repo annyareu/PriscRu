@@ -299,7 +299,7 @@ namespace Prisc.UI.Controls
 
             // eye + lock toggles route through the canvas seam (each is one undo step). The seam
             // raises no coarse collection signal for an unselected graphic, so refresh explicitly.
-            var eye = BuildRowButton(g.Hidden ? "IconEyeOff" : "IconEye", g.Hidden ? "Show" : "Hide", () =>
+            var eye = BuildRowButton(g.Hidden ? "IconEyeOff" : "IconEye", g.Hidden ? Prisc.Localization.Loc.T("SettingsExtra_bede228d7135") : Prisc.Localization.Loc.T("SettingsExtra_24c5c254304d"), () =>
             {
                 canvas.ToggleHidden(g);
                 ScheduleRebuild();
@@ -307,7 +307,7 @@ namespace Prisc.UI.Controls
             Grid.SetColumn(eye, 2);
             grid.Children.Add(eye);
 
-            var lockBtn = BuildRowButton(g.Locked ? "IconLock" : "IconLockOpen", g.Locked ? "Unlock" : "Lock", () =>
+            var lockBtn = BuildRowButton(g.Locked ? "IconLock" : "IconLockOpen", g.Locked ? Prisc.Localization.Loc.T("SettingsExtra_227eed52565e") : Prisc.Localization.Loc.T("SettingsExtra_f9c3bd8f700e"), () =>
             {
                 canvas.ToggleLocked(g);
                 ScheduleRebuild();
@@ -319,7 +319,7 @@ namespace Prisc.UI.Controls
             {
                 // sole-select first so CommandDelete's "delete selected" semantics remove only
                 // this row even when the canvas has a wider multi-selection
-                var delete = BuildRowButton("IconDelete", "Delete", () =>
+                var delete = BuildRowButton("IconDelete", Prisc.Localization.Loc.T("SettingsExtra_5b64e0a7dc58"), () =>
                 {
                     canvas.SetPanelSelection(g, false);
                     ((ICommand)canvas.CommandDelete).Execute(null);
@@ -478,7 +478,7 @@ namespace Prisc.UI.Controls
                 VerticalAlignment = VerticalAlignment.Center,
                 Child = new TextBlock
                 {
-                    Text = "RASTER",
+                    Text = Prisc.Localization.Loc.T("SettingsExtra_2748e03003c1"),
                     FontSize = 9,
                     Foreground = Brushes.White,
                 },
@@ -574,7 +574,7 @@ namespace Prisc.UI.Controls
                 _typeNameCache[type] = name;
             }
 
-            return name;
+            return Prisc.Localization.EditorText.DisplayName(name);
         }
     }
 }

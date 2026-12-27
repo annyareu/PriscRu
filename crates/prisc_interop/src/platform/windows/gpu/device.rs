@@ -156,8 +156,7 @@ impl DeviceInner {
         if luid11 != luid12 {
             return Err(Error::os(
                 0,
-                format!(
-                    "the Direct3D 11 device landed on adapter LUID 0x{:X} but the composer's is 0x{:X}",
+                prisc_ipc::ui_format!("the Direct3D 11 device landed on adapter LUID 0x{:X} but the composer's is 0x{:X}", "Устройство Direct3D 11 создано на адаптере LUID 0x{:X}, а компоновщик использует 0x{:X}",
                     luid11 as u64, luid12 as u64
                 ),
             ));
@@ -246,9 +245,9 @@ pub(crate) fn create(allow_software: bool) -> Result<Arc<DeviceInner>> {
                 Ok(adapter) => adapter,
                 Err(error) if error.code() == DXGI_ERROR_NOT_FOUND => {
                     return Err(Error::capability(if allow_software {
-                        "No D3D12 adapter found."
+                        prisc_ipc::language::text("No D3D12 adapter found.", "Не найдено ни одного графического адаптера Direct3D 12.")
                     } else {
-                        "No hardware D3D12 adapter found."
+                        prisc_ipc::language::text("No hardware D3D12 adapter found.", "Не найден аппаратный графический адаптер Direct3D 12.")
                     }));
                 }
                 Err(error) => return Err(os_error(&error, "EnumAdapters1")),

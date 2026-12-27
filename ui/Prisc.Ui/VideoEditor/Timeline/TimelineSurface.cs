@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -48,13 +49,13 @@ namespace Prisc.UI.VideoEditor.Timeline
         /// carry (the speech enhancer, background blur/removal): naming the specific one would
         /// have to be rewritten every time the set grows, and the properties panel is one click
         /// away with the real answer.</summary>
-        private const string AiFeaturesTip = "This track has AI features enabled";
+        private static string AiFeaturesTip => Loc.T("VideoExtra_This_track_has_AI_features_enabled_62d2d9b");
 
         /// <summary>The input overlay cards' labels — named here because the activity previews
         /// measure them to know where to fade out (see PushLabelFade).</summary>
-        private const string CursorLabel = "Cursor";
+        private static string CursorLabel => Loc.T("VideoExtra_Cursor_2239943");
 
-        private const string KeyboardLabel = "Keys";
+        private static string KeyboardLabel => Loc.T("VideoExtra_Keys_e5651c6");
 
         /// <summary>Caps the cached waveform geometry per item; past this a bucket covers more
         /// than a pixel, which only happens when a single item spans thousands of on-screen pixels
@@ -457,7 +458,7 @@ namespace Prisc.UI.VideoEditor.Timeline
                     break;
 
                 case TimelinePressDrag.Move:
-                    BeginDrag(DragMode.MoveItem, e, item.Id, _viewport.XToTicks(pos.X) - item.TimelineStartTicks, "Move", press);
+                    BeginDrag(DragMode.MoveItem, e, item.Id, _viewport.XToTicks(pos.X) - item.TimelineStartTicks, Loc.T("VideoExtra_Move_76cdb95"), press);
                     break;
 
                 case TimelinePressDrag.Trim:
@@ -467,7 +468,7 @@ namespace Prisc.UI.VideoEditor.Timeline
                     var isStart = hit.Kind == TimelineHitKind.ItemStart;
                     var edge = isStart ? item.TimelineStartTicks : item.TimelineEndTicks;
                     BeginDrag(isStart ? DragMode.TrimStart : DragMode.TrimEnd, e, item.Id,
-                        _viewport.XToTicks(pos.X) - edge, "Trim", press);
+                        _viewport.XToTicks(pos.X) - edge, Loc.T("VideoExtra_Trim_0266abd"), press);
                     break;
                 }
             }
@@ -925,14 +926,14 @@ namespace Prisc.UI.VideoEditor.Timeline
             var splitTip = TimelineViewMath.SplitClipTip(isMacOS);
             var itemId = item.Id;
             var playhead = PlayheadTicks;
-            menu.Items.Add(NewMenuItem("Split at Playhead",
+            menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Split_at_Playhead_da9d770"),
                 playhead > item.TimelineStartTicks && playhead < item.TimelineEndTicks,
                 () => _session.SplitItemAt(itemId, playhead, this), tip: splitTip));
 
             // …and the same cut where the user actually right-clicked, which is usually the frame
             // they were looking at.
             var cursorTicks = _contextTicks;
-            menu.Items.Add(NewMenuItem("Split at Cursor",
+            menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Split_at_Cursor_0c85742"),
                 cursorTicks > item.TimelineStartTicks && cursorTicks < item.TimelineEndTicks,
                 () => _session.SplitItemAt(itemId, cursorTicks, this), tip: splitTip));
 
@@ -953,13 +954,13 @@ namespace Prisc.UI.VideoEditor.Timeline
             // the cross-track cut: this clip's span removed from its whole recording and the gap
             // closed on every row. Named for what it does to the rest of the timeline, because
             // that is exactly what plain Delete no longer touches.
-            menu.Items.Add(NewMenuItem("Ripple Delete", soleSelected != null && _session.CanRippleDeleteItem(soleSelected.Id),
+            menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Ripple_Delete_2a30857"), soleSelected != null && _session.CanRippleDeleteItem(soleSelected.Id),
                 () => RippleDeleteSelection?.Invoke(),
                 soleSelected == null
-                    ? "Ripple Delete works on one clip at a time."
-                    : "Closing this time would run a clip on another track into its neighbour."));
+                    ? Loc.T("VideoExtra_Ripple_Delete_works_on_one_clip_at_a_time_0d4f8ed")
+                    : Loc.T("VideoExtra_Closing_this_time_would_run_a_clip_on_another_track__31c974e")));
 
-            menu.Items.Add(NewMenuItem("Select Linked Clips", _session.HasLinkedClips, _session.SelectLinkedClips));
+            menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Select_Linked_Clips_ba05752"), _session.HasLinkedClips, _session.SelectLinkedClips));
 
             var trackId = track.Id;
 
@@ -970,17 +971,17 @@ namespace Prisc.UI.VideoEditor.Timeline
             if (track.Kind != TrackKind.Audio)
             {
                 menu.Items.Add(new Separator());
-                menu.Items.Add(NewMenuItem("Move Up",
+                menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Move_Up_c6370ad"),
                     _session.CanMoveTrackLayer(trackId, towardsFront: true),
                     () => _session.MoveTrackLayer(trackId, towardsFront: true, this)));
-                menu.Items.Add(NewMenuItem("Move Down",
+                menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Move_Down_4158bed"),
                     _session.CanMoveTrackLayer(trackId, towardsFront: false),
                     () => _session.MoveTrackLayer(trackId, towardsFront: false, this)));
             }
 
             menu.Items.Add(new Separator());
             var rows = _session.SelectedTrackIds;
-            menu.Items.Add(NewMenuItem("Group Tracks", _session.CanGroupTracks(rows),
+            menu.Items.Add(NewMenuItem(Loc.T("Ui_GroupTracks_2a5d65bf"), _session.CanGroupTracks(rows),
                 () => _session.GroupTracks(rows, this), gesture: GroupGesture));
 
             if (_session.CanUngroupTracks(rows))
@@ -988,7 +989,7 @@ namespace Prisc.UI.VideoEditor.Timeline
                 var grouped = rows.Count(id => FindTrack(id)?.GroupId != null);
                 menu.Items.Add(NewMenuItem(TimelineViewMath.UngroupLabel(grouped), true,
                     () => _session.UngroupTracks(rows, this), gesture: UngroupGesture));
-                menu.Items.Add(NewMenuItem("Ungroup All", true, () => _session.UngroupAll(rows, this)));
+                menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Ungroup_All_49f9da5"), true, () => _session.UngroupAll(rows, this)));
             }
 
             return true;
@@ -1011,30 +1012,30 @@ namespace Prisc.UI.VideoEditor.Timeline
             if (gap.IsTrailing)
             {
                 // nothing follows to close up: the clips before it slide right to end with the video
-                menu.Items.Add(NewMenuItem("Close Gap (Move to End)", _session.CanCloseGap(gap), () => _session.CloseGap(gap, this),
-                    "Another track in this group has a clip in this gap."));
+                menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Close_Gap_Move_to_End_06a5f5a"), _session.CanCloseGap(gap), () => _session.CloseGap(gap, this),
+                    Loc.T("VideoExtra_Another_track_in_this_group_has_a_clip_in_this_gap_1c626a1")));
             }
             else
             {
-                menu.Items.Add(NewMenuItem("Close Gap", _session.CanCloseGap(gap), () => _session.CloseGap(gap, this),
-                    "Another track in this group has a clip in this gap. Ripple Close Gap removes this time from every track."));
-                menu.Items.Add(NewMenuItem("Ripple Close Gap (All Tracks)", true,
+                menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Close_Gap_41a7cdf"), _session.CanCloseGap(gap), () => _session.CloseGap(gap, this),
+                    Loc.T("VideoExtra_Another_track_in_this_group_has_a_clip_in_this_gap_R_7489a67")));
+                menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Ripple_Close_Gap_All_Tracks_aeb4c9a"), true,
                     () => _session.RippleCloseGap(gap, this)));
             }
 
             var fills = new List<MenuItem>();
             if (TimelineOps.CanRejoinGap(project, gap))
-                fills.Add(NewMenuItem("Rejoin Clips (Undo Cut)", true, () => _session.RejoinGap(gap, this)));
+                fills.Add(NewMenuItem(Loc.T("VideoExtra_Rejoin_Clips_Undo_Cut_ebc1e6b"), true, () => _session.RejoinGap(gap, this)));
             if (TimelineOps.CanFillGapWithFreeze(project, gap, fromLeft: true))
-                fills.Add(NewMenuItem("Freeze Last Frame of Left Clip", true,
+                fills.Add(NewMenuItem(Loc.T("VideoExtra_Freeze_Last_Frame_of_Left_Clip_48d6deb"), true,
                     () => _session.FillGapWithFreeze(gap, fromLeft: true, this)));
             if (TimelineOps.CanFillGapWithFreeze(project, gap, fromLeft: false))
-                fills.Add(NewMenuItem("Freeze First Frame of Right Clip", true,
+                fills.Add(NewMenuItem(Loc.T("VideoExtra_Freeze_First_Frame_of_Right_Clip_1d8b6d8"), true,
                     () => _session.FillGapWithFreeze(gap, fromLeft: false, this)));
             if (TimelineOps.CanExtendIntoGap(project, gap, fromLeft: true))
-                fills.Add(NewMenuItem("Extend Left Clip", true, () => _session.ExtendIntoGap(gap, fromLeft: true, this)));
+                fills.Add(NewMenuItem(Loc.T("VideoExtra_Extend_Left_Clip_52ede4f"), true, () => _session.ExtendIntoGap(gap, fromLeft: true, this)));
             if (TimelineOps.CanExtendIntoGap(project, gap, fromLeft: false))
-                fills.Add(NewMenuItem("Extend Right Clip", true, () => _session.ExtendIntoGap(gap, fromLeft: false, this)));
+                fills.Add(NewMenuItem(Loc.T("VideoExtra_Extend_Right_Clip_6f15d5e"), true, () => _session.ExtendIntoGap(gap, fromLeft: false, this)));
             if (fills.Count > 0)
             {
                 menu.Items.Add(new Separator());
@@ -1057,7 +1058,7 @@ namespace Prisc.UI.VideoEditor.Timeline
         private MenuItem NewPasteAtPlayheadItem()
         {
             var playhead = PlayheadTicks;
-            return NewMenuItem("Paste at Playhead", _session.CanPaste, () => _session.PasteAt(playhead, this),
+            return NewMenuItem(Loc.T("VideoExtra_Paste_at_Playhead_f976cb9"), _session.CanPaste, () => _session.PasteAt(playhead, this),
                 gesture: PasteGesture);
         }
 
@@ -1346,7 +1347,7 @@ namespace Prisc.UI.VideoEditor.Timeline
         }
 
         /// <summary>The label a voice take's ghost carries while it records.</summary>
-        private const string RecordingLabel = "Recording";
+        private static string RecordingLabel => Loc.T("Nav_SettingsRecording");
 
         /// <summary>Diameter of the recording dot on the ghost.</summary>
         private const double RecordingDotSize = 8;
@@ -1437,14 +1438,14 @@ namespace Prisc.UI.VideoEditor.Timeline
             var themeId = BackgroundCatalog.ResolveTheme(style.Id, background.Theme);
             if (themes.Count == 0 || themeId == null ||
                 String.Equals(themeId, themes[0].Id, StringComparison.OrdinalIgnoreCase))
-                return style.Label;
+                return Loc.Translate(style.Label);
 
             foreach (var theme in themes)
             {
                 if (String.Equals(theme.Id, themeId, StringComparison.OrdinalIgnoreCase))
-                    return style.Label + " " + theme.Label;
+                    return Loc.Translate(style.Label) + " " + Loc.Translate(theme.Label);
             }
-            return style.Label;
+            return Loc.Translate(style.Label);
         }
 
         private void RenderItem(DrawingContext context, TimelinePalette palette, Project project,
@@ -1487,7 +1488,7 @@ namespace Prisc.UI.VideoEditor.Timeline
                 // a held frame looks exactly like the clip it came from; the label is what says
                 // nothing moves here.
                 case MediaContent { Freeze: true }:
-                    label = "Freeze Frame";
+                    label = Loc.T("VideoExtra_Freeze_Frame_f927cff");
                     break;
                 case TextContent text:
                     (glyph, label) = (TimelineIcons.Find("IconToolText"), text.Text);
@@ -1505,7 +1506,7 @@ namespace Prisc.UI.VideoEditor.Timeline
                 // the image editor's obscure glyph and the mode, the one thing that tells two boxes
                 // apart on the timeline (where each sits is the preview's business)
                 case ObscureContent obscure:
-                    (glyph, label) = (TimelineIcons.Find("IconToolPixelate"), obscure.Kind.ToString());
+                    (glyph, label) = (TimelineIcons.Find("IconToolPixelate"), Loc.Translate(obscure.Kind.ToString()));
                     break;
                 // the kind's own glyph and name: the card is the one place a shape says what it
                 // is (the inspector titles every kind "Shape")

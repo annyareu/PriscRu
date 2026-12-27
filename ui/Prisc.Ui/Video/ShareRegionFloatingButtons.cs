@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -64,14 +64,14 @@ namespace Prisc.UI
         public event EventHandler DrawClicked;
 
         public ShareRegionFloatingButtons()
-            : base(new FloatingTrayOptions { Title = "Prisc Share Toolbar", PreferAboveBeforeVertical = true, Intro = true })
+            : base(new FloatingTrayOptions { Title = Prisc.Localization.Loc.T("SettingsExtra_e1ba022d7116"), PreferAboveBeforeVertical = true, Intro = true })
         {
             // The FPS readout, permanently a label (see the class summary for why it is never a
             // button on this strip). The page seeds it with the rate the helper was spawned at and
             // then feeds it the measured rate every second; SetFps is its only writer.
             _fps = new TrayFpsButton { Caption = "FPS", IsReadout = true };
-            ToolTip.SetTip(_fps, "Current frame rate");
-            AutomationProperties.SetName(_fps, "Current frame rate");
+            ToolTip.SetTip(_fps, Prisc.Localization.Loc.T("SettingsExtra_5ff116808179"));
+            AutomationProperties.SetName(_fps, Prisc.Localization.Loc.T("SettingsExtra_5ff116808179"));
 
             // Hide/Show. The polarity is the source-toggle one — ON (open eye, green bar) means the
             // meeting CAN see the region, the reading that works from across a room — so hiding
@@ -103,8 +103,8 @@ namespace Prisc.UI
             // obscure style and strength, are exactly the ones you want to reach WHILE looking at
             // the thing they change.
             _options = new TrayButton { Glyph = TrayGlyphs.Sliders };
-            ToolTip.SetTip(_options, "Shared region settings");
-            AutomationProperties.SetName(_options, "Shared region settings");
+            ToolTip.SetTip(_options, Prisc.Localization.Loc.T("SettingsExtra_e487be369033"));
+            AutomationProperties.SetName(_options, Prisc.Localization.Loc.T("SettingsExtra_e487be369033"));
             _options.Click += (s, e) => SettingsClicked?.Invoke(this, EventArgs.Empty);
 
             // annotating the region you are showing is the obvious next move during a share, so the
@@ -121,8 +121,8 @@ namespace Prisc.UI
             // Stop is fixed on this strip: a share has nothing to save, so the trailing tile never
             // morphs the way the recording strip's Cancel becomes Finish.
             _stop = new TrayButton { Glyph = TrayGlyphs.X, Look = TrayButtonLook.Danger };
-            ToolTip.SetTip(_stop, "Stop sharing");
-            AutomationProperties.SetName(_stop, "Stop sharing");
+            ToolTip.SetTip(_stop, Prisc.Localization.Loc.T("SettingsExtra_33ccc5d6dcd6"));
+            AutomationProperties.SetName(_stop, Prisc.Localization.Loc.T("SettingsExtra_33ccc5d6dcd6"));
             _stop.Click += (s, e) => CancelClicked?.Invoke(this, EventArgs.Empty);
 
             Tray.Items.Add(_fps);
@@ -201,7 +201,7 @@ namespace Prisc.UI
             // whatever the user last asked for, nothing is being obscured now — say so, so the
             // dead tile is not left lit over a region that is being mirrored in the clear.
             SetHidden(false);
-            ShowStatusBlip("Hide unavailable");
+            ShowStatusBlip(Prisc.Localization.Loc.T("SettingsExtra_96ba6a069a72"));
         }
 
         /// <summary>

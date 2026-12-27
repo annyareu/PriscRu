@@ -218,7 +218,7 @@ namespace Prisc.UI.Helpers
             var type = ImageFileType(format);
             var options = new FilePickerSaveOptions
             {
-                Title = String.IsNullOrWhiteSpace(title) ? "Save Image" : title,
+                Title = String.IsNullOrWhiteSpace(title) ? Prisc.Localization.Loc.T("SettingsExtra_08767493f5d2") : title,
                 SuggestedFileName = fileName,
                 DefaultExtension = ImageSaveFormats.Extension(format),
                 ShowOverwritePrompt = true,
@@ -237,7 +237,7 @@ namespace Prisc.UI.Helpers
             var path = ImageSaveFormats.WithExtension(file, format);
             if (!String.Equals(path, file, StringComparison.OrdinalIgnoreCase) && File.Exists(path)
                 && !await ShowYesNoPromptAsync(parent, NiceDialogIcon.Warning,
-                    $"{Path.GetFileName(path)} already exists. Do you want to replace it?", "Confirm Save As"))
+                    Prisc.Localization.Loc.T("SettingsExtra_0d2fdefd3e5f", Path.GetFileName(path)), Prisc.Localization.Loc.T("SettingsExtra_d6e384d7224a")))
                 return null;
 
             return path;

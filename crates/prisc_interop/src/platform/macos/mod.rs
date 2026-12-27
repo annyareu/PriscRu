@@ -19,5 +19,5 @@ use crate::error::{Error, Result};
 /// The main-thread marker, or `PRISC_E_STATE` naming the export when called from another thread
 /// (README D5: `Thread: must be the macOS main thread.`).
 pub(crate) fn main_thread(export: &str) -> Result<MainThreadMarker> {
-    MainThreadMarker::new().ok_or_else(|| Error::state(format!("{export} must be called on the macOS main thread")))
+    MainThreadMarker::new().ok_or_else(|| Error::state(prisc_ipc::ui_format!("{export} must be called on the macOS main thread", "{export} нужно вызывать в главном потоке macOS")))
 }

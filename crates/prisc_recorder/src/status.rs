@@ -48,18 +48,22 @@ pub fn configure_error(message: &str, restart_required: bool) {
 
 /// Fixed message per OBS stop code (C++ parity table).
 pub fn stop_code_message(code: i64) -> String {
-    match code {
-        0 => "Successfully stopped".to_string(),
-        -1 => "The specified path was invalid".to_string(),
-        -4 => "Generic error".to_string(),
-        -6 => {
-            "The settings, video/audio format, or codecs are unsupported by this output".to_string()
-        }
-        -7 => "Ran out of disk space".to_string(),
-        -8 => "Encoder error".to_string(),
-        -99 => "Timed out waiting for output to stop".to_string(),
-        n => format!("Unknown error: {n}"),
-    }
+    stop_code_message_for(code, prisc_ipc::language::current())
+}
+
+fn stop_code_message_for(code: i64, language: prisc_ipc::language::UiLanguage) -> String {
+    let labels = match code {
+        0 => ("Successfully stopped", "Запись успешно остановлена"),
+        -1 => ("The specified path was invalid", "Указан неверный путь"),
+        -4 => ("Generic error", "Неизвестная ошибка записи"),
+        -6 => ("The settings, video/audio format, or codecs are unsupported by this output",
+               "Выбранный способ записи не поддерживает эти настройки, форматы видео/звука или кодеки"),
+        -7 => ("Ran out of disk space", "На диске закончилось свободное место"),
+        -8 => ("Encoder error", "Ошибка кодировщика"),
+        -99 => ("Timed out waiting for output to stop", "Истекло время ожидания завершения записи"),
+        n => return format!("{}: {n}", language.text("Unknown error", "Неизвестная ошибка")),
+    };
+    language.text(labels.0, labels.1).to_owned()
 }
 
 /// Wall clock since `started_recording` minus accumulated paused time. Both
@@ -333,24 +337,26 @@ mod tests {
 
     #[test]
     fn stop_code_messages() {
-        assert_eq!(stop_code_message(0), "Successfully stopped");
-        assert_eq!(stop_code_message(-1), "The specified path was invalid");
-        assert_eq!(stop_code_message(-4), "Generic error");
+        assert_eq!(stop_code_message_for(0, prisc_ipc::language::UiLanguage::English), "Successfully stopped");
+        assert_eq!(stop_code_message_for(-1, prisc_ipc::language::UiLanguage::English), "The specified path was invalid");
+        assert_eq!(stop_code_message_for(-4, prisc_ipc::language::UiLanguage::English), "Generic error");
         assert_eq!(
-            stop_code_message(-6),
+            stop_code_message_for(-6, prisc_ipc::language::UiLanguage::English),
             "The settings, video/audio format, or codecs are unsupported by this output"
         );
-        assert_eq!(stop_code_message(-7), "Ran out of disk space");
-        assert_eq!(stop_code_message(-8), "Encoder error");
+        assert_eq!(stop_code_message_for(-7, prisc_ipc::language::UiLanguage::English), "Ran out of disk space");
+        assert_eq!(stop_code_message_for(-8, prisc_ipc::language::UiLanguage::English), "Encoder error");
         assert_eq!(
-            stop_code_message(-99),
+            stop_code_message_for(-99, prisc_ipc::language::UiLanguage::English),
             "Timed out waiting for output to stop"
         );
         // Codes without a fixed string fall through to the generic form.
-        assert_eq!(stop_code_message(-2), "Unknown error: -2");
-        assert_eq!(stop_code_message(-3), "Unknown error: -3");
-        assert_eq!(stop_code_message(-5), "Unknown error: -5");
-        assert_eq!(stop_code_message(42), "Unknown error: 42");
+        assert_eq!(stop_code_message_for(-2, prisc_ipc::language::UiLanguage::English), "Unknown error: -2");
+        assert_eq!(stop_code_message_for(-3, prisc_ipc::language::UiLanguage::English), "Unknown error: -3");
+        assert_eq!(stop_code_message_for(-5, prisc_ipc::language::UiLanguage::English), "Unknown error: -5");
+        assert_eq!(stop_code_message_for(42, prisc_ipc::language::UiLanguage::English), "Unknown error: 42");
+        assert_eq!(stop_code_message_for(-7, prisc_ipc::language::UiLanguage::Russian), "На диске закончилось свободное место");
+        assert_eq!(stop_code_message_for(42, prisc_ipc::language::UiLanguage::Russian), "Неизвестная ошибка: 42");
     }
 
     #[test]

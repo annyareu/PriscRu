@@ -1,4 +1,4 @@
-﻿using Prisc.Localization;
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -294,9 +294,9 @@ namespace Prisc.UI.Config
                     ClipToBounds = true,
                 };
 
-                _reset = new Button { Content = "Reset", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, -4, 4, -4) };
+                _reset = new Button { Content = Prisc.Localization.Loc.T("SettingsExtra_d1d440952955"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, -4, 4, -4) };
                 _reset.Classes.Add("Tertiary");
-                ToolTip.SetTip(_reset, $"Put {name.ToLowerInvariant()} back to its default style");
+                ToolTip.SetTip(_reset, Prisc.Localization.Loc.T("SettingsExtra_deeff10299ce", Loc.Translate(name)));
                 _reset.Click += (_, e) =>
                 {
                     e.Handled = true; // not a header click
@@ -468,7 +468,7 @@ namespace Prisc.UI.Config
                             _summary.Children.Add(Swatch((Color)s.Get(StyleValue.Color)));
                             break;
                         case Skill.Fill when _skills.HasFlag(Skill.AutoFill) && s.Get(StyleValue.AutoFill) is true:
-                            parts.Add("auto fill");
+                            parts.Add(Prisc.Localization.Loc.T("SettingsExtra_9e7a7e941dd4"));
                             break;
                         case Skill.Fill:
                             _summary.Children.Add(Swatch((Color)s.Get(StyleValue.Fill)));
@@ -518,9 +518,9 @@ namespace Prisc.UI.Config
                     case Skill.Scale:
                         return $"{s.Get(StyleValue.Scale):0.##}× size";
                     case Skill.BlurRadius:
-                        return $"{s.Get(StyleValue.BlurRadius):0} px blur";
+                        return Prisc.Localization.Loc.T("SettingsExtra_1f2f597ebba2", s.Get(StyleValue.BlurRadius));
                     case Skill.Radius:
-                        return $"{s.Get(StyleValue.CornerRadius):0} px radius";
+                        return Prisc.Localization.Loc.T("SettingsExtra_fb36ca752d11", s.Get(StyleValue.CornerRadius));
                     case Skill.DashStyle:
                         return s.Get(StyleValue.DashStyle).ToString()!.ToLowerInvariant();
                     case Skill.ObscureMode:
@@ -589,7 +589,7 @@ namespace Prisc.UI.Config
                             },
                         },
                     };
-                    ToolTip.SetTip(dot, $"Reset to default ({ValueText(_defaults, field)})");
+                    ToolTip.SetTip(dot, Prisc.Localization.Loc.T("SettingsExtra_e2347d433fea", ValueText(_defaults, field)));
                     _dots[field] = dot;
 
                     Grid.SetRow(label, i);

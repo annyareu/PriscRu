@@ -15,7 +15,7 @@ use crate::error::Error;
 /// i32), and `what` plus the system's message as the text.
 pub(crate) fn os_error(error: &windows_core::Error, what: &str) -> Error {
     let hr = error.code().0;
-    Error::os(i64::from(hr), format!("{what} failed (0x{:08X}): {}", hr as u32, error.message()))
+    Error::os(i64::from(hr), prisc_ipc::ui_format!("{what} failed (0x{:08X}): {}", "Ошибка операции {what} (0x{:08X}): {}", hr as u32, error.message()))
 }
 
 /// [`os_error`] for a bare HRESULT.

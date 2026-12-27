@@ -18,7 +18,7 @@
           settings as a new preset" and the button strip.  -->
     <presets:PresetOptionsLayout
         x:Name="layout"
-        PathTip="The full path this render is written to"
-        PrimaryText="Render" />
+        PathTip="{loc:T VideoExtra_The_full_path_this_render_is_written_to_b0fb57d}"
+        PrimaryText="{loc:T Ui_Render_6d89eb7d}" />
 
 </presets:PresetOptionsDialog>
