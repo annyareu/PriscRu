@@ -424,6 +424,7 @@ mod tests {
         assert_eq!(style.animation_time, tokens::HOVER_FADE_SECS);
         assert_eq!(style.interaction.interact_radius, 0.0);
         assert!(!style.interaction.selectable_labels);
+        #[cfg(debug_assertions)]
         assert!(!style.debug.show_unaligned);
     }
 }
