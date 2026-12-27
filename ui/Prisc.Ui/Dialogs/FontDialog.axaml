@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
         xmlns:controls="using:Prisc.UI.Controls"
         x:Class="Prisc.UI.Dialogs.FontDialog"
-        Title="Font"
+        Title="{loc:T Ui_Font_64d0b3ad}"
         Width="460" Height="460"
         CanResize="False"
         ShowInTaskbar="False"
@@ -11,13 +12,13 @@
 
     <Grid Margin="14" RowDefinitions="Auto,Auto,*,Auto,Auto" ColumnDefinitions="*,150">
 
-        <TextBlock Grid.Row="0" Grid.Column="0" Text="Font family:" Margin="0,0,0,6" />
-        <TextBlock x:Name="SizeStyleHeader" Grid.Row="0" Grid.Column="1" Text="Size &amp; style:" Margin="12,0,0,6" />
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:T Ui_FontFamily_730a9dde}" Margin="0,0,0,6" />
+        <TextBlock x:Name="SizeStyleHeader" Grid.Row="0" Grid.Column="1" Text="{loc:T Ui_SizeStyle_d83814f3}" Margin="12,0,0,6" />
 
         <TextBox x:Name="FilterBox"
                  Grid.Row="1" Grid.Column="0"
                  Margin="0,0,0,6"
-                 PlaceholderText="Filter fonts…" />
+                 PlaceholderText="{loc:T Ui_FilterFonts_d41e1ac8}" />
 
         <ListBox x:Name="FontList"
                  Grid.Row="2" Grid.Column="0"
@@ -35,12 +36,12 @@
                                             FormatString="0"
                                             SnapToWholeNumber="True" />
             <ToggleButton x:Name="BoldToggle"
-                          Content="Bold"
+                          Content="{loc:T Ui_Bold_94fee62e}"
                           FontWeight="Bold"
                           HorizontalAlignment="Stretch"
                           HorizontalContentAlignment="Center" />
             <ToggleButton x:Name="ItalicToggle"
-                          Content="Italic"
+                          Content="{loc:T Ui_Italic_9bf37cb5}"
                           FontStyle="Italic"
                           HorizontalAlignment="Stretch"
                           HorizontalContentAlignment="Center" />
@@ -68,11 +69,11 @@
             <Button x:Name="OkButton"
                     Theme="{StaticResource SolidButton}"
                     Classes="Primary"
-                    Content="OK"
+                    Content="{loc:T Ui_OK_565339bc}"
                     MinWidth="80"
                     HorizontalContentAlignment="Center"
                     IsDefault="True" />
-            <Button x:Name="CancelButton" Content="Cancel" MinWidth="80" HorizontalContentAlignment="Center" />
+            <Button x:Name="CancelButton" Content="{loc:T Ui_Cancel_19766ed6}" MinWidth="80" HorizontalContentAlignment="Center" />
         </StackPanel>
 
     </Grid>

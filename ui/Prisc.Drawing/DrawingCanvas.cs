@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Globalization;
 using System.Collections.Generic;
@@ -667,127 +668,127 @@ namespace Prisc.Drawing
             {
                 Executed = (obj) => SelectAll(),
                 CanExecute = (obj) => Count > 0,
-                Text = "_Select all",
+                Text = Loc.T("Ui_SelectAll_af21d982"),
                 Gesture = new SimpleKeyGesture(Key.A, KeyModifiers.Control),
             };
             CommandUnselectAll = new RelayCommand()
             {
                 Executed = (obj) => CancelCurrentOperation(), // this resets the tool, unselects all, etc
                 CanExecute = (obj) => SelectedCount > 0,
-                Text = "Unselect all",
+                Text = Loc.T("Ui_UnselectAll_d60bf0bb"),
                 Gesture = new SimpleKeyGesture(Key.Escape),
             };
             CommandDelete = new RelayCommand()
             {
                 Executed = (obj) => Delete(),
                 CanExecute = (obj) => SelectedCount > 0,
-                Text = "_Delete",
+                Text = Loc.T("Ui_Delete_baeca396"),
                 Gesture = new SimpleKeyGesture(Key.Delete),
             };
             CommandDeleteAll = new RelayCommand()
             {
                 Executed = (obj) => DeleteAll(),
                 CanExecute = (obj) => Count > 0,
-                Text = "Delete all",
+                Text = Loc.T("Ui_DeleteAll_97811183"),
             };
             CommandMoveToFront = new RelayCommand()
             {
                 Executed = (obj) => MoveToFront(),
                 CanExecute = (obj) => SelectedCount > 0,
-                Text = "Move to front",
+                Text = Loc.T("Ui_MoveToFront_3e87ef2a"),
                 Gesture = new SimpleKeyGesture(Key.Home),
             };
             CommandMoveToBack = new RelayCommand()
             {
                 Executed = (obj) => MoveToBack(),
                 CanExecute = (obj) => SelectedCount > 0,
-                Text = "Move to back",
+                Text = Loc.T("Ui_MoveToBack_f58b5ed2"),
                 Gesture = new SimpleKeyGesture(Key.End),
             };
             CommandMoveForward = new RelayCommand()
             {
                 Executed = (obj) => MoveForward(),
                 CanExecute = (obj) => SelectedCount > 0,
-                Text = "Move forward",
+                Text = Loc.T("Ui_MoveForward_03244d3b"),
                 Gesture = new SimpleKeyGesture(Key.Home, KeyModifiers.Control),
             };
             CommandMoveBackward = new RelayCommand()
             {
                 Executed = (obj) => MoveBackward(),
                 CanExecute = (obj) => SelectedCount > 0,
-                Text = "Move backward",
+                Text = Loc.T("Ui_MoveBackward_3a1635fe"),
                 Gesture = new SimpleKeyGesture(Key.End, KeyModifiers.Control),
             };
             CommandResetRotation = new RelayCommand()
             {
                 Executed = (obj) => ResetRotation(),
                 CanExecute = (obj) => SelectedCount > 0,
-                Text = "Reset rotation",
+                Text = Loc.T("Ui_ResetRotation_bcee1268"),
             };
             CommandLock = new RelayCommand()
             {
                 Executed = (obj) => SetSelectionLocked(true),
                 CanExecute = (obj) => GraphicsList.SelectedItems.Any(g => !g.Locked),
-                Text = "Lock",
+                Text = Loc.T("Ui_Lock_db44b8db"),
             };
             CommandUnlock = new RelayCommand()
             {
                 Executed = (obj) => SetSelectionLocked(false),
                 CanExecute = (obj) => GraphicsList.SelectedItems.Any(g => g.Locked),
-                Text = "Unlock",
+                Text = Loc.T("Ui_Unlock_4ac709aa"),
             };
             CommandZoomPanAuto = new RelayCommand()
             {
                 Executed = (obj) => ZoomPanAuto(),
                 CanExecute = (obj) => Count > 0,
-                Text = "Zoom to fit content",
+                Text = Loc.T("Ui_ZoomToFitContent_709993ee"),
                 GestureText = OperatingSystem.IsMacOS() ? "Cmd+0" : "Ctrl+0",
             };
             CommandZoomPanActualSize = new RelayCommand()
             {
                 Executed = (obj) => ZoomPanActualSize(parseDoubleOrDefault(obj, 1)),
                 CanExecute = (obj) => Count > 0,
-                Text = "Zoom to actual size",
+                Text = Loc.T("Ui_ZoomToActualSize_de77efed"),
                 GestureText = OperatingSystem.IsMacOS() ? "Cmd+1" : "Ctrl+1",
             };
             CommandZoomReset = new RelayCommand()
             {
                 Executed = (obj) => ZoomReset(),
-                Text = "Reset zoom",
+                Text = Loc.T("Ui_ResetZoom_91a661b2"),
             };
             CommandZoomIn = new RelayCommand()
             {
                 Executed = (obj) => ZoomStepCentered(1),
                 CanExecute = (obj) => NextZoomStop(1) != 0,
-                Text = "Zoom in",
+                Text = Loc.T("Ui_ZoomIn_0e47f09a"),
                 GestureText = OperatingSystem.IsMacOS() ? "Cmd+=" : "Ctrl+=",
             };
             CommandZoomOut = new RelayCommand()
             {
                 Executed = (obj) => ZoomStepCentered(-1),
                 CanExecute = (obj) => NextZoomStop(-1) != 0,
-                Text = "Zoom out",
+                Text = Loc.T("Ui_ZoomOut_bc7b631a"),
                 GestureText = OperatingSystem.IsMacOS() ? "Cmd+-" : "Ctrl+-",
             };
             CommandUndo = new RelayCommand()
             {
                 Executed = (obj) => Undo(),
                 CanExecute = (obj) => _undoManager.CanUndo,
-                Text = "_Undo",
+                Text = Loc.T("Ui_Undo_0846d4aa"),
                 Gesture = new SimpleKeyGesture(Key.Z, KeyModifiers.Control),
             };
             CommandRedo = new RelayCommand()
             {
                 Executed = (obj) => Redo(),
                 CanExecute = (obj) => _undoManager.CanRedo,
-                Text = "_Redo",
+                Text = Loc.T("Ui_Redo_47994261"),
                 Gesture = new SimpleKeyGesture(Key.Y, KeyModifiers.Control),
             };
             CommandCropImage = new RelayCommand()
             {
                 Executed = (obj) => CropSelectedImage(),
                 CanExecute = (obj) => SelectedCount == 1 && GraphicsList.SelectedItems[0] is GraphicImage,
-                Text = "Crop",
+                Text = Loc.T("Ui_Crop_98caf7c4"),
             };
 
             _allCommands = new[]

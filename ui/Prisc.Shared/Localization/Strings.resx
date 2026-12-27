@@ -63,6 +63,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Clipboard_NoImageOrText" xml:space="preserve">
+    <value>The clipboard does not contain an image or text.</value>
+  </data>
+  <data name="Clipboard_PasteFailed" xml:space="preserve">
+    <value>Failed to paste</value>
+  </data>
   <data name="Draw_ClearAll" xml:space="preserve">
     <value>Clear all</value>
     <comment>Draw on Screen toolbar button tooltip: erases every drawing on every screen (undoable).</comment>
@@ -227,6 +233,24 @@
     <value>Uploads</value>
     <comment>Navigation item: upload destinations and credentials.</comment>
   </data>
+  <data name="TextDraft_Hint" xml:space="preserve">
+    <value>Type or paste text. Shift+Enter for a new line. Double-click to edit again.</value>
+  </data>
+  <data name="TextDraft_HintAbove" xml:space="preserve">
+    <value>Above</value>
+  </data>
+  <data name="TextDraft_HintInside" xml:space="preserve">
+    <value>Inside</value>
+  </data>
+  <data name="TextDraft_HintOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="TextDraft_HintPlacement" xml:space="preserve">
+    <value>Text hint position</value>
+  </data>
+  <data name="TextDraft_HintPlacement_Desc" xml:space="preserve">
+    <value>Where the hint appears in an empty text annotation.</value>
+  </data>
   <data name="Tray_CaptureScreen" xml:space="preserve">
     <value>Capture Screen</value>
     <comment>Tray menu item: start a screen capture.</comment>
@@ -266,5 +290,2050 @@
   <data name="Tray_UploadFile" xml:space="preserve">
     <value>Upload File…</value>
     <comment>Tray menu item: opens a file picker, then uploads the chosen files. Keep the trailing ellipsis (…), it means "this opens a dialog".</comment>
+  </data>
+  <data name="Ui_11Square_202204a4" xml:space="preserve">
+    <value>1:1 — square</value>
+  </data>
+  <data name="Ui_169Widescreen_378ac6e7" xml:space="preserve">
+    <value>16:9 — widescreen</value>
+  </data>
+  <data name="Ui_32ClassicPhoto_c77cc3cc" xml:space="preserve">
+    <value>3:2 — classic photo</value>
+  </data>
+  <data name="Ui_43Standard_1e605ec1" xml:space="preserve">
+    <value>4:3 — standard</value>
+  </data>
+  <data name="Ui_45Portrait_268fd2bd" xml:space="preserve">
+    <value>4:5 — portrait</value>
+  </data>
+  <data name="Ui_ANIMATION_51c95d4c" xml:space="preserve">
+    <value>ANIMATION</value>
+  </data>
+  <data name="Ui_APauseInTypingLongerThanThisInMillisecondsStarts_39af98be" xml:space="preserve">
+    <value>A pause in typing longer than this, in milliseconds, starts a new row.</value>
+  </data>
+  <data name="Ui_ASPECTRATIO_767e5205" xml:space="preserve">
+    <value>ASPECT RATIO</value>
+  </data>
+  <data name="Ui_ASharedRegionMirrorsPartOfYourScreenIntoAWindowA_284f9a6e" xml:space="preserve">
+    <value>A shared region mirrors part of your screen into a window a meeting app can share.</value>
+  </data>
+  <data name="Ui_AUDIO_859e89a7" xml:space="preserve">
+    <value>AUDIO</value>
+  </data>
+  <data name="Ui_AboutPrisc_e59623d1" xml:space="preserve">
+    <value>About Prisc</value>
+  </data>
+  <data name="Ui_Above_80792346" xml:space="preserve">
+    <value>Above</value>
+  </data>
+  <data name="Ui_AccelerateUploads_58e950af" xml:space="preserve">
+    <value>Accelerate uploads</value>
+  </data>
+  <data name="Ui_AcceleratedUpload_fb9a5d4b" xml:space="preserve">
+    <value>Accelerated upload</value>
+  </data>
+  <data name="Ui_AccentColor_baeefbad" xml:space="preserve">
+    <value>Accent color</value>
+  </data>
+  <data name="Ui_Accessibility_d3368cbf" xml:space="preserve">
+    <value>Accessibility</value>
+  </data>
+  <data name="Ui_AddAudioTrack_33fb1776" xml:space="preserve">
+    <value>Add Audio Track</value>
+  </data>
+  <data name="Ui_AddBackgroundTrack_6d2e1088" xml:space="preserve">
+    <value>Add Background Track</value>
+  </data>
+  <data name="Ui_AddCursorTrack_7e6e05e3" xml:space="preserve">
+    <value>Add Cursor Track</value>
+  </data>
+  <data name="Ui_AddEditWithPriscToExplorer_a487d1c3" xml:space="preserve">
+    <value>Add 'Edit with Prisc' to Explorer</value>
+  </data>
+  <data name="Ui_AddImageTrack_51ce3950" xml:space="preserve">
+    <value>Add Image Track</value>
+  </data>
+  <data name="Ui_AddKeyboardTrack_3b83c961" xml:space="preserve">
+    <value>Add Keyboard Track</value>
+  </data>
+  <data name="Ui_AddObscureTrack_1432839a" xml:space="preserve">
+    <value>Add Obscure Track</value>
+  </data>
+  <data name="Ui_AddPreset_8b7ae8b0" xml:space="preserve">
+    <value>Add preset</value>
+  </data>
+  <data name="Ui_AddShapeTrack_6f47c278" xml:space="preserve">
+    <value>Add Shape Track</value>
+  </data>
+  <data name="Ui_AddSpeedTrack_edaef993" xml:space="preserve">
+    <value>Add Speed Track</value>
+  </data>
+  <data name="Ui_AddTextTrack_02c718d2" xml:space="preserve">
+    <value>Add Text Track</value>
+  </data>
+  <data name="Ui_AddUploadWithPriscToTheExplorerContextMenu_6e52d17f" xml:space="preserve">
+    <value>Add 'Upload with Prisc' to the Explorer context menu</value>
+  </data>
+  <data name="Ui_AddVideoTrack_81dfed39" xml:space="preserve">
+    <value>Add Video Track</value>
+  </data>
+  <data name="Ui_AddZoomTrack_c81db496" xml:space="preserve">
+    <value>Add Zoom Track</value>
+  </data>
+  <data name="Ui_AdditionalTerms_56af7b74" xml:space="preserve">
+    <value>Additional terms</value>
+  </data>
+  <data name="Ui_AddsARectangleAtThePlayheadThatYouCanTurnIntoAnE_35a727e1" xml:space="preserve">
+    <value>Adds a rectangle at the playhead that you can turn into an ellipse, star, arrow or another shape. Drag it in the preview to place it, and drag an arrow's middle handle to curve it.</value>
+  </data>
+  <data name="Ui_AddsARightClickEntryThatUploadsFilesAndFoldersWi_7e95e1b7" xml:space="preserve">
+    <value>Adds a right-click entry that uploads files and folders with Prisc.</value>
+  </data>
+  <data name="Ui_AddsATextCardAtThePlayheadAndOpensItForEditingTy_65dd451f" xml:space="preserve">
+    <value>Adds a text card at the playhead and opens it for editing. Type a title or caption, then style and position it in the preview.</value>
+  </data>
+  <data name="Ui_Align_b1b1b4e5" xml:space="preserve">
+    <value>Align</value>
+  </data>
+  <data name="Ui_AllWindows_a5a6160c" xml:space="preserve">
+    <value>All windows</value>
+  </data>
+  <data name="Ui_Alpha_b1a96dd6" xml:space="preserve">
+    <value>Alpha</value>
+  </data>
+  <data name="Ui_AlsoSaveEveryScreenshotAsAPNGInTheCopyDirectoryA_7e7aff8c" xml:space="preserve">
+    <value>Also save every screenshot as a PNG in the copy directory as soon as it is taken.</value>
+  </data>
+  <data name="Ui_AlwaysOnTop_56130e65" xml:space="preserve">
+    <value>Always on top</value>
+  </data>
+  <data name="Ui_Amount_49e96d7c" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Ui_Angle_1968034b" xml:space="preserve">
+    <value>Angle</value>
+  </data>
+  <data name="Ui_Appearance_3907fa7f" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Ui_ApplyOrSaveThisStyle_cd5eae8e" xml:space="preserve">
+    <value>Apply or save this style</value>
+  </data>
+  <data name="Ui_ApplyStyleToAllExistingObjectsOfThisType_4ba6c589" xml:space="preserve">
+    <value>Apply style to all existing objects of this type</value>
+  </data>
+  <data name="Ui_AskBeforePriscCloses_34710d5a" xml:space="preserve">
+    <value>Ask before Prisc closes.</value>
+  </data>
+  <data name="Ui_Audio_bc1b8890" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Ui_Auto_02862497" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Ui_AutomaticallyCheckForAndDownloadUpdates_173b3dda" xml:space="preserve">
+    <value>Automatically check for and download updates</value>
+  </data>
+  <data name="Ui_AutomaticallyRestartPriscToApplyUpdatesInTheBack_e87f4a22" xml:space="preserve">
+    <value>Automatically restart Prisc to apply updates in the background</value>
+  </data>
+  <data name="Ui_BACKGROUND_b0943e2c" xml:space="preserve">
+    <value>BACKGROUND</value>
+  </data>
+  <data name="Ui_Background_ea2b8a87" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="Ui_Behavior_edf8d3f1" xml:space="preserve">
+    <value>Behavior</value>
+  </data>
+  <data name="Ui_Best20FpsLargestFile_f65e3c07" xml:space="preserve">
+    <value>Best (20 fps, largest file)</value>
+  </data>
+  <data name="Ui_BgBlur_f88b93c3" xml:space="preserve">
+    <value>Bg Blur</value>
+  </data>
+  <data name="Ui_BgRemove_d55f5b0a" xml:space="preserve">
+    <value>Bg Remove</value>
+  </data>
+  <data name="Ui_BlurEverythingBehindThePerson_094fa0f9" xml:space="preserve">
+    <value>Blur everything behind the person</value>
+  </data>
+  <data name="Ui_BlurTheWholePicture_041e09b9" xml:space="preserve">
+    <value>Blur the whole picture</value>
+  </data>
+  <data name="Ui_Blur_cd83e673" xml:space="preserve">
+    <value>Blur</value>
+  </data>
+  <data name="Ui_Bold_94fee62e" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Ui_BottomLeft_f5a57b96" xml:space="preserve">
+    <value>Bottom left</value>
+  </data>
+  <data name="Ui_BottomRight_b4b7cb63" xml:space="preserve">
+    <value>Bottom right</value>
+  </data>
+  <data name="Ui_Bottom_479ad21a" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="Ui_Bright_e4378e9c" xml:space="preserve">
+    <value>Bright</value>
+  </data>
+  <data name="Ui_Brightness_ec811d30" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Ui_Browse_93c6b664" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Ui_CROP_59fdcb56" xml:space="preserve">
+    <value>CROP</value>
+  </data>
+  <data name="Ui_CURSOR_dfac2bee" xml:space="preserve">
+    <value>CURSOR</value>
+  </data>
+  <data name="Ui_CameraToRecord_2175ab9c" xml:space="preserve">
+    <value>Camera to record.</value>
+  </data>
+  <data name="Ui_CanTBeMovedResizedRotatedOrCroppedOnThePreviewCa_26820639" xml:space="preserve">
+    <value>Can't be moved, resized, rotated or cropped on the preview. Can still move in time.</value>
+  </data>
+  <data name="Ui_CancelConversion_6cbd1deb" xml:space="preserve">
+    <value>Cancel conversion</value>
+  </data>
+  <data name="Ui_CancelRender_cec72286" xml:space="preserve">
+    <value>Cancel render</value>
+  </data>
+  <data name="Ui_CancelUpload_326d9c95" xml:space="preserve">
+    <value>Cancel upload</value>
+  </data>
+  <data name="Ui_Cancel_19766ed6" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Ui_Cancel_4ce3f598" xml:space="preserve">
+    <value>_Cancel</value>
+  </data>
+  <data name="Ui_CanvasBackground_03fe531d" xml:space="preserve">
+    <value>Canvas background</value>
+  </data>
+  <data name="Ui_CaptureActiveScreen_2fa3fd0e" xml:space="preserve">
+    <value>Capture Active Screen</value>
+  </data>
+  <data name="Ui_CaptureActiveWindow_8b0ce97b" xml:space="preserve">
+    <value>Capture Active Window</value>
+  </data>
+  <data name="Ui_CaptureMediaKeysInVideoEditor_beb41bde" xml:space="preserve">
+    <value>Capture media keys in video editor</value>
+  </data>
+  <data name="Ui_CaptureMethod_a7abeb05" xml:space="preserve">
+    <value>Capture method</value>
+  </data>
+  <data name="Ui_CaptureMicrophone_a448af1b" xml:space="preserve">
+    <value>Capture microphone</value>
+  </data>
+  <data name="Ui_CaptureRegion_7490796b" xml:space="preserve">
+    <value>Capture Region</value>
+  </data>
+  <data name="Ui_CaptureSpeakers_e4696546" xml:space="preserve">
+    <value>Capture speakers</value>
+  </data>
+  <data name="Ui_CaptureWebcam_1e15d36b" xml:space="preserve">
+    <value>Capture webcam</value>
+  </data>
+  <data name="Ui_CaptureWithCursor_4a09847c" xml:space="preserve">
+    <value>Capture with cursor</value>
+  </data>
+  <data name="Ui_CenterX_b095bb43" xml:space="preserve">
+    <value>Center X</value>
+  </data>
+  <data name="Ui_CenterY_fa9e17cd" xml:space="preserve">
+    <value>Center Y</value>
+  </data>
+  <data name="Ui_Center_d9460674" xml:space="preserve">
+    <value>Center</value>
+  </data>
+  <data name="Ui_ChangesApplyToYourNextRecording_7624bde7" xml:space="preserve">
+    <value>Changes apply to your next recording.</value>
+  </data>
+  <data name="Ui_CheckForUpdates_9ed79ee9" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
+  <data name="Ui_CheckForUpdates_f26f3275" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Ui_Check_9d60841e" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="Ui_ChooseAFont_9b5e5e62" xml:space="preserve">
+    <value>Choose a font</value>
+  </data>
+  <data name="Ui_ChooseHowPriscLooksAndBehaves_8c44dc61" xml:space="preserve">
+    <value>Choose how Prisc looks and behaves.</value>
+  </data>
+  <data name="Ui_ChooseHowTheImageAndVideoEditorsLookAndHowLongTh_4c57aea1" xml:space="preserve">
+    <value>Choose how the image and video editors look and how long their sessions are kept.</value>
+  </data>
+  <data name="Ui_ChooseLightOrDarkOrFollowTheSystemSetting_145f8275" xml:space="preserve">
+    <value>Choose light or dark, or follow the system setting.</value>
+  </data>
+  <data name="Ui_Chroma_e83fa5da" xml:space="preserve">
+    <value>Chroma</value>
+  </data>
+  <data name="Ui_Circle_b93d3bce" xml:space="preserve">
+    <value>Circle</value>
+  </data>
+  <data name="Ui_ClickAnObjectToSelectItAndDragToMoveItOrDragAcro_3bfbff33" xml:space="preserve">
+    <value>Click an object to select it and drag to move it, or drag across empty canvas to select everything inside the box.</value>
+  </data>
+  <data name="Ui_ClickBetweenTwoNodesOnAnExistingPathToAddANewNod_4cecf161" xml:space="preserve">
+    <value>Click between two nodes on an existing path to add a new node between them.</value>
+  </data>
+  <data name="Ui_ClickForACornerClickAndDragForACurve_70999d95" xml:space="preserve">
+    <value>Click for a corner, click-and-drag for a curve.</value>
+  </data>
+  <data name="Ui_ClickTheFirstOrLastNodeToExtendAnExistingPath_830fe4df" xml:space="preserve">
+    <value>Click the first or last node to extend an existing path.</value>
+  </data>
+  <data name="Ui_ClickToDropTheNextNumberedStepDragBeforeLettingG_d69c5c32" xml:space="preserve">
+    <value>Click to drop the next numbered step. Drag before letting go to pull an arrow out of it.</value>
+  </data>
+  <data name="Ui_ClickToStickANoteThenTypeIntoItEnterCommitsAndSh_ffa6d699" xml:space="preserve">
+    <value>Click to stick a note, then type into it. Enter commits and Shift+Enter adds a line.</value>
+  </data>
+  <data name="Ui_ClickWhereTheTextShouldGoThenTypeEnterCommitsAnd_c4657f78" xml:space="preserve">
+    <value>Click where the text should go, then type. Enter commits and Shift+Enter starts a new line.</value>
+  </data>
+  <data name="Ui_Close_29b7344a" xml:space="preserve">
+    <value>_Close</value>
+  </data>
+  <data name="Ui_ClosesTheEditorAndDeletesTheSessionFromRecentsOn_265e7867" xml:space="preserve">
+    <value>Closes the editor and deletes the session from Recents once the video has rendered successfully</value>
+  </data>
+  <data name="Ui_ColorShownBehindTransparentAreasOfAnImage_4d263029" xml:space="preserve">
+    <value>Color shown behind transparent areas of an image.</value>
+  </data>
+  <data name="Ui_Color_6b73191a" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Ui_Colorful_e0265469" xml:space="preserve">
+    <value>Colorful</value>
+  </data>
+  <data name="Ui_ColorsTheCaptureOverlayTheRecordingToolbarAndHig_563f96ae" xml:space="preserve">
+    <value>Colors the capture overlay, the recording toolbar and highlighted controls.</value>
+  </data>
+  <data name="Ui_Compact_99452646" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Ui_CompensateForSpeakerVolume_526587d7" xml:space="preserve">
+    <value>Compensate for speaker volume</value>
+  </data>
+  <data name="Ui_ConfirmBeforeExit_3dc72e9a" xml:space="preserve">
+    <value>Confirm before exit</value>
+  </data>
+  <data name="Ui_ConfirmBeforeExiting_6a0d8a98" xml:space="preserve">
+    <value>Confirm before exiting</value>
+  </data>
+  <data name="Ui_ConfirmReset_9af8dcb5" xml:space="preserve">
+    <value>Confirm reset</value>
+  </data>
+  <data name="Ui_Continue_31fbef16" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Ui_CopyAllColors_6b70c0d6" xml:space="preserve">
+    <value>Copy all colors</value>
+  </data>
+  <data name="Ui_CopyAll_96e3f09a" xml:space="preserve">
+    <value>Copy all</value>
+  </data>
+  <data name="Ui_CopyAsHEX_0fae07f6" xml:space="preserve">
+    <value>Copy as HEX</value>
+  </data>
+  <data name="Ui_CopyAsHSL_7412d457" xml:space="preserve">
+    <value>Copy as HSL</value>
+  </data>
+  <data name="Ui_CopyAsOKLCH_1cf6e64a" xml:space="preserve">
+    <value>Copy as OKLCH</value>
+  </data>
+  <data name="Ui_CopyAsRGB_f89056dd" xml:space="preserve">
+    <value>Copy as RGB</value>
+  </data>
+  <data name="Ui_CopyDirectory_6e38239e" xml:space="preserve">
+    <value>Copy directory</value>
+  </data>
+  <data name="Ui_CopyFileToClipboard_2bdbbcfb" xml:space="preserve">
+    <value>Copy file to clipboard</value>
+  </data>
+  <data name="Ui_CopySelectedHex_b22d996d" xml:space="preserve">
+    <value>Copy selected hex</value>
+  </data>
+  <data name="Ui_CopyShrinksAndCompressesTheImageTheSameWayAndAls_57374994" xml:space="preserve">
+    <value>Copy shrinks and compresses the image the same way, and also puts it on the clipboard as a file, so chat apps attach the smaller file.</value>
+  </data>
+  <data name="Ui_CopyToClipboard_b749e205" xml:space="preserve">
+    <value>Copy to clipboard</value>
+  </data>
+  <data name="Ui_CopyWith_09ace27d" xml:space="preserve">
+    <value>Copy with</value>
+  </data>
+  <data name="Ui_Copy_8e8d126f" xml:space="preserve">
+    <value>_Copy</value>
+  </data>
+  <data name="Ui_Copy_e21f935f" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Ui_Corners_1d3cc47e" xml:space="preserve">
+    <value>Corners</value>
+  </data>
+  <data name="Ui_CreateGIF_1716ed49" xml:space="preserve">
+    <value>Create GIF</value>
+  </data>
+  <data name="Ui_CropImage_fb3dabcf" xml:space="preserve">
+    <value>Crop Image</value>
+  </data>
+  <data name="Ui_CropTheEdgesSoThePictureCoversTheNewShape_ae3504f4" xml:space="preserve">
+    <value>Crop the edges so the picture covers the new shape</value>
+  </data>
+  <data name="Ui_Crop_98caf7c4" xml:space="preserve">
+    <value>Crop</value>
+  </data>
+  <data name="Ui_CuT_763e7132" xml:space="preserve">
+    <value>Cu_t</value>
+  </data>
+  <data name="Ui_CubicInOut_9ac049b0" xml:space="preserve">
+    <value>Cubic in-out</value>
+  </data>
+  <data name="Ui_CubicIn_18ef315d" xml:space="preserve">
+    <value>Cubic in</value>
+  </data>
+  <data name="Ui_CubicOut_203db378" xml:space="preserve">
+    <value>Cubic out</value>
+  </data>
+  <data name="Ui_CursorSmoothing_aaf2cd81" xml:space="preserve">
+    <value>Cursor Smoothing</value>
+  </data>
+  <data name="Ui_CustomRatioTypeYourOwnWHBelow_e5743761" xml:space="preserve">
+    <value>Custom ratio — type your own W:H below</value>
+  </data>
+  <data name="Ui_CustomResolution_7e13e91c" xml:space="preserve">
+    <value>Custom resolution</value>
+  </data>
+  <data name="Ui_CustomizeToolbar_109a7089" xml:space="preserve">
+    <value>Customize toolbar…</value>
+  </data>
+  <data name="Ui_CustomizeToolbar_bf907a2e" xml:space="preserve">
+    <value>Customize toolbar</value>
+  </data>
+  <data name="Ui_DXGIDesktopDuplication_db7d11f1" xml:space="preserve">
+    <value>DXGI (desktop duplication)</value>
+  </data>
+  <data name="Ui_Dark_60acc53f" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Ui_DarkenTheAccentColorSoWhiteLabelsOnItStayReadabl_d3f702fc" xml:space="preserve">
+    <value>Darken the accent color so white labels on it stay readable.</value>
+  </data>
+  <data name="Ui_Dash_8c3ea2ea" xml:space="preserve">
+    <value>Dash</value>
+  </data>
+  <data name="Ui_DebounceVisibility_a256eeb5" xml:space="preserve">
+    <value>Debounce Visibility</value>
+  </data>
+  <data name="Ui_Deep_c54e3625" xml:space="preserve">
+    <value>Deep</value>
+  </data>
+  <data name="Ui_DefaultFont_72a34869" xml:space="preserve">
+    <value>Default font</value>
+  </data>
+  <data name="Ui_DefaultSettings_57f20f0d" xml:space="preserve">
+    <value>Default settings</value>
+  </data>
+  <data name="Ui_DeleteAll_97811183" xml:space="preserve">
+    <value>Delete all</value>
+  </data>
+  <data name="Ui_DeletePreset_f307af85" xml:space="preserve">
+    <value>Delete preset</value>
+  </data>
+  <data name="Ui_DeleteSession_ba2b6cbf" xml:space="preserve">
+    <value>Delete session</value>
+  </data>
+  <data name="Ui_DeleteSessionsAfter_14d4bf9c" xml:space="preserve">
+    <value>Delete sessions after</value>
+  </data>
+  <data name="Ui_DeleteThisPreset_a491e6ac" xml:space="preserve">
+    <value>Delete this preset</value>
+  </data>
+  <data name="Ui_DeleteUpload_d6da98f3" xml:space="preserve">
+    <value>Delete upload</value>
+  </data>
+  <data name="Ui_Delete_baeca396" xml:space="preserve">
+    <value>_Delete</value>
+  </data>
+  <data name="Ui_Delete_e2d0a549" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Ui_DetectWindows_7c6227d0" xml:space="preserve">
+    <value>Detect windows</value>
+  </data>
+  <data name="Ui_Device_6ba0bdec" xml:space="preserve">
+    <value>Device</value>
+  </data>
+  <data name="Ui_Distance_b7bdf7a2" xml:space="preserve">
+    <value>Distance</value>
+  </data>
+  <data name="Ui_DistortThePictureToFitTheNewShapeExactly_20933d37" xml:space="preserve">
+    <value>Distort the picture to fit the new shape exactly</value>
+  </data>
+  <data name="Ui_DoNothing_e66b2911" xml:space="preserve">
+    <value>Do nothing</value>
+  </data>
+  <data name="Ui_DoubleClickANodeToSwitchItBetweenCornerAndCurve_5dedb285" xml:space="preserve">
+    <value>Double-click a node to switch it between corner and curve.</value>
+  </data>
+  <data name="Ui_DownscaleGIFsTallerThanThisOr0ForNoLimit_fb99a60b" xml:space="preserve">
+    <value>Downscale GIFs taller than this, or 0 for no limit.</value>
+  </data>
+  <data name="Ui_DownscaleGIFsWiderThanThisOr0ForNoLimit_6b76136c" xml:space="preserve">
+    <value>Downscale GIFs wider than this, or 0 for no limit.</value>
+  </data>
+  <data name="Ui_DownscaleRecordingsTallerThanThisOr0ForNoLimit_8982fa85" xml:space="preserve">
+    <value>Downscale recordings taller than this, or 0 for no limit.</value>
+  </data>
+  <data name="Ui_DownscaleRecordingsWiderThanThisOr0ForNoLimit_dadd0239" xml:space="preserve">
+    <value>Downscale recordings wider than this, or 0 for no limit.</value>
+  </data>
+  <data name="Ui_DragABoxOverThePartOfAnImageToHideHoldShiftForAS_225c4e3f" xml:space="preserve">
+    <value>Drag a box over the part of an image to hide. Hold Shift for a square. Only image objects under the box are obscured, not shapes or text.</value>
+  </data>
+  <data name="Ui_DragARectangleOnThePreviewToCropToItEscCancels_5f80bde9" xml:space="preserve">
+    <value>Drag a rectangle on the preview to crop to it (Esc cancels)</value>
+  </data>
+  <data name="Ui_DragBetweenTwoPointsToMeasureTheDistanceAndAngle_ecdb2988" xml:space="preserve">
+    <value>Drag between two points to measure the distance and angle between them. Hold Shift to snap to 15° steps.</value>
+  </data>
+  <data name="Ui_DragFromOneCornerToTheOppositeOneToDrawAnOutline_d2daa74f" xml:space="preserve">
+    <value>Drag from one corner to the opposite one to draw an outline. Hold Shift for a perfect square.</value>
+  </data>
+  <data name="Ui_DragFromOneEndToTheOtherHoldShiftToSnapTheAngleT_8433aac2" xml:space="preserve">
+    <value>Drag from one end to the other. Hold Shift to snap the angle to 15° steps. Drag the middle handle to bend it into a curve.</value>
+  </data>
+  <data name="Ui_DragFromTheTailToThePointTheArrowShouldHitHoldSh_17c96461" xml:space="preserve">
+    <value>Drag from the tail to the point the arrow should hit. Hold Shift to snap to 15° steps. Drag the middle handle to bend it into a curve.</value>
+  </data>
+  <data name="Ui_DragOutASolidBlockOfTheCurrentColorHoldShiftForA_7c5b3ed0" xml:space="preserve">
+    <value>Drag out a solid block of the current color. Hold Shift for a square.</value>
+  </data>
+  <data name="Ui_DragOutTheBoxTheEllipseShouldFitInHoldShiftForAP_ddfda70e" xml:space="preserve">
+    <value>Drag out the box the ellipse should fit in. Hold Shift for a perfect circle.</value>
+  </data>
+  <data name="Ui_DragToMoveTheViewAroundHoldSpaceWithAnyToolToPan_a1fcfede" xml:space="preserve">
+    <value>Drag to move the view around. Hold Space with any tool to pan for a moment.</value>
+  </data>
+  <data name="Ui_DragToMove_f9408bf8" xml:space="preserve">
+    <value>Drag to move</value>
+  </data>
+  <data name="Ui_DrawAPathNodeByNode_51236b52" xml:space="preserve">
+    <value>Draw a path node by node.</value>
+  </data>
+  <data name="Ui_DrawCrop_e8a13667" xml:space="preserve">
+    <value>Draw crop</value>
+  </data>
+  <data name="Ui_DrawOnInstantScreenshot_4f969af3" xml:space="preserve">
+    <value>Draw on Instant Screenshot</value>
+  </data>
+  <data name="Ui_DrawTheItemWithNothingAroundIt_791a2703" xml:space="preserve">
+    <value>Draw the item with nothing around it</value>
+  </data>
+  <data name="Ui_DrawTheVideoUntouched_001b4ba9" xml:space="preserve">
+    <value>Draw the video untouched</value>
+  </data>
+  <data name="Ui_DrawsTheRecordedMouseCursorOverTheVideoWithClick_bc4eb213" xml:space="preserve">
+    <value>Draws the recorded mouse cursor over the video, with click highlights and a pointer style of your choosing. Available when the recording captured input.</value>
+  </data>
+  <data name="Ui_DrawsWhileAClipOfItsRecordingIsOnTheTimelineAtTh_9fdf9a68" xml:space="preserve">
+    <value>Draws while a clip of its recording is on the timeline at the same moment. Hide that clip's row to show only the cursor.</value>
+  </data>
+  <data name="Ui_DropAShadowBehindTheItemDownAndToTheRight_f7e98c97" xml:space="preserve">
+    <value>Drop a shadow behind the item, down and to the right</value>
+  </data>
+  <data name="Ui_DropAnImageHere_fed4ae07" xml:space="preserve">
+    <value>Drop an image here</value>
+  </data>
+  <data name="Ui_Duplicate_02cdaabf" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Ui_EFFECT_d7baf549" xml:space="preserve">
+    <value>EFFECT</value>
+  </data>
+  <data name="Ui_EachDrawingToolRemembersTheStyleYouLastDrewWithC_6b5ff8ed" xml:space="preserve">
+    <value>Each drawing tool remembers the style you last drew with. Change or reset any of them here.</value>
+  </data>
+  <data name="Ui_Easing_eb9952b0" xml:space="preserve">
+    <value>Easing</value>
+  </data>
+  <data name="Ui_EditImage_d9d12b04" xml:space="preserve">
+    <value>Edit image</value>
+  </data>
+  <data name="Ui_EditPrisc_217528c4" xml:space="preserve">
+    <value>Edit - Prisc</value>
+  </data>
+  <data name="Ui_EditThisProviderSSettings_bf768d66" xml:space="preserve">
+    <value>Edit this provider's settings</value>
+  </data>
+  <data name="Ui_EditToolDefaults_fa334e9e" xml:space="preserve">
+    <value>Edit Tool Defaults</value>
+  </data>
+  <data name="Ui_EditVideoPrisc_0865e613" xml:space="preserve">
+    <value>Edit Video - Prisc</value>
+  </data>
+  <data name="Ui_EditVideo_fa924e29" xml:space="preserve">
+    <value>Edit video</value>
+  </data>
+  <data name="Ui_EditorSessions_95a2f786" xml:space="preserve">
+    <value>Editor &amp; Sessions</value>
+  </data>
+  <data name="Ui_EffectSize_3574a0a1" xml:space="preserve">
+    <value>Effect size</value>
+  </data>
+  <data name="Ui_EnableTheDestinationsYouWantThenClickAFileTypeTo_1e529cc8" xml:space="preserve">
+    <value>Enable the destinations you want, then click a file type to make one the default for it.</value>
+  </data>
+  <data name="Ui_EnableThisUploadDestination_2405e2b2" xml:space="preserve">
+    <value>Enable this upload destination</value>
+  </data>
+  <data name="Ui_EntryEasing_c9e699cc" xml:space="preserve">
+    <value>Entry easing</value>
+  </data>
+  <data name="Ui_EntryLength_8055b689" xml:space="preserve">
+    <value>Entry length</value>
+  </data>
+  <data name="Ui_Entry_2649e082" xml:space="preserve">
+    <value>Entry</value>
+  </data>
+  <data name="Ui_Every12Hours_9a289972" xml:space="preserve">
+    <value>Every 12 hours</value>
+  </data>
+  <data name="Ui_Every30Minutes_81c3c819" xml:space="preserve">
+    <value>Every 30 minutes</value>
+  </data>
+  <data name="Ui_Every3Hours_635c7987" xml:space="preserve">
+    <value>Every 3 hours</value>
+  </data>
+  <data name="Ui_Every6Hours_7baa20dc" xml:space="preserve">
+    <value>Every 6 hours</value>
+  </data>
+  <data name="Ui_EveryHour_a4bac465" xml:space="preserve">
+    <value>Every hour</value>
+  </data>
+  <data name="Ui_ExemptFromSpeedWarp_7a057910" xml:space="preserve">
+    <value>Exempt from speed warp</value>
+  </data>
+  <data name="Ui_ExitEasing_8d8d13e6" xml:space="preserve">
+    <value>Exit easing</value>
+  </data>
+  <data name="Ui_ExitLength_6e832c38" xml:space="preserve">
+    <value>Exit length</value>
+  </data>
+  <data name="Ui_ExperimentalBuildsGetNewFeaturesFirstButMayHaveM_d69e8db2" xml:space="preserve">
+    <value>Experimental builds get new features first but may have more bugs.</value>
+  </data>
+  <data name="Ui_ExtendWindowsIntoTheTitleBar_5a1cd044" xml:space="preserve">
+    <value>Extend windows into the title bar</value>
+  </data>
+  <data name="Ui_FILL_391edbf2" xml:space="preserve">
+    <value>FILL</value>
+  </data>
+  <data name="Ui_FROMIMAGE_faf03523" xml:space="preserve">
+    <value>FROM IMAGE</value>
+  </data>
+  <data name="Ui_Fade_9efb597c" xml:space="preserve">
+    <value>Fade</value>
+  </data>
+  <data name="Ui_FailedToPaste_6e675049" xml:space="preserve">
+    <value>Failed to paste</value>
+  </data>
+  <data name="Ui_Fair10FpsSmallestFile_3d56ead6" xml:space="preserve">
+    <value>Fair (10 fps, smallest file)</value>
+  </data>
+  <data name="Ui_FileFormat_d63b2b69" xml:space="preserve">
+    <value>File format</value>
+  </data>
+  <data name="Ui_File_50009ce1" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Ui_FilenamePattern_739f24f8" xml:space="preserve">
+    <value>Filename pattern</value>
+  </data>
+  <data name="Ui_FillOpacity_644af725" xml:space="preserve">
+    <value>Fill opacity</value>
+  </data>
+  <data name="Ui_Fill_033955d4" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="Ui_FilledRectangle_0d40711a" xml:space="preserve">
+    <value>Filled Rectangle</value>
+  </data>
+  <data name="Ui_FilterFonts_d41e1ac8" xml:space="preserve">
+    <value>Filter fonts…</value>
+  </data>
+  <data name="Ui_Filter_638e249f" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Ui_Fit_9f872ed4" xml:space="preserve">
+    <value>Fit</value>
+  </data>
+  <data name="Ui_FocusX_260b289c" xml:space="preserve">
+    <value>Focus X</value>
+  </data>
+  <data name="Ui_FocusY_72119206" xml:space="preserve">
+    <value>Focus Y</value>
+  </data>
+  <data name="Ui_FollowOSLanguage_d7ef71a3" xml:space="preserve">
+    <value>Follow OS language</value>
+  </data>
+  <data name="Ui_FollowOneWindowForTheWholeRecording_0c76754b" xml:space="preserve">
+    <value>Follow one window for the whole recording</value>
+  </data>
+  <data name="Ui_FollowSystem_48b4e3ed" xml:space="preserve">
+    <value>Follow system</value>
+  </data>
+  <data name="Ui_FontFamily_730a9dde" xml:space="preserve">
+    <value>Font family:</value>
+  </data>
+  <data name="Ui_Font_64d0b3ad" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="Ui_Format_2f343666" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Ui_FrameRateOfTheMirrorWindowAppliedToTheNextRegion_036fcaaf" xml:space="preserve">
+    <value>Frame rate of the mirror window, applied to the next region you share.</value>
+  </data>
+  <data name="Ui_FrameRatePresets_03f1f86d" xml:space="preserve">
+    <value>Frame rate presets</value>
+  </data>
+  <data name="Ui_FrameRate_68e19e4c" xml:space="preserve">
+    <value>Frame rate</value>
+  </data>
+  <data name="Ui_GIFPlaysEverywhereWhileWebPIsFullColorAndMuchSma_31f66f53" xml:space="preserve">
+    <value>GIF plays everywhere, while WebP is full color and much smaller.</value>
+  </data>
+  <data name="Ui_GapBetweenTheKeysAndTheScreenEdgeInPixels_be9c9606" xml:space="preserve">
+    <value>Gap between the keys and the screen edge, in pixels.</value>
+  </data>
+  <data name="Ui_GlobalShortcutsWorkFromAnywhereEvenWhilePriscIsI_8711373f" xml:space="preserve">
+    <value>Global shortcuts work from anywhere, even while Prisc is in the background. An action can have more than one.</value>
+  </data>
+  <data name="Ui_Glow_f534ed97" xml:space="preserve">
+    <value>Glow</value>
+  </data>
+  <data name="Ui_Good15FpsBalanced_6ceaa66b" xml:space="preserve">
+    <value>Good (15 fps, balanced)</value>
+  </data>
+  <data name="Ui_GroupTracks_2a5d65bf" xml:space="preserve">
+    <value>Group Tracks</value>
+  </data>
+  <data name="Ui_HIGHLIGHT_157712f3" xml:space="preserve">
+    <value>HIGHLIGHT</value>
+  </data>
+  <data name="Ui_HardwareAcceleration_ad833d79" xml:space="preserve">
+    <value>Hardware acceleration</value>
+  </data>
+  <data name="Ui_Harmony_ccfe55df" xml:space="preserve">
+    <value>Harmony</value>
+  </data>
+  <data name="Ui_Height_537f6869" xml:space="preserve">
+    <value>Height:</value>
+  </data>
+  <data name="Ui_Height_bfe2eca4" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="Ui_HideBlackCard_a98a6b7c" xml:space="preserve">
+    <value>Hide (black card)</value>
+  </data>
+  <data name="Ui_HideNone_d47e37f7" xml:space="preserve">
+    <value>Hide none</value>
+  </data>
+  <data name="Ui_HidePriscWindowsFromScreenCapture_095f0122" xml:space="preserve">
+    <value>Hide Prisc windows from screen capture</value>
+  </data>
+  <data name="Ui_HideTheTimeline_44e76697" xml:space="preserve">
+    <value>Hide the timeline</value>
+  </data>
+  <data name="Ui_HideThisTrack_bc4621fd" xml:space="preserve">
+    <value>Hide this track</value>
+  </data>
+  <data name="Ui_Hide_ac20a57b" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Ui_HidesPartOfTheFrameBehindAMosaicBlurOrBlackoutBo_3ebeb18b" xml:space="preserve">
+    <value>Hides part of the frame behind a mosaic, blur or blackout box at the playhead. Drag and resize it in the preview; anything on a track above it stays visible.</value>
+  </data>
+  <data name="Ui_HighLargerFile_9e127f81" xml:space="preserve">
+    <value>High (larger file)</value>
+  </data>
+  <data name="Ui_HigherQualityGIFsAreSmootherButLarger_7619e03d" xml:space="preserve">
+    <value>Higher quality GIFs are smoother but larger.</value>
+  </data>
+  <data name="Ui_HigherQualityMakesLargerFiles_d0da7227" xml:space="preserve">
+    <value>Higher quality makes larger files.</value>
+  </data>
+  <data name="Ui_HighlightMouseClicks_b2753126" xml:space="preserve">
+    <value>Highlight mouse clicks</value>
+  </data>
+  <data name="Ui_Highlighter_314410c8" xml:space="preserve">
+    <value>Highlighter</value>
+  </data>
+  <data name="Ui_HoldSize_a6b0f3de" xml:space="preserve">
+    <value>Hold size</value>
+  </data>
+  <data name="Ui_HowARowLeavesOnceItsLingerIsUp_629a6782" xml:space="preserve">
+    <value>How a row leaves once its linger is up.</value>
+  </data>
+  <data name="Ui_HowEachNewRowArrives_e9715954" xml:space="preserve">
+    <value>How each new row arrives.</value>
+  </data>
+  <data name="Ui_HowFarDrawOnInstantScreenshotZoomsIntoThePicture_9d94aec7" xml:space="preserve">
+    <value>How far Draw on Instant Screenshot zooms into the picture when it opens, centered on the mouse, in percent. Scroll the mouse wheel to zoom in or out.</value>
+  </data>
+  <data name="Ui_HowLongARowStaysOnScreenAfterItsLastKeyInMillise_c958cb8d" xml:space="preserve">
+    <value>How long a row stays on screen after its last key, in milliseconds.</value>
+  </data>
+  <data name="Ui_HowLongIsThisLineInRealLifeEveryMeasureOnTheCanv_19bf93ce" xml:space="preserve">
+    <value>How long is this line in real life? Every measure on the canvas will use the same scale.</value>
+  </data>
+  <data name="Ui_HowMuchOfAWindowCanBeCoveredBeforeItCanNoLongerB_d23bec73" xml:space="preserve">
+    <value>How much of a window can be covered before it can no longer be selected.</value>
+  </data>
+  <data name="Ui_HowObscuredRegionsAreRendered_e6be7e14" xml:space="preserve">
+    <value>How obscured regions are rendered</value>
+  </data>
+  <data name="Ui_HowOftenPriscLooksForANewerRelease_2d77379e" xml:space="preserve">
+    <value>How often Prisc looks for a newer release.</value>
+  </data>
+  <data name="Ui_HowPixelsLookWhenYouZoomInPast100SharpShowsEachP_2b945081" xml:space="preserve">
+    <value>How pixels look when you zoom in past 100%. Sharp shows each pixel as a hard-edged square.</value>
+  </data>
+  <data name="Ui_HowPressedKeysAndTypedTextLookPickAStyleAndAThem_559bcd16" xml:space="preserve">
+    <value>How pressed keys and typed text look. Pick a style and a theme, or Custom to start from the look you were on and change any part of it.</value>
+  </data>
+  <data name="Ui_HowStrongTheBlurOrPixelationIs_74c9a50b" xml:space="preserve">
+    <value>How strong the blur or pixelation is.</value>
+  </data>
+  <data name="Ui_HowTheRegionIsObscuredWhileTheHIDEButtonIsOn_45243430" xml:space="preserve">
+    <value>How the region is obscured while the HIDE button is on.</value>
+  </data>
+  <data name="Ui_Hue_4d7056f0" xml:space="preserve">
+    <value>Hue</value>
+  </data>
+  <data name="Ui_IfThisIsTrueTheCaptureWindowWillTryToDetectAndHi_5e658038" xml:space="preserve">
+    <value>If this is true, the Capture window will try to detect and highlight different windows as you hover over them.</value>
+  </data>
+  <data name="Ui_Image_1aa4cb0b" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Ui_ImportsAVideoFileIncludingItsAudioAndPlacesItOnA_74b9ebc8" xml:space="preserve">
+    <value>Imports a video file, including its audio, and places it on a new track at the playhead. The clip plays over your recording and can be moved, trimmed and resized like any other item.</value>
+  </data>
+  <data name="Ui_ImportsAnAudioFileAndPlacesItOnANewTrackAtThePla_24825767" xml:space="preserve">
+    <value>Imports an audio file and places it on a new track at the playhead. Use it for music, narration or sound effects layered under your recording.</value>
+  </data>
+  <data name="Ui_InMilliseconds_4a9ccd71" xml:space="preserve">
+    <value>In milliseconds.</value>
+  </data>
+  <data name="Ui_IncludeTheMouseCursorInScreenshots_9087b329" xml:space="preserve">
+    <value>Include the mouse cursor in screenshots.</value>
+  </data>
+  <data name="Ui_IncludeTheMouseCursorInTheRecording_0162949d" xml:space="preserve">
+    <value>Include the mouse cursor in the recording</value>
+  </data>
+  <data name="Ui_InitialZoom_647ffad4" xml:space="preserve">
+    <value>Initial zoom</value>
+  </data>
+  <data name="Ui_Initial_1f397413" xml:space="preserve">
+    <value>Initial</value>
+  </data>
+  <data name="Ui_Inner_fa338a5e" xml:space="preserve">
+    <value>Inner</value>
+  </data>
+  <data name="Ui_Inside_123a3ebc" xml:space="preserve">
+    <value>Inside</value>
+  </data>
+  <data name="Ui_InstantMode_18f2144a" xml:space="preserve">
+    <value>Instant Mode</value>
+  </data>
+  <data name="Ui_InstantScreenshot_20294f7c" xml:space="preserve">
+    <value>Instant screenshot</value>
+  </data>
+  <data name="Ui_Italic_9bf37cb5" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="Ui_JPEGCannotStoreTransparencyTransparentPixelsBeco_9141a7ff" xml:space="preserve">
+    <value>JPEG cannot store transparency; transparent pixels become this color</value>
+  </data>
+  <data name="Ui_JumpToEndEnd_5c5be547" xml:space="preserve">
+    <value>Jump to end (End)</value>
+  </data>
+  <data name="Ui_JumpToStartHome_927b494b" xml:space="preserve">
+    <value>Jump to start (Home)</value>
+  </data>
+  <data name="Ui_KEYSHAPE_10958395" xml:space="preserve">
+    <value>KEY SHAPE</value>
+  </data>
+  <data name="Ui_KEYSTROKES_17becf01" xml:space="preserve">
+    <value>KEYSTROKES</value>
+  </data>
+  <data name="Ui_KeepCapturerWarm_97f02472" xml:space="preserve">
+    <value>Keep capturer warm</value>
+  </data>
+  <data name="Ui_KeepPriscSOwnWindowsOutOfScreenshotsRecordingsAn_dd282979" xml:space="preserve">
+    <value>Keep Prisc's own windows out of screenshots, recordings and screen shares.</value>
+  </data>
+  <data name="Ui_KeepTheCaptureOverlayReadyInTheBackgroundSoItOpe_f488c9cc" xml:space="preserve">
+    <value>Keep the capture overlay ready in the background so it opens instantly.</value>
+  </data>
+  <data name="Ui_KeepsEveryPixelExactlyTransparencyIncludedInALar_5c708990" xml:space="preserve">
+    <value>Keeps every pixel exactly, transparency included, in a larger file</value>
+  </data>
+  <data name="Ui_KeystrokeAnimation_0b91a555" xml:space="preserve">
+    <value>Keystroke animation</value>
+  </data>
+  <data name="Ui_KeystrokePlacement_1a9bfd35" xml:space="preserve">
+    <value>Keystroke placement</value>
+  </data>
+  <data name="Ui_KeystrokeStyle_d72c3a69" xml:space="preserve">
+    <value>Keystroke style</value>
+  </data>
+  <data name="Ui_Keystrokes_4e846a27" xml:space="preserve">
+    <value>Keystrokes</value>
+  </data>
+  <data name="Ui_LAYERS_3947723d" xml:space="preserve">
+    <value>LAYERS</value>
+  </data>
+  <data name="Ui_LanguageChangesApplyToNewlyOpenedWindowsRestartP_4045adaa" xml:space="preserve">
+    <value>Language changes apply to newly opened windows; restart Prisc for all existing windows.</value>
+  </data>
+  <data name="Ui_Language_a4fe6526" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Ui_LayersPanel_201340a9" xml:space="preserve">
+    <value>Layers panel</value>
+  </data>
+  <data name="Ui_Layout_a5119091" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="Ui_LaysAWallpaperOnANewTrackBehindEverythingElseSoA_f4179605" xml:space="preserve">
+    <value>Lays a wallpaper on a new track behind everything else, so a shrunken recording sits on a backdrop instead of black. Pick the style in the properties panel, then move, resize and round it off like any other picture.</value>
+  </data>
+  <data name="Ui_Left_58eb9032" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Ui_Length_adc95605" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="Ui_License_c011d609" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="Ui_Light_dbcd5e7b" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Ui_Lightness_d5ce160a" xml:space="preserve">
+    <value>Lightness</value>
+  </data>
+  <data name="Ui_Linear_e6950b45" xml:space="preserve">
+    <value>Linear</value>
+  </data>
+  <data name="Ui_Linger_a250ec8a" xml:space="preserve">
+    <value>Linger</value>
+  </data>
+  <data name="Ui_Lock_db44b8db" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="Ui_LookForNewReleasesWhilePriscIsRunningAndDownload_727aff8f" xml:space="preserve">
+    <value>Look for new releases while Prisc is running and download them in the background.</value>
+  </data>
+  <data name="Ui_Look_a0de5719" xml:space="preserve">
+    <value>Look</value>
+  </data>
+  <data name="Ui_LowSmallerFile_e585bb7b" xml:space="preserve">
+    <value>Low (smaller file)</value>
+  </data>
+  <data name="Ui_LowerCPUUsage_be7b70eb" xml:space="preserve">
+    <value>Lower CPU usage</value>
+  </data>
+  <data name="Ui_MOOD_d5e11f35" xml:space="preserve">
+    <value>MOOD</value>
+  </data>
+  <data name="Ui_MP4PlaysEverywhereWhileMKVKeepsTheRecordingIntac_cdc8d836" xml:space="preserve">
+    <value>MP4 plays everywhere, while MKV keeps the recording intact after a crash.</value>
+  </data>
+  <data name="Ui_MaintainMinimumContrast_2bd21ede" xml:space="preserve">
+    <value>Maintain minimum contrast</value>
+  </data>
+  <data name="Ui_MakeStyleDefaultForNewObjectsOfThisTypeEverywher_8bbbfe94" xml:space="preserve">
+    <value>Make style default for new objects of this type everywhere</value>
+  </data>
+  <data name="Ui_Manual_b0b9fe24" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Ui_Margin_2bf63d81" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="Ui_MatchASelectedWindowSRoundedCornersAndMakeThemTr_a7c2c52d" xml:space="preserve">
+    <value>Match a selected window's rounded corners and make them transparent in the image.</value>
+  </data>
+  <data name="Ui_MaxHeight_dd81ce67" xml:space="preserve">
+    <value>Max height</value>
+  </data>
+  <data name="Ui_MaxOutputHeight_564935d5" xml:space="preserve">
+    <value>Max output height</value>
+  </data>
+  <data name="Ui_MaxOutputWidth_c6ef5b8d" xml:space="preserve">
+    <value>Max output width</value>
+  </data>
+  <data name="Ui_MaxWidth_361239d8" xml:space="preserve">
+    <value>Max width</value>
+  </data>
+  <data name="Ui_MaximumRowWidthAsAShareOfTheScreenWidth_185a3503" xml:space="preserve">
+    <value>Maximum row width as a share of the screen width.</value>
+  </data>
+  <data name="Ui_MeasureInPixelsAgain_09fed93a" xml:space="preserve">
+    <value>Measure in pixels again</value>
+  </data>
+  <data name="Ui_Measure_ebf940f2" xml:space="preserve">
+    <value>Measure</value>
+  </data>
+  <data name="Ui_MicrophoneDevice_8fd59892" xml:space="preserve">
+    <value>Microphone device</value>
+  </data>
+  <data name="Ui_MicrophoneToRecord_cb951ae3" xml:space="preserve">
+    <value>Microphone to record.</value>
+  </data>
+  <data name="Ui_MissingMedia_b164aac3" xml:space="preserve">
+    <value>Missing media</value>
+  </data>
+  <data name="Ui_Mode_5e23ec6a" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="Ui_ModernUsesFloatingRoundedToolbarsCompactADenserF_3ff1441d" xml:space="preserve">
+    <value>Modern uses floating rounded toolbars, Compact a denser flat look.</value>
+  </data>
+  <data name="Ui_Modern_eef6c7f6" xml:space="preserve">
+    <value>Modern</value>
+  </data>
+  <data name="Ui_Mood_780fe43f" xml:space="preserve">
+    <value>Mood</value>
+  </data>
+  <data name="Ui_MoreTools_5918cb53" xml:space="preserve">
+    <value>More tools</value>
+  </data>
+  <data name="Ui_MoveBackward_3a1635fe" xml:space="preserve">
+    <value>Move backward</value>
+  </data>
+  <data name="Ui_MoveDown_40bb50da" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Ui_MoveForward_03244d3b" xml:space="preserve">
+    <value>Move forward</value>
+  </data>
+  <data name="Ui_MoveToBack_f58b5ed2" xml:space="preserve">
+    <value>Move to back</value>
+  </data>
+  <data name="Ui_MoveToFront_3e87ef2a" xml:space="preserve">
+    <value>Move to front</value>
+  </data>
+  <data name="Ui_MoveUp_c66feb5e" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Ui_MuteThisTrack_2d4449bf" xml:space="preserve">
+    <value>Mute this track</value>
+  </data>
+  <data name="Ui_Mute_8dd6857b" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="Ui_Muted_2346f214" xml:space="preserve">
+    <value>Muted</value>
+  </data>
+  <data name="Ui_Name_dcd1d522" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Ui_NewImageEditor_0d927a39" xml:space="preserve">
+    <value>New Image Editor</value>
+  </data>
+  <data name="Ui_NewImageEditor_15a14e11" xml:space="preserve">
+    <value>New image editor</value>
+  </data>
+  <data name="Ui_NewRow_8ea6cab3" xml:space="preserve">
+    <value>New row</value>
+  </data>
+  <data name="Ui_NewTextPicksItsOwnPastelNoteCardFill_d3433fc5" xml:space="preserve">
+    <value>New text picks its own pastel note-card fill</value>
+  </data>
+  <data name="Ui_NewVideoEditor_690b628d" xml:space="preserve">
+    <value>New Video Editor</value>
+  </data>
+  <data name="Ui_NewVideoEditor_dfe20ea3" xml:space="preserve">
+    <value>New video editor</value>
+  </data>
+  <data name="Ui_NextFrameRight_baf21f66" xml:space="preserve">
+    <value>Next frame (Right)</value>
+  </data>
+  <data name="Ui_NoObjectsYet_2c618571" xml:space="preserve">
+    <value>No objects yet</value>
+  </data>
+  <data name="Ui_NoUploadProvidersAvailable_599b28a0" xml:space="preserve">
+    <value>No upload providers available.</value>
+  </data>
+  <data name="Ui_None_dc937b59" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Ui_NotUploaded_da13a43b" xml:space="preserve">
+    <value>Not uploaded</value>
+  </data>
+  <data name="Ui_NothingIsDrawnTurnOnTheFillOrGiveTheOutlineAWidt_78288278" xml:space="preserve">
+    <value>Nothing is drawn. Turn on the fill or give the outline a width.</value>
+  </data>
+  <data name="Ui_NothingSelected_f8c10424" xml:space="preserve">
+    <value>Nothing selected</value>
+  </data>
+  <data name="Ui_OBSCURE_418ac2dc" xml:space="preserve">
+    <value>OBSCURE</value>
+  </data>
+  <data name="Ui_OK_565339bc" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Ui_OK_c758dc39" xml:space="preserve">
+    <value>_OK</value>
+  </data>
+  <data name="Ui_Obscure_9a89539b" xml:space="preserve">
+    <value>Obscure</value>
+  </data>
+  <data name="Ui_ObscuredWindowPeek_2b1da711" xml:space="preserve">
+    <value>Obscured window peek</value>
+  </data>
+  <data name="Ui_ObscuredWindowThreshold_719be260" xml:space="preserve">
+    <value>Obscured window threshold</value>
+  </data>
+  <data name="Ui_Off_ca7981b4" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Ui_On_13001175" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Ui_OnceADay_6c126a03" xml:space="preserve">
+    <value>Once a day</value>
+  </data>
+  <data name="Ui_OnlyRestartsAfter10MinutesOfInactivityNeverDurin_0f799a37" xml:space="preserve">
+    <value>Only restarts after 10 minutes of inactivity, never during a capture, recording or upload.</value>
+  </data>
+  <data name="Ui_Opacity_6062652e" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="Ui_OpenInBrowser_62a2dc1b" xml:space="preserve">
+    <value>Open in browser</value>
+  </data>
+  <data name="Ui_OpenInFullColorPicker_195be095" xml:space="preserve">
+    <value>Open in full color picker</value>
+  </data>
+  <data name="Ui_OpenMainWindow_f8ccd95f" xml:space="preserve">
+    <value>Open main window</value>
+  </data>
+  <data name="Ui_OpenSelectedInOklch_dea852c1" xml:space="preserve">
+    <value>Open selected in Oklch</value>
+  </data>
+  <data name="Ui_OpenSelectedInPalette_695c39c3" xml:space="preserve">
+    <value>Open selected in Palette</value>
+  </data>
+  <data name="Ui_OpenSelectedInSimple_53edbf03" xml:space="preserve">
+    <value>Open selected in Simple</value>
+  </data>
+  <data name="Ui_OpenSystemSettings_18196b39" xml:space="preserve">
+    <value>Open System Settings</value>
+  </data>
+  <data name="Ui_OpenWhenFinished_6cf27a7a" xml:space="preserve">
+    <value>Open when finished</value>
+  </data>
+  <data name="Ui_Opening_09eb6c01" xml:space="preserve">
+    <value>opening…</value>
+  </data>
+  <data name="Ui_OpensTheRecorderOverThePreviewSoYouCanCheckYourM_577583f6" xml:space="preserve">
+    <value>Opens the recorder over the preview so you can check your mic. Recording counts down, plays the project from the playhead, and drops the take on a Voice audio track you can move and trim like any other clip.</value>
+  </data>
+  <data name="Ui_OptInToExperimentalBuilds_4c0a9f24" xml:space="preserve">
+    <value>Opt in to experimental builds</value>
+  </data>
+  <data name="Ui_OptionalFeatures_b2040f73" xml:space="preserve">
+    <value>Optional features</value>
+  </data>
+  <data name="Ui_Original_88d759ea" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="Ui_Other_f97e9da0" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Ui_Outline_eabbf3ab" xml:space="preserve">
+    <value>Outline</value>
+  </data>
+  <data name="Ui_OutputDeviceToRecord_e03bc00a" xml:space="preserve">
+    <value>Output device to record.</value>
+  </data>
+  <data name="Ui_OutputFolder_45a75c19" xml:space="preserve">
+    <value>Output Folder</value>
+  </data>
+  <data name="Ui_OutputFolder_998915e5" xml:space="preserve">
+    <value>Output folder</value>
+  </data>
+  <data name="Ui_Output_b2439bcb" xml:space="preserve">
+    <value>Output</value>
+  </data>
+  <data name="Ui_OutsideSRGBNearestShown_6fe78ae4" xml:space="preserve">
+    <value>Outside sRGB · nearest shown</value>
+  </data>
+  <data name="Ui_Overflow_17b8dcf5" xml:space="preserve">
+    <value>Overflow</value>
+  </data>
+  <data name="Ui_PALETTE_8b69a96b" xml:space="preserve">
+    <value>PALETTE</value>
+  </data>
+  <data name="Ui_PLACEMENT_1b8f6afa" xml:space="preserve">
+    <value>PLACEMENT</value>
+  </data>
+  <data name="Ui_PROPERTIES_e50c2a53" xml:space="preserve">
+    <value>PROPERTIES</value>
+  </data>
+  <data name="Ui_Palette_85794eff" xml:space="preserve">
+    <value>Palette</value>
+  </data>
+  <data name="Ui_Pan_fd92d952" xml:space="preserve">
+    <value>Pan</value>
+  </data>
+  <data name="Ui_Paste_4bd7e5ee" xml:space="preserve">
+    <value>_Paste</value>
+  </data>
+  <data name="Ui_Paste_f3380f7b" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="Ui_Pen_a04bd35b" xml:space="preserve">
+    <value>Pen</value>
+  </data>
+  <data name="Ui_PermissionNeeded_7603e531" xml:space="preserve">
+    <value>Permission Needed</value>
+  </data>
+  <data name="Ui_Permissions_abccc78c" xml:space="preserve">
+    <value>Permissions</value>
+  </data>
+  <data name="Ui_PickAFolder_2226bfe1" xml:space="preserve">
+    <value>Pick a folder</value>
+  </data>
+  <data name="Ui_PickFromScreen_4150ae45" xml:space="preserve">
+    <value>Pick from screen</value>
+  </data>
+  <data name="Ui_PitchCorrection_e3dfb560" xml:space="preserve">
+    <value>Pitch Correction</value>
+  </data>
+  <data name="Ui_Pixelate_f4982f86" xml:space="preserve">
+    <value>Pixelate</value>
+  </data>
+  <data name="Ui_PlacesAnImageOnANewTrackAtThePlayheadHandyForLog_dc032883" xml:space="preserve">
+    <value>Places an image on a new track at the playhead. Handy for logos, screenshots or callouts, which you can then move and resize in the preview.</value>
+  </data>
+  <data name="Ui_PlaySpace_580b67aa" xml:space="preserve">
+    <value>Play (Space)</value>
+  </data>
+  <data name="Ui_PlayVideo_43e3c3b1" xml:space="preserve">
+    <value>Play video</value>
+  </data>
+  <data name="Ui_Play_436e6101" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Ui_PlaybackSpeed_afec2b22" xml:space="preserve">
+    <value>Playback speed</value>
+  </data>
+  <data name="Ui_PlaybackStartsFromThePlayheadAfterA3SecondCountd_267af8f3" xml:space="preserve">
+    <value>Playback starts from the playhead after a 3 second countdown. Takes land on the Voice track as ordinary audio clips.</value>
+  </data>
+  <data name="Ui_PlaysInRealTimeEvenWhereSpeedEffectsChangeThePac_fa057ec2" xml:space="preserve">
+    <value>Plays in real time even where Speed effects change the pace of everything else. On by default for recorded voice-overs.</value>
+  </data>
+  <data name="Ui_Points_77deabe2" xml:space="preserve">
+    <value>Points</value>
+  </data>
+  <data name="Ui_PreferAHardwareH264EncoderNVENCAMFQSVWhenAvailab_3aca04c9" xml:space="preserve">
+    <value>Prefer a hardware H.264 encoder (NVENC/AMF/QSV) when available.</value>
+  </data>
+  <data name="Ui_PresetName_e534a666" xml:space="preserve">
+    <value>Preset name</value>
+  </data>
+  <data name="Ui_Preset_7252e7ce" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Ui_PresetsInRenderSMenuAddYourOwnHereOrSaveOneFromM_efd81988" xml:space="preserve">
+    <value>Presets in Render's menu. Add your own here, or save one from More options.</value>
+  </data>
+  <data name="Ui_PresetsInSaveSMenuAddYourOwnHereOrSaveOneFromMor_9acd2b01" xml:space="preserve">
+    <value>Presets in Save's menu. Add your own here, or save one from More options.</value>
+  </data>
+  <data name="Ui_PressAndDragToMarkOverTextOrDetailWithTranslucen_5e54764c" xml:space="preserve">
+    <value>Press and drag to mark over text or detail with translucent ink, flat-tipped like a marker. Stroke in the bar above sets its height.</value>
+  </data>
+  <data name="Ui_PressAndDragToPaintAFreehandStrokeStrokeInTheBar_d968a674" xml:space="preserve">
+    <value>Press and drag to paint a freehand stroke. Stroke in the bar above sets its width.</value>
+  </data>
+  <data name="Ui_PressBackspaceToRemoveTheLastNode_5be13f67" xml:space="preserve">
+    <value>Press Backspace to remove the last node.</value>
+  </data>
+  <data name="Ui_PressEnterToFinishDrawingAnOpenPathOrClickTheFir_61ec1f1e" xml:space="preserve">
+    <value>Press Enter to finish drawing an open path, or click the first node to close it.</value>
+  </data>
+  <data name="Ui_PreviousFrameLeft_c5b4cad8" xml:space="preserve">
+    <value>Previous frame (Left)</value>
+  </data>
+  <data name="Ui_PriscStartsQuietlyInTheNotificationAreaWhenYouLo_faa5d13b" xml:space="preserve">
+    <value>Prisc starts quietly in the notification area when you log in.</value>
+  </data>
+  <data name="Ui_PriscStartsQuietlyInTheNotificationArea_f38185c6" xml:space="preserve">
+    <value>Prisc starts quietly in the notification area.</value>
+  </data>
+  <data name="Ui_PropertiesPanel_626a9737" xml:space="preserve">
+    <value>Properties panel</value>
+  </data>
+  <data name="Ui_Quality_1b2c08a8" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="Ui_Radius_6fe0661c" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="Ui_Ratio_1348beb0" xml:space="preserve">
+    <value>Ratio</value>
+  </data>
+  <data name="Ui_RecentPage_a720a71c" xml:space="preserve">
+    <value>Recent Page</value>
+  </data>
+  <data name="Ui_RecentsUploads_1ab71007" xml:space="preserve">
+    <value>Recents &amp; Uploads</value>
+  </data>
+  <data name="Ui_RecordMicrophoneAudio_95c2b084" xml:space="preserve">
+    <value>Record microphone audio.</value>
+  </data>
+  <data name="Ui_RecordSystemAudio_17434360" xml:space="preserve">
+    <value>Record system audio.</value>
+  </data>
+  <data name="Ui_RecordTheWebcamAsASeparateTrackThatCanBePosition_0815a363" xml:space="preserve">
+    <value>Record the webcam as a separate track that can be positioned in the video editor.</value>
+  </data>
+  <data name="Ui_RecordVoiceOver_e5fa17c3" xml:space="preserve">
+    <value>Record Voice-over</value>
+  </data>
+  <data name="Ui_RecordingFrameRateInFramesPerSecond_f734a0ad" xml:space="preserve">
+    <value>Recording frame rate in frames per second</value>
+  </data>
+  <data name="Ui_RedoCtrlY_32310904" xml:space="preserve">
+    <value>Redo (Ctrl+Y)</value>
+  </data>
+  <data name="Ui_Redo_47994261" xml:space="preserve">
+    <value>_Redo</value>
+  </data>
+  <data name="Ui_RememberStyleForNewObjectsOfThisTypeInThisWindow_870606a3" xml:space="preserve">
+    <value>Remember style for new objects of this type in this window</value>
+  </data>
+  <data name="Ui_RemoveCapturesOlderThanThisFromRecentExceptStarr_85eeca7e" xml:space="preserve">
+    <value>Remove captures older than this from Recent, except starred items.</value>
+  </data>
+  <data name="Ui_RemoveEverythingBehindThePerson_029a9ee4" xml:space="preserve">
+    <value>Remove everything behind the person</value>
+  </data>
+  <data name="Ui_RenameSession_2cad0766" xml:space="preserve">
+    <value>Rename session</value>
+  </data>
+  <data name="Ui_Rename_3064d79a" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Ui_RenderAShareableVideoAsSoonAsRecordingStopsKeepi_edc28798" xml:space="preserve">
+    <value>Render a shareable video as soon as recording stops, keeping the editable original.</value>
+  </data>
+  <data name="Ui_RenderAutomaticallyWhenRecordingFinishes_44498b03" xml:space="preserve">
+    <value>Render automatically when recording finishes</value>
+  </data>
+  <data name="Ui_RenderEditedVideo_452f1e69" xml:space="preserve">
+    <value>Render edited video</value>
+  </data>
+  <data name="Ui_RenderIntoAVideo_00137ddc" xml:space="preserve">
+    <value>Render into a video</value>
+  </data>
+  <data name="Ui_RenderPresets_2591b4a5" xml:space="preserve">
+    <value>Render presets</value>
+  </data>
+  <data name="Ui_RenderVideo_30c92919" xml:space="preserve">
+    <value>Render video</value>
+  </data>
+  <data name="Ui_Render_6d89eb7d" xml:space="preserve">
+    <value>Render</value>
+  </data>
+  <data name="Ui_ReopenEditorsLeftOpenWhenPriscRestartsOrTheCompu_64ed36cc" xml:space="preserve">
+    <value>Reopen editors left open when Prisc restarts or the computer shuts down.</value>
+  </data>
+  <data name="Ui_ReplaceImage_fcedcb5e" xml:space="preserve">
+    <value>Replace image</value>
+  </data>
+  <data name="Ui_Replace_95e15439" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="Ui_ResetRotation_bcee1268" xml:space="preserve">
+    <value>Reset rotation</value>
+  </data>
+  <data name="Ui_ResetToDefault_bc5b45ae" xml:space="preserve">
+    <value>Reset to default</value>
+  </data>
+  <data name="Ui_ResetToolOrder_920d8d4b" xml:space="preserve">
+    <value>Reset Tool Order</value>
+  </data>
+  <data name="Ui_ResetZoom_91a661b2" xml:space="preserve">
+    <value>Reset zoom</value>
+  </data>
+  <data name="Ui_Reset_daee7606" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Ui_ResizeVideoCanvasToSelectedClip_b92c66b7" xml:space="preserve">
+    <value>Resize video canvas to selected clip</value>
+  </data>
+  <data name="Ui_RestoreInitialColor_fe5a27f1" xml:space="preserve">
+    <value>Restore initial color</value>
+  </data>
+  <data name="Ui_RestoreSessionsOnStartup_9e22bc08" xml:space="preserve">
+    <value>Restore sessions on startup</value>
+  </data>
+  <data name="Ui_ReverseImageSearch_53024a0f" xml:space="preserve">
+    <value>Reverse image search</value>
+  </data>
+  <data name="Ui_Right_883361d5" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Ui_RotateAspectRatioSwapWidthAndHeight_7e38d87f" xml:space="preserve">
+    <value>Rotate aspect ratio (swap width and height)</value>
+  </data>
+  <data name="Ui_RotateToolbar_a4e8eae6" xml:space="preserve">
+    <value>Rotate toolbar</value>
+  </data>
+  <data name="Ui_Rotation_57b5e2fc" xml:space="preserve">
+    <value>Rotation</value>
+  </data>
+  <data name="Ui_RoundedWindowCorners_f9777679" xml:space="preserve">
+    <value>Rounded window corners</value>
+  </data>
+  <data name="Ui_Rounded_0a62cd80" xml:space="preserve">
+    <value>Rounded</value>
+  </data>
+  <data name="Ui_RouteUploadsThroughClwdAppSoTheLinkIsReadyInstan_4609a14e" xml:space="preserve">
+    <value>Route uploads through clwd.app so the link is ready instantly</value>
+  </data>
+  <data name="Ui_RunWindowContentUnderATransparentTitleBarLikeMos_ed5876ca" xml:space="preserve">
+    <value>Run window content under a transparent title bar, like most modern Mac apps.</value>
+  </data>
+  <data name="Ui_SHAPE_cfb25fc2" xml:space="preserve">
+    <value>SHAPE</value>
+  </data>
+  <data name="Ui_SPECIALKEYS_2b5a9cc0" xml:space="preserve">
+    <value>SPECIAL KEYS</value>
+  </data>
+  <data name="Ui_SPEED_6129de1e" xml:space="preserve">
+    <value>SPEED</value>
+  </data>
+  <data name="Ui_STYLE_fb2f7d20" xml:space="preserve">
+    <value>STYLE</value>
+  </data>
+  <data name="Ui_SURROUND_384bb280" xml:space="preserve">
+    <value>SURROUND</value>
+  </data>
+  <data name="Ui_Saturation_993f024b" xml:space="preserve">
+    <value>Saturation</value>
+  </data>
+  <data name="Ui_SaveACopyOfEveryScreenshot_b244fc6c" xml:space="preserve">
+    <value>Save a copy of every screenshot</value>
+  </data>
+  <data name="Ui_SaveAsOptions_7342f4e9" xml:space="preserve">
+    <value>Save As options</value>
+  </data>
+  <data name="Ui_SaveAsWithAPresetOrWithMoreOptions_09502800" xml:space="preserve">
+    <value>Save As with a preset, or with more options</value>
+  </data>
+  <data name="Ui_SaveAs_04c37c25" xml:space="preserve">
+    <value>Save _As…</value>
+  </data>
+  <data name="Ui_SaveAs_088203b4" xml:space="preserve">
+    <value>Save As</value>
+  </data>
+  <data name="Ui_SaveImage_58e909c0" xml:space="preserve">
+    <value>Save image</value>
+  </data>
+  <data name="Ui_SavePresets_b192d57b" xml:space="preserve">
+    <value>Save presets</value>
+  </data>
+  <data name="Ui_SaveTo_1daa7df7" xml:space="preserve">
+    <value>Save to</value>
+  </data>
+  <data name="Ui_Save_1509f561" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Ui_Save_a0723606" xml:space="preserve">
+    <value>_Save</value>
+  </data>
+  <data name="Ui_Saving_096b7362" xml:space="preserve">
+    <value>Saving</value>
+  </data>
+  <data name="Ui_ScaleThePreviewToFillTheWindowOffCapsItAt100_17996ce0" xml:space="preserve">
+    <value>Scale the preview to fill the window; off caps it at 100%</value>
+  </data>
+  <data name="Ui_Scale_f102986b" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="Ui_ScreenRecording_bc3c7428" xml:space="preserve">
+    <value>Screen Recording</value>
+  </data>
+  <data name="Ui_ScreenRegion_b1f2c7c3" xml:space="preserve">
+    <value>Screen region</value>
+  </data>
+  <data name="Ui_ScrollToTheTopBeforeAScrollingCaptureStartsSoThe_56028661" xml:space="preserve">
+    <value>Scroll to the top before a scrolling capture starts so the whole page is captured.</value>
+  </data>
+  <data name="Ui_ScrollToTopFirst_246e232c" xml:space="preserve">
+    <value>Scroll to top first</value>
+  </data>
+  <data name="Ui_ScrollingCapture_89d64bdb" xml:space="preserve">
+    <value>Scrolling capture</value>
+  </data>
+  <data name="Ui_SelectAll_af21d982" xml:space="preserve">
+    <value>_Select all</value>
+  </data>
+  <data name="Ui_SelectTool_885911b9" xml:space="preserve">
+    <value>Select tool</value>
+  </data>
+  <data name="Ui_Selected_57fd7a0c" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="Ui_Selection_ca406707" xml:space="preserve">
+    <value>Selection</value>
+  </data>
+  <data name="Ui_SessionName_136a71a2" xml:space="preserve">
+    <value>Session name</value>
+  </data>
+  <data name="Ui_Sessions_6fa3cbf4" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Ui_SetMeasureUnits_01de8c52" xml:space="preserve">
+    <value>Set measure units</value>
+  </data>
+  <data name="Ui_SetTheCropByHand_ef07f195" xml:space="preserve">
+    <value>Set the crop by hand</value>
+  </data>
+  <data name="Ui_Set_b6f6f3ad" xml:space="preserve">
+    <value>Set</value>
+  </data>
+  <data name="Ui_Settings_7a04083b" xml:space="preserve">
+    <value>Settings…</value>
+  </data>
+  <data name="Ui_Shadow_4c764cb6" xml:space="preserve">
+    <value>Shadow</value>
+  </data>
+  <data name="Ui_ShareRegion_d6ee38e6" xml:space="preserve">
+    <value>Share Region</value>
+  </data>
+  <data name="Ui_ShareRegion_f359a695" xml:space="preserve">
+    <value>Share region</value>
+  </data>
+  <data name="Ui_SharedRegion_d3a7182f" xml:space="preserve">
+    <value>Shared Region</value>
+  </data>
+  <data name="Ui_SharpNearestNeighbor_4d7abcd5" xml:space="preserve">
+    <value>Sharp (Nearest neighbor)</value>
+  </data>
+  <data name="Ui_ShortcutClick_ee71ac38" xml:space="preserve">
+    <value>Shortcut click</value>
+  </data>
+  <data name="Ui_Shortcuts_46e978d0" xml:space="preserve">
+    <value>Shortcuts</value>
+  </data>
+  <data name="Ui_ShowAHighlightOnEveryClickVisibleOnlyInTheRecord_803ef42e" xml:space="preserve">
+    <value>Show a highlight on every click, visible only in the recording.</value>
+  </data>
+  <data name="Ui_ShowEveryKeyOnlySpecialKeysAndShortcutsOrOnlySho_8aefbcca" xml:space="preserve">
+    <value>Show every key, only special keys and shortcuts, or only shortcuts.</value>
+  </data>
+  <data name="Ui_ShowInFolder_da478765" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
+  <data name="Ui_ShowMouseCursor_d223cf87" xml:space="preserve">
+    <value>Show mouse cursor</value>
+  </data>
+  <data name="Ui_ShowPartlyCoveredWindowsInFullWhenHoveringThem_30ab2dac" xml:space="preserve">
+    <value>Show partly covered windows in full when hovering them.</value>
+  </data>
+  <data name="Ui_ShowTheOCRButtonWhichExtractsTheTextInTheSelecti_e7fbb284" xml:space="preserve">
+    <value>Show the OCR button, which extracts the text in the selection.</value>
+  </data>
+  <data name="Ui_ShowTheSCROLLButtonWhichCapturesAWholeScrollingP_5406dca2" xml:space="preserve">
+    <value>Show the SCROLL button, which captures a whole scrolling page.</value>
+  </data>
+  <data name="Ui_ShowTheSEARCHButtonWhichRunsAReverseImageSearchO_61ee42f7" xml:space="preserve">
+    <value>Show the SEARCH button, which runs a reverse image search on the selection.</value>
+  </data>
+  <data name="Ui_ShowTheSHAREButtonWhichMirrorsTheSelectionIntoAW_bb6b4e96" xml:space="preserve">
+    <value>Show the SHARE button, which mirrors the selection into a window a meeting app can share.</value>
+  </data>
+  <data name="Ui_ShowTheUPLOADButtonWhichUploadsTheCaptureAndCopi_8d029901" xml:space="preserve">
+    <value>Show the UPLOAD button, which uploads the capture and copies its link.</value>
+  </data>
+  <data name="Ui_ShowsEditWithPriscWhenYouRightClickAnImageOrAVid_6aa22a1c" xml:space="preserve">
+    <value>Shows 'Edit with Prisc' when you right-click an image or a video in Explorer. Prisc is listed under 'Open with' either way; your default apps are not changed.</value>
+  </data>
+  <data name="Ui_ShowsTheKeysYouPressedAsAnOverlayWhileTheRecordi_7e5516b2" xml:space="preserve">
+    <value>Shows the keys you pressed as an overlay while the recording plays, so shortcuts are easy to follow. Available when the recording captured input.</value>
+  </data>
+  <data name="Ui_Sides_1c3607d5" xml:space="preserve">
+    <value>Sides</value>
+  </data>
+  <data name="Ui_Simple_3fee95da" xml:space="preserve">
+    <value>Simple</value>
+  </data>
+  <data name="Ui_SizeStyle_d83814f3" xml:space="preserve">
+    <value>Size &amp; style:</value>
+  </data>
+  <data name="Ui_Size_1af85190" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Ui_SlideDown_9a92bf81" xml:space="preserve">
+    <value>Slide down</value>
+  </data>
+  <data name="Ui_SlideLeft_667e27d7" xml:space="preserve">
+    <value>Slide left</value>
+  </data>
+  <data name="Ui_SlideRight_c21b5129" xml:space="preserve">
+    <value>Slide right</value>
+  </data>
+  <data name="Ui_SlideUp_d081156f" xml:space="preserve">
+    <value>Slide up</value>
+  </data>
+  <data name="Ui_SmoothBilinear_908a7161" xml:space="preserve">
+    <value>Smooth (Bilinear)</value>
+  </data>
+  <data name="Ui_SomeMediaUsedByThisEditIsMissing_d7f413b3" xml:space="preserve">
+    <value>Some media used by this edit is missing</value>
+  </data>
+  <data name="Ui_SourceCode_bf046c73" xml:space="preserve">
+    <value>Source code</value>
+  </data>
+  <data name="Ui_SpeakerDevice_bd745660" xml:space="preserve">
+    <value>Speaker device</value>
+  </data>
+  <data name="Ui_SpecialKeys_d33dd474" xml:space="preserve">
+    <value>Special keys</value>
+  </data>
+  <data name="Ui_SpeechEnhancer_756cdf4c" xml:space="preserve">
+    <value>Speech Enhancer</value>
+  </data>
+  <data name="Ui_Speed_c372fee9" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Ui_SpeedsUpOrSlowsDownTheStretchOfTheRecordingUnder_dc3deb08" xml:space="preserve">
+    <value>Speeds up or slows down the stretch of the recording under the item. Great for skipping past waiting and loading, or slowing down a moment that matters.</value>
+  </data>
+  <data name="Ui_Square_c11092bc" xml:space="preserve">
+    <value>Square</value>
+  </data>
+  <data name="Ui_Squircle_7c243a9e" xml:space="preserve">
+    <value>Squircle</value>
+  </data>
+  <data name="Ui_Star_e357d396" xml:space="preserve">
+    <value>Star</value>
+  </data>
+  <data name="Ui_StartCapture_9275216c" xml:space="preserve">
+    <value>Start capture</value>
+  </data>
+  <data name="Ui_StartPriscWhenYourComputerStartsUp_5ccd5e3e" xml:space="preserve">
+    <value>Start Prisc when your computer starts up</value>
+  </data>
+  <data name="Ui_StickyNote_0a36a185" xml:space="preserve">
+    <value>Sticky Note</value>
+  </data>
+  <data name="Ui_Strength_63ee3a1b" xml:space="preserve">
+    <value>Strength</value>
+  </data>
+  <data name="Ui_Stretch_a33fbcf8" xml:space="preserve">
+    <value>Stretch</value>
+  </data>
+  <data name="Ui_Stroke_1582a13f" xml:space="preserve">
+    <value>Stroke</value>
+  </data>
+  <data name="Ui_StudioMode_c1c596de" xml:space="preserve">
+    <value>Studio Mode</value>
+  </data>
+  <data name="Ui_Style_7e744141" xml:space="preserve">
+    <value>Style</value>
+  </data>
+  <data name="Ui_SurroundTheItemWithASoftHaloOfColor_d6294d6b" xml:space="preserve">
+    <value>Surround the item with a soft halo of color</value>
+  </data>
+  <data name="Ui_SwitchBetweenHEXRGBAndHSL_50a54371" xml:space="preserve">
+    <value>Switch between HEX, RGB and HSL</value>
+  </data>
+  <data name="Ui_System_6725e7bb" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Ui_TEXT_e4ba216b" xml:space="preserve">
+    <value>TEXT</value>
+  </data>
+  <data name="Ui_THEME_56ec7f17" xml:space="preserve">
+    <value>THEME</value>
+  </data>
+  <data name="Ui_TRACK_9a0019c1" xml:space="preserve">
+    <value>TRACK</value>
+  </data>
+  <data name="Ui_TYPING_8aac3daa" xml:space="preserve">
+    <value>TYPING</value>
+  </data>
+  <data name="Ui_Target_978354db" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="Ui_TextHintPosition_869333be" xml:space="preserve">
+    <value>Text hint position</value>
+  </data>
+  <data name="Ui_TextRecognitionOCR_0a8b1c2f" xml:space="preserve">
+    <value>Text recognition (OCR)</value>
+  </data>
+  <data name="Ui_TextSizeOfTheShownKeysInPixels_29a96d21" xml:space="preserve">
+    <value>Text size of the shown keys, in pixels.</value>
+  </data>
+  <data name="Ui_TheClipboardDoesNotContainAnImageOrText_9b035b4b" xml:space="preserve">
+    <value>The clipboard does not contain an image or text.</value>
+  </data>
+  <data name="Ui_TheFrameRatesTheFPSTileOnTheRecordingToolbarCycl_5b80c1af" xml:space="preserve">
+    <value>The frame rates the FPS tile on the recording toolbar cycles through, also offered in the video editor's render dialog. Presets above the monitor's refresh rate are skipped when recording. Set a box to 0 to remove that preset.</value>
+  </data>
+  <data name="Ui_TheItemAboveWasMadeFromThisOne_f30287cb" xml:space="preserve">
+    <value>The item above was made from this one</value>
+  </data>
+  <data name="Ui_TheNETDateFormatUsedToNameSavedCapturesAndUpload_8a275c96" xml:space="preserve">
+    <value>The .NET date format used to name saved captures and uploads.</value>
+  </data>
+  <data name="Ui_TheNETDateFormatUsedToNameSavedRecordings_230b18ff" xml:space="preserve">
+    <value>The .NET date format used to name saved recordings.</value>
+  </data>
+  <data name="Ui_TheOutputCanvasTheEditIsComposedIntoSizesAreRoun_3bce194c" xml:space="preserve">
+    <value>The output canvas the edit is composed into. Sizes are rounded down to an even number of pixels, which is what the encoder accepts.</value>
+  </data>
+  <data name="Ui_ThePictureSOwnAspectRatio_899418e2" xml:space="preserve">
+    <value>The picture's own aspect ratio</value>
+  </data>
+  <data name="Ui_Theme_efb52e71" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Ui_TheseFilesHaveBeenMovedRenamedOrDeletedLocateEac_32512566" xml:space="preserve">
+    <value>These files have been moved, renamed or deleted. Locate each one, remove it from the edit, or skip it for now — a skipped file's rows are hidden so the rest of the edit still plays.</value>
+  </data>
+  <data name="Ui_TheseSettingsApplyToTheCaptureOverlayOpenedFromT_85bcfb66" xml:space="preserve">
+    <value>These settings apply to the capture overlay, opened from the tray menu.</value>
+  </data>
+  <data name="Ui_TheseSettingsApplyToTheCaptureOverlayOpenedWith0_d12533b5" xml:space="preserve">
+    <value>These settings apply to the capture overlay, opened with {0}.</value>
+  </data>
+  <data name="Ui_TheseSettingsStyleTheKeysShownByTheDrawOnScreenT_87ad74a1" xml:space="preserve">
+    <value>These settings style the keys shown by the Draw on Screen toolbar's keyboard button.</value>
+  </data>
+  <data name="Ui_ThisClipOnlyASpeedEffectChangesEveryTrackTogethe_7f9560be" xml:space="preserve">
+    <value>This clip only. A Speed effect changes every track together.</value>
+  </data>
+  <data name="Ui_TipsOverlay_09d998a3" xml:space="preserve">
+    <value>Tips overlay</value>
+  </data>
+  <data name="Ui_TipsShownWhenTheCaptureOverlayOpensPressTToCycle_53a1dd0e" xml:space="preserve">
+    <value>Tips shown when the capture overlay opens. Press T to cycle.</value>
+  </data>
+  <data name="Ui_ToClosestPalette_8622c799" xml:space="preserve">
+    <value>To closest palette</value>
+  </data>
+  <data name="Ui_ToggleCapturedMouseCursor_ea2803ed" xml:space="preserve">
+    <value>Toggle Captured Mouse Cursor</value>
+  </data>
+  <data name="Ui_ToolDefaults_783ac7de" xml:space="preserve">
+    <value>Tool defaults</value>
+  </data>
+  <data name="Ui_ToolbarOverflow_d3563698" xml:space="preserve">
+    <value>Toolbar overflow</value>
+  </data>
+  <data name="Ui_Toolbars_53432098" xml:space="preserve">
+    <value>Toolbars</value>
+  </data>
+  <data name="Ui_ToolsOrder_192f2fc9" xml:space="preserve">
+    <value>Tools &amp; Order</value>
+  </data>
+  <data name="Ui_Tooltips_1cfb0bd9" xml:space="preserve">
+    <value>Tooltips</value>
+  </data>
+  <data name="Ui_TopLeft_a0eda50f" xml:space="preserve">
+    <value>Top left</value>
+  </data>
+  <data name="Ui_TopRight_d83cbef9" xml:space="preserve">
+    <value>Top right</value>
+  </data>
+  <data name="Ui_Top_d5cdfcf7" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="Ui_TraceTheItemSEdgeWithASolidRingOfColor_5b279140" xml:space="preserve">
+    <value>Trace the item's edge with a solid ring of color</value>
+  </data>
+  <data name="Ui_TrayIconClick_5ed5f220" xml:space="preserve">
+    <value>Tray icon click</value>
+  </data>
+  <data name="Ui_TypeOrPasteTextShiftEnterForANewLine_533f6071" xml:space="preserve">
+    <value>Type or paste text. Shift+Enter for a new line.</value>
+  </data>
+  <data name="Ui_UndoCtrlZ_a6723224" xml:space="preserve">
+    <value>Undo (Ctrl+Z)</value>
+  </data>
+  <data name="Ui_UndoSoftwareVolumeControlOnDevicesThatUseItSoRec_368ee761" xml:space="preserve">
+    <value>Undo software volume control on devices that use it, so recordings are as loud as what you heard.</value>
+  </data>
+  <data name="Ui_Undo_0846d4aa" xml:space="preserve">
+    <value>_Undo</value>
+  </data>
+  <data name="Ui_UngroupAll_e8c51c6a" xml:space="preserve">
+    <value>Ungroup All</value>
+  </data>
+  <data name="Ui_UngroupTracks_e31e23e8" xml:space="preserve">
+    <value>Ungroup Tracks</value>
+  </data>
+  <data name="Ui_Ungroup_b57ef478" xml:space="preserve">
+    <value>Ungroup</value>
+  </data>
+  <data name="Ui_UnitEGFt_fa902cc5" xml:space="preserve">
+    <value>Unit (e.g. ft)</value>
+  </data>
+  <data name="Ui_Unlock_4ac709aa" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="Ui_UnlockedSizeTheWidthAndHeightFreelyAddsEdgeHandl_6a0626db" xml:space="preserve">
+    <value>Unlocked — size the width and height freely (adds edge handles on the preview)</value>
+  </data>
+  <data name="Ui_UnselectAll_d60bf0bb" xml:space="preserve">
+    <value>Unselect all</value>
+  </data>
+  <data name="Ui_UpdateAvailable_5ae200f9" xml:space="preserve">
+    <value>Update Available</value>
+  </data>
+  <data name="Ui_Updates_22e2bada" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Ui_UploadFromFile_8f2b2e2d" xml:space="preserve">
+    <value>Upload from File</value>
+  </data>
+  <data name="Ui_UploadOptions_7551c8f7" xml:space="preserve">
+    <value>Upload Options</value>
+  </data>
+  <data name="Ui_UploadRightClickToChooseUploadDestination_f28501ab" xml:space="preserve">
+    <value>Upload
+Right-click to choose upload destination.</value>
+  </data>
+  <data name="Ui_Upload_0b13e21c" xml:space="preserve">
+    <value>_Upload</value>
+  </data>
+  <data name="Ui_Upload_865e89de" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Ui_UseALighterEncoderSettingThatTradesSomeQualityAn_6ca68015" xml:space="preserve">
+    <value>Use a lighter encoder setting that trades some quality and file size for less CPU.</value>
+  </data>
+  <data name="Ui_UseHardwareEncoder_e1d3c922" xml:space="preserve">
+    <value>Use hardware encoder</value>
+  </data>
+  <data name="Ui_UseSystemAccentColor_a3ccd5aa" xml:space="preserve">
+    <value>Use system accent color</value>
+  </data>
+  <data name="Ui_UseTheAccentColorChosenInWindowsSettings_040e44d7" xml:space="preserve">
+    <value>Use the accent color chosen in Windows settings.</value>
+  </data>
+  <data name="Ui_UseTheMediaKeysToPlayPauseAndStepFramesWhileTheV_5d61975a" xml:space="preserve">
+    <value>Use the media keys to play, pause and step frames while the video editor is focused.</value>
+  </data>
+  <data name="Ui_UseThisProviderAsTheDefaultDestinationForImages_bc56454e" xml:space="preserve">
+    <value>Use this provider as the default destination for images</value>
+  </data>
+  <data name="Ui_UseThisProviderAsTheDefaultDestinationForOtherFi_d97429ad" xml:space="preserve">
+    <value>Use this provider as the default destination for other files</value>
+  </data>
+  <data name="Ui_UseThisProviderAsTheDefaultDestinationForText_5c9c6c81" xml:space="preserve">
+    <value>Use this provider as the default destination for text</value>
+  </data>
+  <data name="Ui_UseThisProviderAsTheDefaultDestinationForVideos_923e6769" xml:space="preserve">
+    <value>Use this provider as the default destination for videos</value>
+  </data>
+  <data name="Ui_VOICERECORDER_3c26d28f" xml:space="preserve">
+    <value>VOICE RECORDER</value>
+  </data>
+  <data name="Ui_VideoEditor_d9393765" xml:space="preserve">
+    <value>Video Editor</value>
+  </data>
+  <data name="Ui_Video_d534be82" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Ui_Volume_b10fb966" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Ui_WGCWindowsGraphicsCapture_966d4442" xml:space="preserve">
+    <value>WGC (Windows Graphics Capture)</value>
+  </data>
+  <data name="Ui_WH_d7dc4939" xml:space="preserve">
+    <value>W:H</value>
+  </data>
+  <data name="Ui_WebcamDevice_a119c1a2" xml:space="preserve">
+    <value>Webcam device</value>
+  </data>
+  <data name="Ui_Webcam_0edcc541" xml:space="preserve">
+    <value>Webcam</value>
+  </data>
+  <data name="Ui_WhatASingleClickOnTheTrayIconDoes_c9600e4b" xml:space="preserve">
+    <value>What a single click on the tray icon does.</value>
+  </data>
+  <data name="Ui_WhatLaunchingPriscFromAShortcutTheTaskbarOrTheDo_6dd126b8" xml:space="preserve">
+    <value>What launching Prisc from a shortcut, the taskbar or the dock does.</value>
+  </data>
+  <data name="Ui_WhatToOpenWhenARecordingFinishes_74624293" xml:space="preserve">
+    <value>What to open when a recording finishes.</value>
+  </data>
+  <data name="Ui_WhatToolbarsDoWithToolsThatDoNotFit_d3eed109" xml:space="preserve">
+    <value>What toolbars do with tools that do not fit.</value>
+  </data>
+  <data name="Ui_WhereOnTheScreenPressedKeysAreShown_55852821" xml:space="preserve">
+    <value>Where on the screen pressed keys are shown.</value>
+  </data>
+  <data name="Ui_WhereRecordingsAreSavedFallingBackToYourVideosFo_39acceb8" xml:space="preserve">
+    <value>Where recordings are saved, falling back to your Videos folder.</value>
+  </data>
+  <data name="Ui_WhereScreenshotCopiesAreSavedFallingBackToYourSy_8d180208" xml:space="preserve">
+    <value>Where screenshot copies are saved, falling back to your system screenshots folder.</value>
+  </data>
+  <data name="Ui_WhereTheHintAppearsInAnEmptyTextAnnotation_b46b9f11" xml:space="preserve">
+    <value>Where the hint appears in an empty text annotation.</value>
+  </data>
+  <data name="Ui_WhichWindowsAPICapturesTheScreenAppliedToTheNext_3979b264" xml:space="preserve">
+    <value>Which Windows API captures the screen, applied to the next region you share.</value>
+  </data>
+  <data name="Ui_WhichWindowsAPICapturesTheScreen_da44bd52" xml:space="preserve">
+    <value>Which Windows API captures the screen.</value>
+  </data>
+  <data name="Ui_WhileDraggingCurveHandlesHoldAltToMoveOneHandleO_7586d6f4" xml:space="preserve">
+    <value>While dragging curve handles, hold Alt to move one handle on its own, or Shift to snap to 15° steps.</value>
+  </data>
+  <data name="Ui_Width_3019947b" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="Ui_Width_70071bce" xml:space="preserve">
+    <value>Width:</value>
+  </data>
+  <data name="Ui_Window_19734a1b" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="Ui_Wipe_3404644e" xml:space="preserve">
+    <value>Wipe</value>
+  </data>
+  <data name="Ui_WrapExecutablesAndScriptsInAZipSinceBrowsersBloc_96e035ec" xml:space="preserve">
+    <value>Wrap executables and scripts in a zip, since browsers block downloading them directly.</value>
+  </data>
+  <data name="Ui_Wrap_70bfd7fb" xml:space="preserve">
+    <value>Wrap</value>
+  </data>
+  <data name="Ui_ZOOM_b842a849" xml:space="preserve">
+    <value>ZOOM</value>
+  </data>
+  <data name="Ui_ZipRiskyFileTypesBeforeUploading_ebab70ee" xml:space="preserve">
+    <value>Zip risky file types before uploading</value>
+  </data>
+  <data name="Ui_ZoomIn_0e47f09a" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="Ui_ZoomOut_bc7b631a" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="Ui_ZoomPresets_23372fd7" xml:space="preserve">
+    <value>Zoom presets</value>
+  </data>
+  <data name="Ui_ZoomRendering_aea08665" xml:space="preserve">
+    <value>Zoom rendering</value>
+  </data>
+  <data name="Ui_ZoomToActualSize_de77efed" xml:space="preserve">
+    <value>Zoom to actual size</value>
+  </data>
+  <data name="Ui_ZoomToFitContent_709993ee" xml:space="preserve">
+    <value>Zoom to fit content</value>
+  </data>
+  <data name="Ui_Zoom_509c517e" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Ui_ZoomsInOnPartOfTheFrameForAStretchOfTheTimelineE_9f32db5f" xml:space="preserve">
+    <value>Zooms in on part of the frame for a stretch of the timeline, easing in and out so attention lands where you want it. Drag the focus point in the preview to choose what gets magnified.</value>
+  </data>
+
+  <data name="Editor_EmptyCanvas" xml:space="preserve">
+    <value>Canvas Empty</value>
+  </data>
+  <data name="Editor_EmptyCanvasMessage" xml:space="preserve">
+    <value>This operation could not be completed because there are no objects on the canvas.</value>
+  </data>
+  <data name="Editor_SaveFailed" xml:space="preserve">
+    <value>The image could not be saved</value>
+  </data>
+  <data name="Editor_CopyFailed" xml:space="preserve">
+    <value>The image could not be copied</value>
+  </data>
+  <data name="Editor_SavedNew" xml:space="preserve">
+    <value>Image Saved</value>
+  </data>
+  <data name="Editor_SavedFile" xml:space="preserve">
+    <value>Saved {0}</value>
+  </data>
+  <data name="Editor_AndCopied" xml:space="preserve">
+    <value> and copied</value>
+  </data>
+  <data name="Editor_SavedOverLimit" xml:space="preserve">
+    <value>Saved, but at {0} it is over the {1} limit of {2}</value>
+  </data>
+  <data name="Editor_CopyTip" xml:space="preserve">
+    <value>Copy ({0})</value>
+  </data>
+  <data name="Editor_CopyAsTip" xml:space="preserve">
+    <value>Copy as {0} ({1})</value>
+  </data>
+  <data name="Editor_CopiedClipboard" xml:space="preserve">
+    <value>Copied to Clipboard</value>
+  </data>
+  <data name="Editor_CopiedAs" xml:space="preserve">
+    <value>Copied as {0} ({1})</value>
+  </data>
+  <data name="Editor_CopiedOverLimit" xml:space="preserve">
+    <value>Copied, but at {0} it is over the {1} limit</value>
+  </data>
+  <data name="Editor_DropPartial" xml:space="preserve">
+    <value>{0} file(s) could not be added.</value>
+  </data>
+  <data name="Editor_DropOne" xml:space="preserve">
+    <value>That file could not be added. The editor takes images (png, jpg, webp, bmp).</value>
+  </data>
+  <data name="Editor_DropMany" xml:space="preserve">
+    <value>Those files could not be added. The editor takes images (png, jpg, webp, bmp).</value>
+  </data>
+  <data name="Editor_CustomSaveSettings" xml:space="preserve">
+    <value>your custom settings</value>
+  </data>
+  <data name="Editor_SaveToTip" xml:space="preserve">
+    <value>Save to {0} with {1} ({2})</value>
+  </data>
+  <data name="Editor_SaveAsRightClickTip" xml:space="preserve">
+    <value>Right-click or {0} for Save As with any preset.</value>
+  </data>
+  <data name="Editor_SaveFolderGoneTip" xml:space="preserve">
+    <value>Save As (the folder of {0} no longer exists) ({1})</value>
+  </data>
+  <data name="Editor_SaveAsTip" xml:space="preserve">
+    <value>Save As ({0})</value>
+  </data>
+  <data name="Editor_PickPresetTip" xml:space="preserve">
+    <value>Pick a preset, then where to save the image.</value>
   </data>
 </root>

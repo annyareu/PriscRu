@@ -1,7 +1,8 @@
 ﻿<UserControl
     x:Class="Prisc.UI.Controls.RenameSessionPopup"
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization">
 
     <!--  The "Rename session" flyout, shared by the image editor, the video editor and the Recent
           page: one field holding the session's name, Cancel and Save. The same card as the image
@@ -39,24 +40,24 @@
                 <TextBlock
                     FontSize="12"
                     FontWeight="SemiBold"
-                    Text="Rename session" />
+                    Text="{loc:T Ui_RenameSession_2cad0766}" />
                 <TextBox
                     x:Name="txtName"
                     MaxLength="200"
-                    PlaceholderText="Session name" />
+                    PlaceholderText="{loc:T Ui_SessionName_136a71a2}" />
                 <Grid ColumnDefinitions="*,8,*">
                     <Button
                         x:Name="btnCancel"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
-                        Content="Cancel" />
+                        Content="{loc:T Ui_Cancel_19766ed6}" />
                     <Button
                         x:Name="btnSave"
                         Grid.Column="2"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         Classes="Primary"
-                        Content="Save"
+                        Content="{loc:T Ui_Save_1509f561}"
                         Theme="{StaticResource SolidButton}" />
                 </Grid>
             </StackPanel>

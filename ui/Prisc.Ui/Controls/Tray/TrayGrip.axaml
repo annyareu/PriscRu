@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
                     xmlns:sys="using:System"
                     xmlns:tray="using:Prisc.UI.Controls.Tray">
 
@@ -82,9 +83,9 @@
                 <UniformGrid Name="_cells" Rows="2" Columns="1">
                     <!-- first, so it is the top (row) / left (column) cell: see the note above -->
                     <Button Name="PART_Rotate"
-                            AutomationProperties.Name="Rotate toolbar"
+                            AutomationProperties.Name="{loc:T Ui_RotateToolbar_a4e8eae6}"
                             Theme="{StaticResource TrayGripRotateTheme}"
-                            ToolTip.Tip="Rotate toolbar" />
+                            ToolTip.Tip="{loc:T Ui_RotateToolbar_a4e8eae6}" />
                     <!-- Background=Transparent is load-bearing: the cell is most of the target the user
                          actually aims at, and an unpainted Border does not hit-test. -->
                     <Border Name="_handle"
@@ -162,9 +163,9 @@
                 <ControlTemplate>
                     <DockPanel Name="_cells">
                         <Button Name="PART_Rotate"
-                                AutomationProperties.Name="Rotate toolbar"
+                                AutomationProperties.Name="{loc:T Ui_RotateToolbar_a4e8eae6}"
                                 Theme="{StaticResource TrayGripRotateTheme}"
-                                ToolTip.Tip="Rotate toolbar" />
+                                ToolTip.Tip="{loc:T Ui_RotateToolbar_a4e8eae6}" />
                         <Border Name="_handle"
                                 Background="Transparent"
                                 CornerRadius="{x:Static tray:TrayTokens.GripCorner}">

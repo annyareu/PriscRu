@@ -2,6 +2,7 @@
     x:Class="Prisc.UI.Controls.KeystrokeStylePicker"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:colors="clr-namespace:Prisc.UI.Dialogs.ColorPicker"
     xmlns:controls="clr-namespace:Prisc.UI.Controls"
     xmlns:prisc="clr-namespace:Prisc"
@@ -197,7 +198,7 @@
     <Panel>
         <StackPanel Spacing="6">
             <DockPanel>
-                <TextBlock Classes="ksSection" Text="STYLE" />
+                <TextBlock Classes="ksSection" Text="{loc:T Ui_STYLE_fb2f7d20}" />
                 <Rectangle Classes="ksRule" />
             </DockPanel>
 
@@ -244,7 +245,7 @@
             <!--  the presets' palettes: one tile per theme, the picked style drawn in it  -->
             <StackPanel IsVisible="{Binding IsPreset}" Spacing="6">
                 <DockPanel Margin="0,2,0,0">
-                    <TextBlock Classes="ksSection" Text="THEME" />
+                    <TextBlock Classes="ksSection" Text="{loc:T Ui_THEME_56ec7f17}" />
                     <Rectangle Classes="ksRule" />
                 </DockPanel>
                 <ListBox
@@ -288,7 +289,7 @@
             <!--  the custom look, every value of it  -->
             <StackPanel IsVisible="{Binding IsCustom}" Spacing="6">
                 <DockPanel Margin="0,2,0,0">
-                    <TextBlock Classes="ksSection" Text="KEY SHAPE" />
+                    <TextBlock Classes="ksSection" Text="{loc:T Ui_KEYSHAPE_10958395}" />
                     <Rectangle Classes="ksRule" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding ShapeRows}">
@@ -300,7 +301,7 @@
                 </ItemsControl>
 
                 <DockPanel Margin="0,2,0,0">
-                    <TextBlock Classes="ksSection" Text="SPECIAL KEYS" />
+                    <TextBlock Classes="ksSection" Text="{loc:T Ui_SPECIALKEYS_2b5a9cc0}" />
                     <Rectangle Classes="ksRule" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding KeyRows}">
@@ -312,7 +313,7 @@
                 </ItemsControl>
 
                 <DockPanel Margin="0,2,0,0">
-                    <TextBlock Classes="ksSection" Text="TYPING" />
+                    <TextBlock Classes="ksSection" Text="{loc:T Ui_TYPING_8aac3daa}" />
                     <Rectangle Classes="ksRule" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding TypingRows}">

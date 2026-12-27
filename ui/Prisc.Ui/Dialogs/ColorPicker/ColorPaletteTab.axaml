@@ -1,5 +1,6 @@
 <cp:ColorDialogTab xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
                    xmlns:cp="using:Prisc.UI.Dialogs.ColorPicker"
                    x:Class="Prisc.UI.Dialogs.ColorPicker.ColorPaletteTab">
 
@@ -60,7 +61,7 @@
                 <!--  filled in code, one button per ColorHarmony.Presets, in grid order  -->
                 <Grid x:Name="presetGrid"
                       cp:ColorDialogTips.Side="Bottom"
-                      AutomationProperties.Name="Harmony"
+                      AutomationProperties.Name="{loc:T Ui_Harmony_ccfe55df}"
                       ColumnDefinitions="50,12,50,12,50,12,50"
                       RowDefinitions="50,10,50" />
             </StackPanel>
@@ -70,7 +71,7 @@
               and the brightness strip in the bottom slot.  -->
         <cp:PaletteBars x:Name="bars"
                         Grid.Column="2"
-                        Caption="PALETTE"
+                        Caption="{loc:T Ui_PALETTE_8b69a96b}"
                         HexMode="Button">
             <cp:PaletteBars.BottomContent>
                 <Border Padding="12,0,14,0"
@@ -83,11 +84,11 @@
                                    FontSize="12"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource ColorDialogMutedTextBrush}"
-                                   Text="Brightness" />
+                                   Text="{loc:T Ui_Brightness_ec811d30}" />
                         <cp:ChannelSlider x:Name="brightnessSlider"
                                           Grid.Column="2"
                                           VerticalAlignment="Center"
-                                          AutomationProperties.Name="Brightness"
+                                          AutomationProperties.Name="{loc:T Ui_Brightness_ec811d30}"
                                           ValueMax="1" />
                     </Grid>
                 </Border>

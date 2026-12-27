@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Prisc.Config;
 using Prisc.Config.Presets;
+using Prisc.Localization;
 
 namespace Prisc.UI
 {
@@ -65,7 +66,7 @@ namespace Prisc.UI
         /// <summary>What a preset is called in Save's tip and toasts: its name, or "your custom
         /// settings" for the options dialog's ad-hoc values.</summary>
         public static string NameOf(ImageSavePreset preset) =>
-            preset == null || preset.Id == Guid.Empty ? "your custom settings" : CustomPresets.DisplayName(preset.Name);
+            preset == null || preset.Id == Guid.Empty ? Loc.T("Editor_CustomSaveSettings") : CustomPresets.DisplayName(preset.Name);
 
         /// <summary>Save's tooltip: where Save writes and with what, or that it asks where.</summary>
         public static string SaveTip(SettingsEditor editor, SessionInfo session, string saveGesture, string menuGesture)
@@ -73,14 +74,14 @@ namespace Prisc.UI
             if (HasUsableDestination(session))
             {
                 var preset = ResolveSave(editor, session);
-                return $"Save to {Path.GetFileName(session.SaveDestination)} with {NameOf(preset)} ({saveGesture})"
-                       + Environment.NewLine + $"Right-click or {menuGesture} for Save As with any preset.";
+                return Loc.T("Editor_SaveToTip", Path.GetFileName(session.SaveDestination), NameOf(preset), saveGesture)
+                       + Environment.NewLine + Loc.T("Editor_SaveAsRightClickTip", menuGesture);
             }
 
             if (!String.IsNullOrEmpty(session?.SaveDestination))
-                return $"Save As (the folder of {Path.GetFileName(session.SaveDestination)} no longer exists) ({saveGesture})";
+                return Loc.T("Editor_SaveFolderGoneTip", Path.GetFileName(session.SaveDestination), saveGesture);
 
-            return $"Save As ({saveGesture})" + Environment.NewLine + "Pick a preset, then where to save the image.";
+            return Loc.T("Editor_SaveAsTip", saveGesture) + Environment.NewLine + Loc.T("Editor_PickPresetTip");
         }
 
         /// <summary>

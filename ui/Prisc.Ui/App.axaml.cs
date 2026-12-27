@@ -127,6 +127,8 @@ namespace Prisc
         /// </summary>
         private static void SyncShellExtension(bool userInitiated = false)
         {
+            if (!ForkIdentity.MayUseOfficialIntegration)
+                return;
             SyncShellExtFlags();
             _ = Task.Run(() => SparsePackageManager.Sync(true, userInitiated));
         }
@@ -217,8 +219,9 @@ namespace Prisc
                 // sessions folder; a no-op once there is nothing left to move, always on a Windows
                 // install upgraded in place (its data root is still its own install root, see
                 // PathConstants.AppDataRoot), and beside such an install, whose data that is.
-                await Task.Run(() => LegacyClowd.MigrateDataFolder(PathConstants.DataDirectory, PathConstants.AppDataRoot,
-                    LegacyClowdShellCleanup.HasSeparateLegacyInstall()));
+                if (ForkIdentity.MayUseOfficialIntegration)
+                    await Task.Run(() => LegacyClowd.MigrateDataFolder(PathConstants.DataDirectory, PathConstants.AppDataRoot,
+                        LegacyClowdShellCleanup.HasSeparateLegacyInstall()));
 
                 bool firstRun = await SetupSettings() || Program.IsVelopackFirstRun;
 
@@ -248,15 +251,17 @@ namespace Prisc
                 // the pre-rename app's login item, verbs and shell extension are replaced by ours
                 // below; the package removal waits on the deployment service, so it runs in the
                 // background.
-                LegacyClowdShellCleanup.RunRegistryCleanup();
-                LegacyClowdShellCleanup.RunMacCleanup();
-                _ = Task.Run(LegacyClowdShellCleanup.RunPackageCleanup);
+                if (ForkIdentity.MayUseOfficialIntegration)
+                {
+                    LegacyClowdShellCleanup.RunRegistryCleanup();
+                    LegacyClowdShellCleanup.RunMacCleanup();
+                    _ = Task.Run(LegacyClowdShellCleanup.RunPackageCleanup);
 
-                // the saved settings are the source of truth for the shell registrations; reconcile
-                // them with the OS once at startup, then follow whenever the user toggles a checkbox.
-                AutoStartManager.Sync(SettingsRoot.Current.General.RegisterAutoStart);
-                ClassicContextMenuCleanup.Run();
-                SyncShellExtension();
+                    // Only the official installed app reconciles its OS registrations.
+                    AutoStartManager.Sync(SettingsRoot.Current.General.RegisterAutoStart);
+                    ClassicContextMenuCleanup.Run();
+                    SyncShellExtension();
+                }
 
                 // warm the camera list so the first picker to open has one without waiting. Cheap
                 // now that enumeration is native (~60 ms), but it also covers the fallback path,
@@ -270,7 +275,7 @@ namespace Prisc
                         Dispatcher.UIThread.Post(ApplyTheme);
                     else if (e.PropertyName == nameof(SettingsGeneral.Language))
                         Dispatcher.UIThread.Post(() => Loc.ApplyCulture(SettingsRoot.Current.General.Language));
-                    else if (e.PropertyName == nameof(SettingsGeneral.RegisterAutoStart))
+                    else if (ForkIdentity.MayUseOfficialIntegration && e.PropertyName == nameof(SettingsGeneral.RegisterAutoStart))
                         AutoStartManager.TrySetEnabled(SettingsRoot.Current.General.RegisterAutoStart);
                     else if (e.PropertyName == nameof(SettingsGeneral.RegisterExplorerContextMenu))
                         SyncShellExtension(userInitiated: true);
@@ -433,7 +438,8 @@ namespace Prisc
         {
             // copy the pre-rename settings forward first, so an upgraded install is not mistaken
             // for a first run (SettingsService.Load() would do it too, but only after this check)
-            LegacyClowd.MigrateSettingsFile(SettingsService.FilePath);
+            if (ForkIdentity.MayUseOfficialIntegration)
+                LegacyClowd.MigrateSettingsFile(SettingsService.FilePath);
 
             bool firstRun;
             try
@@ -565,7 +571,7 @@ namespace Prisc
             var menu = _trayIcon.Menu;
             menu.Items.Clear();
 
-            var capture = new NativeMenuItem("Capture Screen");
+            var capture = new NativeMenuItem(Loc.T("Tray_CaptureScreen"));
             ApplyGesture(capture, HotkeyId.CaptureRegion);
             capture.Click += async (s, e) =>
             {
@@ -581,7 +587,7 @@ namespace Prisc
 
             if (recordingEnabled)
             {
-                var record = new NativeMenuItem("Start / Stop Recording");
+                var record = new NativeMenuItem(Loc.T("Tray_StartStopRecording"));
                 ApplyGesture(record, HotkeyId.StartStopRecording);
                 record.Click += async (s, e) =>
                 {
@@ -596,7 +602,7 @@ namespace Prisc
             // from the overlay's strip.
             if (SettingsRoot.Current.ShareRegion.IsEnabled)
             {
-                var share = new NativeMenuItem("Share Region");
+                var share = new NativeMenuItem(Loc.T("Ui_ShareRegion_d6ee38e6"));
                 ApplyGesture(share, HotkeyId.ShareRegion);
                 share.Click += async (s, e) =>
                 {
@@ -626,19 +632,19 @@ namespace Prisc
             // the capture actions above, the tool windows below
             menu.Add(new NativeMenuItemSeparator());
 
-            var colorp = new NativeMenuItem("Color Wheel");
+            var colorp = new NativeMenuItem(Loc.T("Tray_ColorPicker"));
             ApplyGesture(colorp, HotkeyId.ColorWheel);
             colorp.Click += (s, e) => ShowColorWheel();
             menu.Add(colorp);
 
-            var editor = new NativeMenuItem("Image Editor");
+            var editor = new NativeMenuItem(Loc.T("Tray_ImageEditor"));
             ApplyGesture(editor, HotkeyId.NewImageEditor);
             editor.Click += (s, e) => ShowNewImageEditor();
             menu.Add(editor);
 
             if (recordingEnabled)
             {
-                var videoEditor = new NativeMenuItem("Video Editor");
+                var videoEditor = new NativeMenuItem(Loc.T("Ui_VideoEditor_d9393765"));
                 ApplyGesture(videoEditor, HotkeyId.NewVideoEditor);
                 videoEditor.Click += (s, e) => ShowNewVideoEditor();
                 menu.Add(videoEditor);
@@ -651,12 +657,12 @@ namespace Prisc
             {
                 // every supported action that has a global hotkey is also reachable from this menu —
                 // the menu is the fallback when a hotkey fails to register (see the Hotkeys page).
-                var uploadFile = new NativeMenuItem("Upload File…");
+                var uploadFile = new NativeMenuItem(Loc.T("Tray_UploadFile"));
                 ApplyGesture(uploadFile, HotkeyId.FileUpload);
                 uploadFile.Click += (s, e) => UploadFilePrompt();
                 menu.Add(uploadFile);
 
-                var uploadClip = new NativeMenuItem("Upload Clipboard");
+                var uploadClip = new NativeMenuItem(Loc.T("Tray_UploadClipboard"));
                 ApplyGesture(uploadClip, HotkeyId.ClipboardUpload);
                 uploadClip.Click += (s, e) => UploadClipboard();
                 menu.Add(uploadClip);
@@ -664,18 +670,18 @@ namespace Prisc
                 menu.Add(new NativeMenuItemSeparator());
             }
 
-            var recent = new NativeMenuItem("Show Recent");
+            var recent = new NativeMenuItem(Loc.T("Tray_RecentsAndUploads"));
             ApplyGesture(recent, HotkeyId.ShowRecent);
             recent.Click += (s, e) => ShowRecent();
             menu.Add(recent);
 
-            var settings = new NativeMenuItem("Settings");
+            var settings = new NativeMenuItem(Loc.T("Tray_Settings"));
             settings.Click += (s, e) => PageManager.Current.GetSettingsPage().Open(SettingsPageTab.SettingsSystem);
             menu.Add(settings);
 
             menu.Add(new NativeMenuItemSeparator());
 
-            var exit = new NativeMenuItem("Exit");
+            var exit = new NativeMenuItem(Loc.T("Tray_Exit"));
             exit.Click += async (s, e) => await ExitAppWithConfirmation();
             menu.Add(exit);
         }

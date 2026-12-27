@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Prisc.Localization;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -525,7 +526,7 @@ namespace Prisc.UI.Config
                     case Skill.ObscureMode:
                         return s.Get(StyleValue.ObscureMode).ToString()!.ToLowerInvariant();
                     default:
-                        return field.Label;
+                        return Loc.Translate(field.Label);
                 }
             }
 
@@ -565,7 +566,7 @@ namespace Prisc.UI.Config
 
                     var label = new TextBlock
                     {
-                        Text = field.Label,
+                        Text = Loc.Translate(field.Label),
                         MinWidth = 86,
                         VerticalAlignment = VerticalAlignment.Center,
                         Margin = new Thickness(0, 0, 16, 0),

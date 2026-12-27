@@ -1,6 +1,7 @@
 ﻿<UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:config="using:Prisc.Config"
     xmlns:controls="using:Prisc.UI.Controls"
     x:Class="Prisc.UI.Pages.SystemSettingsPage"
@@ -68,7 +69,7 @@
                           ColumnDefinitions="*,Auto"
                           Background="Transparent"
                           PointerPressed="OnPermissionsHeaderPressed">
-                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Permissions" />
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{loc:T Ui_Permissions_abccc78c}" />
                         <Path x:Name="PermissionsChevron"
                               Grid.Column="1"
                               Width="9"
@@ -86,7 +87,7 @@
                 <StackPanel x:Name="PermissionsBody" Classes="SettingsGroup">
                     <StackPanel Classes="Setting" Spacing="8">
                         <StackPanel Classes="SettingRow">
-                            <TextBlock VerticalAlignment="Center" Text="Screen Recording" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_ScreenRecording_bc3c7428}" />
                             <TextBlock x:Name="ScreenRecordingStatus" Classes="PermissionStatus" VerticalAlignment="Center" />
                             <Button x:Name="ScreenRecordingButton" Click="OnScreenRecordingClick" />
                         </StackPanel>
@@ -95,7 +96,7 @@
 
                     <StackPanel Classes="Setting" Spacing="8">
                         <StackPanel Classes="SettingRow">
-                            <TextBlock VerticalAlignment="Center" Text="Accessibility" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Accessibility_d3368cbf}" />
                             <TextBlock x:Name="AccessibilityStatus" Classes="PermissionStatus" VerticalAlignment="Center" />
                             <Button x:Name="AccessibilityButton" Click="OnAccessibilityClick" />
                         </StackPanel>
@@ -104,15 +105,22 @@
                 </StackPanel>
             </HeaderedContentControl>
 
-            <HeaderedContentControl x:Name="AppearanceGroup" Header="Appearance" Theme="{StaticResource GroupBox}">
+            <HeaderedContentControl x:Name="AppearanceGroup" Header="{loc:T Ui_Appearance_3907fa7f}" Theme="{StaticResource GroupBox}">
                 <StackPanel Classes="SettingsGroup">
                     <StackPanel Classes="Setting">
                         <StackPanel Classes="SettingRow">
-                            <TextBlock VerticalAlignment="Center" Text="Theme" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Language_a4fe6526}" />
+                            <ComboBox x:Name="LanguageCombo" MinWidth="160" />
+                        </StackPanel>
+                        <TextBlock Classes="Caption" Text="{loc:T Ui_LanguageChangesApplyToNewlyOpenedWindowsRestartP_4045adaa}" />
+                    </StackPanel>
+                    <StackPanel Classes="Setting">
+                        <StackPanel Classes="SettingRow">
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Theme_efb52e71}" />
                             <ComboBox x:Name="ThemeCombo" MinWidth="160" />
                         </StackPanel>
                         <TextBlock Classes="Caption"
-                                   Text="Choose light or dark, or follow the system setting." />
+                                   Text="{loc:T Ui_ChooseLightOrDarkOrFollowTheSystemSetting_145f8275}" />
                     </StackPanel>
 
                     <!-- macOS only (hidden in the code-behind): the window chrome choice. Read
@@ -121,11 +129,11 @@
                          the change is visible. -->
                     <StackPanel x:Name="ExtendTitleBarSetting" Classes="Setting">
                         <CheckBox x:Name="ExtendTitleBarCheck" IsChecked="{Binding ExtendIntoTitleBar}">
-                            <TextBlock Text="Extend windows into the title bar" />
+                            <TextBlock Text="{loc:T Ui_ExtendWindowsIntoTheTitleBar_5a1cd044}" />
                         </CheckBox>
                         <TextBlock Classes="Caption"
                                    TextWrapping="Wrap"
-                                   Text="Run window content under a transparent title bar, like most modern Mac apps." />
+                                   Text="{loc:T Ui_RunWindowContentUnderATransparentTitleBarLikeMos_ed5876ca}" />
                     </StackPanel>
 
                     <!-- The accent of the capture surfaces: the overlay, and the recording toolbar
@@ -135,15 +143,15 @@
                          contrast checkbox below legible as a control — see the code-behind. -->
                     <StackPanel x:Name="SystemAccentSetting" Classes="Setting">
                         <CheckBox x:Name="SystemAccentCheck" IsChecked="{Binding UseSystemAccentColor}">
-                            <TextBlock Text="Use system accent color" />
+                            <TextBlock Text="{loc:T Ui_UseSystemAccentColor_a3ccd5aa}" />
                         </CheckBox>
                         <TextBlock Classes="Caption"
-                                   Text="Use the accent color chosen in Windows settings." />
+                                   Text="{loc:T Ui_UseTheAccentColorChosenInWindowsSettings_040e44d7}" />
                     </StackPanel>
 
                     <StackPanel x:Name="AccentColorSetting" Classes="Setting">
                         <StackPanel Classes="SettingRow">
-                            <TextBlock VerticalAlignment="Center" Text="Accent color" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_AccentColor_baeefbad}" />
                             <StackPanel x:Name="AccentSwatchRow"
                                         Orientation="Horizontal"
                                         Spacing="8"
@@ -167,59 +175,59 @@
 
                     <StackPanel Classes="Setting">
                         <CheckBox x:Name="ContrastCheck" IsChecked="{Binding MaintainMinimumContrast}">
-                            <TextBlock Text="Maintain minimum contrast" />
+                            <TextBlock Text="{loc:T Ui_MaintainMinimumContrast_2bd21ede}" />
                         </CheckBox>
                         <TextBlock Classes="Caption"
                                    TextWrapping="Wrap"
-                                   Text="Darken the accent color so white labels on it stay readable." />
+                                   Text="{loc:T Ui_DarkenTheAccentColorSoWhiteLabelsOnItStayReadabl_d3f702fc}" />
                     </StackPanel>
                 </StackPanel>
             </HeaderedContentControl>
-            <HeaderedContentControl x:Name="BehaviorGroup" Header="Behavior" Theme="{StaticResource GroupBox}">
+            <HeaderedContentControl x:Name="BehaviorGroup" Header="{loc:T Ui_Behavior_edf8d3f1}" Theme="{StaticResource GroupBox}">
                 <StackPanel Classes="SettingsGroup">
                     <StackPanel Classes="Setting">
                         <CheckBox x:Name="AutoStartCheck" IsChecked="{Binding RegisterAutoStart}">
-                            <TextBlock Text="Start Prisc when your computer starts up" />
+                            <TextBlock Text="{loc:T Ui_StartPriscWhenYourComputerStartsUp_5ccd5e3e}" />
                         </CheckBox>
                         <TextBlock Classes="Caption"
                                    TextWrapping="Wrap"
-                                   Text="Prisc starts quietly in the notification area." />
+                                   Text="{loc:T Ui_PriscStartsQuietlyInTheNotificationArea_f38185c6}" />
                         <TextBlock x:Name="AutoStartStatusText" Classes="Caption" IsVisible="False" />
                     </StackPanel>
 
                     <StackPanel Classes="Setting">
                         <CheckBox IsChecked="{Binding ConfirmClose}">
-                            <TextBlock Text="Confirm before exiting" />
+                            <TextBlock Text="{loc:T Ui_ConfirmBeforeExiting_6a0d8a98}" />
                         </CheckBox>
                     </StackPanel>
 
                     <StackPanel Classes="Setting">
                         <StackPanel Classes="SettingRow">
-                            <TextBlock VerticalAlignment="Center" Text="Tray icon click" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_TrayIconClick_5ed5f220}" />
                             <ComboBox x:Name="TrayClickCombo" MinWidth="160" />
                         </StackPanel>
                         <TextBlock Classes="Caption"
-                                   Text="What a single click on the tray icon does." />
+                                   Text="{loc:T Ui_WhatASingleClickOnTheTrayIconDoes_c9600e4b}" />
                     </StackPanel>
 
                     <StackPanel Classes="Setting">
                         <StackPanel Classes="SettingRow">
-                            <TextBlock VerticalAlignment="Center" Text="Shortcut click" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_ShortcutClick_ee71ac38}" />
                             <ComboBox x:Name="ShortcutClickCombo" MinWidth="160" />
                         </StackPanel>
                         <TextBlock Classes="Caption"
                                    TextWrapping="Wrap"
-                                   Text="What launching Prisc from a shortcut, the taskbar or the dock does." />
+                                   Text="{loc:T Ui_WhatLaunchingPriscFromAShortcutTheTaskbarOrTheDo_6dd126b8}" />
                     </StackPanel>
 
                     <StackPanel Classes="Setting">
                         <StackPanel Classes="SettingRow">
-                            <TextBlock VerticalAlignment="Center" Text="Hide Prisc windows from screen capture" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_HidePriscWindowsFromScreenCapture_095f0122}" />
                             <ComboBox x:Name="HideFromCaptureCombo" MinWidth="160" />
                         </StackPanel>
                         <TextBlock Classes="Caption"
                                    TextWrapping="Wrap"
-                                   Text="Keep Prisc's own windows out of screenshots, recordings and screen shares." />
+                                   Text="{loc:T Ui_KeepPriscSOwnWindowsOutOfScreenshotsRecordingsAn_dd282979}" />
                     </StackPanel>
                 </StackPanel>
             </HeaderedContentControl>

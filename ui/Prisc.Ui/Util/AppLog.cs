@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using Prisc.Config;
 using Velopack.Locators;
 using Velopack.Logging;
 
@@ -34,6 +36,14 @@ namespace Prisc
 
             try
             {
+                if (ForkIdentity.IsPortable)
+                {
+                    lock (_pending)
+                        File.AppendAllText(Path.Combine(PathConstants.LogData, "PriscRu.log"),
+                            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + message + Environment.NewLine);
+                    return;
+                }
+
                 if (VelopackLocator.IsCurrentSet && VelopackLocator.Current?.Log is { } log)
                 {
                     // keep the order: whatever waited goes out before this line
@@ -58,6 +68,8 @@ namespace Prisc
         /// <c>VelopackApp.Run()</c> has returned; a no-op until the locator is set.</summary>
         public static void FlushPending()
         {
+            if (ForkIdentity.IsPortable)
+                return;
             try
             {
                 if (VelopackLocator.IsCurrentSet && VelopackLocator.Current?.Log is { } log)
@@ -74,6 +86,8 @@ namespace Prisc
         /// making it the process's current one.</summary>
         public static void FlushPendingToDefaultLog()
         {
+            if (ForkIdentity.IsPortable)
+                return;
             try
             {
                 lock (_pending)

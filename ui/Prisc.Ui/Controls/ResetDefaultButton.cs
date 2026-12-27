@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using Avalonia;
 using Avalonia.Controls;
@@ -51,7 +52,7 @@ namespace Prisc.UI.Controls
             this.Height = 10;
             this.Width = 10;
             this.Background = new SolidColorBrush(Color.FromRgb(106, 177, 235));
-            ToolTip.SetTip(this, "Reset to default");
+            ToolTip.SetTip(this, Loc.T("Ui_ResetToDefault_bc5b45ae"));
             this.Cursor = new Cursor(StandardCursorType.Hand);
             this.CornerRadius = new CornerRadius(5);
             this.PointerPressed += ResetDefaultButton_PointerPressed;

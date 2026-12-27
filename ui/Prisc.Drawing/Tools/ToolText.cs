@@ -12,6 +12,8 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Prisc.Drawing.Graphics;
+using Prisc.Config;
+using Prisc.Localization;
 
 namespace Prisc.Drawing.Tools
 {
@@ -28,6 +30,7 @@ namespace Prisc.Drawing.Tools
         private GraphicText _editText;
         private TextBox _txtBox;
         private string _oldText;
+        private Border _draftHint;
         private WindowBase _topLevel;
         private EventHandler _deactivatedHandler;
 
@@ -37,7 +40,12 @@ namespace Prisc.Drawing.Tools
         { }
 
         /// <summary>The graphic a press creates.</summary>
-        protected virtual GraphicText CreateGraphic(DrawingCanvas canvas, Point pt) => new GraphicText(canvas, pt);
+        protected virtual GraphicText CreateGraphic(DrawingCanvas canvas, Point pt)
+        {
+            var graphic = new GraphicText(canvas, pt) { Body = String.Empty };
+            graphic.WrapWidth = Math.Max(24, graphic.FontSize * 9);
+            return graphic;
+        }
 
         /// <summary>Places the new graphic at the pointer while the press drags it around.</summary>
         protected virtual void PlaceGraphic(GraphicText graphic, Point pt)
@@ -131,8 +139,23 @@ namespace Prisc.Drawing.Tools
                 // decision #15: Avalonia defaults to center; WPF rotated around the top-left implicitly
                 _txtBox.RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Relative);
 
+                // Empty plain-text drafts get usable caret space, never persisted sample text.
+                // Keep old annotations auto-sized unless the user has dragged a wrap-width handle.
+                _txtBox.MinWidth = newGraphic ? graphicsText.FontSize * 9 : 0;
+                _txtBox.MinHeight = newGraphic ? graphicsText.FontSize * 2.3 : 0;
+                if (graphicsText.WrapWidth > 0) {
+                    _txtBox.Width = graphicsText.WrapWidth;
+                    _txtBox.MinWidth = Math.Min(_txtBox.MinWidth, graphicsText.WrapWidth);
+                    _txtBox.TextWrapping = TextWrapping.Wrap;
+                }
+                _txtBox.BorderBrush = new SolidColorBrush(drawingCanvas.HandleColor);
+                _txtBox.BorderThickness = new Thickness(1);
+                _txtBox.AcceptsTab = true;
+
                 Canvas.SetLeft(_txtBox, graphicsText.Left);
                 Canvas.SetTop(_txtBox, graphicsText.Top);
+                if (String.IsNullOrEmpty(graphicsText.Body))
+                    ShowDraftHint(graphicsText, drawingCanvas);
             }
 
             Dispatcher.UIThread.Post(() =>
@@ -175,6 +198,8 @@ namespace Prisc.Drawing.Tools
                 graphicsText.Body = ((TextBox)sender).Text ?? "";
                 if (!ReferenceEquals(sender, _txtBox))
                     return;
+                if (_draftHint != null)
+                    _draftHint.IsVisible = String.IsNullOrEmpty(_txtBox.Text);
                 if (graphicsText is GraphicCount badge)
                     PlaceOverBadge(badge);
                 else if (graphicsText is GraphicStickyNote stickyNote)
@@ -194,6 +219,51 @@ namespace Prisc.Drawing.Tools
             // showing context menu.
             _txtBox.ContextFlyout = null;
             _txtBox.ContextMenu = null;
+        }
+
+        // A non-interactive canvas child, not a popup: a focus-taking popup commits the edit.
+        // This is never part of GraphicText.Body or the exported drawing.
+        private void ShowDraftHint(GraphicText text, DrawingCanvas canvas)
+        {
+            var placement = SettingsRoot.Current?.Editor.TextDraftHintPlacement ?? TextDraftHintPlacement.Above;
+            if (placement == TextDraftHintPlacement.Off)
+                return;
+            var hintText = new TextBlock {
+                Text = Loc.T("TextDraft_Hint"),
+                FontSize = Math.Clamp(text.FontSize * 0.65, 10, 15),
+                Foreground = Brushes.Black,
+                TextWrapping = TextWrapping.Wrap,
+                IsHitTestVisible = false,
+            };
+            _draftHint = new Border {
+                Name = "TextDraftHint",
+                Background = new SolidColorBrush(Color.FromArgb(230, 255, 255, 255)),
+                CornerRadius = new CornerRadius(3),
+                Padding = new Thickness(4, 2),
+                Child = hintText,
+                IsHitTestVisible = false,
+                Focusable = false,
+            };
+            var width = placement == TextDraftHintPlacement.Inside
+                ? Math.Max(1, _txtBox.Width > 0 ? _txtBox.Width : _txtBox.MinWidth)
+                : Math.Max(200, _txtBox.MinWidth);
+            _draftHint.MaxWidth = width;
+            _draftHint.Measure(new Size(width, Double.PositiveInfinity));
+            if (placement == TextDraftHintPlacement.Inside)
+                _txtBox.MinHeight = Math.Max(_txtBox.MinHeight, text.FontSize * 1.15 + _draftHint.DesiredSize.Height);
+            Canvas.SetLeft(_draftHint, text.Left + text.Padding);
+            Canvas.SetTop(_draftHint, placement == TextDraftHintPlacement.Inside
+                ? text.Top + text.Padding + text.FontSize * 1.15
+                : text.Top + text.Padding - _draftHint.DesiredSize.Height - 3);
+            canvas.Children.Add(_draftHint);
+        }
+
+        private void RemoveDraftHint(DrawingCanvas canvas)
+        {
+            if (_draftHint == null)
+                return;
+            canvas.Children.Remove(_draftHint);
+            _draftHint = null;
         }
 
         private void PlaceOverBadge(GraphicCount count)
@@ -251,6 +321,7 @@ namespace Prisc.Drawing.Tools
                 var txtBox = _txtBox;
                 _txtBox = null;
                 DetachDeactivated();
+                RemoveDraftHint(canvas);
                 canvas.Children.Remove(txtBox);
                 canvas.SetTextEditing(false);
             }
@@ -268,7 +339,7 @@ namespace Prisc.Drawing.Tools
                 return;
             }
 
-            var newText = _txtBox.Text.Trim();
+            var newText = _editText.GetType() == typeof(GraphicText) ? _txtBox.Text : _txtBox.Text.Trim();
             _editText.Body = newText;
 
             if (newText != _oldText)
@@ -285,6 +356,7 @@ namespace Prisc.Drawing.Tools
             _txtBox = null;
             _editText = null;
             DetachDeactivated();
+            RemoveDraftHint(drawingCanvas);
             drawingCanvas.Children.Remove(txtBox);
             drawingCanvas.SetTextEditing(false);
 
@@ -350,7 +422,13 @@ namespace Prisc.Drawing.Tools
                 };
                 scrollViewer.RegisterInNameScope(ns);
 
-                return scrollViewer;
+                // The outline is a visual sibling, not padding/chrome: it never shifts the glyphs.
+                var outline = new Border {
+                    IsHitTestVisible = false,
+                    [!Border.BorderThicknessProperty] = new TemplateBinding(TemplatedControl.BorderThicknessProperty),
+                    [!Border.BorderBrushProperty] = new TemplateBinding(TemplatedControl.BorderBrushProperty),
+                };
+                return new Grid { Children = { scrollViewer, outline } };
             })));
 
             _editTextBoxTheme = theme;

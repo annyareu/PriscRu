@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
              xmlns:controls="using:Prisc.UI.Controls"
              xmlns:local="using:Prisc.UI.Dialogs.ColorPicker"
              xmlns:util="using:Prisc.Util"
@@ -191,7 +192,7 @@
                                      Click="ButtonPopoutClicked"
                                      DockPanel.Dock="Left"
                                      IconPath="{StaticResource IconPopout}"
-                                     ToolTip.Tip="Open in full color picker" />
+                                     ToolTip.Tip="{loc:T Ui_OpenInFullColorPicker_195be095}" />
                 <!-- tooltip text lives in EyedropperButton: it swaps to the permission hint,
                      and is suppressed for the duration of a drag -->
                 <local:EyedropperButton x:Name="btnEyedropper"
@@ -214,7 +215,7 @@
                         FontFamily="{StaticResource MonoFontFamily}"
                         FontSize="11"
                         Foreground="White"
-                        ToolTip.Tip="Switch between HEX, RGB and HSL" />
+                        ToolTip.Tip="{loc:T Ui_SwitchBetweenHEXRGBAndHSL_50a54371}" />
                 <Rectangle />
             </DockPanel>
         </Grid>

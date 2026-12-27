@@ -1,6 +1,7 @@
 ﻿<UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:conv="using:Prisc.UI.Converters"
     xmlns:config="using:Prisc.Config"
     xmlns:controls="using:Prisc.UI.Controls"
@@ -107,16 +108,16 @@
                      (HeaderedContentControl + Semi's keyed GroupBox theme); the provider list below
                      is the page's real subject and stays unframed. -->
                 <HeaderedContentControl x:Name="OptionsGroup"
-                                        Header="Upload Options"
+                                        Header="{loc:T Ui_UploadOptions_7551c8f7}"
                                         Margin="0,0,0,12"
                                         Theme="{StaticResource GroupBox}">
                     <StackPanel Classes="SettingsGroup">
                         <StackPanel Classes="Setting">
                             <CheckBox IsChecked="{Binding WrapDangerousUploadsInZip}">
-                                <TextBlock Text="Zip risky file types before uploading" TextWrapping="Wrap" />
+                                <TextBlock Text="{loc:T Ui_ZipRiskyFileTypesBeforeUploading_ebab70ee}" TextWrapping="Wrap" />
                             </CheckBox>
                             <TextBlock Classes="Caption"
-                                       Text="Wrap executables and scripts in a zip, since browsers block downloading them directly." />
+                                       Text="{loc:T Ui_WrapExecutablesAndScriptsInAZipSinceBrowsersBloc_96e035ec}" />
                         </StackPanel>
 
                         <!-- The shell entry only ever starts an upload, so it belongs to this page and is
@@ -126,10 +127,10 @@
                              DataContext. -->
                         <StackPanel Classes="Setting">
                             <CheckBox x:Name="ContextMenuCheck">
-                                <TextBlock Text="Add 'Upload with Prisc' to the Explorer context menu" TextWrapping="Wrap" />
+                                <TextBlock Text="{loc:T Ui_AddUploadWithPriscToTheExplorerContextMenu_6e52d17f}" TextWrapping="Wrap" />
                             </CheckBox>
                             <TextBlock x:Name="ContextMenuCaption" Classes="Caption" />
-                            <Button x:Name="ContextMenuSettingsButton" IsVisible="False" Content="Open System Settings"
+                            <Button x:Name="ContextMenuSettingsButton" IsVisible="False" Content="{loc:T Ui_OpenSystemSettings_18196b39}"
                                     Click="OnContextMenuSettingsClick" />
                         </StackPanel>
                     </StackPanel>
@@ -137,7 +138,7 @@
 
                 <TextBlock Classes="Body"
                            IsVisible="{Binding !Providers.Length}"
-                           Text="No upload providers available." />
+                           Text="{loc:T Ui_NoUploadProvidersAvailable_599b28a0}" />
 
                 <ItemsControl ItemsSource="{Binding Providers}">
                     <ItemsControl.ItemTemplate>
@@ -152,7 +153,7 @@
                                                   OnContent=""
                                                   OffContent=""
                                                   IsChecked="{Binding IsEnabled}"
-                                                  ToolTip.Tip="Enable this upload destination"
+                                                  ToolTip.Tip="{loc:T Ui_EnableThisUploadDestination_2405e2b2}"
                                                   AutomationProperties.Name="{Binding Provider.Name}" />
 
                                     <Grid Margin="12,0,0,0"
@@ -193,7 +194,7 @@
                                                     Click="DefaultChipClicked"
                                                     IsVisible="{Binding Provider.SupportedUpload, Converter={StaticResource HasEnum2Bool}, ConverterParameter=Image}"
                                                     Classes.isDefault="{Binding DefaultFor, Converter={StaticResource HasEnum2Bool}, ConverterParameter=Image}"
-                                                    ToolTip.Tip="Use this provider as the default destination for images">
+                                                    ToolTip.Tip="{loc:T Ui_UseThisProviderAsTheDefaultDestinationForImages_bc56454e}">
                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                     <Path Classes="chipCheck"
                                                           Width="10" Height="10"
@@ -201,7 +202,7 @@
                                                           VerticalAlignment="Center"
                                                           Fill="{DynamicResource SemiColorWhite}"
                                                           Data="{StaticResource IconCheckmark}" />
-                                                    <TextBlock VerticalAlignment="Center" Text="Image" />
+                                                    <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Image_1aa4cb0b}" />
                                                 </StackPanel>
                                             </Button>
                                             <Button Classes="chip"
@@ -209,7 +210,7 @@
                                                     Click="DefaultChipClicked"
                                                     IsVisible="{Binding Provider.SupportedUpload, Converter={StaticResource HasEnum2Bool}, ConverterParameter=Video}"
                                                     Classes.isDefault="{Binding DefaultFor, Converter={StaticResource HasEnum2Bool}, ConverterParameter=Video}"
-                                                    ToolTip.Tip="Use this provider as the default destination for videos">
+                                                    ToolTip.Tip="{loc:T Ui_UseThisProviderAsTheDefaultDestinationForVideos_923e6769}">
                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                     <Path Classes="chipCheck"
                                                           Width="10" Height="10"
@@ -217,7 +218,7 @@
                                                           VerticalAlignment="Center"
                                                           Fill="{DynamicResource SemiColorWhite}"
                                                           Data="{StaticResource IconCheckmark}" />
-                                                    <TextBlock VerticalAlignment="Center" Text="Video" />
+                                                    <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Video_d534be82}" />
                                                 </StackPanel>
                                             </Button>
                                             <Button Classes="chip"
@@ -225,7 +226,7 @@
                                                     Click="DefaultChipClicked"
                                                     IsVisible="{Binding Provider.SupportedUpload, Converter={StaticResource HasEnum2Bool}, ConverterParameter=Text}"
                                                     Classes.isDefault="{Binding DefaultFor, Converter={StaticResource HasEnum2Bool}, ConverterParameter=Text}"
-                                                    ToolTip.Tip="Use this provider as the default destination for text">
+                                                    ToolTip.Tip="{loc:T Ui_UseThisProviderAsTheDefaultDestinationForText_5c9c6c81}">
                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                     <Path Classes="chipCheck"
                                                           Width="10" Height="10"
@@ -233,7 +234,7 @@
                                                           VerticalAlignment="Center"
                                                           Fill="{DynamicResource SemiColorWhite}"
                                                           Data="{StaticResource IconCheckmark}" />
-                                                    <TextBlock VerticalAlignment="Center" Text="Text" />
+                                                    <TextBlock VerticalAlignment="Center" Text="{loc:T Draw_Tool_Text}" />
                                                 </StackPanel>
                                             </Button>
                                             <Button Classes="chip"
@@ -241,7 +242,7 @@
                                                     Click="DefaultChipClicked"
                                                     IsVisible="{Binding Provider.SupportedUpload, Converter={StaticResource HasEnum2Bool}, ConverterParameter=Binary}"
                                                     Classes.isDefault="{Binding DefaultFor, Converter={StaticResource HasEnum2Bool}, ConverterParameter=Binary}"
-                                                    ToolTip.Tip="Use this provider as the default destination for other files">
+                                                    ToolTip.Tip="{loc:T Ui_UseThisProviderAsTheDefaultDestinationForOtherFi_d97429ad}">
                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                     <Path Classes="chipCheck"
                                                           Width="10" Height="10"
@@ -249,7 +250,7 @@
                                                           VerticalAlignment="Center"
                                                           Fill="{DynamicResource SemiColorWhite}"
                                                           Data="{StaticResource IconCheckmark}" />
-                                                    <TextBlock VerticalAlignment="Center" Text="File" />
+                                                    <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_File_50009ce1}" />
                                                 </StackPanel>
                                             </Button>
                                         </StackPanel>
@@ -263,8 +264,8 @@
                                             <ToggleButton Classes="lightning"
                                                           IsVisible="{Binding SupportsAcceleration}"
                                                           IsChecked="{Binding ((prisc:IAccelerateProvider)Provider).AccelerateUploads}"
-                                                          ToolTip.Tip="Route uploads through clwd.app so the link is ready instantly"
-                                                          AutomationProperties.Name="Accelerate uploads">
+                                                          ToolTip.Tip="{loc:T Ui_RouteUploadsThroughClwdAppSoTheLinkIsReadyInstan_4609a14e}"
+                                                          AutomationProperties.Name="{loc:T Ui_AccelerateUploads_58e950af}">
                                                 <!-- no explicit Width: Avalonia pins uniformly-stretched geometry to the
                                                      top-left of a fixed box, so a square box leaves this narrow glyph
                                                      off-center; height-only sizing measures at the true aspect ratio -->
@@ -272,9 +273,9 @@
                                                       Stretch="Uniform"
                                                       Data="{StaticResource IconLightning}" />
                                             </ToggleButton>
-                                            <Button Content="Settings"
+                                            <Button Content="{loc:T Tray_Settings}"
                                                     Click="ProviderSettingsClicked"
-                                                    ToolTip.Tip="Edit this provider's settings" />
+                                                    ToolTip.Tip="{loc:T Ui_EditThisProviderSSettings_bf768d66}" />
                                         </StackPanel>
                                     </Grid>
                                 </DockPanel>

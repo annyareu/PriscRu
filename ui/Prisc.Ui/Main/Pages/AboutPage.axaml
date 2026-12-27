@@ -1,6 +1,7 @@
 <UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:config="using:Prisc.Config"
     xmlns:controls="using:Prisc.UI.Controls"
     xmlns:pages="using:Prisc.UI.Pages"
@@ -71,13 +72,13 @@
                  line above, so the group does not repeat it. -->
             <HeaderedContentControl x:Name="UpdatesGroup"
                                     x:DataType="config:SettingsGeneral"
-                                    Header="Updates"
+                                    Header="{loc:T Ui_Updates_22e2bada}"
                                     Margin="0,8"
                                     Theme="{StaticResource GroupBox}">
                 <StackPanel Classes="SettingsGroup">
                     <StackPanel Classes="Setting" Spacing="8">
                         <StackPanel Classes="SettingRow">
-                            <Button x:Name="UpdateButton" Content="Check for Updates" Click="OnUpdateButtonClick" />
+                            <Button x:Name="UpdateButton" Content="{loc:T Ui_CheckForUpdates_9ed79ee9}" Click="OnUpdateButtonClick" />
                             <ProgressBar x:Name="UpdateProgress"
                                          Width="180"
                                          VerticalAlignment="Center"
@@ -89,29 +90,29 @@
 
                     <StackPanel Classes="Setting" Spacing="8">
                         <CheckBox x:Name="AutoDownloadCheck" IsChecked="{Binding AutoDownloadUpdates}">
-                            <TextBlock Text="Automatically check for and download updates" TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:T Ui_AutomaticallyCheckForAndDownloadUpdates_173b3dda}" TextWrapping="Wrap" />
                         </CheckBox>
                         <StackPanel Classes="SettingRow" IsEnabled="{Binding AutoDownloadUpdates}">
-                            <TextBlock VerticalAlignment="Center" Text="Check" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Check_9d60841e}" />
                             <ComboBox x:Name="UpdateIntervalCombo" MinWidth="160" />
                         </StackPanel>
                     </StackPanel>
 
                     <StackPanel Classes="Setting">
                         <CheckBox x:Name="AutoApplyCheck" IsChecked="{Binding AutoApplyUpdates}">
-                            <TextBlock Text="Automatically restart Prisc to apply updates in the background"
+                            <TextBlock Text="{loc:T Ui_AutomaticallyRestartPriscToApplyUpdatesInTheBack_e87f4a22}"
                                        TextWrapping="Wrap" />
                         </CheckBox>
                         <TextBlock Classes="Caption"
-                                   Text="Only restarts after 10 minutes of inactivity, never during a capture, recording or upload." />
+                                   Text="{loc:T Ui_OnlyRestartsAfter10MinutesOfInactivityNeverDurin_0f799a37}" />
                     </StackPanel>
 
                     <StackPanel x:Name="PrereleaseSection" Classes="Setting">
                         <CheckBox x:Name="PrereleaseCheck" IsChecked="{Binding IncludePrereleaseUpdates}">
-                            <TextBlock Text="Opt in to experimental builds" TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:T Ui_OptInToExperimentalBuilds_4c0a9f24}" TextWrapping="Wrap" />
                         </CheckBox>
                         <TextBlock x:Name="PrereleaseHelpText" Classes="Caption"
-                                   Text="Experimental builds get new features first but may have more bugs." />
+                                   Text="{loc:T Ui_ExperimentalBuildsGetNewFeaturesFirstButMayHaveM_d69e8db2}" />
                     </StackPanel>
                 </StackPanel>
             </HeaderedContentControl>
@@ -130,9 +131,9 @@
                        Text="“Prisc” and the Prisc logo are trademarks of Caelan Sayler and are not licensed under the GNU General Public License." />
 
             <StackPanel Orientation="Horizontal" Spacing="16">
-                <HyperlinkButton Padding="0" Content="License" NavigateUri="https://github.com/priscapp/Prisc/blob/master/LICENSE" />
-                <HyperlinkButton Padding="0" Content="Additional terms" NavigateUri="https://github.com/priscapp/Prisc/blob/master/NOTICE" />
-                <HyperlinkButton Padding="0" Content="Source code" NavigateUri="https://github.com/priscapp/Prisc" />
+                <HyperlinkButton Padding="0" Content="{loc:T Ui_License_c011d609}" NavigateUri="https://github.com/priscapp/Prisc/blob/master/LICENSE" />
+                <HyperlinkButton Padding="0" Content="{loc:T Ui_AdditionalTerms_56af7b74}" NavigateUri="https://github.com/priscapp/Prisc/blob/master/NOTICE" />
+                <HyperlinkButton Padding="0" Content="{loc:T Ui_SourceCode_bf046c73}" NavigateUri="https://github.com/priscapp/Prisc" />
             </StackPanel>
 
             <TextBlock Classes="Body"

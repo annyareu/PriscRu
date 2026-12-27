@@ -15,8 +15,8 @@ namespace Prisc.Drawing.Graphics
     /// A square sticky note that lays itself out: the body is centered and wrapped, drawn as large
     /// as fits (up to a cap), and only once it has shrunk to the smallest comfortable size does the
     /// note grow to make room. The note is never smaller than its default square and never
-    /// anything but square, so it has no resize handles; <see cref="Scale"/> multiplies every
-    /// layout constant (the default square, the inset and both font size limits) at once.
+    /// anything but square; side resize handles change <see cref="Scale"/>, which multiplies
+    /// every layout constant (the default square, the inset and font size limits) at once.
     ///
     /// The paper color cycles per note, and the text is a deep shade of the paper's own hue. Each
     /// note picks one of <see cref="LiftStyleCount"/> corner looks at random (never the previous
@@ -241,6 +241,15 @@ namespace Prisc.Drawing.Graphics
                 var area = side - inset - BottomInset(side);
                 return new Rect(Left + inset, Top + inset + (area - form.Height) / 2, side - inset * 2, form.Height);
             }
+        }
+
+        protected override void ResizeWidth(double width)
+        {
+            // Resize the overall note proportionally, retaining its square shape and font fit.
+            // Scale handles rounding and clamps the existing supported range.
+            var side = Right - Left;
+            if (side > 0)
+                Scale = Scale * Math.Max(0, width) / side;
         }
 
         protected override Size MeasureBox()

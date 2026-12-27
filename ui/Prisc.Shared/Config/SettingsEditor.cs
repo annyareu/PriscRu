@@ -48,6 +48,14 @@ namespace Prisc.Config
         Sharp,
     }
 
+    /// <summary>Placement of the transient empty-text editing hint.</summary>
+    public enum TextDraftHintPlacement
+    {
+        Above,
+        Inside,
+        Off,
+    }
+
     public class SavedToolSettings : SimpleNotifyObject
     {
         public Color ObjectColor
@@ -317,6 +325,15 @@ namespace Prisc.Config
         }
 
         [Category("Image Editor")]
+        [DisplayName("Text draft hint")]
+        [Description("Where the hint appears in an empty text annotation.")]
+        public TextDraftHintPlacement TextDraftHintPlacement
+        {
+            get => _textDraftHintPlacement;
+            set => Set(ref _textDraftHintPlacement, value);
+        }
+
+        [Category("Image Editor")]
         [DisplayName("Tool defaults")]
         [Description("Each drawing tool remembers the style you last drew with. Change or reset any of them here.")]
         [ConfigurationKeyName("ToolsV2"), JsonPropertyName("ToolsV2")] // V2: reset for everyone after the tool rework
@@ -496,6 +513,7 @@ namespace Prisc.Config
         private EditorLayout _editorLayout = EditorLayout.Modern;
         private ToolbarOverflow _editorToolbarOverflow = ToolbarOverflow.Wrap;
         private bool _captureMediaKeys;
+        private TextDraftHintPlacement _textDraftHintPlacement = TextDraftHintPlacement.Above;
         private List<ImageSavePreset> _customImageSavePresets = new List<ImageSavePreset>();
         private Guid _lastSavePresetId = ImageSavePreset.MaximumQualityId;
         private ImageSavePreset _lastCustomSaveOptions;

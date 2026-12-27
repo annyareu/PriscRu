@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -78,7 +79,7 @@ namespace Prisc.UI.Controls.Presets
             form.AddRow("Size", SizeField(form, preset, Set), labelTop: 6);
             form.AddRow("Frame rate", FpsField(form, preset, Set), labelTop: 6);
 
-            var hardware = new CheckBox { Content = "Use hardware encoder", IsChecked = preset.HardwareEncoder };
+            var hardware = new CheckBox { Content = Loc.T("Ui_UseHardwareEncoder_e1d3c922"), IsChecked = preset.HardwareEncoder };
             hardware.IsCheckedChanged += (_, _) => Set(p => p.HardwareEncoder = hardware.IsChecked == true);
             form.AddRow("Encoder", new StackPanel
             {
@@ -330,18 +331,18 @@ namespace Prisc.UI.Controls.Presets
 
         private Control AfterRenderField(RenderUserPreset preset, Action<Action<RenderUserPreset>> set)
         {
-            var copy = new CheckBox { Content = "Copy file to clipboard", IsChecked = preset.CopyToClipboard };
+            var copy = new CheckBox { Content = Loc.T("Ui_CopyFileToClipboard_2bdbbcfb"), IsChecked = preset.CopyToClipboard };
             copy.IsCheckedChanged += (_, _) => set(p => p.CopyToClipboard = copy.IsChecked == true);
 
-            var reveal = new CheckBox { Content = "Show in folder", IsChecked = preset.ShowInFolder };
+            var reveal = new CheckBox { Content = Loc.T("Ui_ShowInFolder_da478765"), IsChecked = preset.ShowInFolder };
             reveal.IsCheckedChanged += (_, _) => set(p => p.ShowInFolder = reveal.IsChecked == true);
 
             // closes the editor as the render starts; the entry goes only once the file is written,
             // so a failed or canceled render loses nothing. Offered only where there is a Recents
             // session to delete.
             var canDelete = _project?.CanDeleteSession ?? true;
-            var delete = new CheckBox { Content = "Delete session", IsChecked = preset.DeleteSession && canDelete, IsVisible = canDelete };
-            ToolTip.SetTip(delete, "Closes the editor and deletes the session from Recents once the video has rendered successfully");
+            var delete = new CheckBox { Content = Loc.T("Ui_DeleteSession_ba2b6cbf"), IsChecked = preset.DeleteSession && canDelete, IsVisible = canDelete };
+            ToolTip.SetTip(delete, Loc.T("Ui_ClosesTheEditorAndDeletesTheSessionFromRecentsOn_265e7867"));
             // the one row here that destroys something
             var warningText = PresetFieldsForm<RenderUserPreset>.Hint(
                 "Rendering closes the editor. Once the video is written, the source recording and all its metadata are deleted.", 360);

@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -97,7 +98,7 @@ namespace Prisc.UI.Config
         public Control CreateHeader(string title = null)
         {
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-            grid.Children.Add(new TextBlock { Text = title ?? _title, VerticalAlignment = VerticalAlignment.Center });
+            grid.Children.Add(new TextBlock { Text = Loc.Translate(title ?? _title), VerticalAlignment = VerticalAlignment.Center });
 
             var button = CreateButton();
             Grid.SetColumn(button, 1);

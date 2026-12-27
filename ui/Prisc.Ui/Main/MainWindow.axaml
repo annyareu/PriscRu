@@ -1,6 +1,7 @@
 <ui:SystemThemedWindow
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:u="https://irihi.tech/ursa"
     xmlns:ui="using:Prisc.UI"
     x:Class="Prisc.UI.MainWindow"
@@ -75,7 +76,7 @@
                         Click="NewCapture_Click">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconNavCapture}" />
-                        <TextBlock Text="Start Capture" />
+                        <TextBlock Text="{loc:T Main_ScreenCapture}" />
                     </StackPanel>
                 </Button>
 
@@ -87,11 +88,11 @@
                     <Button x:Name="NewImageButton"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center"
-                            ToolTip.Tip="New image editor"
+                            ToolTip.Tip="{loc:T Ui_NewImageEditor_15a14e11}"
                             Click="NewImage_Click">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <PathIcon Width="16" Height="16" Data="{StaticResource IconImage}" />
-                            <TextBlock Text="Image" />
+                            <TextBlock Text="{loc:T Ui_Image_1aa4cb0b}" />
                         </StackPanel>
                     </Button>
 
@@ -99,11 +100,11 @@
                             Grid.Column="2"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center"
-                            ToolTip.Tip="New video editor"
+                            ToolTip.Tip="{loc:T Ui_NewVideoEditor_dfe20ea3}"
                             Click="NewVideo_Click">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <PathIcon Width="16" Height="16" Data="{StaticResource IconVideoClip}" />
-                            <TextBlock Text="Video" />
+                            <TextBlock Text="{loc:T Ui_Video_d534be82}" />
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -113,7 +114,7 @@
                        Grid.Row="1"
                        Margin="0,0,0,16"
                        MinWidth="150">
-                <u:NavMenuItem Header="Recent" Tag="RecentSessions">
+                <u:NavMenuItem Header="{loc:T Nav_RecentSessions}" Tag="RecentSessions">
                     <u:NavMenuItem.Icon>
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconNavRecent}" />
                     </u:NavMenuItem.Icon>
@@ -122,48 +123,48 @@
                 <!-- the System and About icons double as status badges (MainWindow.RenderNavBadges):
                      a red alert while a macOS permission is missing, a yellow About renamed
                      "Update Available" while there is an update to take. -->
-                <u:NavMenuItem x:Name="SystemNavItem" Header="System" Tag="SettingsSystem">
+                <u:NavMenuItem x:Name="SystemNavItem" Header="{loc:T Ui_System_6725e7bb}" Tag="SettingsSystem">
                     <u:NavMenuItem.Icon>
                         <PathIcon x:Name="SystemNavIcon" Width="16" Height="16" Data="{StaticResource IconNavGeneral}" />
                     </u:NavMenuItem.Icon>
                 </u:NavMenuItem>
-                <u:NavMenuItem Header="Hotkeys" Tag="SettingsHotkeys">
+                <u:NavMenuItem Header="{loc:T Nav_SettingsHotkeys}" Tag="SettingsHotkeys">
                     <u:NavMenuItem.Icon>
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconNavHotkeys}" />
                     </u:NavMenuItem.Icon>
                 </u:NavMenuItem>
-                <u:NavMenuItem Header="Capture" Tag="SettingsCapture">
+                <u:NavMenuItem Header="{loc:T Nav_SettingsCapture}" Tag="SettingsCapture">
                     <u:NavMenuItem.Icon>
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconNavCapture}" />
                     </u:NavMenuItem.Icon>
                 </u:NavMenuItem>
-                <u:NavMenuItem Header="Recording" Tag="SettingsRecording">
+                <u:NavMenuItem Header="{loc:T Nav_SettingsRecording}" Tag="SettingsRecording">
                     <u:NavMenuItem.Icon>
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconNavRecording}" />
                     </u:NavMenuItem.Icon>
                 </u:NavMenuItem>
-                <u:NavMenuItem Header="Editor &amp; Sessions" Tag="SettingsEditor">
+                <u:NavMenuItem Header="{loc:T Ui_EditorSessions_95a2f786}" Tag="SettingsEditor">
                     <u:NavMenuItem.Icon>
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconEditScreenshot}" />
                     </u:NavMenuItem.Icon>
                 </u:NavMenuItem>
-                <u:NavMenuItem Header="Shared Region" Tag="SettingsShareRegion">
+                <u:NavMenuItem Header="{loc:T Ui_SharedRegion_d3a7182f}" Tag="SettingsShareRegion">
                     <u:NavMenuItem.Icon>
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconNavShareRegion}" />
                     </u:NavMenuItem.Icon>
                 </u:NavMenuItem>
-                <u:NavMenuItem Header="Draw on Screen" Tag="SettingsDrawOnScreen">
+                <u:NavMenuItem Header="{loc:T Draw_WindowTitle}" Tag="SettingsDrawOnScreen">
                     <u:NavMenuItem.Icon>
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconNavDrawOnScreen}" />
                     </u:NavMenuItem.Icon>
                 </u:NavMenuItem>
-                <u:NavMenuItem Header="Uploads" Tag="SettingsUploads">
+                <u:NavMenuItem Header="{loc:T Nav_SettingsUploads}" Tag="SettingsUploads">
                     <u:NavMenuItem.Icon>
                         <PathIcon Width="16" Height="16" Data="{StaticResource IconNavUploads}" />
                     </u:NavMenuItem.Icon>
                 </u:NavMenuItem>
                 <u:NavMenuItem IsSeparator="True" />
-                <u:NavMenuItem x:Name="AboutNavItem" Header="About" Tag="About">
+                <u:NavMenuItem x:Name="AboutNavItem" Header="{loc:T Nav_About}" Tag="About">
                     <u:NavMenuItem.Icon>
                         <PathIcon x:Name="AboutNavIcon" Width="16" Height="16" Data="{StaticResource IconNavAbout}" />
                     </u:NavMenuItem.Icon>

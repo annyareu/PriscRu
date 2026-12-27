@@ -1,7 +1,8 @@
 ﻿<UserControl
     x:Class="Prisc.UI.Controls.CustomizeToolbarPopup"
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization">
 
     <!--  The editors' "Customize toolbar" flyout, shared by both of them: the tool rows with
           their show/hide checkboxes and reorder grips, the chrome picker, and the reset buttons.
@@ -54,10 +55,10 @@
                     FontSize="12"
                     FontWeight="SemiBold"
                     Foreground="{DynamicResource SemiColorText0}"
-                    Text="Customize toolbar" />
+                    Text="{loc:T Ui_CustomizeToolbar_bf907a2e}" />
 
                 <StackPanel Grid.Row="1" Grid.Column="0">
-                    <TextBlock Classes="caption" Text="Tools &amp; Order" />
+                    <TextBlock Classes="caption" Text="{loc:T Ui_ToolsOrder_192f2fc9}" />
 
                     <!--  Rows are generated in the code-behind; the drop indicator is a sibling laid
                           over them, as in the layers panel.  -->
@@ -83,7 +84,7 @@
                     <!--  The chrome setting, repeated here because this popup is where someone
                           already fiddling with the toolbar would look for it. The stock combo box,
                           not a ThemedDropDown: this popup wears neither chrome.  -->
-                    <TextBlock Classes="caption" Text="Layout" />
+                    <TextBlock Classes="caption" Text="{loc:T Ui_Layout_a5119091}" />
                     <ComboBox
                         x:Name="layoutCombo"
                         Margin="4,0,4,10"
@@ -91,19 +92,19 @@
 
                     <!--  What the strip does with tools that do not fit — a second lane, or a "more"
                           menu. Shared by both editors, like the chrome.  -->
-                    <TextBlock Classes="caption" Text="Overflow" />
+                    <TextBlock Classes="caption" Text="{loc:T Ui_Overflow_17b8dcf5}" />
                     <ComboBox
                         x:Name="overflowCombo"
                         Margin="4,0,4,10"
                         HorizontalAlignment="Stretch" />
 
-                    <TextBlock Classes="caption" Text="Default settings" />
+                    <TextBlock Classes="caption" Text="{loc:T Ui_DefaultSettings_57f20f0d}" />
                     <Button
                         x:Name="btnResetOrder"
                         Margin="4,0,4,0"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
-                        Content="Reset Tool Order" />
+                        Content="{loc:T Ui_ResetToolOrder_920d8d4b}" />
 
                     <!--  Hidden unless the host asks for it: the video editor's tools carry no
                           saved settings to edit.  -->
@@ -112,7 +113,7 @@
                         Margin="4,4,4,2"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
-                        Content="Edit Tool Defaults" />
+                        Content="{loc:T Ui_EditToolDefaults_fa334e9e}" />
                 </StackPanel>
             </Grid>
         </Border>

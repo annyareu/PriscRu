@@ -1,10 +1,11 @@
 <ui:SystemThemedWindow xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
         xmlns:controls="using:Prisc.UI.Controls"
         xmlns:cp="using:Prisc.UI.Dialogs.ColorPicker"
         xmlns:ui="using:Prisc.UI"
         x:Class="Prisc.UI.Dialogs.ColorPicker.ColorDialog"
-        Title="Color Wheel"
+        Title="{loc:T Tray_ColorPicker}"
         Width="720"
         Height="520"
         CanResize="False"
@@ -95,14 +96,14 @@
                   the swatches' hairline keeps white visible on the light bar.  -->
             <StackPanel>
                 <Button x:Name="btnInitial"
-                        AutomationProperties.Name="Restore initial color"
+                        AutomationProperties.Name="{loc:T Ui_RestoreInitialColor_fe5a27f1}"
                         Theme="{StaticResource ColorDialogGhostButton}"
-                        ToolTip.Tip="Restore initial color">
+                        ToolTip.Tip="{loc:T Ui_RestoreInitialColor_fe5a27f1}">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                         <TextBlock VerticalAlignment="Center"
                                    FontSize="11.5"
                                    Foreground="{DynamicResource ColorDialogBarLabelBrush}"
-                                   Text="Initial" />
+                                   Text="{loc:T Ui_Initial_1f397413}" />
                         <Panel VerticalAlignment="Center">
                             <!--  inset by the chip's edge so the translucent edge lies on the surface,
                                   not the checker, which would show through it around an opaque color  -->
@@ -123,7 +124,7 @@
                         <TextBlock VerticalAlignment="Center"
                                    FontSize="11.5"
                                    Foreground="{DynamicResource ColorDialogBarLabelBrush}"
-                                   Text="Selected" />
+                                   Text="{loc:T Ui_Selected_57fd7a0c}" />
                         <Panel VerticalAlignment="Center">
                             <Border Margin="1"
                                     Background="{DynamicResource ColorDialogCheckerBrush}"
@@ -140,34 +141,34 @@
             <!--  Copies the Selected color's hex; the icon turns into a check for a moment.  -->
             <controls:ToolButton x:Name="btnCopy"
                                  Classes="wide"
-                                 AutomationProperties.Name="Copy selected hex"
+                                 AutomationProperties.Name="{loc:T Ui_CopySelectedHex_b22d996d}"
                                  IconPath="{StaticResource IconCopySmall}"
-                                 ToolTip.Tip="Copy selected hex" />
+                                 ToolTip.Tip="{loc:T Ui_CopySelectedHex_b22d996d}" />
 
             <!--  Carry the Selected color to another tab: as the Simple tab's color, the Palette tab's
                   base, or the Oklch tab's color. In rail order; each is hidden on the tab it would
                   open (OnActiveTabChanged).  -->
             <controls:ToolButton x:Name="btnOpenSimple"
                                  Classes="wide"
-                                 AutomationProperties.Name="Open selected in Simple"
+                                 AutomationProperties.Name="{loc:T Ui_OpenSelectedInSimple_53edbf03}"
                                  IconPath="{StaticResource IconColorWheel}"
-                                 ToolTip.Tip="Open selected in Simple" />
+                                 ToolTip.Tip="{loc:T Ui_OpenSelectedInSimple_53edbf03}" />
             <controls:ToolButton x:Name="btnOpenPalette"
                                  Classes="wide"
-                                 AutomationProperties.Name="Open selected in Palette"
+                                 AutomationProperties.Name="{loc:T Ui_OpenSelectedInPalette_695c39c3}"
                                  IconPath="{StaticResource IconPaletteSwatches}"
-                                 ToolTip.Tip="Open selected in Palette" />
+                                 ToolTip.Tip="{loc:T Ui_OpenSelectedInPalette_695c39c3}" />
             <controls:ToolButton x:Name="btnOpenOklch"
                                  Classes="wide"
-                                 AutomationProperties.Name="Open selected in Oklch"
+                                 AutomationProperties.Name="{loc:T Ui_OpenSelectedInOklch_dea852c1}"
                                  IconPath="{StaticResource IconOklch}"
-                                 ToolTip.Tip="Open selected in Oklch" />
+                                 ToolTip.Tip="{loc:T Ui_OpenSelectedInOklch_dea852c1}" />
 
             <!--  Samples into the Simple tab, or the Palette tab's base, live while dragging. The
                   tooltip lives in EyedropperButton (it swaps to the permission hint).  -->
             <cp:EyedropperButton x:Name="btnEyedropper"
                                  controls:DockAndWrapPanel.DockToEnd="True"
-                                 AutomationProperties.Name="Pick from screen"
+                                 AutomationProperties.Name="{loc:T Ui_PickFromScreen_4150ae45}"
                                  IconPath="{StaticResource IconEyedropper}" />
 
             <!--  The editors' pin, declared as they declare it: a toggle on the window's own Topmost.  -->
@@ -176,7 +177,7 @@
                                  CanToggle="True"
                                  IconPath="{StaticResource IconPinned}"
                                  IsChecked="{Binding $parent[Window].Topmost, Mode=TwoWay}"
-                                 ToolTip.Tip="Always on top" />
+                                 ToolTip.Tip="{loc:T Ui_AlwaysOnTop_56130e65}" />
         </controls:DockAndWrapPanel>
 
         <!--  ===== Rail =====  -->
@@ -185,24 +186,24 @@
                   Margin="0,4,0,0"
                   HorizontalAlignment="Center"
                   VerticalAlignment="Top"
-                  AutomationProperties.Name="Mode"
+                  AutomationProperties.Name="{loc:T Ui_Mode_5e23ec6a}"
                   Classes="colorDialogRail">
-            <TabStripItem AutomationProperties.Name="Simple">
+            <TabStripItem AutomationProperties.Name="{loc:T Ui_Simple_3fee95da}">
                 <StackPanel Spacing="3">
                     <Image Width="30" Height="30" HorizontalAlignment="Center" Source="{DynamicResource ColorDialogRailIconSimple}" />
-                    <TextBlock HorizontalAlignment="Center" Text="Simple" />
+                    <TextBlock HorizontalAlignment="Center" Text="{loc:T Ui_Simple_3fee95da}" />
                 </StackPanel>
             </TabStripItem>
-            <TabStripItem AutomationProperties.Name="Image">
+            <TabStripItem AutomationProperties.Name="{loc:T Ui_Image_1aa4cb0b}">
                 <StackPanel Spacing="3">
                     <Image Width="30" Height="30" HorizontalAlignment="Center" Source="{DynamicResource ColorDialogRailIconImage}" />
-                    <TextBlock HorizontalAlignment="Center" Text="Image" />
+                    <TextBlock HorizontalAlignment="Center" Text="{loc:T Ui_Image_1aa4cb0b}" />
                 </StackPanel>
             </TabStripItem>
-            <TabStripItem AutomationProperties.Name="Palette">
+            <TabStripItem AutomationProperties.Name="{loc:T Ui_Palette_85794eff}">
                 <StackPanel Spacing="3">
                     <Image Width="30" Height="30" HorizontalAlignment="Center" Source="{DynamicResource ColorDialogRailIconPalette}" />
-                    <TextBlock HorizontalAlignment="Center" Text="Palette" />
+                    <TextBlock HorizontalAlignment="Center" Text="{loc:T Ui_Palette_85794eff}" />
                 </StackPanel>
             </TabStripItem>
             <TabStripItem AutomationProperties.Name="OKLCH">
@@ -258,16 +259,16 @@
                                                 MinWidth="80"
                                                 HorizontalContentAlignment="Center"
                                                 Classes="Primary"
-                                                Content="_OK"
+                                                Content="{loc:T Ui_OK_c758dc39}"
                                                 Theme="{StaticResource SolidButton}" />
                     <controls:AcceleratedButton x:Name="btnCancel"
                                                 MinWidth="80"
                                                 HorizontalContentAlignment="Center"
-                                                Content="_Cancel" />
+                                                Content="{loc:T Ui_Cancel_4ce3f598}" />
                     <controls:AcceleratedButton x:Name="btnClose"
                                                 MinWidth="80"
                                                 HorizontalContentAlignment="Center"
-                                                Content="_Close" />
+                                                Content="{loc:T Ui_Close_29b7344a}" />
                 </StackPanel>
             </Border>
         </Grid>

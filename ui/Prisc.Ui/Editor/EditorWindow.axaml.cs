@@ -19,6 +19,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
@@ -31,6 +32,7 @@ using Prisc.Config.Presets;
 using Prisc.Drawing;
 using Prisc.Drawing.Graphics;
 using Prisc.Imaging;
+using Prisc.Localization;
 using Prisc.PlatformUtil;
 using Prisc.UI.Config;
 using Prisc.UI.Controls;
@@ -119,13 +121,13 @@ namespace Prisc.UI
             _graphicsPath = Path.Combine(Path.GetDirectoryName(info.FilePath), "graphics.json");
             _historyPath = Path.Combine(Path.GetDirectoryName(info.FilePath), "history.json");
 
-            SelectToolCommand = new RelayCommand { Executed = SelectToolExecuted, Text = "Select tool" };
-            CommandSave = new RelayCommand { Executed = SaveCommandExecuted, Text = "_Save", Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control) };
-            CommandSaveAs = new RelayCommand { Executed = SaveAsCommandExecuted, Text = "Save _As…", Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control | KeyModifiers.Shift) };
-            CommandCopy = new RelayCommand { Executed = CopyCommandExecuted, Text = "_Copy", Gesture = new SimpleKeyGesture(Key.C, KeyModifiers.Control) };
-            CommandCut = new RelayCommand { Executed = CutCommandExecuted, Text = "Cu_t", Gesture = new SimpleKeyGesture(Key.X, KeyModifiers.Control) };
-            CommandPaste = new RelayCommand { Executed = PasteCommandExecuted, Text = "_Paste", Gesture = new SimpleKeyGesture(Key.V, KeyModifiers.Control) };
-            CommandUpload = new RelayCommand { Executed = UploadCommandExecuted, Text = "_Upload", Gesture = new SimpleKeyGesture(Key.U, KeyModifiers.Control) };
+            SelectToolCommand = new RelayCommand { Executed = SelectToolExecuted, Text = Loc.T("Ui_SelectTool_885911b9") };
+            CommandSave = new RelayCommand { Executed = SaveCommandExecuted, Text = Loc.T("Ui_Save_a0723606"), Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control) };
+            CommandSaveAs = new RelayCommand { Executed = SaveAsCommandExecuted, Text = Loc.T("Ui_SaveAs_04c37c25"), Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control | KeyModifiers.Shift) };
+            CommandCopy = new RelayCommand { Executed = CopyCommandExecuted, Text = Loc.T("Ui_Copy_8e8d126f"), Gesture = new SimpleKeyGesture(Key.C, KeyModifiers.Control) };
+            CommandCut = new RelayCommand { Executed = CutCommandExecuted, Text = Loc.T("Ui_CuT_763e7132"), Gesture = new SimpleKeyGesture(Key.X, KeyModifiers.Control) };
+            CommandPaste = new RelayCommand { Executed = PasteCommandExecuted, Text = Loc.T("Ui_Paste_4bd7e5ee"), Gesture = new SimpleKeyGesture(Key.V, KeyModifiers.Control) };
+            CommandUpload = new RelayCommand { Executed = UploadCommandExecuted, Text = Loc.T("Ui_Upload_0b13e21c"), Gesture = new SimpleKeyGesture(Key.U, KeyModifiers.Control) };
 
             DataContext = this;
 
@@ -323,7 +325,7 @@ namespace Prisc.UI
             var name = _session?.DocumentFileName;
             if (String.IsNullOrEmpty(name))
                 name = _session?.Name;
-            Title = !String.IsNullOrEmpty(name) ? $"{name} - Prisc" : "Edit - Prisc";
+            Title = !String.IsNullOrEmpty(name) ? $"{name} - Prisc" : Loc.T("Ui_EditPrisc_217528c4");
             ToolTip.SetTip(btnRename, _session?.RenameTooltip);
         }
 
@@ -657,16 +659,29 @@ namespace Prisc.UI
             if (kb == null)
                 return; // bare gesture — routed by the tunnel KeyDown handler
 
+            if (command != CommandSaveAs)
+                kb.Command = GateEditorKeyCommand(kb.Command);
             KeyBindings.Add(kb);
 
             // macOS: every Ctrl gesture is also registered with Meta (§2.4)
             var meta = command.CreateMacMetaKeyBinding();
-            if (meta != null)
+            if (meta != null) {
+                if (command != CommandSaveAs)
+                    meta.Command = GateEditorKeyCommand(meta.Command);
                 KeyBindings.Add(meta);
+            }
         }
+
+        private System.Windows.Input.ICommand GateEditorKeyCommand(System.Windows.Input.ICommand command)
+            => GateEditorKeyCommand(command, () => FocusManager?.GetFocusedElement() is TextBox || drawingCanvas.IsTextEditing);
+
+        internal static System.Windows.Input.ICommand GateEditorKeyCommand(System.Windows.Input.ICommand command, Func<bool> textEditing)
+            => new GatedKeyCommand(command, () => !textEditing());
 
         private void AddKeyBinding(System.Windows.Input.ICommand command, Key key, object parameter = null)
         {
+            if (command == CommandCopy || command == CommandCut || command == CommandPaste)
+                command = GateEditorKeyCommand(command);
             KeyBindings.Add(MakeKeyBinding(command, new KeyGesture(key, KeyModifiers.Control), parameter));
 
             if (OperatingSystem.IsMacOS())
@@ -729,7 +744,7 @@ namespace Prisc.UI
             if (renamePopup.IsOpen && renamePopup.HandleKey(e))
                 return;
 
-            if (e.Source is TextBox)
+            if (e.Source is TextBox || FocusManager?.GetFocusedElement() is TextBox || drawingCanvas.IsTextEditing)
                 return;
 
             // space-pan: save the current tool and enter pan mode while the key is held
@@ -838,7 +853,8 @@ namespace Prisc.UI
         private sealed class ToolRegistryEntry
         {
             public ToolType Tool;
-            public string DisplayName;
+            private string _displayName;
+            public string DisplayName { get => Loc.Translate(_displayName); set => _displayName = value; }
             public string IconKey;
 
             /// <summary>The bare key that selects the tool (OnTunnelKeyDown reads it through
@@ -850,12 +866,14 @@ namespace Prisc.UI
             /// <summary>The flyout copy under the header (the header is <see cref="DisplayName"/>):
             /// two or three sentences on how the tool works, including its modifiers. Never the
             /// shortcut letter: the keycap shows it.</summary>
-            public string Description;
+            private string _description;
+            public string Description { get => Loc.Translate(_description); set => _description = value; }
 
             /// <summary>Optional gestures listed one per row under <see cref="Description"/>, for
             /// a tool with too many to read as prose (the description is then one short lead
             /// sentence). Same rule: never the shortcut letter.</summary>
-            public string[] Bullets;
+            private string[] _bullets;
+            public string[] Bullets { get => _bullets?.Select(Loc.Translate).ToArray(); set => _bullets = value; }
 
             /// <summary>The demo's file stem under Assets/ToolTips without the "tool-" prefix:
             /// "pen" shows tool-pen.gif. A missing GIF collapses the flyout to header + text.</summary>
@@ -1202,7 +1220,7 @@ namespace Prisc.UI
             ToolTip.SetTip(btnZoomOut, Tip(drawingCanvas.CommandZoomOut));
             ToolTip.SetTip(btnZoomIn, Tip(drawingCanvas.CommandZoomIn));
             ToolTip.SetTip(btnZoomFit, Tip(drawingCanvas.CommandZoomPanAuto));
-            ToolTip.SetTip(btnZoomLevel, "Zoom presets");
+            ToolTip.SetTip(btnZoomLevel, Loc.T("Ui_ZoomPresets_23372fd7"));
 
             var mod = OperatingSystem.IsMacOS() ? "Cmd" : "Ctrl";
             var menu = new MenuFlyout { Placement = PlacementMode.TopEdgeAlignedRight };
@@ -1341,9 +1359,9 @@ namespace Prisc.UI
             // "Arrow" -> "arrows", "Brush Stroke" -> "brush strokes"; text is uncountable
             var name = drawingCanvas.SubjectName?.ToLowerInvariant() ?? "objects";
             var plural = name == "text" ? name : name + "s";
-            miStyleCopySimilar.Header = $"Apply style to all existing {plural}";
-            miStyleSession.Header = $"Remember for new {plural} in this window";
-            miStyleDefault.Header = $"Make default for new {plural} everywhere";
+            miStyleCopySimilar.Header = Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? Loc.T("Ui_ApplyStyleToAllExistingObjectsOfThisType_4ba6c589") : $"Apply style to all existing {plural}";
+            miStyleSession.Header = Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? Loc.T("Ui_RememberStyleForNewObjectsOfThisTypeInThisWindow_870606a3") : $"Remember for new {plural} in this window";
+            miStyleDefault.Header = Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? Loc.T("Ui_MakeStyleDefaultForNewObjectsOfThisTypeEverywher_8bbbfe94") : $"Make default for new {plural} everywhere";
         }
 
         private void StyleCopySimilar_Click(object sender, RoutedEventArgs e)
@@ -1540,7 +1558,7 @@ namespace Prisc.UI
             var b = drawingCanvas.GraphicsList.ContentBounds;
             if (b.Height < 1 || b.Width < 1) {
                 NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error,
-                                           "This operation could not be completed because there are no objects on the canvas.", "Canvas Empty");
+                                           Loc.T("Editor_EmptyCanvasMessage"), Loc.T("Editor_EmptyCanvas"));
                 return false;
             }
 
@@ -1553,6 +1571,8 @@ namespace Prisc.UI
             if (saveMenu.IsOpen || _saving || _session == null)
                 return;
 
+            // Unlike text-editing shortcuts, explicit save still applies to the document.
+            drawingCanvas.CommitTextEdit();
             // before any menu or dialog: there has to be something to save
             if (!VerifyArtworkExists())
                 return;
@@ -1568,6 +1588,7 @@ namespace Prisc.UI
             if (saveMenu.IsOpen || _saving || _session == null)
                 return;
 
+            drawingCanvas.CommitTextEdit();
             OpenSaveMenu(SaveMenuAnchor);
         }
 
@@ -1741,7 +1762,7 @@ namespace Prisc.UI
                 } catch (Exception ex) {
                     Debug.WriteLine("Saving the image failed: " + ex);
                     SentryConfig.CaptureHandled(ex, "editor.save");
-                    await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, "The image could not be saved");
+                    await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, Loc.T("Editor_SaveFailed"));
                     return;
                 }
 
@@ -1773,9 +1794,9 @@ namespace Prisc.UI
                 TrySaveSettings(); // settings no longer auto-save on PropertyChanged
 
                 if (result.FitsSizeLimit)
-                    Toast.Show(this, (newLocation ? "Image Saved" : $"Saved {Path.GetFileName(path)}") + (copied ? " and copied" : ""));
+                    Toast.Show(this, (newLocation ? Loc.T("Editor_SavedNew") : Loc.T("Editor_SavedFile", Path.GetFileName(path))) + (copied ? Loc.T("Editor_AndCopied") : ""));
                 else
-                    Toast.Show(this, $"Saved, but at {FormatKB(result.Data.Length)} it is over the {FormatKB(chosen.MaxFileSizeKB * 1024L)} limit of {ImageSaveMenu.NameOf(chosen)}",
+                    Toast.Show(this, Loc.T("Editor_SavedOverLimit", FormatKB(result.Data.Length), FormatKB(chosen.MaxFileSizeKB * 1024L), ImageSaveMenu.NameOf(chosen)),
                         NotificationType.Warning);
             } finally {
                 btnSave.ShowProgress = false;
@@ -1875,7 +1896,7 @@ namespace Prisc.UI
             btnSaveMenu.IsVisible = usable;
             btnSave.Classes.Set("split", usable);
 
-            var label = usable ? "Save" : "Save As";
+            var label = usable ? Loc.T("Ui_Save_1509f561") : Loc.T("Ui_SaveAs_088203b4");
             btnSave.Content = label;
             Avalonia.Automation.AutomationProperties.SetName(btnSave, label);
             ToolTip.SetTip(btnSave, ImageSaveMenu.SaveTip(_settings.Editor, _session, CommandSave.GestureText, CommandSaveAs.GestureText));
@@ -1885,8 +1906,8 @@ namespace Prisc.UI
         {
             var preset = _settings.Editor.ResolveCopyPreset();
             ToolTip.SetTip(btnCopy, preset.Format == ImageSaveFormat.Png && preset.IsPixelExact
-                ? $"Copy ({CommandCopy.GestureText})"
-                : $"Copy as {preset.DisplayName} ({CommandCopy.GestureText})");
+                ? Loc.T("Editor_CopyTip", CommandCopy.GestureText)
+                : Loc.T("Editor_CopyAsTip", preset.DisplayName, CommandCopy.GestureText));
         }
 
         private void saveMenu_Click(object sender, RoutedEventArgs e) => OpenSaveMenu(SaveMenuAnchor);
@@ -1916,6 +1937,7 @@ namespace Prisc.UI
         /// <returns>Whether the clipboard now holds the copy (Cut deletes only then).</returns>
         private async Task<bool> CopyCommandImpl()
         {
+            drawingCanvas.CommitTextEdit();
             if (!VerifyArtworkExists())
                 return false;
 
@@ -1936,7 +1958,7 @@ namespace Prisc.UI
                 // the image exactly as it is: nothing for a file entry to add
                 await ClipboardImpl.SetClipboardCanvasData(Clipboard, bitmap, bytes);
                 bitmap.Dispose();
-                Toast.Show(this, "Copied to Clipboard");
+                Toast.Show(this, Loc.T("Editor_CopiedClipboard"));
                 return true;
             }
 
@@ -1965,14 +1987,14 @@ namespace Prisc.UI
                 await ClipboardImpl.SetClipboardCanvasData(Clipboard, StorageProvider, png, bytes, file);
 
                 Toast.Show(this, result.FitsSizeLimit
-                    ? $"Copied as {ImageSaveFormats.Label(preset.Format)} ({FormatKB(result.Data.Length)})"
-                    : $"Copied, but at {FormatKB(result.Data.Length)} it is over the {FormatKB(preset.MaxFileSizeKB * 1024L)} limit",
+                    ? Loc.T("Editor_CopiedAs", ImageSaveFormats.Label(preset.Format), FormatKB(result.Data.Length))
+                    : Loc.T("Editor_CopiedOverLimit", FormatKB(result.Data.Length), FormatKB(preset.MaxFileSizeKB * 1024L)),
                     result.FitsSizeLimit ? NotificationType.Success : NotificationType.Warning);
                 return true;
             } catch (Exception ex) {
                 Debug.WriteLine("Copying the image failed: " + ex);
                 SentryConfig.CaptureHandled(ex, "editor.copy-preset");
-                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, "The image could not be copied");
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, Loc.T("Editor_CopyFailed"));
                 return false;
             } finally {
                 _copying = false;
@@ -2034,6 +2056,16 @@ namespace Prisc.UI
 
         private async void PasteCommandExecuted(object parameter)
         {
+            // The window command must never interpret plain text as an image while editing.
+            // Modifier bindings yield to the native TextBox; this also handles direct invocation.
+            var editBox = FocusManager?.GetFocusedElement() as TextBox;
+            if (editBox == null && drawingCanvas.IsTextEditing)
+                editBox = drawingCanvas.Children.OfType<TextBox>().FirstOrDefault();
+            if (editBox != null) {
+                editBox.Paste();
+                return;
+            }
+
             byte[] clipGraphics = null;
             Bitmap clipBitmap = null;
 
@@ -2075,7 +2107,19 @@ namespace Prisc.UI
                 } catch {; }
             }
 
-            await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, "The clipboard does not contain an image.", "Failed to paste");
+            // On the bare canvas, editable copied graphics and images keep their precedence;
+            // plain text is the fallback, so screenshots and cross-editor layer paste stay intact.
+            string clipText = null;
+            try {
+                if (Clipboard != null)
+                    clipText = await Clipboard.TryGetTextAsync();
+            } catch {; }
+            if (!String.IsNullOrWhiteSpace(clipText)) {
+                drawingCanvas.AddGraphic(new GraphicText(drawingCanvas, new Point(0, 0)) { Body = clipText });
+                return;
+            }
+
+            await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, Loc.T("Clipboard_NoImageOrText"), Loc.T("Clipboard_PasteFailed"));
         }
 
         // ====================================================================
@@ -2137,10 +2181,10 @@ namespace Prisc.UI
                 return;
 
             var message = graphics.Count > 0
-                ? rejected + (rejected == 1 ? " file could not be added." : " files could not be added.")
+                ? Loc.T("Editor_DropPartial", rejected)
                 : paths.Count == 1
-                    ? "That file could not be added. The editor takes images (png, jpg, webp, bmp)."
-                    : "Those files could not be added. The editor takes images (png, jpg, webp, bmp).";
+                    ? Loc.T("Editor_DropOne")
+                    : Loc.T("Editor_DropMany");
             Toast.Show(this, message, NotificationType.Error);
         }
 
@@ -2168,6 +2212,7 @@ namespace Prisc.UI
             if (_session.ActiveUpload != null)
                 return; // one active upload per document
 
+            drawingCanvas.CommitTextEdit();
             if (!VerifyArtworkExists())
                 return;
 

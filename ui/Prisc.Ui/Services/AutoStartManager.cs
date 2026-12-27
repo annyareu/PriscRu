@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.Versioning;
 using System.Security;
 using Prisc.Util;
+using Prisc.Config;
 using Microsoft.Win32;
 
 namespace Prisc.UI
@@ -64,6 +65,8 @@ namespace Prisc.UI
         /// (rather than throwing) if the state can't be read.</summary>
         public static bool IsEnabled()
         {
+            if (ForkIdentity.IsPortable)
+                return false;
             try
             {
                 if (OperatingSystem.IsWindows())
@@ -119,6 +122,8 @@ namespace Prisc.UI
         /// Every build, supported or not, also removes <see cref="RemoveDebugLeftovers"/>.</summary>
         public static void Sync(bool enabled)
         {
+            if (ForkIdentity.IsPortable)
+                return;
             RemoveDebugLeftovers();
 
             if (!IsSupported)

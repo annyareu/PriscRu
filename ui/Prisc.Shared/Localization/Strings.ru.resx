@@ -1,0 +1,2339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Neutral (English) strings for Prisc. This file is the source of truth: every other language is
+    a sibling Strings.<culture>.resx holding the same keys with translated <value>s.
+    See TRANSLATING.md before editing.
+  -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Clipboard_NoImageOrText" xml:space="preserve">
+    <value>Буфер обмена не содержит изображения или текста.</value>
+  </data>
+  <data name="Clipboard_PasteFailed" xml:space="preserve">
+    <value>Не удалось вставить</value>
+  </data>
+  <data name="Draw_ClearAll" xml:space="preserve">
+    <value>Очистить всё</value>
+    <comment>Draw on Screen toolbar button tooltip: erases every drawing on every screen (undoable).</comment>
+  </data>
+  <data name="Draw_ClickThrough" xml:space="preserve">
+    <value>Пропускать щелчки</value>
+    <comment>Draw on Screen toolbar toggle tooltip: lets mouse clicks pass through the drawing to the apps underneath.</comment>
+  </data>
+  <data name="Draw_Close" xml:space="preserve">
+    <value>Закрыть</value>
+    <comment>Draw on Screen toolbar button tooltip: closes the drawing overlay and discards the drawing.</comment>
+  </data>
+  <data name="Draw_Color_Black" xml:space="preserve">
+    <value>Чёрный</value>
+    <comment>Draw on Screen colour swatch tooltip.</comment>
+  </data>
+  <data name="Draw_Color_Blue" xml:space="preserve">
+    <value>Синий</value>
+    <comment>Draw on Screen colour swatch tooltip.</comment>
+  </data>
+  <data name="Draw_Color_Green" xml:space="preserve">
+    <value>Зелёный</value>
+    <comment>Draw on Screen colour swatch tooltip.</comment>
+  </data>
+  <data name="Draw_Color_Orange" xml:space="preserve">
+    <value>Оранжевый</value>
+    <comment>Draw on Screen colour swatch tooltip.</comment>
+  </data>
+  <data name="Draw_Color_Purple" xml:space="preserve">
+    <value>Фиолетовый</value>
+    <comment>Draw on Screen colour swatch tooltip.</comment>
+  </data>
+  <data name="Draw_Color_Red" xml:space="preserve">
+    <value>Красный</value>
+    <comment>Draw on Screen colour swatch tooltip.</comment>
+  </data>
+  <data name="Draw_Color_White" xml:space="preserve">
+    <value>Белый</value>
+    <comment>Draw on Screen colour swatch tooltip.</comment>
+  </data>
+  <data name="Draw_Color_Yellow" xml:space="preserve">
+    <value>Жёлтый</value>
+    <comment>Draw on Screen colour swatch tooltip.</comment>
+  </data>
+  <data name="Draw_HideInk" xml:space="preserve">
+    <value>Скрыть рисунок</value>
+    <comment>Draw on Screen toolbar button tooltip: temporarily hides the drawing without deleting it.</comment>
+  </data>
+  <data name="Draw_HideKeys" xml:space="preserve">
+    <value>Не показывать клавиши</value>
+    <comment>Draw on Screen toolbar button tooltip while keystrokes are shown: stops displaying the keys the user presses on screen.</comment>
+  </data>
+  <data name="Draw_ShowInk" xml:space="preserve">
+    <value>Показать рисунок</value>
+    <comment>Draw on Screen toolbar button tooltip: shows the drawing again after it was hidden.</comment>
+  </data>
+  <data name="Draw_ShowKeys" xml:space="preserve">
+    <value>Показывать клавиши</value>
+    <comment>Draw on Screen toolbar button tooltip: displays the keys the user presses on screen, e.g. for a presentation or recording.</comment>
+  </data>
+  <data name="Draw_Size_Huge" xml:space="preserve">
+    <value>Очень толстый</value>
+    <comment>Draw on Screen line/brush size button tooltip (largest of four).</comment>
+  </data>
+  <data name="Draw_Size_Medium" xml:space="preserve">
+    <value>Средний</value>
+    <comment>Draw on Screen line/brush size button tooltip (second of four).</comment>
+  </data>
+  <data name="Draw_Size_Thick" xml:space="preserve">
+    <value>Толстый</value>
+    <comment>Draw on Screen line/brush size button tooltip (third of four).</comment>
+  </data>
+  <data name="Draw_Size_Thin" xml:space="preserve">
+    <value>Тонкий</value>
+    <comment>Draw on Screen line/brush size button tooltip (smallest of four).</comment>
+  </data>
+  <data name="Draw_Tool_Arrow" xml:space="preserve">
+    <value>Стрелка</value>
+    <comment>Draw on Screen tool button tooltip: draws an arrow.</comment>
+  </data>
+  <data name="Draw_Tool_Brush" xml:space="preserve">
+    <value>Кисть</value>
+    <comment>Draw on Screen tool button tooltip: freehand drawing.</comment>
+  </data>
+  <data name="Draw_Tool_Count" xml:space="preserve">
+    <value>Нумерация шагов</value>
+    <comment>Draw on Screen tool button tooltip: click to drop the next numbered step badge; drag to pull an arrow out of it.</comment>
+  </data>
+  <data name="Draw_Tool_Ellipse" xml:space="preserve">
+    <value>Эллипс</value>
+    <comment>Draw on Screen tool button tooltip: draws an ellipse outline.</comment>
+  </data>
+  <data name="Draw_Tool_Eraser" xml:space="preserve">
+    <value>Ластик</value>
+    <comment>Draw on Screen tool button tooltip: click or drag over drawings to delete them.</comment>
+  </data>
+  <data name="Draw_Tool_Line" xml:space="preserve">
+    <value>Линия</value>
+    <comment>Draw on Screen tool button tooltip: draws a straight line.</comment>
+  </data>
+  <data name="Draw_Tool_Pointer" xml:space="preserve">
+    <value>Выделить</value>
+    <comment>Draw on Screen tool button tooltip: select, move and resize existing drawings.</comment>
+  </data>
+  <data name="Draw_Tool_Rectangle" xml:space="preserve">
+    <value>Прямоугольник</value>
+    <comment>Draw on Screen tool button tooltip: draws a rectangle outline.</comment>
+  </data>
+  <data name="Draw_Tool_Text" xml:space="preserve">
+    <value>Текст</value>
+    <comment>Draw on Screen tool button tooltip: click to type text on the screen.</comment>
+  </data>
+  <data name="Draw_Undo" xml:space="preserve">
+    <value>Отменить</value>
+    <comment>Draw on Screen toolbar button tooltip: undoes the last drawing action.</comment>
+  </data>
+  <data name="Draw_WindowTitle" xml:space="preserve">
+    <value>Рисовать на экране</value>
+    <comment>Window title of the Draw on Screen toolbar and overlay windows, read by screen readers.</comment>
+  </data>
+  <data name="Main_NewEditor" xml:space="preserve">
+    <value>Новый редактор</value>
+    <comment>Sidebar button that opens an empty image editor window.</comment>
+  </data>
+  <data name="Main_ScreenCapture" xml:space="preserve">
+    <value>Снимок экрана</value>
+    <comment>Sidebar button that starts a new region capture.</comment>
+  </data>
+  <data name="Main_Tagline" xml:space="preserve">
+    <value>Захват экрана</value>
+    <comment>Subtitle under the PRISC wordmark in the main window. "Prisc" itself is a brand name and is never translated.</comment>
+  </data>
+  <data name="Nav_About" xml:space="preserve">
+    <value>О программе</value>
+    <comment>Navigation item: version, license and credits.</comment>
+  </data>
+  <data name="Nav_RecentSessions" xml:space="preserve">
+    <value>Недавние</value>
+    <comment>Navigation item: list of recent captures, recordings and uploads. Keep short — the sidebar is narrow.</comment>
+  </data>
+  <data name="Nav_SettingsCapture" xml:space="preserve">
+    <value>Захват</value>
+    <comment>Navigation item: settings for the screen-capture overlay.</comment>
+  </data>
+  <data name="Nav_SettingsEditor" xml:space="preserve">
+    <value>Редактор</value>
+    <comment>Navigation item: settings for the image editor.</comment>
+  </data>
+  <data name="Nav_SettingsGeneral" xml:space="preserve">
+    <value>Общие</value>
+    <comment>Navigation item: general application settings.</comment>
+  </data>
+  <data name="Nav_SettingsHotkeys" xml:space="preserve">
+    <value>Горячие клавиши</value>
+    <comment>Navigation item: global keyboard shortcuts.</comment>
+  </data>
+  <data name="Nav_SettingsRecording" xml:space="preserve">
+    <value>Запись</value>
+    <comment>Navigation item: settings for screen (video) recording.</comment>
+  </data>
+  <data name="Nav_SettingsUploads" xml:space="preserve">
+    <value>Загрузки</value>
+    <comment>Navigation item: upload destinations and credentials.</comment>
+  </data>
+  <data name="TextDraft_Hint" xml:space="preserve">
+    <value>Введите или вставьте текст. Shift+Enter — новая строка. Двойной щелчок — повторное редактирование.</value>
+  </data>
+  <data name="TextDraft_HintAbove" xml:space="preserve">
+    <value>Над полем</value>
+  </data>
+  <data name="TextDraft_HintInside" xml:space="preserve">
+    <value>Внутри поля</value>
+  </data>
+  <data name="TextDraft_HintOff" xml:space="preserve">
+    <value>Без подсказки</value>
+  </data>
+  <data name="TextDraft_HintPlacement" xml:space="preserve">
+    <value>Расположение подсказки ввода</value>
+  </data>
+  <data name="TextDraft_HintPlacement_Desc" xml:space="preserve">
+    <value>Где показывать подсказку в пустой текстовой аннотации.</value>
+  </data>
+  <data name="Tray_CaptureScreen" xml:space="preserve">
+    <value>Снимок экрана</value>
+    <comment>Tray menu item: start a screen capture.</comment>
+  </data>
+  <data name="Tray_ColorPicker" xml:space="preserve">
+    <value>Выбор цвета</value>
+    <comment>Tray menu item: opens the color dialog ("Color Wheel").</comment>
+  </data>
+  <data name="Tray_DrawOnScreen" xml:space="preserve">
+    <value>Рисовать на экране</value>
+    <comment>Tray menu item: opens a toolbar and a transparent overlay for drawing on top of every screen (or brings an open one to the front).</comment>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Выход</value>
+    <comment>Tray menu item: quits Prisc.</comment>
+  </data>
+  <data name="Tray_ImageEditor" xml:space="preserve">
+    <value>Редактор изображений</value>
+    <comment>Tray menu item: opens an empty image editor window.</comment>
+  </data>
+  <data name="Tray_RecentsAndUploads" xml:space="preserve">
+    <value>Недавние снимки</value>
+    <comment>Tray menu item: opens the Recent page.</comment>
+  </data>
+  <data name="Tray_Settings" xml:space="preserve">
+    <value>Настройки</value>
+    <comment>Tray menu item: opens the settings window on the General page.</comment>
+  </data>
+  <data name="Tray_StartStopRecording" xml:space="preserve">
+    <value>Начать / остановить запись</value>
+    <comment>Tray menu item: one item toggles video recording on and off.</comment>
+  </data>
+  <data name="Tray_UploadClipboard" xml:space="preserve">
+    <value>Загрузить из буфера</value>
+    <comment>Tray menu item: uploads the current clipboard contents.</comment>
+  </data>
+  <data name="Tray_UploadFile" xml:space="preserve">
+    <value>Загрузить файл…</value>
+    <comment>Tray menu item: opens a file picker, then uploads the chosen files. Keep the trailing ellipsis (…), it means "this opens a dialog".</comment>
+  </data>
+  <data name="Ui_11Square_202204a4" xml:space="preserve">
+    <value>1:1 — квадрат</value>
+  </data>
+  <data name="Ui_169Widescreen_378ac6e7" xml:space="preserve">
+    <value>16:9 — широкоформатный</value>
+  </data>
+  <data name="Ui_32ClassicPhoto_c77cc3cc" xml:space="preserve">
+    <value>3:2 — классическое фото</value>
+  </data>
+  <data name="Ui_43Standard_1e605ec1" xml:space="preserve">
+    <value>4:3 — стандартный</value>
+  </data>
+  <data name="Ui_45Portrait_268fd2bd" xml:space="preserve">
+    <value>4:5 — портретный</value>
+  </data>
+  <data name="Ui_ANIMATION_51c95d4c" xml:space="preserve">
+    <value>АНИМАЦИЯ</value>
+  </data>
+  <data name="Ui_APauseInTypingLongerThanThisInMillisecondsStarts_39af98be" xml:space="preserve">
+    <value>Пауза при вводе дольше этого времени в миллисекундах начинает новую строку.</value>
+  </data>
+  <data name="Ui_ASPECTRATIO_767e5205" xml:space="preserve">
+    <value>ФОРМАТ КАДРА</value>
+  </data>
+  <data name="Ui_ASharedRegionMirrorsPartOfYourScreenIntoAWindowA_284f9a6e" xml:space="preserve">
+    <value>Общая область зеркально отображает часть экрана в окне для демонстрации в видеоконференции.</value>
+  </data>
+  <data name="Ui_AUDIO_859e89a7" xml:space="preserve">
+    <value>ЗВУК</value>
+  </data>
+  <data name="Ui_AboutPrisc_e59623d1" xml:space="preserve">
+    <value>О Prisc</value>
+  </data>
+  <data name="Ui_Above_80792346" xml:space="preserve">
+    <value>Над полем</value>
+  </data>
+  <data name="Ui_AccelerateUploads_58e950af" xml:space="preserve">
+    <value>Ускорить загрузки</value>
+  </data>
+  <data name="Ui_AcceleratedUpload_fb9a5d4b" xml:space="preserve">
+    <value>Ускоренная загрузка</value>
+  </data>
+  <data name="Ui_AccentColor_baeefbad" xml:space="preserve">
+    <value>Цвет акцента</value>
+  </data>
+  <data name="Ui_Accessibility_d3368cbf" xml:space="preserve">
+    <value>Универсальный доступ</value>
+  </data>
+  <data name="Ui_AddAudioTrack_33fb1776" xml:space="preserve">
+    <value>Добавить аудиодорожку</value>
+  </data>
+  <data name="Ui_AddBackgroundTrack_6d2e1088" xml:space="preserve">
+    <value>Добавить дорожку фона</value>
+  </data>
+  <data name="Ui_AddCursorTrack_7e6e05e3" xml:space="preserve">
+    <value>Добавить дорожку курсора</value>
+  </data>
+  <data name="Ui_AddEditWithPriscToExplorer_a487d1c3" xml:space="preserve">
+    <value>Добавить «Редактировать в Prisc» в Проводник</value>
+  </data>
+  <data name="Ui_AddImageTrack_51ce3950" xml:space="preserve">
+    <value>Добавить дорожку изображений</value>
+  </data>
+  <data name="Ui_AddKeyboardTrack_3b83c961" xml:space="preserve">
+    <value>Добавить дорожку клавиш</value>
+  </data>
+  <data name="Ui_AddObscureTrack_1432839a" xml:space="preserve">
+    <value>Добавить дорожку скрытия</value>
+  </data>
+  <data name="Ui_AddPreset_8b7ae8b0" xml:space="preserve">
+    <value>Добавить пресет</value>
+  </data>
+  <data name="Ui_AddShapeTrack_6f47c278" xml:space="preserve">
+    <value>Добавить дорожку фигур</value>
+  </data>
+  <data name="Ui_AddSpeedTrack_edaef993" xml:space="preserve">
+    <value>Добавить дорожку скорости</value>
+  </data>
+  <data name="Ui_AddTextTrack_02c718d2" xml:space="preserve">
+    <value>Добавить текстовую дорожку</value>
+  </data>
+  <data name="Ui_AddUploadWithPriscToTheExplorerContextMenu_6e52d17f" xml:space="preserve">
+    <value>Добавить «Загрузить через Prisc» в контекстное меню Проводника</value>
+  </data>
+  <data name="Ui_AddVideoTrack_81dfed39" xml:space="preserve">
+    <value>Добавить видеодорожку</value>
+  </data>
+  <data name="Ui_AddZoomTrack_c81db496" xml:space="preserve">
+    <value>Добавить дорожку увеличения</value>
+  </data>
+  <data name="Ui_AdditionalTerms_56af7b74" xml:space="preserve">
+    <value>Дополнительные условия</value>
+  </data>
+  <data name="Ui_AddsARectangleAtThePlayheadThatYouCanTurnIntoAnE_35a727e1" xml:space="preserve">
+    <value>Добавляет прямоугольник в текущую позицию воспроизведения. Его можно превратить в эллипс, звезду, стрелку или другую фигуру. Перетащите на предпросмотре, чтобы расположить, или потяните средний маркер стрелки, чтобы изогнуть её.</value>
+  </data>
+  <data name="Ui_AddsARightClickEntryThatUploadsFilesAndFoldersWi_7e95e1b7" xml:space="preserve">
+    <value>Добавляет команду загрузки файлов и папок через Prisc в контекстное меню.</value>
+  </data>
+  <data name="Ui_AddsATextCardAtThePlayheadAndOpensItForEditingTy_65dd451f" xml:space="preserve">
+    <value>Добавляет текстовую карточку в текущую позицию и открывает её для редактирования. Введите заголовок или подпись, затем настройте стиль и положение в предпросмотре.</value>
+  </data>
+  <data name="Ui_Align_b1b1b4e5" xml:space="preserve">
+    <value>Выровнять</value>
+  </data>
+  <data name="Ui_AllWindows_a5a6160c" xml:space="preserve">
+    <value>Все окна</value>
+  </data>
+  <data name="Ui_Alpha_b1a96dd6" xml:space="preserve">
+    <value>Альфа</value>
+  </data>
+  <data name="Ui_AlsoSaveEveryScreenshotAsAPNGInTheCopyDirectoryA_7e7aff8c" xml:space="preserve">
+    <value>Сразу сохранять каждый снимок в указанной папке как PNG.</value>
+  </data>
+  <data name="Ui_AlwaysOnTop_56130e65" xml:space="preserve">
+    <value>Поверх других окон</value>
+  </data>
+  <data name="Ui_Amount_49e96d7c" xml:space="preserve">
+    <value>Величина</value>
+  </data>
+  <data name="Ui_Angle_1968034b" xml:space="preserve">
+    <value>Угол</value>
+  </data>
+  <data name="Ui_Appearance_3907fa7f" xml:space="preserve">
+    <value>Внешний вид</value>
+  </data>
+  <data name="Ui_ApplyOrSaveThisStyle_cd5eae8e" xml:space="preserve">
+    <value>Применить или сохранить стиль</value>
+  </data>
+  <data name="Ui_ApplyStyleToAllExistingObjectsOfThisType_4ba6c589" xml:space="preserve">
+    <value>Применить стиль ко всем существующим объектам этого типа</value>
+  </data>
+  <data name="Ui_AskBeforePriscCloses_34710d5a" xml:space="preserve">
+    <value>Запрашивать подтверждение перед закрытием Prisc.</value>
+  </data>
+  <data name="Ui_Audio_bc1b8890" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="Ui_Auto_02862497" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="Ui_AutomaticallyCheckForAndDownloadUpdates_173b3dda" xml:space="preserve">
+    <value>Автоматически проверять и скачивать обновления</value>
+  </data>
+  <data name="Ui_AutomaticallyRestartPriscToApplyUpdatesInTheBack_e87f4a22" xml:space="preserve">
+    <value>Автоматически перезапускать Prisc для обновления в фоне</value>
+  </data>
+  <data name="Ui_BACKGROUND_b0943e2c" xml:space="preserve">
+    <value>ФОН</value>
+  </data>
+  <data name="Ui_Background_ea2b8a87" xml:space="preserve">
+    <value>Фон</value>
+  </data>
+  <data name="Ui_Behavior_edf8d3f1" xml:space="preserve">
+    <value>Поведение</value>
+  </data>
+  <data name="Ui_Best20FpsLargestFile_f65e3c07" xml:space="preserve">
+    <value>Лучшее (20 кадр/с, самый большой файл)</value>
+  </data>
+  <data name="Ui_BgBlur_f88b93c3" xml:space="preserve">
+    <value>Размыть фон</value>
+  </data>
+  <data name="Ui_BgRemove_d55f5b0a" xml:space="preserve">
+    <value>Удалить фон</value>
+  </data>
+  <data name="Ui_BlurEverythingBehindThePerson_094fa0f9" xml:space="preserve">
+    <value>Размыть всё позади человека</value>
+  </data>
+  <data name="Ui_BlurTheWholePicture_041e09b9" xml:space="preserve">
+    <value>Размыть всё изображение</value>
+  </data>
+  <data name="Ui_Blur_cd83e673" xml:space="preserve">
+    <value>Размытие</value>
+  </data>
+  <data name="Ui_Bold_94fee62e" xml:space="preserve">
+    <value>Полужирный</value>
+  </data>
+  <data name="Ui_BottomLeft_f5a57b96" xml:space="preserve">
+    <value>Внизу слева</value>
+  </data>
+  <data name="Ui_BottomRight_b4b7cb63" xml:space="preserve">
+    <value>Внизу справа</value>
+  </data>
+  <data name="Ui_Bottom_479ad21a" xml:space="preserve">
+    <value>Внизу</value>
+  </data>
+  <data name="Ui_Bright_e4378e9c" xml:space="preserve">
+    <value>Яркая</value>
+  </data>
+  <data name="Ui_Brightness_ec811d30" xml:space="preserve">
+    <value>Яркость</value>
+  </data>
+  <data name="Ui_Browse_93c6b664" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="Ui_CROP_59fdcb56" xml:space="preserve">
+    <value>ОБРЕЗКА</value>
+  </data>
+  <data name="Ui_CURSOR_dfac2bee" xml:space="preserve">
+    <value>КУРСОР</value>
+  </data>
+  <data name="Ui_CameraToRecord_2175ab9c" xml:space="preserve">
+    <value>Камера для записи.</value>
+  </data>
+  <data name="Ui_CanTBeMovedResizedRotatedOrCroppedOnThePreviewCa_26820639" xml:space="preserve">
+    <value>На предпросмотре нельзя перемещать, менять размер, вращать или обрезать. Перемещение по времени доступно.</value>
+  </data>
+  <data name="Ui_CancelConversion_6cbd1deb" xml:space="preserve">
+    <value>Отменить преобразование</value>
+  </data>
+  <data name="Ui_CancelRender_cec72286" xml:space="preserve">
+    <value>Отменить рендеринг</value>
+  </data>
+  <data name="Ui_CancelUpload_326d9c95" xml:space="preserve">
+    <value>Отменить загрузку</value>
+  </data>
+  <data name="Ui_Cancel_19766ed6" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Ui_Cancel_4ce3f598" xml:space="preserve">
+    <value>_Отмена</value>
+  </data>
+  <data name="Ui_CanvasBackground_03fe531d" xml:space="preserve">
+    <value>Фон холста</value>
+  </data>
+  <data name="Ui_CaptureActiveScreen_2fa3fd0e" xml:space="preserve">
+    <value>Снимок активного экрана</value>
+  </data>
+  <data name="Ui_CaptureActiveWindow_8b0ce97b" xml:space="preserve">
+    <value>Снимок активного окна</value>
+  </data>
+  <data name="Ui_CaptureMediaKeysInVideoEditor_beb41bde" xml:space="preserve">
+    <value>Перехватывать мультимедийные клавиши в видеоредакторе</value>
+  </data>
+  <data name="Ui_CaptureMethod_a7abeb05" xml:space="preserve">
+    <value>Метод захвата</value>
+  </data>
+  <data name="Ui_CaptureMicrophone_a448af1b" xml:space="preserve">
+    <value>Записывать микрофон</value>
+  </data>
+  <data name="Ui_CaptureRegion_7490796b" xml:space="preserve">
+    <value>Снимок области</value>
+  </data>
+  <data name="Ui_CaptureSpeakers_e4696546" xml:space="preserve">
+    <value>Записывать динамики</value>
+  </data>
+  <data name="Ui_CaptureWebcam_1e15d36b" xml:space="preserve">
+    <value>Записывать веб-камеру</value>
+  </data>
+  <data name="Ui_CaptureWithCursor_4a09847c" xml:space="preserve">
+    <value>Захватывать курсор</value>
+  </data>
+  <data name="Ui_CenterX_b095bb43" xml:space="preserve">
+    <value>Центр X</value>
+  </data>
+  <data name="Ui_CenterY_fa9e17cd" xml:space="preserve">
+    <value>Центр Y</value>
+  </data>
+  <data name="Ui_Center_d9460674" xml:space="preserve">
+    <value>По центру</value>
+  </data>
+  <data name="Ui_ChangesApplyToYourNextRecording_7624bde7" xml:space="preserve">
+    <value>Изменения вступят в силу при следующей записи.</value>
+  </data>
+  <data name="Ui_CheckForUpdates_9ed79ee9" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
+  <data name="Ui_CheckForUpdates_f26f3275" xml:space="preserve">
+    <value>Проверять обновления</value>
+  </data>
+  <data name="Ui_Check_9d60841e" xml:space="preserve">
+    <value>Проверить</value>
+  </data>
+  <data name="Ui_ChooseAFont_9b5e5e62" xml:space="preserve">
+    <value>Выбрать шрифт</value>
+  </data>
+  <data name="Ui_ChooseHowPriscLooksAndBehaves_8c44dc61" xml:space="preserve">
+    <value>Настройте внешний вид и поведение Prisc.</value>
+  </data>
+  <data name="Ui_ChooseHowTheImageAndVideoEditorsLookAndHowLongTh_4c57aea1" xml:space="preserve">
+    <value>Настройте редакторы изображений и видео и срок хранения сеансов.</value>
+  </data>
+  <data name="Ui_ChooseLightOrDarkOrFollowTheSystemSetting_145f8275" xml:space="preserve">
+    <value>Выберите светлую, тёмную или системную тему.</value>
+  </data>
+  <data name="Ui_Chroma_e83fa5da" xml:space="preserve">
+    <value>Цветность</value>
+  </data>
+  <data name="Ui_Circle_b93d3bce" xml:space="preserve">
+    <value>Круг</value>
+  </data>
+  <data name="Ui_ClickAnObjectToSelectItAndDragToMoveItOrDragAcro_3bfbff33" xml:space="preserve">
+    <value>Щёлкните объект, чтобы выделить, и перетащите для перемещения. Протяните рамку на пустом холсте, чтобы выделить всё внутри неё.</value>
+  </data>
+  <data name="Ui_ClickBetweenTwoNodesOnAnExistingPathToAddANewNod_4cecf161" xml:space="preserve">
+    <value>Щёлкните между двумя узлами контура, чтобы добавить новый.</value>
+  </data>
+  <data name="Ui_ClickForACornerClickAndDragForACurve_70999d95" xml:space="preserve">
+    <value>Щелчок — угол, щелчок с перетаскиванием — кривая.</value>
+  </data>
+  <data name="Ui_ClickTheFirstOrLastNodeToExtendAnExistingPath_830fe4df" xml:space="preserve">
+    <value>Щёлкните первый или последний узел, чтобы продолжить контур.</value>
+  </data>
+  <data name="Ui_ClickToDropTheNextNumberedStepDragBeforeLettingG_d69c5c32" xml:space="preserve">
+    <value>Щёлкните, чтобы поставить следующий номер. Не отпуская кнопку, перетащите, чтобы добавить стрелку.</value>
+  </data>
+  <data name="Ui_ClickToStickANoteThenTypeIntoItEnterCommitsAndSh_ffa6d699" xml:space="preserve">
+    <value>Щёлкните для заметки и введите текст. Enter завершает ввод, Shift+Enter — новая строка.</value>
+  </data>
+  <data name="Ui_ClickWhereTheTextShouldGoThenTypeEnterCommitsAnd_c4657f78" xml:space="preserve">
+    <value>Щёлкните в нужном месте и введите текст. Enter завершает ввод, Shift+Enter — новая строка.</value>
+  </data>
+  <data name="Ui_Close_29b7344a" xml:space="preserve">
+    <value>_Закрыть</value>
+  </data>
+  <data name="Ui_ClosesTheEditorAndDeletesTheSessionFromRecentsOn_265e7867" xml:space="preserve">
+    <value>Закрывает редактор и удаляет сеанс из недавних после успешного рендеринга</value>
+  </data>
+  <data name="Ui_ColorShownBehindTransparentAreasOfAnImage_4d263029" xml:space="preserve">
+    <value>Цвет под прозрачными областями изображения.</value>
+  </data>
+  <data name="Ui_Color_6b73191a" xml:space="preserve">
+    <value>Цвет</value>
+  </data>
+  <data name="Ui_Colorful_e0265469" xml:space="preserve">
+    <value>Красочная</value>
+  </data>
+  <data name="Ui_ColorsTheCaptureOverlayTheRecordingToolbarAndHig_563f96ae" xml:space="preserve">
+    <value>Цвет области захвата, панели записи и выделенных элементов.</value>
+  </data>
+  <data name="Ui_Compact_99452646" xml:space="preserve">
+    <value>Компактная</value>
+  </data>
+  <data name="Ui_CompensateForSpeakerVolume_526587d7" xml:space="preserve">
+    <value>Компенсировать громкость динамиков</value>
+  </data>
+  <data name="Ui_ConfirmBeforeExit_3dc72e9a" xml:space="preserve">
+    <value>Подтверждать выход</value>
+  </data>
+  <data name="Ui_ConfirmBeforeExiting_6a0d8a98" xml:space="preserve">
+    <value>Подтверждать выход</value>
+  </data>
+  <data name="Ui_ConfirmReset_9af8dcb5" xml:space="preserve">
+    <value>Подтвердите сброс</value>
+  </data>
+  <data name="Ui_Continue_31fbef16" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="Ui_CopyAllColors_6b70c0d6" xml:space="preserve">
+    <value>Копировать все цвета</value>
+  </data>
+  <data name="Ui_CopyAll_96e3f09a" xml:space="preserve">
+    <value>Копировать всё</value>
+  </data>
+  <data name="Ui_CopyAsHEX_0fae07f6" xml:space="preserve">
+    <value>Копировать как HEX</value>
+  </data>
+  <data name="Ui_CopyAsHSL_7412d457" xml:space="preserve">
+    <value>Копировать как HSL</value>
+  </data>
+  <data name="Ui_CopyAsOKLCH_1cf6e64a" xml:space="preserve">
+    <value>Копировать как OKLCH</value>
+  </data>
+  <data name="Ui_CopyAsRGB_f89056dd" xml:space="preserve">
+    <value>Копировать как RGB</value>
+  </data>
+  <data name="Ui_CopyDirectory_6e38239e" xml:space="preserve">
+    <value>Папка копий</value>
+  </data>
+  <data name="Ui_CopyFileToClipboard_2bdbbcfb" xml:space="preserve">
+    <value>Копировать файл в буфер</value>
+  </data>
+  <data name="Ui_CopySelectedHex_b22d996d" xml:space="preserve">
+    <value>Копировать выбранный HEX</value>
+  </data>
+  <data name="Ui_CopyShrinksAndCompressesTheImageTheSameWayAndAls_57374994" xml:space="preserve">
+    <value>Копирование уменьшает и сжимает изображение аналогично, а также помещает его в буфер как файл, чтобы мессенджеры прикрепляли меньший файл.</value>
+  </data>
+  <data name="Ui_CopyToClipboard_b749e205" xml:space="preserve">
+    <value>Копировать в буфер</value>
+  </data>
+  <data name="Ui_CopyWith_09ace27d" xml:space="preserve">
+    <value>Копировать с пресетом</value>
+  </data>
+  <data name="Ui_Copy_8e8d126f" xml:space="preserve">
+    <value>_Копировать</value>
+  </data>
+  <data name="Ui_Copy_e21f935f" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Ui_Corners_1d3cc47e" xml:space="preserve">
+    <value>Углы</value>
+  </data>
+  <data name="Ui_CreateGIF_1716ed49" xml:space="preserve">
+    <value>Создать GIF</value>
+  </data>
+  <data name="Ui_CropImage_fb3dabcf" xml:space="preserve">
+    <value>Обрезать изображение</value>
+  </data>
+  <data name="Ui_CropTheEdgesSoThePictureCoversTheNewShape_ae3504f4" xml:space="preserve">
+    <value>Обрезать края, чтобы изображение покрыло новую форму</value>
+  </data>
+  <data name="Ui_Crop_98caf7c4" xml:space="preserve">
+    <value>Обрезать</value>
+  </data>
+  <data name="Ui_CuT_763e7132" xml:space="preserve">
+    <value>В_ырезать</value>
+  </data>
+  <data name="Ui_CubicInOut_9ac049b0" xml:space="preserve">
+    <value>Кубическое ускорение и замедление</value>
+  </data>
+  <data name="Ui_CubicIn_18ef315d" xml:space="preserve">
+    <value>Кубическое ускорение</value>
+  </data>
+  <data name="Ui_CubicOut_203db378" xml:space="preserve">
+    <value>Кубическое замедление</value>
+  </data>
+  <data name="Ui_CursorSmoothing_aaf2cd81" xml:space="preserve">
+    <value>Сглаживание курсора</value>
+  </data>
+  <data name="Ui_CustomRatioTypeYourOwnWHBelow_e5743761" xml:space="preserve">
+    <value>Произвольное соотношение — введите Ш:В ниже</value>
+  </data>
+  <data name="Ui_CustomResolution_7e13e91c" xml:space="preserve">
+    <value>Произвольное разрешение</value>
+  </data>
+  <data name="Ui_CustomizeToolbar_109a7089" xml:space="preserve">
+    <value>Настроить панель…</value>
+  </data>
+  <data name="Ui_CustomizeToolbar_bf907a2e" xml:space="preserve">
+    <value>Настроить панель инструментов</value>
+  </data>
+  <data name="Ui_DXGIDesktopDuplication_db7d11f1" xml:space="preserve">
+    <value>DXGI (дублирование рабочего стола)</value>
+  </data>
+  <data name="Ui_Dark_60acc53f" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="Ui_DarkenTheAccentColorSoWhiteLabelsOnItStayReadabl_d3f702fc" xml:space="preserve">
+    <value>Затемнять цвет акцента, чтобы белые надписи оставались читаемыми.</value>
+  </data>
+  <data name="Ui_Dash_8c3ea2ea" xml:space="preserve">
+    <value>Штрих</value>
+  </data>
+  <data name="Ui_DebounceVisibility_a256eeb5" xml:space="preserve">
+    <value>Задержка видимости</value>
+  </data>
+  <data name="Ui_Deep_c54e3625" xml:space="preserve">
+    <value>Глубокая</value>
+  </data>
+  <data name="Ui_DefaultFont_72a34869" xml:space="preserve">
+    <value>Шрифт по умолчанию</value>
+  </data>
+  <data name="Ui_DefaultSettings_57f20f0d" xml:space="preserve">
+    <value>Настройки по умолчанию</value>
+  </data>
+  <data name="Ui_DeleteAll_97811183" xml:space="preserve">
+    <value>Удалить всё</value>
+  </data>
+  <data name="Ui_DeletePreset_f307af85" xml:space="preserve">
+    <value>Удалить пресет</value>
+  </data>
+  <data name="Ui_DeleteSession_ba2b6cbf" xml:space="preserve">
+    <value>Удалить сеанс</value>
+  </data>
+  <data name="Ui_DeleteSessionsAfter_14d4bf9c" xml:space="preserve">
+    <value>Удалять сеансы через</value>
+  </data>
+  <data name="Ui_DeleteThisPreset_a491e6ac" xml:space="preserve">
+    <value>Удалить этот пресет</value>
+  </data>
+  <data name="Ui_DeleteUpload_d6da98f3" xml:space="preserve">
+    <value>Удалить загрузку</value>
+  </data>
+  <data name="Ui_Delete_baeca396" xml:space="preserve">
+    <value>_Удалить</value>
+  </data>
+  <data name="Ui_Delete_e2d0a549" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Ui_DetectWindows_7c6227d0" xml:space="preserve">
+    <value>Определять окна</value>
+  </data>
+  <data name="Ui_Device_6ba0bdec" xml:space="preserve">
+    <value>Устройство</value>
+  </data>
+  <data name="Ui_Distance_b7bdf7a2" xml:space="preserve">
+    <value>Расстояние</value>
+  </data>
+  <data name="Ui_DistortThePictureToFitTheNewShapeExactly_20933d37" xml:space="preserve">
+    <value>Растянуть изображение точно по новой форме</value>
+  </data>
+  <data name="Ui_DoNothing_e66b2911" xml:space="preserve">
+    <value>Ничего не делать</value>
+  </data>
+  <data name="Ui_DoubleClickANodeToSwitchItBetweenCornerAndCurve_5dedb285" xml:space="preserve">
+    <value>Двойной щелчок по узлу переключает угол и кривую.</value>
+  </data>
+  <data name="Ui_DownscaleGIFsTallerThanThisOr0ForNoLimit_fb99a60b" xml:space="preserve">
+    <value>Уменьшать более высокие GIF; 0 — без ограничения.</value>
+  </data>
+  <data name="Ui_DownscaleGIFsWiderThanThisOr0ForNoLimit_6b76136c" xml:space="preserve">
+    <value>Уменьшать более широкие GIF; 0 — без ограничения.</value>
+  </data>
+  <data name="Ui_DownscaleRecordingsTallerThanThisOr0ForNoLimit_8982fa85" xml:space="preserve">
+    <value>Уменьшать более высокие записи; 0 — без ограничения.</value>
+  </data>
+  <data name="Ui_DownscaleRecordingsWiderThanThisOr0ForNoLimit_dadd0239" xml:space="preserve">
+    <value>Уменьшать более широкие записи; 0 — без ограничения.</value>
+  </data>
+  <data name="Ui_DragABoxOverThePartOfAnImageToHideHoldShiftForAS_225c4e3f" xml:space="preserve">
+    <value>Протяните рамку поверх участка для скрытия. Shift — квадрат. Скрываются только изображения под рамкой, а не фигуры и текст.</value>
+  </data>
+  <data name="Ui_DragARectangleOnThePreviewToCropToItEscCancels_5f80bde9" xml:space="preserve">
+    <value>Протяните рамку на предпросмотре для обрезки (Esc — отмена)</value>
+  </data>
+  <data name="Ui_DragBetweenTwoPointsToMeasureTheDistanceAndAngle_ecdb2988" xml:space="preserve">
+    <value>Протяните между точками для измерения расстояния и угла. Shift — шаг 15°.</value>
+  </data>
+  <data name="Ui_DragFromOneCornerToTheOppositeOneToDrawAnOutline_d2daa74f" xml:space="preserve">
+    <value>Протяните из одного угла в противоположный, чтобы нарисовать контур. Shift — квадрат.</value>
+  </data>
+  <data name="Ui_DragFromOneEndToTheOtherHoldShiftToSnapTheAngleT_8433aac2" xml:space="preserve">
+    <value>Протяните от одного конца к другому. Shift — шаг угла 15°. Перетащите средний маркер для изгиба.</value>
+  </data>
+  <data name="Ui_DragFromTheTailToThePointTheArrowShouldHitHoldSh_17c96461" xml:space="preserve">
+    <value>Протяните от хвоста к острию стрелки. Shift — шаг угла 15°. Средний маркер задаёт изгиб.</value>
+  </data>
+  <data name="Ui_DragOutASolidBlockOfTheCurrentColorHoldShiftForA_7c5b3ed0" xml:space="preserve">
+    <value>Протяните рамку, чтобы залить её текущим цветом. Shift — квадрат.</value>
+  </data>
+  <data name="Ui_DragOutTheBoxTheEllipseShouldFitInHoldShiftForAP_ddfda70e" xml:space="preserve">
+    <value>Протяните рамку для эллипса. Shift — окружность.</value>
+  </data>
+  <data name="Ui_DragToMoveTheViewAroundHoldSpaceWithAnyToolToPan_a1fcfede" xml:space="preserve">
+    <value>Перетаскивайте, чтобы перемещать вид. Удерживайте Space с любым инструментом для временного перемещения.</value>
+  </data>
+  <data name="Ui_DragToMove_f9408bf8" xml:space="preserve">
+    <value>Перетащите для перемещения</value>
+  </data>
+  <data name="Ui_DrawAPathNodeByNode_51236b52" xml:space="preserve">
+    <value>Рисуйте контур последовательно по узлам.</value>
+  </data>
+  <data name="Ui_DrawCrop_e8a13667" xml:space="preserve">
+    <value>Задать обрезку</value>
+  </data>
+  <data name="Ui_DrawOnInstantScreenshot_4f969af3" xml:space="preserve">
+    <value>Рисовать на мгновенном снимке</value>
+  </data>
+  <data name="Ui_DrawTheItemWithNothingAroundIt_791a2703" xml:space="preserve">
+    <value>Рисовать элемент без обрамления</value>
+  </data>
+  <data name="Ui_DrawTheVideoUntouched_001b4ba9" xml:space="preserve">
+    <value>Показать видео без изменений</value>
+  </data>
+  <data name="Ui_DrawsTheRecordedMouseCursorOverTheVideoWithClick_bc4eb213" xml:space="preserve">
+    <value>Показывает записанный курсор мыши поверх видео, с подсветкой щелчков и выбранным стилем указателя. Доступно, если записан ввод.</value>
+  </data>
+  <data name="Ui_DrawsWhileAClipOfItsRecordingIsOnTheTimelineAtTh_9fdf9a68" xml:space="preserve">
+    <value>Отображается, если клип этой записи одновременно присутствует на шкале времени. Скрытие строки клипа оставляет только курсор.</value>
+  </data>
+  <data name="Ui_DropAShadowBehindTheItemDownAndToTheRight_f7e98c97" xml:space="preserve">
+    <value>Добавить тень позади элемента снизу справа</value>
+  </data>
+  <data name="Ui_DropAnImageHere_fed4ae07" xml:space="preserve">
+    <value>Перетащите изображение сюда</value>
+  </data>
+  <data name="Ui_Duplicate_02cdaabf" xml:space="preserve">
+    <value>Дублировать</value>
+  </data>
+  <data name="Ui_EFFECT_d7baf549" xml:space="preserve">
+    <value>ЭФФЕКТ</value>
+  </data>
+  <data name="Ui_EachDrawingToolRemembersTheStyleYouLastDrewWithC_6b5ff8ed" xml:space="preserve">
+    <value>Каждый инструмент запоминает последний стиль. Здесь можно изменить или сбросить любой из них.</value>
+  </data>
+  <data name="Ui_Easing_eb9952b0" xml:space="preserve">
+    <value>Плавность</value>
+  </data>
+  <data name="Ui_EditImage_d9d12b04" xml:space="preserve">
+    <value>Редактировать изображение</value>
+  </data>
+  <data name="Ui_EditPrisc_217528c4" xml:space="preserve">
+    <value>Редактор — Prisc</value>
+  </data>
+  <data name="Ui_EditThisProviderSSettings_bf768d66" xml:space="preserve">
+    <value>Настроить этот сервис</value>
+  </data>
+  <data name="Ui_EditToolDefaults_fa334e9e" xml:space="preserve">
+    <value>Настроить инструменты</value>
+  </data>
+  <data name="Ui_EditVideoPrisc_0865e613" xml:space="preserve">
+    <value>Видеоредактор — Prisc</value>
+  </data>
+  <data name="Ui_EditVideo_fa924e29" xml:space="preserve">
+    <value>Редактировать видео</value>
+  </data>
+  <data name="Ui_EditorSessions_95a2f786" xml:space="preserve">
+    <value>Редактор и сеансы</value>
+  </data>
+  <data name="Ui_EffectSize_3574a0a1" xml:space="preserve">
+    <value>Размер эффекта</value>
+  </data>
+  <data name="Ui_EnableTheDestinationsYouWantThenClickAFileTypeTo_1e529cc8" xml:space="preserve">
+    <value>Включите нужные сервисы, затем щёлкните тип файла, чтобы выбрать сервис по умолчанию.</value>
+  </data>
+  <data name="Ui_EnableThisUploadDestination_2405e2b2" xml:space="preserve">
+    <value>Включить этот сервис загрузки</value>
+  </data>
+  <data name="Ui_EntryEasing_c9e699cc" xml:space="preserve">
+    <value>Плавность появления</value>
+  </data>
+  <data name="Ui_EntryLength_8055b689" xml:space="preserve">
+    <value>Длительность появления</value>
+  </data>
+  <data name="Ui_Entry_2649e082" xml:space="preserve">
+    <value>Появление</value>
+  </data>
+  <data name="Ui_Every12Hours_9a289972" xml:space="preserve">
+    <value>Каждые 12 часов</value>
+  </data>
+  <data name="Ui_Every30Minutes_81c3c819" xml:space="preserve">
+    <value>Каждые 30 минут</value>
+  </data>
+  <data name="Ui_Every3Hours_635c7987" xml:space="preserve">
+    <value>Каждые 3 часа</value>
+  </data>
+  <data name="Ui_Every6Hours_7baa20dc" xml:space="preserve">
+    <value>Каждые 6 часов</value>
+  </data>
+  <data name="Ui_EveryHour_a4bac465" xml:space="preserve">
+    <value>Каждый час</value>
+  </data>
+  <data name="Ui_ExemptFromSpeedWarp_7a057910" xml:space="preserve">
+    <value>Не менять скорость</value>
+  </data>
+  <data name="Ui_ExitEasing_8d8d13e6" xml:space="preserve">
+    <value>Плавность исчезновения</value>
+  </data>
+  <data name="Ui_ExitLength_6e832c38" xml:space="preserve">
+    <value>Длительность исчезновения</value>
+  </data>
+  <data name="Ui_ExperimentalBuildsGetNewFeaturesFirstButMayHaveM_d69e8db2" xml:space="preserve">
+    <value>Экспериментальные сборки получают новые функции раньше, но могут содержать больше ошибок.</value>
+  </data>
+  <data name="Ui_ExtendWindowsIntoTheTitleBar_5a1cd044" xml:space="preserve">
+    <value>Расширять окна в область заголовка</value>
+  </data>
+  <data name="Ui_FILL_391edbf2" xml:space="preserve">
+    <value>ЗАЛИВКА</value>
+  </data>
+  <data name="Ui_FROMIMAGE_faf03523" xml:space="preserve">
+    <value>ИЗ ИЗОБРАЖЕНИЯ</value>
+  </data>
+  <data name="Ui_Fade_9efb597c" xml:space="preserve">
+    <value>Плавное появление</value>
+  </data>
+  <data name="Ui_FailedToPaste_6e675049" xml:space="preserve">
+    <value>Не удалось вставить</value>
+  </data>
+  <data name="Ui_Fair10FpsSmallestFile_3d56ead6" xml:space="preserve">
+    <value>Среднее (10 кадр/с, самый маленький файл)</value>
+  </data>
+  <data name="Ui_FileFormat_d63b2b69" xml:space="preserve">
+    <value>Формат файла</value>
+  </data>
+  <data name="Ui_File_50009ce1" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="Ui_FilenamePattern_739f24f8" xml:space="preserve">
+    <value>Шаблон имени файла</value>
+  </data>
+  <data name="Ui_FillOpacity_644af725" xml:space="preserve">
+    <value>Непрозрачность заливки</value>
+  </data>
+  <data name="Ui_Fill_033955d4" xml:space="preserve">
+    <value>Заливка</value>
+  </data>
+  <data name="Ui_FilledRectangle_0d40711a" xml:space="preserve">
+    <value>Закрашенный прямоугольник</value>
+  </data>
+  <data name="Ui_FilterFonts_d41e1ac8" xml:space="preserve">
+    <value>Поиск шрифтов…</value>
+  </data>
+  <data name="Ui_Filter_638e249f" xml:space="preserve">
+    <value>Фильтр</value>
+  </data>
+  <data name="Ui_Fit_9f872ed4" xml:space="preserve">
+    <value>По размеру окна</value>
+  </data>
+  <data name="Ui_FocusX_260b289c" xml:space="preserve">
+    <value>Фокус X</value>
+  </data>
+  <data name="Ui_FocusY_72119206" xml:space="preserve">
+    <value>Фокус Y</value>
+  </data>
+  <data name="Ui_FollowOSLanguage_d7ef71a3" xml:space="preserve">
+    <value>Язык системы</value>
+  </data>
+  <data name="Ui_FollowOneWindowForTheWholeRecording_0c76754b" xml:space="preserve">
+    <value>Следовать за одним окном на протяжении записи</value>
+  </data>
+  <data name="Ui_FollowSystem_48b4e3ed" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="Ui_FontFamily_730a9dde" xml:space="preserve">
+    <value>Гарнитура:</value>
+  </data>
+  <data name="Ui_Font_64d0b3ad" xml:space="preserve">
+    <value>Шрифт</value>
+  </data>
+  <data name="Ui_Format_2f343666" xml:space="preserve">
+    <value>Формат</value>
+  </data>
+  <data name="Ui_FrameRateOfTheMirrorWindowAppliedToTheNextRegion_036fcaaf" xml:space="preserve">
+    <value>Частота кадров зеркального окна при следующей демонстрации области.</value>
+  </data>
+  <data name="Ui_FrameRatePresets_03f1f86d" xml:space="preserve">
+    <value>Пресеты частоты кадров</value>
+  </data>
+  <data name="Ui_FrameRate_68e19e4c" xml:space="preserve">
+    <value>Частота кадров</value>
+  </data>
+  <data name="Ui_GIFPlaysEverywhereWhileWebPIsFullColorAndMuchSma_31f66f53" xml:space="preserve">
+    <value>GIF воспроизводится везде, а WebP поддерживает полный цвет и значительно меньше.</value>
+  </data>
+  <data name="Ui_GapBetweenTheKeysAndTheScreenEdgeInPixels_be9c9606" xml:space="preserve">
+    <value>Расстояние от клавиш до края экрана в пикселях.</value>
+  </data>
+  <data name="Ui_GlobalShortcutsWorkFromAnywhereEvenWhilePriscIsI_8711373f" xml:space="preserve">
+    <value>Глобальные сочетания работают везде, даже когда Prisc в фоне. У действия может быть несколько сочетаний.</value>
+  </data>
+  <data name="Ui_Glow_f534ed97" xml:space="preserve">
+    <value>Свечение</value>
+  </data>
+  <data name="Ui_Good15FpsBalanced_6ceaa66b" xml:space="preserve">
+    <value>Хорошее (15 кадр/с, баланс)</value>
+  </data>
+  <data name="Ui_GroupTracks_2a5d65bf" xml:space="preserve">
+    <value>Сгруппировать дорожки</value>
+  </data>
+  <data name="Ui_HIGHLIGHT_157712f3" xml:space="preserve">
+    <value>ПОДСВЕТКА</value>
+  </data>
+  <data name="Ui_HardwareAcceleration_ad833d79" xml:space="preserve">
+    <value>Аппаратное ускорение</value>
+  </data>
+  <data name="Ui_Harmony_ccfe55df" xml:space="preserve">
+    <value>Гармония</value>
+  </data>
+  <data name="Ui_Height_537f6869" xml:space="preserve">
+    <value>Высота:</value>
+  </data>
+  <data name="Ui_Height_bfe2eca4" xml:space="preserve">
+    <value>Высота</value>
+  </data>
+  <data name="Ui_HideBlackCard_a98a6b7c" xml:space="preserve">
+    <value>Скрыть (чёрный прямоугольник)</value>
+  </data>
+  <data name="Ui_HideNone_d47e37f7" xml:space="preserve">
+    <value>Ничего не скрывать</value>
+  </data>
+  <data name="Ui_HidePriscWindowsFromScreenCapture_095f0122" xml:space="preserve">
+    <value>Скрывать окна Prisc при захвате экрана</value>
+  </data>
+  <data name="Ui_HideTheTimeline_44e76697" xml:space="preserve">
+    <value>Скрыть шкалу времени</value>
+  </data>
+  <data name="Ui_HideThisTrack_bc4621fd" xml:space="preserve">
+    <value>Скрыть эту дорожку</value>
+  </data>
+  <data name="Ui_Hide_ac20a57b" xml:space="preserve">
+    <value>Скрывать</value>
+  </data>
+  <data name="Ui_HidesPartOfTheFrameBehindAMosaicBlurOrBlackoutBo_3ebeb18b" xml:space="preserve">
+    <value>Скрывает часть кадра мозаикой, размытием или чёрной рамкой в текущей позиции. Перетащите и измените размер на предпросмотре; дорожки выше остаются видимыми.</value>
+  </data>
+  <data name="Ui_HighLargerFile_9e127f81" xml:space="preserve">
+    <value>Высокое (больше файл)</value>
+  </data>
+  <data name="Ui_HigherQualityGIFsAreSmootherButLarger_7619e03d" xml:space="preserve">
+    <value>GIF высокого качества более плавные, но крупнее.</value>
+  </data>
+  <data name="Ui_HigherQualityMakesLargerFiles_d0da7227" xml:space="preserve">
+    <value>Чем выше качество, тем больше файл.</value>
+  </data>
+  <data name="Ui_HighlightMouseClicks_b2753126" xml:space="preserve">
+    <value>Подсвечивать щелчки мыши</value>
+  </data>
+  <data name="Ui_Highlighter_314410c8" xml:space="preserve">
+    <value>Маркер</value>
+  </data>
+  <data name="Ui_HoldSize_a6b0f3de" xml:space="preserve">
+    <value>Сохранять размер</value>
+  </data>
+  <data name="Ui_HowARowLeavesOnceItsLingerIsUp_629a6782" xml:space="preserve">
+    <value>Как исчезает строка по окончании задержки.</value>
+  </data>
+  <data name="Ui_HowEachNewRowArrives_e9715954" xml:space="preserve">
+    <value>Как появляется каждая новая строка.</value>
+  </data>
+  <data name="Ui_HowFarDrawOnInstantScreenshotZoomsIntoThePicture_9d94aec7" xml:space="preserve">
+    <value>Начальное увеличение мгновенного снимка в процентах вокруг курсора. Для изменения масштаба прокрутите колёсико мыши.</value>
+  </data>
+  <data name="Ui_HowLongARowStaysOnScreenAfterItsLastKeyInMillise_c958cb8d" xml:space="preserve">
+    <value>Время показа строки после последнего нажатия в миллисекундах.</value>
+  </data>
+  <data name="Ui_HowLongIsThisLineInRealLifeEveryMeasureOnTheCanv_19bf93ce" xml:space="preserve">
+    <value>Какова реальная длина этой линии? Все измерения на холсте будут использовать этот масштаб.</value>
+  </data>
+  <data name="Ui_HowMuchOfAWindowCanBeCoveredBeforeItCanNoLongerB_d23bec73" xml:space="preserve">
+    <value>Какая доля окна может быть перекрыта, пока оно остаётся доступным для выбора.</value>
+  </data>
+  <data name="Ui_HowObscuredRegionsAreRendered_e6be7e14" xml:space="preserve">
+    <value>Как отображаются скрытые области</value>
+  </data>
+  <data name="Ui_HowOftenPriscLooksForANewerRelease_2d77379e" xml:space="preserve">
+    <value>Частота проверки новых версий Prisc.</value>
+  </data>
+  <data name="Ui_HowPixelsLookWhenYouZoomInPast100SharpShowsEachP_2b945081" xml:space="preserve">
+    <value>Отображение пикселей при увеличении свыше 100 %. Чёткий режим показывает каждый пиксель как отдельный квадрат.</value>
+  </data>
+  <data name="Ui_HowPressedKeysAndTypedTextLookPickAStyleAndAThem_559bcd16" xml:space="preserve">
+    <value>Внешний вид нажатых клавиш и введённого текста. Выберите стиль и тему или пользовательскую настройку для изменения любого элемента.</value>
+  </data>
+  <data name="Ui_HowStrongTheBlurOrPixelationIs_74c9a50b" xml:space="preserve">
+    <value>Сила размытия или пикселизации.</value>
+  </data>
+  <data name="Ui_HowTheRegionIsObscuredWhileTheHIDEButtonIsOn_45243430" xml:space="preserve">
+    <value>Как скрывать область при включённой кнопке скрытия.</value>
+  </data>
+  <data name="Ui_Hue_4d7056f0" xml:space="preserve">
+    <value>Оттенок</value>
+  </data>
+  <data name="Ui_IfThisIsTrueTheCaptureWindowWillTryToDetectAndHi_5e658038" xml:space="preserve">
+    <value>Обнаруживать и подсвечивать окна при наведении курсора в режиме захвата.</value>
+  </data>
+  <data name="Ui_Image_1aa4cb0b" xml:space="preserve">
+    <value>Изображение</value>
+  </data>
+  <data name="Ui_ImportsAVideoFileIncludingItsAudioAndPlacesItOnA_74b9ebc8" xml:space="preserve">
+    <value>Импортирует видео со звуком и размещает на новой дорожке в текущей позиции. Клип воспроизводится поверх записи, его можно перемещать, обрезать и менять размер.</value>
+  </data>
+  <data name="Ui_ImportsAnAudioFileAndPlacesItOnANewTrackAtThePla_24825767" xml:space="preserve">
+    <value>Импортирует аудиофайл на новую дорожку в текущей позиции. Используйте для музыки, озвучивания или звуковых эффектов под записью.</value>
+  </data>
+  <data name="Ui_InMilliseconds_4a9ccd71" xml:space="preserve">
+    <value>В миллисекундах.</value>
+  </data>
+  <data name="Ui_IncludeTheMouseCursorInScreenshots_9087b329" xml:space="preserve">
+    <value>Включать курсор мыши в снимки экрана.</value>
+  </data>
+  <data name="Ui_IncludeTheMouseCursorInTheRecording_0162949d" xml:space="preserve">
+    <value>Включать курсор мыши в запись</value>
+  </data>
+  <data name="Ui_InitialZoom_647ffad4" xml:space="preserve">
+    <value>Начальный масштаб</value>
+  </data>
+  <data name="Ui_Initial_1f397413" xml:space="preserve">
+    <value>Исходный</value>
+  </data>
+  <data name="Ui_Inner_fa338a5e" xml:space="preserve">
+    <value>Внутренний</value>
+  </data>
+  <data name="Ui_Inside_123a3ebc" xml:space="preserve">
+    <value>Внутри поля</value>
+  </data>
+  <data name="Ui_InstantMode_18f2144a" xml:space="preserve">
+    <value>Мгновенный режим</value>
+  </data>
+  <data name="Ui_InstantScreenshot_20294f7c" xml:space="preserve">
+    <value>Мгновенный снимок</value>
+  </data>
+  <data name="Ui_Italic_9bf37cb5" xml:space="preserve">
+    <value>Курсив</value>
+  </data>
+  <data name="Ui_JPEGCannotStoreTransparencyTransparentPixelsBeco_9141a7ff" xml:space="preserve">
+    <value>JPEG не поддерживает прозрачность; прозрачные пиксели получают этот цвет</value>
+  </data>
+  <data name="Ui_JumpToEndEnd_5c5be547" xml:space="preserve">
+    <value>Перейти в конец (End)</value>
+  </data>
+  <data name="Ui_JumpToStartHome_927b494b" xml:space="preserve">
+    <value>Перейти в начало (Home)</value>
+  </data>
+  <data name="Ui_KEYSHAPE_10958395" xml:space="preserve">
+    <value>ФОРМА КЛАВИШИ</value>
+  </data>
+  <data name="Ui_KEYSTROKES_17becf01" xml:space="preserve">
+    <value>НАЖАТИЯ КЛАВИШ</value>
+  </data>
+  <data name="Ui_KeepCapturerWarm_97f02472" xml:space="preserve">
+    <value>Держать захват готовым</value>
+  </data>
+  <data name="Ui_KeepPriscSOwnWindowsOutOfScreenshotsRecordingsAn_dd282979" xml:space="preserve">
+    <value>Исключать окна Prisc из снимков, записей и демонстрации экрана.</value>
+  </data>
+  <data name="Ui_KeepTheCaptureOverlayReadyInTheBackgroundSoItOpe_f488c9cc" xml:space="preserve">
+    <value>Держать окно захвата готовым к мгновенному открытию в фоне.</value>
+  </data>
+  <data name="Ui_KeepsEveryPixelExactlyTransparencyIncludedInALar_5c708990" xml:space="preserve">
+    <value>Сохраняет каждый пиксель и прозрачность без потерь, но файл больше</value>
+  </data>
+  <data name="Ui_KeystrokeAnimation_0b91a555" xml:space="preserve">
+    <value>Анимация клавиш</value>
+  </data>
+  <data name="Ui_KeystrokePlacement_1a9bfd35" xml:space="preserve">
+    <value>Расположение клавиш</value>
+  </data>
+  <data name="Ui_KeystrokeStyle_d72c3a69" xml:space="preserve">
+    <value>Стиль отображения клавиш</value>
+  </data>
+  <data name="Ui_Keystrokes_4e846a27" xml:space="preserve">
+    <value>Нажатия клавиш</value>
+  </data>
+  <data name="Ui_LAYERS_3947723d" xml:space="preserve">
+    <value>СЛОИ</value>
+  </data>
+  <data name="Ui_LanguageChangesApplyToNewlyOpenedWindowsRestartP_4045adaa" xml:space="preserve">
+    <value>Новые окна откроются с выбранным языком. Для всех открытых окон перезапустите Prisc.</value>
+  </data>
+  <data name="Ui_Language_a4fe6526" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="Ui_LayersPanel_201340a9" xml:space="preserve">
+    <value>Панель слоёв</value>
+  </data>
+  <data name="Ui_Layout_a5119091" xml:space="preserve">
+    <value>Компоновка</value>
+  </data>
+  <data name="Ui_LaysAWallpaperOnANewTrackBehindEverythingElseSoA_f4179605" xml:space="preserve">
+    <value>Создаёт фон на новой дорожке позади остальных, чтобы уменьшенная запись лежала на подложке вместо чёрного. Выберите стиль в свойствах, затем перемещайте, меняйте размер и скругление как у изображения.</value>
+  </data>
+  <data name="Ui_Left_58eb9032" xml:space="preserve">
+    <value>Слева</value>
+  </data>
+  <data name="Ui_Length_adc95605" xml:space="preserve">
+    <value>Длина</value>
+  </data>
+  <data name="Ui_License_c011d609" xml:space="preserve">
+    <value>Лицензия</value>
+  </data>
+  <data name="Ui_Light_dbcd5e7b" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="Ui_Lightness_d5ce160a" xml:space="preserve">
+    <value>Светлота</value>
+  </data>
+  <data name="Ui_Linear_e6950b45" xml:space="preserve">
+    <value>Линейное</value>
+  </data>
+  <data name="Ui_Linger_a250ec8a" xml:space="preserve">
+    <value>Задержка исчезновения</value>
+  </data>
+  <data name="Ui_Lock_db44b8db" xml:space="preserve">
+    <value>Закрепить</value>
+  </data>
+  <data name="Ui_LookForNewReleasesWhilePriscIsRunningAndDownload_727aff8f" xml:space="preserve">
+    <value>Проверять новые версии во время работы Prisc и скачивать их в фоне.</value>
+  </data>
+  <data name="Ui_Look_a0de5719" xml:space="preserve">
+    <value>Внешний вид</value>
+  </data>
+  <data name="Ui_LowSmallerFile_e585bb7b" xml:space="preserve">
+    <value>Низкое (меньше файл)</value>
+  </data>
+  <data name="Ui_LowerCPUUsage_be7b70eb" xml:space="preserve">
+    <value>Снизить нагрузку на процессор</value>
+  </data>
+  <data name="Ui_MOOD_d5e11f35" xml:space="preserve">
+    <value>НАСТРОЕНИЕ</value>
+  </data>
+  <data name="Ui_MP4PlaysEverywhereWhileMKVKeepsTheRecordingIntac_cdc8d836" xml:space="preserve">
+    <value>MP4 воспроизводится везде, а MKV сохраняет запись при сбое.</value>
+  </data>
+  <data name="Ui_MaintainMinimumContrast_2bd21ede" xml:space="preserve">
+    <value>Поддерживать минимальную контрастность</value>
+  </data>
+  <data name="Ui_MakeStyleDefaultForNewObjectsOfThisTypeEverywher_8bbbfe94" xml:space="preserve">
+    <value>Сделать стиль по умолчанию для новых объектов этого типа</value>
+  </data>
+  <data name="Ui_Manual_b0b9fe24" xml:space="preserve">
+    <value>Вручную</value>
+  </data>
+  <data name="Ui_Margin_2bf63d81" xml:space="preserve">
+    <value>Отступ</value>
+  </data>
+  <data name="Ui_MatchASelectedWindowSRoundedCornersAndMakeThemTr_a7c2c52d" xml:space="preserve">
+    <value>Сохранять закруглённые углы выбранного окна прозрачными на снимке.</value>
+  </data>
+  <data name="Ui_MaxHeight_dd81ce67" xml:space="preserve">
+    <value>Макс. высота</value>
+  </data>
+  <data name="Ui_MaxOutputHeight_564935d5" xml:space="preserve">
+    <value>Макс. высота результата</value>
+  </data>
+  <data name="Ui_MaxOutputWidth_c6ef5b8d" xml:space="preserve">
+    <value>Макс. ширина результата</value>
+  </data>
+  <data name="Ui_MaxWidth_361239d8" xml:space="preserve">
+    <value>Макс. ширина</value>
+  </data>
+  <data name="Ui_MaximumRowWidthAsAShareOfTheScreenWidth_185a3503" xml:space="preserve">
+    <value>Максимальная ширина строки относительно ширины экрана.</value>
+  </data>
+  <data name="Ui_MeasureInPixelsAgain_09fed93a" xml:space="preserve">
+    <value>Снова измерять в пикселях</value>
+  </data>
+  <data name="Ui_Measure_ebf940f2" xml:space="preserve">
+    <value>Измерение</value>
+  </data>
+  <data name="Ui_MicrophoneDevice_8fd59892" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="Ui_MicrophoneToRecord_cb951ae3" xml:space="preserve">
+    <value>Микрофон для записи.</value>
+  </data>
+  <data name="Ui_MissingMedia_b164aac3" xml:space="preserve">
+    <value>Отсутствующие медиафайлы</value>
+  </data>
+  <data name="Ui_Mode_5e23ec6a" xml:space="preserve">
+    <value>Режим</value>
+  </data>
+  <data name="Ui_ModernUsesFloatingRoundedToolbarsCompactADenserF_3ff1441d" xml:space="preserve">
+    <value>Современная — плавающие закруглённые панели; компактная — плотные плоские панели.</value>
+  </data>
+  <data name="Ui_Modern_eef6c7f6" xml:space="preserve">
+    <value>Современная</value>
+  </data>
+  <data name="Ui_Mood_780fe43f" xml:space="preserve">
+    <value>Настроение</value>
+  </data>
+  <data name="Ui_MoreTools_5918cb53" xml:space="preserve">
+    <value>Другие инструменты</value>
+  </data>
+  <data name="Ui_MoveBackward_3a1635fe" xml:space="preserve">
+    <value>Переместить назад</value>
+  </data>
+  <data name="Ui_MoveDown_40bb50da" xml:space="preserve">
+    <value>Переместить вниз</value>
+  </data>
+  <data name="Ui_MoveForward_03244d3b" xml:space="preserve">
+    <value>Переместить вперёд</value>
+  </data>
+  <data name="Ui_MoveToBack_f58b5ed2" xml:space="preserve">
+    <value>На задний план</value>
+  </data>
+  <data name="Ui_MoveToFront_3e87ef2a" xml:space="preserve">
+    <value>На передний план</value>
+  </data>
+  <data name="Ui_MoveUp_c66feb5e" xml:space="preserve">
+    <value>Переместить вверх</value>
+  </data>
+  <data name="Ui_MuteThisTrack_2d4449bf" xml:space="preserve">
+    <value>Отключить звук дорожки</value>
+  </data>
+  <data name="Ui_Mute_8dd6857b" xml:space="preserve">
+    <value>Без звука</value>
+  </data>
+  <data name="Ui_Muted_2346f214" xml:space="preserve">
+    <value>Приглушённая</value>
+  </data>
+  <data name="Ui_Name_dcd1d522" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Ui_NewImageEditor_0d927a39" xml:space="preserve">
+    <value>Новый редактор изображений</value>
+  </data>
+  <data name="Ui_NewImageEditor_15a14e11" xml:space="preserve">
+    <value>Новый редактор изображений</value>
+  </data>
+  <data name="Ui_NewRow_8ea6cab3" xml:space="preserve">
+    <value>Новая строка</value>
+  </data>
+  <data name="Ui_NewTextPicksItsOwnPastelNoteCardFill_d3433fc5" xml:space="preserve">
+    <value>Новая заметка автоматически получает пастельный цвет фона</value>
+  </data>
+  <data name="Ui_NewVideoEditor_690b628d" xml:space="preserve">
+    <value>Новый видеоредактор</value>
+  </data>
+  <data name="Ui_NewVideoEditor_dfe20ea3" xml:space="preserve">
+    <value>Новый видеоредактор</value>
+  </data>
+  <data name="Ui_NextFrameRight_baf21f66" xml:space="preserve">
+    <value>Следующий кадр (Right)</value>
+  </data>
+  <data name="Ui_NoObjectsYet_2c618571" xml:space="preserve">
+    <value>Пока нет объектов</value>
+  </data>
+  <data name="Ui_NoUploadProvidersAvailable_599b28a0" xml:space="preserve">
+    <value>Нет доступных сервисов загрузки.</value>
+  </data>
+  <data name="Ui_None_dc937b59" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="Ui_NotUploaded_da13a43b" xml:space="preserve">
+    <value>Не загружено</value>
+  </data>
+  <data name="Ui_NothingIsDrawnTurnOnTheFillOrGiveTheOutlineAWidt_78288278" xml:space="preserve">
+    <value>Ничего не рисуется. Включите заливку или задайте толщину контура.</value>
+  </data>
+  <data name="Ui_NothingSelected_f8c10424" xml:space="preserve">
+    <value>Ничего не выделено</value>
+  </data>
+  <data name="Ui_OBSCURE_418ac2dc" xml:space="preserve">
+    <value>СКРЫТИЕ</value>
+  </data>
+  <data name="Ui_OK_565339bc" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="Ui_OK_c758dc39" xml:space="preserve">
+    <value>_ОК</value>
+  </data>
+  <data name="Ui_Obscure_9a89539b" xml:space="preserve">
+    <value>Скрытие</value>
+  </data>
+  <data name="Ui_ObscuredWindowPeek_2b1da711" xml:space="preserve">
+    <value>Показать перекрытые окна</value>
+  </data>
+  <data name="Ui_ObscuredWindowThreshold_719be260" xml:space="preserve">
+    <value>Порог перекрытия окна</value>
+  </data>
+  <data name="Ui_Off_ca7981b4" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="Ui_On_13001175" xml:space="preserve">
+    <value>Вкл.</value>
+  </data>
+  <data name="Ui_OnceADay_6c126a03" xml:space="preserve">
+    <value>Раз в день</value>
+  </data>
+  <data name="Ui_OnlyRestartsAfter10MinutesOfInactivityNeverDurin_0f799a37" xml:space="preserve">
+    <value>Перезапуск только после 10 минут бездействия, никогда во время захвата, записи или загрузки.</value>
+  </data>
+  <data name="Ui_Opacity_6062652e" xml:space="preserve">
+    <value>Непрозрачность</value>
+  </data>
+  <data name="Ui_OpenInBrowser_62a2dc1b" xml:space="preserve">
+    <value>Открыть в браузере</value>
+  </data>
+  <data name="Ui_OpenInFullColorPicker_195be095" xml:space="preserve">
+    <value>Открыть полный выбор цвета</value>
+  </data>
+  <data name="Ui_OpenMainWindow_f8ccd95f" xml:space="preserve">
+    <value>Открыть главное окно</value>
+  </data>
+  <data name="Ui_OpenSelectedInOklch_dea852c1" xml:space="preserve">
+    <value>Открыть выбранный цвет в OKLCH</value>
+  </data>
+  <data name="Ui_OpenSelectedInPalette_695c39c3" xml:space="preserve">
+    <value>Открыть выбранный цвет в палитре</value>
+  </data>
+  <data name="Ui_OpenSelectedInSimple_53edbf03" xml:space="preserve">
+    <value>Открыть выбранный цвет в простом режиме</value>
+  </data>
+  <data name="Ui_OpenSystemSettings_18196b39" xml:space="preserve">
+    <value>Открыть настройки системы</value>
+  </data>
+  <data name="Ui_OpenWhenFinished_6cf27a7a" xml:space="preserve">
+    <value>Открыть по завершении</value>
+  </data>
+  <data name="Ui_Opening_09eb6c01" xml:space="preserve">
+    <value>открытие…</value>
+  </data>
+  <data name="Ui_OpensTheRecorderOverThePreviewSoYouCanCheckYourM_577583f6" xml:space="preserve">
+    <value>Открывает запись поверх предпросмотра для проверки микрофона. После обратного отсчёта проект воспроизводится с текущей позиции, а дубль размещается на дорожке озвучивания, которую можно перемещать и обрезать.</value>
+  </data>
+  <data name="Ui_OptInToExperimentalBuilds_4c0a9f24" xml:space="preserve">
+    <value>Получать экспериментальные сборки</value>
+  </data>
+  <data name="Ui_OptionalFeatures_b2040f73" xml:space="preserve">
+    <value>Дополнительные функции</value>
+  </data>
+  <data name="Ui_Original_88d759ea" xml:space="preserve">
+    <value>Оригинал</value>
+  </data>
+  <data name="Ui_Other_f97e9da0" xml:space="preserve">
+    <value>Прочее</value>
+  </data>
+  <data name="Ui_Outline_eabbf3ab" xml:space="preserve">
+    <value>Контур</value>
+  </data>
+  <data name="Ui_OutputDeviceToRecord_e03bc00a" xml:space="preserve">
+    <value>Устройство вывода для записи.</value>
+  </data>
+  <data name="Ui_OutputFolder_45a75c19" xml:space="preserve">
+    <value>Папка результата</value>
+  </data>
+  <data name="Ui_OutputFolder_998915e5" xml:space="preserve">
+    <value>Папка результата</value>
+  </data>
+  <data name="Ui_Output_b2439bcb" xml:space="preserve">
+    <value>Вывод</value>
+  </data>
+  <data name="Ui_OutsideSRGBNearestShown_6fe78ae4" xml:space="preserve">
+    <value>Вне sRGB · показан ближайший цвет</value>
+  </data>
+  <data name="Ui_Overflow_17b8dcf5" xml:space="preserve">
+    <value>Переполнение</value>
+  </data>
+  <data name="Ui_PALETTE_8b69a96b" xml:space="preserve">
+    <value>ПАЛИТРА</value>
+  </data>
+  <data name="Ui_PLACEMENT_1b8f6afa" xml:space="preserve">
+    <value>РАЗМЕЩЕНИЕ</value>
+  </data>
+  <data name="Ui_PROPERTIES_e50c2a53" xml:space="preserve">
+    <value>СВОЙСТВА</value>
+  </data>
+  <data name="Ui_Palette_85794eff" xml:space="preserve">
+    <value>Палитра</value>
+  </data>
+  <data name="Ui_Pan_fd92d952" xml:space="preserve">
+    <value>Панорамирование</value>
+  </data>
+  <data name="Ui_Paste_4bd7e5ee" xml:space="preserve">
+    <value>_Вставить</value>
+  </data>
+  <data name="Ui_Paste_f3380f7b" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="Ui_Pen_a04bd35b" xml:space="preserve">
+    <value>Перо</value>
+  </data>
+  <data name="Ui_PermissionNeeded_7603e531" xml:space="preserve">
+    <value>Нужны разрешения</value>
+  </data>
+  <data name="Ui_Permissions_abccc78c" xml:space="preserve">
+    <value>Разрешения</value>
+  </data>
+  <data name="Ui_PickAFolder_2226bfe1" xml:space="preserve">
+    <value>Выберите папку</value>
+  </data>
+  <data name="Ui_PickFromScreen_4150ae45" xml:space="preserve">
+    <value>Выбрать цвет с экрана</value>
+  </data>
+  <data name="Ui_PitchCorrection_e3dfb560" xml:space="preserve">
+    <value>Коррекция высоты тона</value>
+  </data>
+  <data name="Ui_Pixelate_f4982f86" xml:space="preserve">
+    <value>Пикселизация</value>
+  </data>
+  <data name="Ui_PlacesAnImageOnANewTrackAtThePlayheadHandyForLog_dc032883" xml:space="preserve">
+    <value>Размещает изображение на новой дорожке в текущей позиции. Подходит для логотипов, снимков и пояснений, которые можно перемещать и менять в предпросмотре.</value>
+  </data>
+  <data name="Ui_PlaySpace_580b67aa" xml:space="preserve">
+    <value>Воспроизвести (Space)</value>
+  </data>
+  <data name="Ui_PlayVideo_43e3c3b1" xml:space="preserve">
+    <value>Воспроизвести видео</value>
+  </data>
+  <data name="Ui_Play_436e6101" xml:space="preserve">
+    <value>Воспроизвести</value>
+  </data>
+  <data name="Ui_PlaybackSpeed_afec2b22" xml:space="preserve">
+    <value>Скорость воспроизведения</value>
+  </data>
+  <data name="Ui_PlaybackStartsFromThePlayheadAfterA3SecondCountd_267af8f3" xml:space="preserve">
+    <value>Воспроизведение начинается с текущей позиции после отсчёта в 3 секунды. Дубли добавляются на дорожку озвучивания как обычные аудиоклипы.</value>
+  </data>
+  <data name="Ui_PlaysInRealTimeEvenWhereSpeedEffectsChangeThePac_fa057ec2" xml:space="preserve">
+    <value>Воспроизводится в исходной скорости, даже если эффекты скорости изменяют всё остальное. По умолчанию включено для озвучивания.</value>
+  </data>
+  <data name="Ui_Points_77deabe2" xml:space="preserve">
+    <value>Точки</value>
+  </data>
+  <data name="Ui_PreferAHardwareH264EncoderNVENCAMFQSVWhenAvailab_3aca04c9" xml:space="preserve">
+    <value>Предпочитать аппаратный кодировщик H.264 (NVENC/AMF/QSV), если доступен.</value>
+  </data>
+  <data name="Ui_PresetName_e534a666" xml:space="preserve">
+    <value>Имя пресета</value>
+  </data>
+  <data name="Ui_Preset_7252e7ce" xml:space="preserve">
+    <value>Пресет</value>
+  </data>
+  <data name="Ui_PresetsInRenderSMenuAddYourOwnHereOrSaveOneFromM_efd81988" xml:space="preserve">
+    <value>Пресеты в меню рендеринга. Добавьте свой или сохраните из дополнительных параметров.</value>
+  </data>
+  <data name="Ui_PresetsInSaveSMenuAddYourOwnHereOrSaveOneFromMor_9acd2b01" xml:space="preserve">
+    <value>Пресеты в меню сохранения. Добавьте свой здесь или сохраните из дополнительных параметров.</value>
+  </data>
+  <data name="Ui_PressAndDragToMarkOverTextOrDetailWithTranslucen_5e54764c" xml:space="preserve">
+    <value>Нажмите и ведите, чтобы выделить текст или деталь полупрозрачным маркером. Толщина на верхней панели задаёт его высоту.</value>
+  </data>
+  <data name="Ui_PressAndDragToPaintAFreehandStrokeStrokeInTheBar_d968a674" xml:space="preserve">
+    <value>Нажмите и ведите, чтобы рисовать от руки. Толщина линии задаётся на верхней панели.</value>
+  </data>
+  <data name="Ui_PressBackspaceToRemoveTheLastNode_5be13f67" xml:space="preserve">
+    <value>Backspace удаляет последний узел.</value>
+  </data>
+  <data name="Ui_PressEnterToFinishDrawingAnOpenPathOrClickTheFir_61ec1f1e" xml:space="preserve">
+    <value>Enter завершает открытый контур; щелчок по первому узлу замыкает его.</value>
+  </data>
+  <data name="Ui_PreviousFrameLeft_c5b4cad8" xml:space="preserve">
+    <value>Предыдущий кадр (Left)</value>
+  </data>
+  <data name="Ui_PriscStartsQuietlyInTheNotificationAreaWhenYouLo_faa5d13b" xml:space="preserve">
+    <value>Prisc незаметно запускается в области уведомлений при входе.</value>
+  </data>
+  <data name="Ui_PriscStartsQuietlyInTheNotificationArea_f38185c6" xml:space="preserve">
+    <value>Prisc запускается в области уведомлений.</value>
+  </data>
+  <data name="Ui_PropertiesPanel_626a9737" xml:space="preserve">
+    <value>Панель свойств</value>
+  </data>
+  <data name="Ui_Quality_1b2c08a8" xml:space="preserve">
+    <value>Качество</value>
+  </data>
+  <data name="Ui_Radius_6fe0661c" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
+  <data name="Ui_Ratio_1348beb0" xml:space="preserve">
+    <value>Соотношение</value>
+  </data>
+  <data name="Ui_RecentPage_a720a71c" xml:space="preserve">
+    <value>Недавние</value>
+  </data>
+  <data name="Ui_RecentsUploads_1ab71007" xml:space="preserve">
+    <value>Недавние и загрузки</value>
+  </data>
+  <data name="Ui_RecordMicrophoneAudio_95c2b084" xml:space="preserve">
+    <value>Записывать звук с микрофона.</value>
+  </data>
+  <data name="Ui_RecordSystemAudio_17434360" xml:space="preserve">
+    <value>Записывать системный звук.</value>
+  </data>
+  <data name="Ui_RecordTheWebcamAsASeparateTrackThatCanBePosition_0815a363" xml:space="preserve">
+    <value>Записывать веб-камеру отдельной дорожкой, положение которой можно менять в видеоредакторе.</value>
+  </data>
+  <data name="Ui_RecordVoiceOver_e5fa17c3" xml:space="preserve">
+    <value>Записать озвучивание</value>
+  </data>
+  <data name="Ui_RecordingFrameRateInFramesPerSecond_f734a0ad" xml:space="preserve">
+    <value>Частота записи в кадрах в секунду</value>
+  </data>
+  <data name="Ui_RedoCtrlY_32310904" xml:space="preserve">
+    <value>Повторить (Ctrl+Y)</value>
+  </data>
+  <data name="Ui_Redo_47994261" xml:space="preserve">
+    <value>_Повторить</value>
+  </data>
+  <data name="Ui_RememberStyleForNewObjectsOfThisTypeInThisWindow_870606a3" xml:space="preserve">
+    <value>Запомнить стиль для новых объектов этого типа в текущем окне</value>
+  </data>
+  <data name="Ui_RemoveCapturesOlderThanThisFromRecentExceptStarr_85eeca7e" xml:space="preserve">
+    <value>Удалять более старые снимки из недавних, кроме избранных.</value>
+  </data>
+  <data name="Ui_RemoveEverythingBehindThePerson_029a9ee4" xml:space="preserve">
+    <value>Удалить всё позади человека</value>
+  </data>
+  <data name="Ui_RenameSession_2cad0766" xml:space="preserve">
+    <value>Переименовать сеанс</value>
+  </data>
+  <data name="Ui_Rename_3064d79a" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="Ui_RenderAShareableVideoAsSoonAsRecordingStopsKeepi_edc28798" xml:space="preserve">
+    <value>Сразу обработать видео для отправки после завершения записи, сохранив редактируемый оригинал.</value>
+  </data>
+  <data name="Ui_RenderAutomaticallyWhenRecordingFinishes_44498b03" xml:space="preserve">
+    <value>Автоматически обработать после записи</value>
+  </data>
+  <data name="Ui_RenderEditedVideo_452f1e69" xml:space="preserve">
+    <value>Обработать видео</value>
+  </data>
+  <data name="Ui_RenderIntoAVideo_00137ddc" xml:space="preserve">
+    <value>Создать видео</value>
+  </data>
+  <data name="Ui_RenderPresets_2591b4a5" xml:space="preserve">
+    <value>Пресеты рендеринга</value>
+  </data>
+  <data name="Ui_RenderVideo_30c92919" xml:space="preserve">
+    <value>Рендеринг видео</value>
+  </data>
+  <data name="Ui_Render_6d89eb7d" xml:space="preserve">
+    <value>Рендеринг</value>
+  </data>
+  <data name="Ui_ReopenEditorsLeftOpenWhenPriscRestartsOrTheCompu_64ed36cc" xml:space="preserve">
+    <value>Повторно открывать редакторы, оставленные при перезапуске Prisc или выключении ПК.</value>
+  </data>
+  <data name="Ui_ReplaceImage_fcedcb5e" xml:space="preserve">
+    <value>Заменить изображение</value>
+  </data>
+  <data name="Ui_Replace_95e15439" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="Ui_ResetRotation_bcee1268" xml:space="preserve">
+    <value>Сбросить поворот</value>
+  </data>
+  <data name="Ui_ResetToDefault_bc5b45ae" xml:space="preserve">
+    <value>Сбросить по умолчанию</value>
+  </data>
+  <data name="Ui_ResetToolOrder_920d8d4b" xml:space="preserve">
+    <value>Сбросить порядок инструментов</value>
+  </data>
+  <data name="Ui_ResetZoom_91a661b2" xml:space="preserve">
+    <value>Сбросить масштаб</value>
+  </data>
+  <data name="Ui_Reset_daee7606" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="Ui_ResizeVideoCanvasToSelectedClip_b92c66b7" xml:space="preserve">
+    <value>Подогнать размер холста под выделенный клип</value>
+  </data>
+  <data name="Ui_RestoreInitialColor_fe5a27f1" xml:space="preserve">
+    <value>Восстановить исходный цвет</value>
+  </data>
+  <data name="Ui_RestoreSessionsOnStartup_9e22bc08" xml:space="preserve">
+    <value>Восстанавливать сеансы при запуске</value>
+  </data>
+  <data name="Ui_ReverseImageSearch_53024a0f" xml:space="preserve">
+    <value>Поиск по изображению</value>
+  </data>
+  <data name="Ui_Right_883361d5" xml:space="preserve">
+    <value>Справа</value>
+  </data>
+  <data name="Ui_RotateAspectRatioSwapWidthAndHeight_7e38d87f" xml:space="preserve">
+    <value>Повернуть соотношение сторон (поменять ширину и высоту)</value>
+  </data>
+  <data name="Ui_RotateToolbar_a4e8eae6" xml:space="preserve">
+    <value>Повернуть панель инструментов</value>
+  </data>
+  <data name="Ui_Rotation_57b5e2fc" xml:space="preserve">
+    <value>Поворот</value>
+  </data>
+  <data name="Ui_RoundedWindowCorners_f9777679" xml:space="preserve">
+    <value>Закруглённые углы окон</value>
+  </data>
+  <data name="Ui_Rounded_0a62cd80" xml:space="preserve">
+    <value>Скруглённый</value>
+  </data>
+  <data name="Ui_RouteUploadsThroughClwdAppSoTheLinkIsReadyInstan_4609a14e" xml:space="preserve">
+    <value>Передавать загрузки через clwd.app для мгновенного получения ссылки</value>
+  </data>
+  <data name="Ui_RunWindowContentUnderATransparentTitleBarLikeMos_ed5876ca" xml:space="preserve">
+    <value>Размещать содержимое под прозрачной строкой заголовка, как в современных приложениях Mac.</value>
+  </data>
+  <data name="Ui_SHAPE_cfb25fc2" xml:space="preserve">
+    <value>ФИГУРА</value>
+  </data>
+  <data name="Ui_SPECIALKEYS_2b5a9cc0" xml:space="preserve">
+    <value>СПЕЦИАЛЬНЫЕ КЛАВИШИ</value>
+  </data>
+  <data name="Ui_SPEED_6129de1e" xml:space="preserve">
+    <value>СКОРОСТЬ</value>
+  </data>
+  <data name="Ui_STYLE_fb2f7d20" xml:space="preserve">
+    <value>СТИЛЬ</value>
+  </data>
+  <data name="Ui_SURROUND_384bb280" xml:space="preserve">
+    <value>ОБРАМЛЕНИЕ</value>
+  </data>
+  <data name="Ui_Saturation_993f024b" xml:space="preserve">
+    <value>Насыщенность</value>
+  </data>
+  <data name="Ui_SaveACopyOfEveryScreenshot_b244fc6c" xml:space="preserve">
+    <value>Сохранять копию каждого снимка</value>
+  </data>
+  <data name="Ui_SaveAsOptions_7342f4e9" xml:space="preserve">
+    <value>Параметры сохранения</value>
+  </data>
+  <data name="Ui_SaveAsWithAPresetOrWithMoreOptions_09502800" xml:space="preserve">
+    <value>Сохранить с пресетом или с дополнительными параметрами</value>
+  </data>
+  <data name="Ui_SaveAs_04c37c25" xml:space="preserve">
+    <value>Сохранить _как…</value>
+  </data>
+  <data name="Ui_SaveAs_088203b4" xml:space="preserve">
+    <value>Сохранить как</value>
+  </data>
+  <data name="Ui_SaveImage_58e909c0" xml:space="preserve">
+    <value>Сохранить изображение</value>
+  </data>
+  <data name="Ui_SavePresets_b192d57b" xml:space="preserve">
+    <value>Пресеты сохранения</value>
+  </data>
+  <data name="Ui_SaveTo_1daa7df7" xml:space="preserve">
+    <value>Сохранить в</value>
+  </data>
+  <data name="Ui_Save_1509f561" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Ui_Save_a0723606" xml:space="preserve">
+    <value>_Сохранить</value>
+  </data>
+  <data name="Ui_Saving_096b7362" xml:space="preserve">
+    <value>Сохранение</value>
+  </data>
+  <data name="Ui_ScaleThePreviewToFillTheWindowOffCapsItAt100_17996ce0" xml:space="preserve">
+    <value>Масштабировать предпросмотр по окну; при выключении максимум 100 %</value>
+  </data>
+  <data name="Ui_Scale_f102986b" xml:space="preserve">
+    <value>Масштаб</value>
+  </data>
+  <data name="Ui_ScreenRecording_bc3c7428" xml:space="preserve">
+    <value>Запись экрана</value>
+  </data>
+  <data name="Ui_ScreenRegion_b1f2c7c3" xml:space="preserve">
+    <value>Область экрана</value>
+  </data>
+  <data name="Ui_ScrollToTheTopBeforeAScrollingCaptureStartsSoThe_56028661" xml:space="preserve">
+    <value>Перед захватом с прокруткой перейти в начало, чтобы снять всю страницу.</value>
+  </data>
+  <data name="Ui_ScrollToTopFirst_246e232c" xml:space="preserve">
+    <value>Сначала прокрутить вверх</value>
+  </data>
+  <data name="Ui_ScrollingCapture_89d64bdb" xml:space="preserve">
+    <value>Снимок с прокруткой</value>
+  </data>
+  <data name="Ui_SelectAll_af21d982" xml:space="preserve">
+    <value>_Выделить всё</value>
+  </data>
+  <data name="Ui_SelectTool_885911b9" xml:space="preserve">
+    <value>Выбрать инструмент</value>
+  </data>
+  <data name="Ui_Selected_57fd7a0c" xml:space="preserve">
+    <value>Выбранный</value>
+  </data>
+  <data name="Ui_Selection_ca406707" xml:space="preserve">
+    <value>Выделение</value>
+  </data>
+  <data name="Ui_SessionName_136a71a2" xml:space="preserve">
+    <value>Имя сеанса</value>
+  </data>
+  <data name="Ui_Sessions_6fa3cbf4" xml:space="preserve">
+    <value>Сеансы</value>
+  </data>
+  <data name="Ui_SetMeasureUnits_01de8c52" xml:space="preserve">
+    <value>Установить единицы измерения</value>
+  </data>
+  <data name="Ui_SetTheCropByHand_ef07f195" xml:space="preserve">
+    <value>Установить обрезку вручную</value>
+  </data>
+  <data name="Ui_Set_b6f6f3ad" xml:space="preserve">
+    <value>Задать</value>
+  </data>
+  <data name="Ui_Settings_7a04083b" xml:space="preserve">
+    <value>Настройки…</value>
+  </data>
+  <data name="Ui_Shadow_4c764cb6" xml:space="preserve">
+    <value>Тень</value>
+  </data>
+  <data name="Ui_ShareRegion_d6ee38e6" xml:space="preserve">
+    <value>Общая область</value>
+  </data>
+  <data name="Ui_ShareRegion_f359a695" xml:space="preserve">
+    <value>Общая область</value>
+  </data>
+  <data name="Ui_SharedRegion_d3a7182f" xml:space="preserve">
+    <value>Общая область</value>
+  </data>
+  <data name="Ui_SharpNearestNeighbor_4d7abcd5" xml:space="preserve">
+    <value>Чёткое (ближайший сосед)</value>
+  </data>
+  <data name="Ui_ShortcutClick_ee71ac38" xml:space="preserve">
+    <value>Запуск по ярлыку</value>
+  </data>
+  <data name="Ui_Shortcuts_46e978d0" xml:space="preserve">
+    <value>Сочетания клавиш</value>
+  </data>
+  <data name="Ui_ShowAHighlightOnEveryClickVisibleOnlyInTheRecord_803ef42e" xml:space="preserve">
+    <value>Подсвечивать каждый щелчок только на записи.</value>
+  </data>
+  <data name="Ui_ShowEveryKeyOnlySpecialKeysAndShortcutsOrOnlySho_8aefbcca" xml:space="preserve">
+    <value>Показывать все клавиши, только специальные клавиши и сочетания или только сочетания.</value>
+  </data>
+  <data name="Ui_ShowInFolder_da478765" xml:space="preserve">
+    <value>Показать в папке</value>
+  </data>
+  <data name="Ui_ShowMouseCursor_d223cf87" xml:space="preserve">
+    <value>Показывать курсор мыши</value>
+  </data>
+  <data name="Ui_ShowPartlyCoveredWindowsInFullWhenHoveringThem_30ab2dac" xml:space="preserve">
+    <value>Показывать частично перекрытые окна целиком при наведении.</value>
+  </data>
+  <data name="Ui_ShowTheOCRButtonWhichExtractsTheTextInTheSelecti_e7fbb284" xml:space="preserve">
+    <value>Показывать кнопку извлечения текста из выделенной области.</value>
+  </data>
+  <data name="Ui_ShowTheSCROLLButtonWhichCapturesAWholeScrollingP_5406dca2" xml:space="preserve">
+    <value>Показывать кнопку снимка всей страницы с прокруткой.</value>
+  </data>
+  <data name="Ui_ShowTheSEARCHButtonWhichRunsAReverseImageSearchO_61ee42f7" xml:space="preserve">
+    <value>Показывать кнопку поиска по выделенному изображению.</value>
+  </data>
+  <data name="Ui_ShowTheSHAREButtonWhichMirrorsTheSelectionIntoAW_bb6b4e96" xml:space="preserve">
+    <value>Показывать кнопку демонстрации выделенной области в отдельном окне для видеоконференций.</value>
+  </data>
+  <data name="Ui_ShowTheUPLOADButtonWhichUploadsTheCaptureAndCopi_8d029901" xml:space="preserve">
+    <value>Показывать кнопку загрузки снимка и копирования ссылки.</value>
+  </data>
+  <data name="Ui_ShowsEditWithPriscWhenYouRightClickAnImageOrAVid_6aa22a1c" xml:space="preserve">
+    <value>Показывать «Редактировать в Prisc» при щелчке правой кнопкой по изображению или видео. Prisc в любом случае есть в меню «Открыть с помощью»; программы по умолчанию не меняются.</value>
+  </data>
+  <data name="Ui_ShowsTheKeysYouPressedAsAnOverlayWhileTheRecordi_7e5516b2" xml:space="preserve">
+    <value>Показывает нажатые клавиши поверх воспроизводимой записи, чтобы было удобно следить за сочетаниями. Доступно при записи ввода.</value>
+  </data>
+  <data name="Ui_Sides_1c3607d5" xml:space="preserve">
+    <value>Стороны</value>
+  </data>
+  <data name="Ui_Simple_3fee95da" xml:space="preserve">
+    <value>Простой</value>
+  </data>
+  <data name="Ui_SizeStyle_d83814f3" xml:space="preserve">
+    <value>Размер и стиль:</value>
+  </data>
+  <data name="Ui_Size_1af85190" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="Ui_SlideDown_9a92bf81" xml:space="preserve">
+    <value>Сдвиг вниз</value>
+  </data>
+  <data name="Ui_SlideLeft_667e27d7" xml:space="preserve">
+    <value>Сдвиг влево</value>
+  </data>
+  <data name="Ui_SlideRight_c21b5129" xml:space="preserve">
+    <value>Сдвиг вправо</value>
+  </data>
+  <data name="Ui_SlideUp_d081156f" xml:space="preserve">
+    <value>Сдвиг вверх</value>
+  </data>
+  <data name="Ui_SmoothBilinear_908a7161" xml:space="preserve">
+    <value>Сглаженное (билинейное)</value>
+  </data>
+  <data name="Ui_SomeMediaUsedByThisEditIsMissing_d7f413b3" xml:space="preserve">
+    <value>Некоторые медиафайлы проекта отсутствуют</value>
+  </data>
+  <data name="Ui_SourceCode_bf046c73" xml:space="preserve">
+    <value>Исходный код</value>
+  </data>
+  <data name="Ui_SpeakerDevice_bd745660" xml:space="preserve">
+    <value>Устройство вывода</value>
+  </data>
+  <data name="Ui_SpecialKeys_d33dd474" xml:space="preserve">
+    <value>Специальные клавиши</value>
+  </data>
+  <data name="Ui_SpeechEnhancer_756cdf4c" xml:space="preserve">
+    <value>Улучшение речи</value>
+  </data>
+  <data name="Ui_Speed_c372fee9" xml:space="preserve">
+    <value>Скорость</value>
+  </data>
+  <data name="Ui_SpeedsUpOrSlowsDownTheStretchOfTheRecordingUnder_dc3deb08" xml:space="preserve">
+    <value>Ускоряет или замедляет фрагмент записи под элементом. Удобно пропускать ожидание и загрузку либо замедлять важный момент.</value>
+  </data>
+  <data name="Ui_Square_c11092bc" xml:space="preserve">
+    <value>Квадрат</value>
+  </data>
+  <data name="Ui_Squircle_7c243a9e" xml:space="preserve">
+    <value>Скруглённый квадрат</value>
+  </data>
+  <data name="Ui_Star_e357d396" xml:space="preserve">
+    <value>В избранное</value>
+  </data>
+  <data name="Ui_StartCapture_9275216c" xml:space="preserve">
+    <value>Снимок экрана</value>
+  </data>
+  <data name="Ui_StartPriscWhenYourComputerStartsUp_5ccd5e3e" xml:space="preserve">
+    <value>Запускать Prisc при входе в систему</value>
+  </data>
+  <data name="Ui_StickyNote_0a36a185" xml:space="preserve">
+    <value>Заметка</value>
+  </data>
+  <data name="Ui_Strength_63ee3a1b" xml:space="preserve">
+    <value>Интенсивность</value>
+  </data>
+  <data name="Ui_Stretch_a33fbcf8" xml:space="preserve">
+    <value>Растянуть</value>
+  </data>
+  <data name="Ui_Stroke_1582a13f" xml:space="preserve">
+    <value>Толщина линии</value>
+  </data>
+  <data name="Ui_StudioMode_c1c596de" xml:space="preserve">
+    <value>Студийный режим</value>
+  </data>
+  <data name="Ui_Style_7e744141" xml:space="preserve">
+    <value>Стиль</value>
+  </data>
+  <data name="Ui_SurroundTheItemWithASoftHaloOfColor_d6294d6b" xml:space="preserve">
+    <value>Окружить элемент мягким цветным ореолом</value>
+  </data>
+  <data name="Ui_SwitchBetweenHEXRGBAndHSL_50a54371" xml:space="preserve">
+    <value>Переключать между HEX, RGB и HSL</value>
+  </data>
+  <data name="Ui_System_6725e7bb" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="Ui_TEXT_e4ba216b" xml:space="preserve">
+    <value>ТЕКСТ</value>
+  </data>
+  <data name="Ui_THEME_56ec7f17" xml:space="preserve">
+    <value>ТЕМА</value>
+  </data>
+  <data name="Ui_TRACK_9a0019c1" xml:space="preserve">
+    <value>ДОРОЖКА</value>
+  </data>
+  <data name="Ui_TYPING_8aac3daa" xml:space="preserve">
+    <value>ВВОД</value>
+  </data>
+  <data name="Ui_Target_978354db" xml:space="preserve">
+    <value>Цель</value>
+  </data>
+  <data name="Ui_TextHintPosition_869333be" xml:space="preserve">
+    <value>Расположение подсказки ввода</value>
+  </data>
+  <data name="Ui_TextRecognitionOCR_0a8b1c2f" xml:space="preserve">
+    <value>Распознавание текста (OCR)</value>
+  </data>
+  <data name="Ui_TextSizeOfTheShownKeysInPixels_29a96d21" xml:space="preserve">
+    <value>Размер текста клавиш в пикселях.</value>
+  </data>
+  <data name="Ui_TheClipboardDoesNotContainAnImageOrText_9b035b4b" xml:space="preserve">
+    <value>Буфер обмена не содержит изображения или текста.</value>
+  </data>
+  <data name="Ui_TheFrameRatesTheFPSTileOnTheRecordingToolbarCycl_5b80c1af" xml:space="preserve">
+    <value>Частоты кадров, между которыми переключает кнопка FPS панели записи; они также доступны при рендеринге. Частоты выше частоты монитора пропускаются. 0 удаляет пресет.</value>
+  </data>
+  <data name="Ui_TheItemAboveWasMadeFromThisOne_f30287cb" xml:space="preserve">
+    <value>Элемент выше создан из этого</value>
+  </data>
+  <data name="Ui_TheNETDateFormatUsedToNameSavedCapturesAndUpload_8a275c96" xml:space="preserve">
+    <value>Формат даты .NET для имён сохранённых снимков и загрузок.</value>
+  </data>
+  <data name="Ui_TheNETDateFormatUsedToNameSavedRecordings_230b18ff" xml:space="preserve">
+    <value>Формат даты .NET для имени записи.</value>
+  </data>
+  <data name="Ui_TheOutputCanvasTheEditIsComposedIntoSizesAreRoun_3bce194c" xml:space="preserve">
+    <value>Холст результата, на котором собирается проект. Размеры округляются вниз до чётного числа пикселей, как требует кодировщик.</value>
+  </data>
+  <data name="Ui_ThePictureSOwnAspectRatio_899418e2" xml:space="preserve">
+    <value>Исходное соотношение сторон изображения</value>
+  </data>
+  <data name="Ui_Theme_efb52e71" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Ui_TheseFilesHaveBeenMovedRenamedOrDeletedLocateEac_32512566" xml:space="preserve">
+    <value>Эти файлы перемещены, переименованы или удалены. Найдите каждый, удалите из проекта или временно пропустите — строки пропущенных файлов скрываются, а остальное воспроизводится.</value>
+  </data>
+  <data name="Ui_TheseSettingsApplyToTheCaptureOverlayOpenedFromT_85bcfb66" xml:space="preserve">
+    <value>Настройки области захвата, открываемой из меню в трее.</value>
+  </data>
+  <data name="Ui_TheseSettingsApplyToTheCaptureOverlayOpenedWith0_d12533b5" xml:space="preserve">
+    <value>Настройки области захвата, открываемой сочетанием {0}.</value>
+  </data>
+  <data name="Ui_TheseSettingsStyleTheKeysShownByTheDrawOnScreenT_87ad74a1" xml:space="preserve">
+    <value>Настройте отображение клавиш кнопкой клавиатуры на панели рисования.</value>
+  </data>
+  <data name="Ui_ThisClipOnlyASpeedEffectChangesEveryTrackTogethe_7f9560be" xml:space="preserve">
+    <value>Только этот клип. Эффект скорости меняет все дорожки одновременно.</value>
+  </data>
+  <data name="Ui_TipsOverlay_09d998a3" xml:space="preserve">
+    <value>Подсказки при захвате</value>
+  </data>
+  <data name="Ui_TipsShownWhenTheCaptureOverlayOpensPressTToCycle_53a1dd0e" xml:space="preserve">
+    <value>Подсказки при открытии области захвата. Нажмите T для переключения.</value>
+  </data>
+  <data name="Ui_ToClosestPalette_8622c799" xml:space="preserve">
+    <value>К ближайшей палитре</value>
+  </data>
+  <data name="Ui_ToggleCapturedMouseCursor_ea2803ed" xml:space="preserve">
+    <value>Показать / скрыть записанный курсор мыши</value>
+  </data>
+  <data name="Ui_ToolDefaults_783ac7de" xml:space="preserve">
+    <value>Стили инструментов по умолчанию</value>
+  </data>
+  <data name="Ui_ToolbarOverflow_d3563698" xml:space="preserve">
+    <value>Если инструменты не помещаются</value>
+  </data>
+  <data name="Ui_Toolbars_53432098" xml:space="preserve">
+    <value>Панели инструментов</value>
+  </data>
+  <data name="Ui_ToolsOrder_192f2fc9" xml:space="preserve">
+    <value>Инструменты и порядок</value>
+  </data>
+  <data name="Ui_Tooltips_1cfb0bd9" xml:space="preserve">
+    <value>Подсказки</value>
+  </data>
+  <data name="Ui_TopLeft_a0eda50f" xml:space="preserve">
+    <value>Вверху слева</value>
+  </data>
+  <data name="Ui_TopRight_d83cbef9" xml:space="preserve">
+    <value>Вверху справа</value>
+  </data>
+  <data name="Ui_Top_d5cdfcf7" xml:space="preserve">
+    <value>Вверху</value>
+  </data>
+  <data name="Ui_TraceTheItemSEdgeWithASolidRingOfColor_5b279140" xml:space="preserve">
+    <value>Обвести край элемента сплошным цветным кольцом</value>
+  </data>
+  <data name="Ui_TrayIconClick_5ed5f220" xml:space="preserve">
+    <value>Щелчок по значку в трее</value>
+  </data>
+  <data name="Ui_TypeOrPasteTextShiftEnterForANewLine_533f6071" xml:space="preserve">
+    <value>Введите или вставьте текст. Shift+Enter — новая строка.</value>
+  </data>
+  <data name="Ui_UndoCtrlZ_a6723224" xml:space="preserve">
+    <value>Отменить (Ctrl+Z)</value>
+  </data>
+  <data name="Ui_UndoSoftwareVolumeControlOnDevicesThatUseItSoRec_368ee761" xml:space="preserve">
+    <value>Компенсировать программную регулировку громкости, чтобы запись звучала так же громко, как при прослушивании.</value>
+  </data>
+  <data name="Ui_Undo_0846d4aa" xml:space="preserve">
+    <value>_Отменить</value>
+  </data>
+  <data name="Ui_UngroupAll_e8c51c6a" xml:space="preserve">
+    <value>Разгруппировать всё</value>
+  </data>
+  <data name="Ui_UngroupTracks_e31e23e8" xml:space="preserve">
+    <value>Разгруппировать дорожки</value>
+  </data>
+  <data name="Ui_Ungroup_b57ef478" xml:space="preserve">
+    <value>Разгруппировать</value>
+  </data>
+  <data name="Ui_UnitEGFt_fa902cc5" xml:space="preserve">
+    <value>Единица (напр. см)</value>
+  </data>
+  <data name="Ui_Unlock_4ac709aa" xml:space="preserve">
+    <value>Открепить</value>
+  </data>
+  <data name="Ui_UnlockedSizeTheWidthAndHeightFreelyAddsEdgeHandl_6a0626db" xml:space="preserve">
+    <value>Разблокировано — свободно менять ширину и высоту (добавляет маркеры по краям предпросмотра)</value>
+  </data>
+  <data name="Ui_UnselectAll_d60bf0bb" xml:space="preserve">
+    <value>Снять выделение</value>
+  </data>
+  <data name="Ui_UpdateAvailable_5ae200f9" xml:space="preserve">
+    <value>Доступно обновление</value>
+  </data>
+  <data name="Ui_Updates_22e2bada" xml:space="preserve">
+    <value>Обновления</value>
+  </data>
+  <data name="Ui_UploadFromFile_8f2b2e2d" xml:space="preserve">
+    <value>Загрузка файла</value>
+  </data>
+  <data name="Ui_UploadOptions_7551c8f7" xml:space="preserve">
+    <value>Параметры загрузки</value>
+  </data>
+  <data name="Ui_UploadRightClickToChooseUploadDestination_f28501ab" xml:space="preserve">
+    <value>Загрузить
+Правая кнопка — выбрать сервис.</value>
+  </data>
+  <data name="Ui_Upload_0b13e21c" xml:space="preserve">
+    <value>_Загрузить</value>
+  </data>
+  <data name="Ui_Upload_865e89de" xml:space="preserve">
+    <value>Загрузить</value>
+  </data>
+  <data name="Ui_UseALighterEncoderSettingThatTradesSomeQualityAn_6ca68015" xml:space="preserve">
+    <value>Использовать облегчённые настройки кодировщика ценой качества и размера файла.</value>
+  </data>
+  <data name="Ui_UseHardwareEncoder_e1d3c922" xml:space="preserve">
+    <value>Использовать аппаратный кодировщик</value>
+  </data>
+  <data name="Ui_UseSystemAccentColor_a3ccd5aa" xml:space="preserve">
+    <value>Использовать системный цвет акцента</value>
+  </data>
+  <data name="Ui_UseTheAccentColorChosenInWindowsSettings_040e44d7" xml:space="preserve">
+    <value>Использовать цвет акцента из настроек Windows.</value>
+  </data>
+  <data name="Ui_UseTheMediaKeysToPlayPauseAndStepFramesWhileTheV_5d61975a" xml:space="preserve">
+    <value>Использовать мультимедийные клавиши для воспроизведения, паузы и перехода по кадрам в активном видеоредакторе.</value>
+  </data>
+  <data name="Ui_UseThisProviderAsTheDefaultDestinationForImages_bc56454e" xml:space="preserve">
+    <value>Использовать этот сервис для изображений по умолчанию</value>
+  </data>
+  <data name="Ui_UseThisProviderAsTheDefaultDestinationForOtherFi_d97429ad" xml:space="preserve">
+    <value>Использовать этот сервис для остальных файлов по умолчанию</value>
+  </data>
+  <data name="Ui_UseThisProviderAsTheDefaultDestinationForText_5c9c6c81" xml:space="preserve">
+    <value>Использовать этот сервис для текста по умолчанию</value>
+  </data>
+  <data name="Ui_UseThisProviderAsTheDefaultDestinationForVideos_923e6769" xml:space="preserve">
+    <value>Использовать этот сервис для видео по умолчанию</value>
+  </data>
+  <data name="Ui_VOICERECORDER_3c26d28f" xml:space="preserve">
+    <value>ОЗВУЧИВАНИЕ</value>
+  </data>
+  <data name="Ui_VideoEditor_d9393765" xml:space="preserve">
+    <value>Видеоредактор</value>
+  </data>
+  <data name="Ui_Video_d534be82" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="Ui_Volume_b10fb966" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="Ui_WGCWindowsGraphicsCapture_966d4442" xml:space="preserve">
+    <value>WGC (захват графики Windows)</value>
+  </data>
+  <data name="Ui_WH_d7dc4939" xml:space="preserve">
+    <value>Ш:В</value>
+  </data>
+  <data name="Ui_WebcamDevice_a119c1a2" xml:space="preserve">
+    <value>Устройство камеры</value>
+  </data>
+  <data name="Ui_Webcam_0edcc541" xml:space="preserve">
+    <value>Веб-камера</value>
+  </data>
+  <data name="Ui_WhatASingleClickOnTheTrayIconDoes_c9600e4b" xml:space="preserve">
+    <value>Что делает одиночный щелчок по значку в трее.</value>
+  </data>
+  <data name="Ui_WhatLaunchingPriscFromAShortcutTheTaskbarOrTheDo_6dd126b8" xml:space="preserve">
+    <value>Действие при запуске Prisc с ярлыка, панели задач или Dock.</value>
+  </data>
+  <data name="Ui_WhatToOpenWhenARecordingFinishes_74624293" xml:space="preserve">
+    <value>Что открывать после завершения записи.</value>
+  </data>
+  <data name="Ui_WhatToolbarsDoWithToolsThatDoNotFit_d3eed109" xml:space="preserve">
+    <value>Что делать с инструментами, не помещающимися на панели.</value>
+  </data>
+  <data name="Ui_WhereOnTheScreenPressedKeysAreShown_55852821" xml:space="preserve">
+    <value>Где на экране показывать нажатые клавиши.</value>
+  </data>
+  <data name="Ui_WhereRecordingsAreSavedFallingBackToYourVideosFo_39acceb8" xml:space="preserve">
+    <value>Папка записей; если не задана — системная папка видео.</value>
+  </data>
+  <data name="Ui_WhereScreenshotCopiesAreSavedFallingBackToYourSy_8d180208" xml:space="preserve">
+    <value>Папка копий снимков; если не задана — системная папка снимков.</value>
+  </data>
+  <data name="Ui_WhereTheHintAppearsInAnEmptyTextAnnotation_b46b9f11" xml:space="preserve">
+    <value>Где показывать подсказку в пустой текстовой аннотации.</value>
+  </data>
+  <data name="Ui_WhichWindowsAPICapturesTheScreenAppliedToTheNext_3979b264" xml:space="preserve">
+    <value>API Windows для захвата при следующей демонстрации области.</value>
+  </data>
+  <data name="Ui_WhichWindowsAPICapturesTheScreen_da44bd52" xml:space="preserve">
+    <value>Какой API Windows используется для захвата экрана.</value>
+  </data>
+  <data name="Ui_WhileDraggingCurveHandlesHoldAltToMoveOneHandleO_7586d6f4" xml:space="preserve">
+    <value>Перетаскивая маркеры кривой, удерживайте Alt для независимого перемещения или Shift для шага 15°.</value>
+  </data>
+  <data name="Ui_Width_3019947b" xml:space="preserve">
+    <value>Ширина</value>
+  </data>
+  <data name="Ui_Width_70071bce" xml:space="preserve">
+    <value>Ширина:</value>
+  </data>
+  <data name="Ui_Window_19734a1b" xml:space="preserve">
+    <value>Окно</value>
+  </data>
+  <data name="Ui_Wipe_3404644e" xml:space="preserve">
+    <value>Вытеснение</value>
+  </data>
+  <data name="Ui_WrapExecutablesAndScriptsInAZipSinceBrowsersBloc_96e035ec" xml:space="preserve">
+    <value>Упаковывать исполняемые файлы и скрипты в ZIP, поскольку браузеры блокируют их прямую загрузку.</value>
+  </data>
+  <data name="Ui_Wrap_70bfd7fb" xml:space="preserve">
+    <value>Переносить</value>
+  </data>
+  <data name="Ui_ZOOM_b842a849" xml:space="preserve">
+    <value>МАСШТАБ</value>
+  </data>
+  <data name="Ui_ZipRiskyFileTypesBeforeUploading_ebab70ee" xml:space="preserve">
+    <value>Упаковывать потенциально опасные типы файлов в ZIP</value>
+  </data>
+  <data name="Ui_ZoomIn_0e47f09a" xml:space="preserve">
+    <value>Увеличить</value>
+  </data>
+  <data name="Ui_ZoomOut_bc7b631a" xml:space="preserve">
+    <value>Уменьшить</value>
+  </data>
+  <data name="Ui_ZoomPresets_23372fd7" xml:space="preserve">
+    <value>Пресеты масштаба</value>
+  </data>
+  <data name="Ui_ZoomRendering_aea08665" xml:space="preserve">
+    <value>Отображение при увеличении</value>
+  </data>
+  <data name="Ui_ZoomToActualSize_de77efed" xml:space="preserve">
+    <value>Фактический размер</value>
+  </data>
+  <data name="Ui_ZoomToFitContent_709993ee" xml:space="preserve">
+    <value>Вписать содержимое</value>
+  </data>
+  <data name="Ui_Zoom_509c517e" xml:space="preserve">
+    <value>Масштаб</value>
+  </data>
+  <data name="Ui_ZoomsInOnPartOfTheFrameForAStretchOfTheTimelineE_9f32db5f" xml:space="preserve">
+    <value>Увеличивает часть кадра на отрезке шкалы времени, плавно приближая и отдаляя. Перетащите точку фокуса на предпросмотре для выбора области увеличения.</value>
+  </data>
+
+  <data name="Editor_EmptyCanvas" xml:space="preserve">
+    <value>Пустой холст</value>
+  </data>
+  <data name="Editor_EmptyCanvasMessage" xml:space="preserve">
+    <value>Нет объектов на холсте. Операция не выполнена.</value>
+  </data>
+  <data name="Editor_SaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить изображение</value>
+  </data>
+  <data name="Editor_CopyFailed" xml:space="preserve">
+    <value>Не удалось скопировать изображение</value>
+  </data>
+  <data name="Editor_SavedNew" xml:space="preserve">
+    <value>Изображение сохранено</value>
+  </data>
+  <data name="Editor_SavedFile" xml:space="preserve">
+    <value>Сохранено: {0}</value>
+  </data>
+  <data name="Editor_AndCopied" xml:space="preserve">
+    <value> и скопировано</value>
+  </data>
+  <data name="Editor_SavedOverLimit" xml:space="preserve">
+    <value>Сохранено, но размер {0} превышает ограничение {1} профиля «{2}»</value>
+  </data>
+  <data name="Editor_CopyTip" xml:space="preserve">
+    <value>Копировать ({0})</value>
+  </data>
+  <data name="Editor_CopyAsTip" xml:space="preserve">
+    <value>Копировать как {0} ({1})</value>
+  </data>
+  <data name="Editor_CopiedClipboard" xml:space="preserve">
+    <value>Скопировано в буфер обмена</value>
+  </data>
+  <data name="Editor_CopiedAs" xml:space="preserve">
+    <value>Скопировано в формате {0} ({1})</value>
+  </data>
+  <data name="Editor_CopiedOverLimit" xml:space="preserve">
+    <value>Скопировано, но размер {0} превышает ограничение {1}</value>
+  </data>
+  <data name="Editor_DropPartial" xml:space="preserve">
+    <value>Не удалось добавить файлов: {0}.</value>
+  </data>
+  <data name="Editor_DropOne" xml:space="preserve">
+    <value>Не удалось добавить файл. Поддерживаются изображения PNG, JPG, WebP и BMP.</value>
+  </data>
+  <data name="Editor_DropMany" xml:space="preserve">
+    <value>Не удалось добавить файлы. Поддерживаются изображения PNG, JPG, WebP и BMP.</value>
+  </data>
+  <data name="Editor_CustomSaveSettings" xml:space="preserve">
+    <value>вашими настройками</value>
+  </data>
+  <data name="Editor_SaveToTip" xml:space="preserve">
+    <value>Сохранить в {0}, профиль: {1} ({2})</value>
+  </data>
+  <data name="Editor_SaveAsRightClickTip" xml:space="preserve">
+    <value>Правая кнопка мыши или {0}: сохранить как с любым профилем.</value>
+  </data>
+  <data name="Editor_SaveFolderGoneTip" xml:space="preserve">
+    <value>Сохранить как (папка файла {0} больше не существует) ({1})</value>
+  </data>
+  <data name="Editor_SaveAsTip" xml:space="preserve">
+    <value>Сохранить как ({0})</value>
+  </data>
+  <data name="Editor_PickPresetTip" xml:space="preserve">
+    <value>Выберите профиль, затем место сохранения.</value>
+  </data>
+</root>

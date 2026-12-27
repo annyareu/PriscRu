@@ -1,6 +1,7 @@
 <ui:SystemThemedWindow
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:ui="using:Prisc.UI"
     x:Class="Prisc.UI.VideoEditor.VideoSpikeWindow"
     Title="Prisc Video Spike"
@@ -22,7 +23,7 @@
             <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12"
                     Background="#B0000000" CornerRadius="6" Padding="10,8">
                 <TextBlock Name="StatsText" FontFamily="{StaticResource MonoFontFamily}"
-                           FontSize="12" Foreground="#E0FFFFFF" Text="opening…" />
+                           FontSize="12" Foreground="#E0FFFFFF" Text="{loc:T Ui_Opening_09eb6c01}" />
             </Border>
         </Panel>
 

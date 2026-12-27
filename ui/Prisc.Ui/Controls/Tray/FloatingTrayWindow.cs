@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Prisc.Localization;
+using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -238,7 +239,7 @@ namespace Prisc.UI.Controls.Tray
             if (options.HasGrip)
             {
                 Grip = new TrayGrip { Layout = options.GripLayout };
-                ToolTip.SetTip(Grip, "Drag to move");
+                ToolTip.SetTip(Grip, Loc.T("Ui_DragToMove_f9408bf8"));
                 Tray.Items.Add(Grip);
 
                 // the manual latch is set when the threshold is crossed, not on press: a press-release

@@ -2,6 +2,7 @@
     x:Class="Prisc.UI.VideoEditor.VideoEditorWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:controls="clr-namespace:Prisc.UI.Controls"
     xmlns:insp="clr-namespace:Prisc.UI.VideoEditor.Inspector"
     xmlns:local="clr-namespace:Prisc.UI"
@@ -10,7 +11,7 @@
     xmlns:ve="clr-namespace:Prisc.UI.VideoEditor"
     x:DataType="ve:VideoEditorWindow"
     DragDrop.AllowDrop="True"
-    Title="Edit Video - Prisc"
+    Title="{loc:T Ui_EditVideoPrisc_0865e613}"
     Width="1100"
     Height="720"
     MinWidth="640"
@@ -335,7 +336,7 @@
                     Classes="wide"
                     Click="rotateAspect_Click"
                     IconPath="{StaticResource IconRotateOrientation}"
-                    ToolTip.Tip="Rotate aspect ratio (swap width and height)" />
+                    ToolTip.Tip="{loc:T Ui_RotateAspectRatioSwapWidthAndHeight_7e38d87f}" />
                 <!--  sizes the canvas to the cropped picture (FitCanvasToContent), remembered as the Custom size  -->
                 <controls:ToolButton
                     x:Name="btnFitToContent"
@@ -344,11 +345,11 @@
                     Classes="wide"
                     Click="fitToContent_Click"
                     IconPath="{StaticResource IconFitToContent}"
-                    ToolTip.Tip="Resize video canvas to selected clip" />
+                    ToolTip.Tip="{loc:T Ui_ResizeVideoCanvasToSelectedClip_b92c66b7}" />
             </StackPanel>
 
             <StackPanel>
-                <TextBlock VerticalAlignment="Center" Text="Zoom" />
+                <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Zoom_509c517e}" />
                 <!--  the ink is the chrome's (see the root grid's styles): written here it would
                       be a local value, which no chrome style can restate  -->
                 <TextBlock
@@ -359,9 +360,9 @@
                 <controls:CaptionedCheckBox
                     x:Name="chkFit"
                     Margin="2,0,8,0"
-                    Caption="Fit"
+                    Caption="{loc:T Ui_Fit_9f872ed4}"
                     IsChecked="{Binding ElementName=preview, Path=FitToWindow, Mode=TwoWay}"
-                    ToolTip.Tip="Scale the preview to fill the window; off caps it at 100%" />
+                    ToolTip.Tip="{loc:T Ui_ScaleThePreviewToFillTheWindowOffCapsItAt100_17996ce0}" />
             </StackPanel>
 
             <!--  Rename this session (renamePopup) — first in the docked group so it lands
@@ -390,7 +391,7 @@
                 CanToggle="True"
                 IconPath="{StaticResource IconProperties}"
                 IsChecked="{Binding SidebarVisible, Mode=TwoWay}"
-                ToolTip.Tip="Properties panel" />
+                ToolTip.Tip="{loc:T Ui_PropertiesPanel_626a9737}" />
 
             <controls:ToolButton
                 Classes="wide gapAfter"
@@ -398,16 +399,16 @@
                 CanToggle="True"
                 IconPath="{StaticResource IconPinned}"
                 IsChecked="{Binding Topmost, Mode=TwoWay}"
-                ToolTip.Tip="Always on top" />
+                ToolTip.Tip="{loc:T Ui_AlwaysOnTop_56130e65}" />
 
             <controls:ToolButton
                 x:Name="btnRender"
                 controls:DockAndWrapPanel.DockToEnd="True"
                 Command="{Binding CommandRender}"
-                Content="Render"
+                Content="{loc:T Ui_Render_6d89eb7d}"
                 IconPath="{StaticResource IconProcess}"
                 Theme="{StaticResource AccentActionButtonTheme}"
-                ToolTip.Tip="Render edited video" />
+                ToolTip.Tip="{loc:T Ui_RenderEditedVideo_452f1e69}" />
 
         </controls:DockAndWrapPanel>
 
@@ -480,8 +481,8 @@
                             <ve:TrackTip
                                 x:Name="tipImportMedia"
                                 DemoName="video"
-                                Description="Imports a video file, including its audio, and places it on a new track at the playhead. The clip plays over your recording and can be moved, trimmed and resized like any other item."
-                                Header="Add Video Track" />
+                                Description="{loc:T Ui_ImportsAVideoFileIncludingItsAudioAndPlacesItOnA_74b9ebc8}"
+                                Header="{loc:T Ui_AddVideoTrack_81dfed39}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -499,8 +500,8 @@
                             <ve:TrackTip
                                 x:Name="tipImportAudio"
                                 DemoName="audio"
-                                Description="Imports an audio file and places it on a new track at the playhead. Use it for music, narration or sound effects layered under your recording."
-                                Header="Add Audio Track" />
+                                Description="{loc:T Ui_ImportsAnAudioFileAndPlacesItOnANewTrackAtThePla_24825767}"
+                                Header="{loc:T Ui_AddAudioTrack_33fb1776}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -518,8 +519,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddImage"
                                 DemoName="image"
-                                Description="Places an image on a new track at the playhead. Handy for logos, screenshots or callouts, which you can then move and resize in the preview."
-                                Header="Add Image Track" />
+                                Description="{loc:T Ui_PlacesAnImageOnANewTrackAtThePlayheadHandyForLog_dc032883}"
+                                Header="{loc:T Ui_AddImageTrack_51ce3950}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -536,8 +537,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddText"
                                 DemoName="text"
-                                Description="Adds a text card at the playhead and opens it for editing. Type a title or caption, then style and position it in the preview."
-                                Header="Add Text Track" />
+                                Description="{loc:T Ui_AddsATextCardAtThePlayheadAndOpensItForEditingTy_65dd451f}"
+                                Header="{loc:T Ui_AddTextTrack_02c718d2}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -555,8 +556,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddShape"
                                 DemoName="shape"
-                                Description="Adds a rectangle at the playhead that you can turn into an ellipse, star, arrow or another shape. Drag it in the preview to place it, and drag an arrow's middle handle to curve it."
-                                Header="Add Shape Track" />
+                                Description="{loc:T Ui_AddsARectangleAtThePlayheadThatYouCanTurnIntoAnE_35a727e1}"
+                                Header="{loc:T Ui_AddShapeTrack_6f47c278}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -574,8 +575,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddObscure"
                                 DemoName="obscure"
-                                Description="Hides part of the frame behind a mosaic, blur or blackout box at the playhead. Drag and resize it in the preview; anything on a track above it stays visible."
-                                Header="Add Obscure Track" />
+                                Description="{loc:T Ui_HidesPartOfTheFrameBehindAMosaicBlurOrBlackoutBo_3ebeb18b}"
+                                Header="{loc:T Ui_AddObscureTrack_1432839a}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -593,8 +594,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddZoom"
                                 DemoName="zoom"
-                                Description="Zooms in on part of the frame for a stretch of the timeline, easing in and out so attention lands where you want it. Drag the focus point in the preview to choose what gets magnified."
-                                Header="Add Zoom Track" />
+                                Description="{loc:T Ui_ZoomsInOnPartOfTheFrameForAStretchOfTheTimelineE_9f32db5f}"
+                                Header="{loc:T Ui_AddZoomTrack_c81db496}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -612,8 +613,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddSpeed"
                                 DemoName="speed"
-                                Description="Speeds up or slows down the stretch of the recording under the item. Great for skipping past waiting and loading, or slowing down a moment that matters."
-                                Header="Add Speed Track" />
+                                Description="{loc:T Ui_SpeedsUpOrSlowsDownTheStretchOfTheRecordingUnder_dc3deb08}"
+                                Header="{loc:T Ui_AddSpeedTrack_edaef993}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -631,8 +632,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddCursor"
                                 DemoName="cursor"
-                                Description="Draws the recorded mouse cursor over the video, with click highlights and a pointer style of your choosing. Available when the recording captured input."
-                                Header="Add Cursor Track" />
+                                Description="{loc:T Ui_DrawsTheRecordedMouseCursorOverTheVideoWithClick_bc4eb213}"
+                                Header="{loc:T Ui_AddCursorTrack_7e6e05e3}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -650,8 +651,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddKeyboard"
                                 DemoName="keyboard"
-                                Description="Shows the keys you pressed as an overlay while the recording plays, so shortcuts are easy to follow. Available when the recording captured input."
-                                Header="Add Keyboard Track" />
+                                Description="{loc:T Ui_ShowsTheKeysYouPressedAsAnOverlayWhileTheRecordi_7e5516b2}"
+                                Header="{loc:T Ui_AddKeyboardTrack_3b83c961}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -674,8 +675,8 @@
                             <ve:TrackTip
                                 x:Name="tipVoice"
                                 DemoName="voice"
-                                Description="Opens the recorder over the preview so you can check your mic. Recording counts down, plays the project from the playhead, and drops the take on a Voice audio track you can move and trim like any other clip."
-                                Header="Record Voice-over" />
+                                Description="{loc:T Ui_OpensTheRecorderOverThePreviewSoYouCanCheckYourM_577583f6}"
+                                Header="{loc:T Ui_RecordVoiceOver_e5fa17c3}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -693,8 +694,8 @@
                             <ve:TrackTip
                                 x:Name="tipAddBackground"
                                 DemoName="background"
-                                Description="Lays a wallpaper on a new track behind everything else, so a shrunken recording sits on a backdrop instead of black. Pick the style in the properties panel, then move, resize and round it off like any other picture."
-                                Header="Add Background Track" />
+                                Description="{loc:T Ui_LaysAWallpaperOnANewTrackBehindEverythingElseSoA_f4179605}"
+                                Header="{loc:T Ui_AddBackgroundTrack_6d2e1088}" />
                         </ToolTip>
                     </ToolTip.Tip>
                 </controls:ToolButton>
@@ -707,7 +708,7 @@
                     controls:DockAndWrapPanel.IsOverflowButton="True"
                     Click="moreTools_Click"
                     IconPath="{StaticResource IconDotsHorizontal}"
-                    ToolTip.Tip="More tools" />
+                    ToolTip.Tip="{loc:T Ui_MoreTools_5918cb53}" />
 
                 <!--  undo/redo dock to the bottom of the strip, below the tool buttons  -->
                 <controls:ToolButton
@@ -728,7 +729,7 @@
                     controls:DockAndWrapPanel.DockToEnd="True"
                     Click="customize_Click"
                     IconPath="{StaticResource IconCustomize}"
-                    ToolTip.Tip="Customize toolbar…" />
+                    ToolTip.Tip="{loc:T Ui_CustomizeToolbar_109a7089}" />
 
             </controls:DockAndWrapPanel>
 
@@ -824,7 +825,7 @@
                         <TextBlock
                             FontSize="11"
                             FontWeight="Bold"
-                            Text="PROPERTIES" />
+                            Text="{loc:T Ui_PROPERTIES_e50c2a53}" />
                     </Border>
 
                     <insp:InspectorPanel x:Name="inspectorPanel" Grid.Row="1" />
@@ -874,7 +875,7 @@
                         Command="{Binding CommandJumpStart}"
                         Foreground="#BFFFFFFF"
                         IconPath="{StaticResource IconJumpStart}"
-                        ToolTip.Tip="Jump to start (Home)" />
+                        ToolTip.Tip="{loc:T Ui_JumpToStartHome_927b494b}" />
                     <controls:ToolButton
                         x:Name="btnStepBack"
                         Width="30"
@@ -883,7 +884,7 @@
                         Command="{Binding CommandStepBack}"
                         Foreground="#BFFFFFFF"
                         IconPath="{StaticResource IconFramePrev}"
-                        ToolTip.Tip="Previous frame (Left)" />
+                        ToolTip.Tip="{loc:T Ui_PreviousFrameLeft_c5b4cad8}" />
                     <controls:ToolButton
                         x:Name="btnPlayPause"
                         Width="30"
@@ -891,7 +892,7 @@
                         Padding="6"
                         Command="{Binding CommandPlayPause}"
                         IconPath="{StaticResource IconPlay}"
-                        ToolTip.Tip="Play (Space)" />
+                        ToolTip.Tip="{loc:T Ui_PlaySpace_580b67aa}" />
                     <controls:ToolButton
                         x:Name="btnStepForward"
                         Width="30"
@@ -900,7 +901,7 @@
                         Command="{Binding CommandStepForward}"
                         Foreground="#BFFFFFFF"
                         IconPath="{StaticResource IconFrameNext}"
-                        ToolTip.Tip="Next frame (Right)" />
+                        ToolTip.Tip="{loc:T Ui_NextFrameRight_baf21f66}" />
                     <controls:ToolButton
                         x:Name="btnJumpEnd"
                         Width="30"
@@ -909,7 +910,7 @@
                         Command="{Binding CommandJumpEnd}"
                         Foreground="#BFFFFFFF"
                         IconPath="{StaticResource IconJumpEnd}"
-                        ToolTip.Tip="Jump to end (End)" />
+                        ToolTip.Tip="{loc:T Ui_JumpToEndEnd_5c5be547}" />
 
                     <!--  the extra top margin is an optical centering nudge: digits have no
                           descenders, so centering the font's full line box (ascent + a descent
@@ -926,7 +927,7 @@
                         x:Name="btnSpeed"
                         Content="1x"
                         Theme="{StaticResource SpeedButtonTheme}"
-                        ToolTip.Tip="Playback speed" />
+                        ToolTip.Tip="{loc:T Ui_PlaybackSpeed_afec2b22}" />
 
                 </StackPanel>
 
@@ -943,7 +944,7 @@
                         Padding="8"
                         Foreground="#BFFFFFFF"
                         IconPath="{StaticResource IconSpeakerEnabled}"
-                        ToolTip.Tip="Mute" />
+                        ToolTip.Tip="{loc:T Ui_Mute_8dd6857b}" />
                     <Slider
                         x:Name="volumeSlider"
                         Width="100"
@@ -958,7 +959,7 @@
                         Padding="8"
                         Foreground="#BFFFFFFF"
                         IconPath="{StaticResource IconChevronDown}"
-                        ToolTip.Tip="Hide the timeline" />
+                        ToolTip.Tip="{loc:T Ui_HideTheTimeline_44e76697}" />
                 </StackPanel>
 
                 <!--  the stretch between the transport (left) and the volume cluster (right):

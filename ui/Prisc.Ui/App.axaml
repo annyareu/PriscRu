@@ -1,5 +1,6 @@
 ﻿<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
              xmlns:semi="https://irihi.tech/semi"
              x:Class="Prisc.App"
              Name="Prisc"
@@ -28,10 +29,10 @@
          has no menu of its own, so setting one here replaces it with ours. -->
     <NativeMenu.Menu>
         <NativeMenu>
-            <NativeMenuItem Header="About Prisc" Click="AppMenuAbout_Click" />
+            <NativeMenuItem Header="{loc:T Ui_AboutPrisc_e59623d1}" Click="AppMenuAbout_Click" />
             <NativeMenuItemSeparator />
-            <NativeMenuItem Header="Recents &amp; Uploads" Click="AppMenuRecents_Click" />
-            <NativeMenuItem Header="Settings…" Gesture="Cmd+OemComma" Click="AppMenuSettings_Click" />
+            <NativeMenuItem Header="{loc:T Ui_RecentsUploads_1ab71007}" Click="AppMenuRecents_Click" />
+            <NativeMenuItem Header="{loc:T Ui_Settings_7a04083b}" Gesture="Cmd+OemComma" Click="AppMenuSettings_Click" />
         </NativeMenu>
     </NativeMenu.Menu>
 

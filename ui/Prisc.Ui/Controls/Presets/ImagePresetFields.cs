@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Globalization;
 using Avalonia;
@@ -51,7 +52,7 @@ namespace Prisc.UI.Controls.Presets
                 Margin = new Thickness(0, 0, 14, 0),
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            ToolTip.SetTip(lossless, "Keeps every pixel exactly, transparency included, in a larger file");
+            ToolTip.SetTip(lossless, Loc.T("Ui_KeepsEveryPixelExactlyTransparencyIncludedInALar_5c708990"));
             lossless.IsCheckedChanged += (_, _) => form.Edit(p => p with { Lossless = lossless.IsChecked == true });
 
             var quality = new Slider
@@ -64,7 +65,7 @@ namespace Prisc.UI.Controls.Presets
                 Value = Math.Clamp(preset.Quality, 1, 100),
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            AutomationProperties.SetName(quality, "Quality");
+            AutomationProperties.SetName(quality, Loc.T("Ui_Quality_1b2c08a8"));
             var qualityText = new TextBlock
             {
                 VerticalAlignment = VerticalAlignment.Center,
@@ -102,9 +103,9 @@ namespace Prisc.UI.Controls.Presets
 
             // the render dialog's "After render" minus Delete session: an image's session is
             // what the saved file was made from, and stays to be edited again
-            var copy = new CheckBox { Content = "Copy file to clipboard", IsChecked = preset.CopyToClipboard };
+            var copy = new CheckBox { Content = Loc.T("Ui_CopyFileToClipboard_2bdbbcfb"), IsChecked = preset.CopyToClipboard };
             copy.IsCheckedChanged += (_, _) => form.Edit(p => p with { CopyToClipboard = copy.IsChecked == true });
-            var reveal = new CheckBox { Content = "Show in folder", IsChecked = preset.ShowInFolder };
+            var reveal = new CheckBox { Content = Loc.T("Ui_ShowInFolder_da478765"), IsChecked = preset.ShowInFolder };
             reveal.IsCheckedChanged += (_, _) => form.Edit(p => p with { ShowInFolder = reveal.IsChecked == true });
             form.AddRow("After save", new StackPanel { Spacing = 6, Children = { copy, reveal } }, labelTop: 5);
 
@@ -151,7 +152,7 @@ namespace Prisc.UI.Controls.Presets
                     PickBackground();
                 }
             };
-            ToolTip.SetTip(swatch, "JPEG cannot store transparency; transparent pixels become this color");
+            ToolTip.SetTip(swatch, Loc.T("Ui_JPEGCannotStoreTransparencyTransparentPixelsBeco_9141a7ff"));
             return swatch;
         }
     }

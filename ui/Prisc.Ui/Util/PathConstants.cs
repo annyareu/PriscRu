@@ -4,22 +4,23 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Velopack.Locators;
+using Prisc.Config;
 
 namespace Prisc
 {
     public static class Constants
     {
-        public const string PriscAppName = "Prisc";
+        public const string PriscAppName = ForkIdentity.AppName;
 
         /// <summary>The single-instance pipe (MutexArgsForwarder), scoped like
         /// <see cref="PriscMutex"/> by <see cref="InstanceScope"/>. Kept short deliberately. On unix
         /// .NET backs named pipes with a domain socket at <c>$TMPDIR/CoreFxPipe_&lt;name&gt;</c>, and
         /// macOS caps that path at 104 chars against a ~49 char per-user TMPDIR — a GUID-length name
         /// here means the pipe can never be created.</summary>
-        public static readonly string PriscNamedPipe = "Prisc.02c1544e." + InstanceScope;
+        public static readonly string PriscNamedPipe = "PriscRu.7bf44d2c." + InstanceScope;
 
         /// <summary>The single-instance mutex: one Prisc per user per session.</summary>
-        public static readonly string PriscMutex = "PriscMutex:02c1544e-7d60-435a-bce8-f61496bdbabe." + InstanceScope;
+        public static readonly string PriscMutex = "PriscRuMutex:7bf44d2c-4c85-4be6-b2f4-a7c867c39fae." + InstanceScope;
 
         public const string PublishingCompany = "Caelan Sayler";
 
@@ -78,16 +79,8 @@ namespace Prisc
 
         /// <summary>
         /// The parent of <see cref="SessionData"/>, <see cref="PreviewCache"/> and
-        /// <see cref="LogData"/>. Creates nothing, so the legacy data migration can run before
-        /// anything touches the sessions folder.
-        ///
-        /// On an installed Windows build this is the Velopack install root itself
-        /// (<see cref="VelopackInstallRoot"/>), as it always was: a fresh install's root is
-        /// <c>%LOCALAPPDATA%\Prisc</c>, and an install upgraded across the rename keeps its root,
-        /// and so its data, under the old name. Data must never live in a folder that is not this
-        /// install's root but that Velopack Setup would claim as its default root (Setup renames
-        /// and then deletes a non-empty target), and uninstall removes the data with the root.
-        /// Everywhere else (dev builds, macOS, Linux) it is <c>&lt;DataDirectory&gt;/Prisc</c>.
+        /// <see cref="LogData"/>. Creates nothing. The portable fork keeps its data at
+        /// <c>&lt;DataDirectory&gt;/PriscRu</c>, never the official install root.
         /// </summary>
         public static string AppDataRoot
         {
@@ -96,7 +89,7 @@ namespace Prisc
                 if (OperatingSystem.IsWindows() && VelopackInstallRoot is { } root)
                     return Path.GetFullPath(root);
 
-                return Path.Combine(DataDirectory, "Prisc");
+                return Path.Combine(DataDirectory, ForkIdentity.AppName);
             }
         }
 
@@ -108,7 +101,7 @@ namespace Prisc
             {
                 try
                 {
-                    if (!VelopackLocator.IsCurrentSet)
+                    if (ForkIdentity.IsPortable || !VelopackLocator.IsCurrentSet)
                         return null;
 
                     var locator = VelopackLocator.Current;

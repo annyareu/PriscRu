@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
              xmlns:cp="using:Prisc.UI.Dialogs.ColorPicker"
              x:Class="Prisc.UI.Dialogs.ColorPicker.PaletteBars"
              cp:ColorDialogTips.Side="Right"
@@ -19,11 +20,11 @@
                     Width="26"
                     Height="24"
                     Padding="0"
-                    AutomationProperties.Name="Copy all colors"
+                    AutomationProperties.Name="{loc:T Ui_CopyAllColors_6b70c0d6}"
                     CornerRadius="5"
                     Foreground="{DynamicResource ColorDialogMutedTextBrush}"
                     Theme="{StaticResource ColorDialogGhostButton}"
-                    ToolTip.Tip="Copy all">
+                    ToolTip.Tip="{loc:T Ui_CopyAll_96e3f09a}">
                 <cp:LineIcon x:Name="copyAllIcon"
                              Width="14"
                              Height="14"

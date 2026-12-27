@@ -43,7 +43,7 @@ namespace Prisc.UI
         /// <c>HKCU\Software\Prisc</c> with them when that is left empty.</summary>
         public static void Remove()
         {
-            if (!OperatingSystem.IsWindows())
+            if (ForkIdentity.IsPortable || !OperatingSystem.IsWindows())
                 return;
 
             try

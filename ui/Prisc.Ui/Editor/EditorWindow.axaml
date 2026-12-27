@@ -2,6 +2,7 @@
     x:Class="Prisc.UI.EditorWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:colors="clr-namespace:Prisc.UI.Dialogs.ColorPicker"
     xmlns:controls="clr-namespace:Prisc.UI.Controls"
     xmlns:conv="clr-namespace:Prisc.UI.Converters"
@@ -12,7 +13,7 @@
     xmlns:util="clr-namespace:Prisc.Util"
     x:DataType="local:EditorWindow"
     DragDrop.AllowDrop="True"
-    Title="Edit - Prisc"
+    Title="{loc:T Ui_EditPrisc_217528c4}"
     Width="1050"
     Height="750"
     MinWidth="550"
@@ -349,7 +350,7 @@
             </StackPanel>
 
             <StackPanel x:Name="canvasBackgroundItem" IsVisible="{Binding ElementName=drawingCanvas, Path=IsCanvasSubject, Mode=OneWay}">
-                <TextBlock VerticalAlignment="Center" Text="Background" />
+                <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Background_ea2b8a87}" />
                 <Border
                     Margin="4,0,0,0"
                     BorderBrush="Black"
@@ -379,7 +380,7 @@
                 Command="{Binding ElementName=drawingCanvas, Path=CommandCropImage}"
                 IconPath="{StaticResource IconCrop}"
                 IsVisible="{Binding ElementName=drawingCanvas, Path=SubjectSkill, Mode=OneWay, Converter={StaticResource enumMatch}, ConverterParameter=Crop}"
-                ToolTip.Tip="Crop Image" />
+                ToolTip.Tip="{loc:T Ui_CropImage_fb3dabcf}" />
 
             <controls:ToolButton
                 Classes="wide iconNudgeRight"
@@ -387,7 +388,7 @@
                 IconPath="{StaticResource IconToolPointerFilled}"
                 IsChecked="{Binding ElementName=drawingCanvas, Path=ObjectCursorVisible, Mode=TwoWay}"
                 IsVisible="{Binding ElementName=drawingCanvas, Path=SubjectSkill, Mode=OneWay, Converter={StaticResource enumMatch}, ConverterParameter=Cursor}"
-                ToolTip.Tip="Toggle Captured Mouse Cursor" />
+                ToolTip.Tip="{loc:T Ui_ToggleCapturedMouseCursor_ea2803ed}" />
 
             <controls:ToolButton
                 x:Name="btnMeasureUnits"
@@ -395,7 +396,7 @@
                 Click="measureUnits_Click"
                 IconPath="{StaticResource IconMeasureUnits}"
                 IsVisible="{Binding ElementName=drawingCanvas, Path=HasMeasureSubject, Mode=OneWay}"
-                ToolTip.Tip="Set measure units" />
+                ToolTip.Tip="{loc:T Ui_SetMeasureUnits_01de8c52}" />
 
             <!--  Style actions for the one selected graphic (only shown for graphics a tool
                   draws, so every item always applies). The headers name the kind of graphic, so
@@ -404,7 +405,7 @@
                 Classes="wide"
                 IconPath="{StaticResource IconStyleMenu}"
                 IsVisible="{Binding ElementName=drawingCanvas, Path=HasStyleSubject, Mode=OneWay}"
-                ToolTip.Tip="Apply or save this style">
+                ToolTip.Tip="{loc:T Ui_ApplyOrSaveThisStyle_cd5eae8e}">
                 <controls:ToolButton.Flyout>
                     <MenuFlyout Opening="StyleMenu_Opening" Placement="BottomEdgeAlignedLeft">
                         <MenuItem
@@ -445,7 +446,7 @@
                 controls:DockAndWrapPanel.DockToEnd="True"
                 Command="{Binding CommandUpload}"
                 IconPath="{StaticResource IconUpload}"
-                ToolTip.Tip="Upload&#10;Right-click to choose upload destination." />
+                ToolTip.Tip="{loc:T Ui_UploadRightClickToChooseUploadDestination_f28501ab}" />
 
             <!--  Copy runs the Copy preset (Settings > Image Editor > Saving), so its tooltip
                   names it (SyncCopyTip) and its ring shows while a size-limited preset is still
@@ -456,7 +457,7 @@
                 controls:DockAndWrapPanel.DockToEnd="True"
                 Command="{Binding CommandCopy}"
                 IconPath="{StaticResource IconCopySmall}"
-                ToolTip.Tip="Copy" />
+                ToolTip.Tip="{loc:T Ui_Copy_e21f935f}" />
 
             <Rectangle
                 Width="1"
@@ -473,7 +474,7 @@
                 CanToggle="True"
                 IconPath="{StaticResource IconLayers}"
                 IsChecked="{Binding SidebarVisible, Mode=TwoWay}"
-                ToolTip.Tip="Layers panel" />
+                ToolTip.Tip="{loc:T Ui_LayersPanel_201340a9}" />
 
             <controls:ToolButton
                 Classes="wide"
@@ -481,7 +482,7 @@
                 CanToggle="True"
                 IconPath="{StaticResource IconPinned}"
                 IsChecked="{Binding Topmost, Mode=TwoWay}"
-                ToolTip.Tip="Always on top" />
+                ToolTip.Tip="{loc:T Ui_AlwaysOnTop_56130e65}" />
 
             <!--  Save is the window's primary action: a labeled accent button at the end of the
                   bar, like the video editor's Render. Until the image has a file to save to it reads
@@ -499,20 +500,20 @@
                 Orientation="Horizontal">
                 <controls:ToolButton
                     x:Name="btnSave"
-                    AutomationProperties.Name="Save As"
+                    AutomationProperties.Name="{loc:T Ui_SaveAs_088203b4}"
                     Command="{Binding CommandSave}"
-                    Content="Save As"
+                    Content="{loc:T Ui_SaveAs_088203b4}"
                     IconPath="{StaticResource IconSaveSmall}"
                     Theme="{StaticResource AccentActionButtonTheme}" />
 
                 <controls:ToolButton
                     x:Name="btnSaveMenu"
-                    AutomationProperties.Name="Save As options"
+                    AutomationProperties.Name="{loc:T Ui_SaveAsOptions_7342f4e9}"
                     Click="saveMenu_Click"
                     IconPath="{StaticResource IconChevronDown}"
                     IsVisible="False"
                     Theme="{StaticResource AccentActionMenuButtonTheme}"
-                    ToolTip.Tip="Save As with a preset, or with more options" />
+                    ToolTip.Tip="{loc:T Ui_SaveAsWithAPresetOrWithMoreOptions_09502800}" />
             </StackPanel>
 
         </controls:DockAndWrapPanel>
@@ -577,19 +578,19 @@
                     controls:DockAndWrapPanel.IsOverflowButton="True"
                     Click="moreTools_Click"
                     IconPath="{StaticResource IconDotsHorizontal}"
-                    ToolTip.Tip="More tools" />
+                    ToolTip.Tip="{loc:T Ui_MoreTools_5918cb53}" />
 
                 <controls:ToolButton
                     controls:DockAndWrapPanel.DockToEnd="True"
                     Command="{Binding ElementName=drawingCanvas, Path=CommandUndo, Mode=OneWay}"
                     IconPath="{StaticResource IconUndo}"
-                    ToolTip.Tip="Undo (Ctrl+Z)" />
+                    ToolTip.Tip="{loc:T Ui_UndoCtrlZ_a6723224}" />
 
                 <controls:ToolButton
                     controls:DockAndWrapPanel.DockToEnd="True"
                     Command="{Binding ElementName=drawingCanvas, Path=CommandRedo, Mode=OneWay}"
                     IconPath="{StaticResource IconRedo}"
-                    ToolTip.Tip="Redo (Ctrl+Y)" />
+                    ToolTip.Tip="{loc:T Ui_RedoCtrlY_32310904}" />
 
                 <controls:ToolButton
                     x:Name="btnCustomize"
@@ -597,7 +598,7 @@
                     controls:DockAndWrapPanel.DockToEnd="True"
                     Click="customize_Click"
                     IconPath="{StaticResource IconCustomize}"
-                    ToolTip.Tip="Customize toolbar…" />
+                    ToolTip.Tip="{loc:T Ui_CustomizeToolbar_109a7089}" />
 
             </controls:DockAndWrapPanel>
 
@@ -777,7 +778,7 @@
                         <TextBlock
                             FontSize="11"
                             FontWeight="Bold"
-                            Text="LAYERS" />
+                            Text="{loc:T Ui_LAYERS_3947723d}" />
                     </Border>
 
                     <controls:LayersPanel
@@ -847,36 +848,36 @@
                     <TextBlock
                         FontSize="12"
                         FontWeight="SemiBold"
-                        Text="Set measure units" />
+                        Text="{loc:T Ui_SetMeasureUnits_01de8c52}" />
                     <TextBlock
                         FontSize="11"
                         Foreground="{DynamicResource SemiColorText2}"
-                        Text="How long is this line in real life? Every measure on the canvas will use the same scale."
+                        Text="{loc:T Ui_HowLongIsThisLineInRealLifeEveryMeasureOnTheCanv_19bf93ce}"
                         TextWrapping="Wrap" />
                     <Grid ColumnDefinitions="*,8,*">
                         <TextBox
                             x:Name="txtMeasureLength"
-                            PlaceholderText="Length" />
+                            PlaceholderText="{loc:T Ui_Length_adc95605}" />
                         <TextBox
                             x:Name="txtMeasureUnit"
                             Grid.Column="2"
                             MaxLength="{x:Static draw:MeasureUnits.MaxUnitLength}"
-                            PlaceholderText="Unit (e.g. ft)" />
+                            PlaceholderText="{loc:T Ui_UnitEGFt_fa902cc5}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,8,*">
                         <Button
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center"
                             Click="measureUnitsReset_Click"
-                            Content="Reset"
-                            ToolTip.Tip="Measure in pixels again" />
+                            Content="{loc:T Ui_Reset_daee7606}"
+                            ToolTip.Tip="{loc:T Ui_MeasureInPixelsAgain_09fed93a}" />
                         <Button
                             Grid.Column="2"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center"
                             Classes="Primary"
                             Click="measureUnitsSave_Click"
-                            Content="Save"
+                            Content="{loc:T Ui_Save_1509f561}"
                             Theme="{StaticResource SolidButton}" />
                     </Grid>
                 </StackPanel>

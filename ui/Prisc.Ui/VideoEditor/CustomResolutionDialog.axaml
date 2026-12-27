@@ -2,8 +2,9 @@
     x:Class="Prisc.UI.VideoEditor.CustomResolutionDialog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:controls="using:Prisc.UI.Controls"
-    Title="Custom resolution"
+    Title="{loc:T Ui_CustomResolution_7e13e91c}"
     Width="400"
     Background="{DynamicResource ApplicationBackgroundBrush}"
     CanResize="False"
@@ -25,14 +26,14 @@
                         MinWidth="80"
                         HorizontalContentAlignment="Center"
                         Classes="Primary"
-                        Content="Set"
+                        Content="{loc:T Ui_Set_b6f6f3ad}"
                         IsDefault="True"
                         Theme="{StaticResource SolidButton}" />
                     <Button
                         x:Name="CancelButton"
                         MinWidth="80"
                         HorizontalContentAlignment="Center"
-                        Content="Cancel"
+                        Content="{loc:T Ui_Cancel_19766ed6}"
                         IsCancel="True" />
                 </StackPanel>
             </DockPanel>
@@ -41,14 +42,14 @@
         <StackPanel Margin="16,18,16,16" Spacing="12">
             <TextBlock
                 FontSize="13"
-                Text="The output canvas the edit is composed into. Sizes are rounded down to an even number of pixels, which is what the encoder accepts."
+                Text="{loc:T Ui_TheOutputCanvasTheEditIsComposedIntoSizesAreRoun_3bce194c}"
                 TextWrapping="Wrap" />
 
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock
                     Width="46"
                     VerticalAlignment="Center"
-                    Text="Width:" />
+                    Text="{loc:T Ui_Width_70071bce}" />
                 <controls:ScrollableUrsaSpinner
                     x:Name="WidthBox"
                     Width="110"
@@ -60,7 +61,7 @@
                     Margin="8,0,0,0"
                     Width="46"
                     VerticalAlignment="Center"
-                    Text="Height:" />
+                    Text="{loc:T Ui_Height_537f6869}" />
                 <controls:ScrollableUrsaSpinner
                     x:Name="HeightBox"
                     Width="110"

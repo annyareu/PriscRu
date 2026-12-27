@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using Prisc.Interop;
+using Prisc.Config;
 using Velopack.Locators;
 
 namespace Prisc.UI
@@ -122,7 +123,7 @@ namespace Prisc.UI
         {
             get
             {
-                if (!OperatingSystem.IsWindows() || !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+                if (ForkIdentity.IsPortable || !OperatingSystem.IsWindows() || !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
                     return false;
 
                 var locator = VelopackLocator.Current;

@@ -400,6 +400,9 @@ namespace Prisc.UI
 
         private UpdateManager TryCreateManager()
         {
+            // Never replace a personal fork with an official release or write to its installer.
+            if (ForkIdentity.IsPortable)
+                return null;
             try
             {
                 // installs from the retired "-pre" channels are steered onto the stable channel —
@@ -440,6 +443,8 @@ namespace Prisc.UI
 
         private static string TryGetInstalledChannel()
         {
+            if (ForkIdentity.IsPortable)
+                return null;
             try
             {
                 return VelopackLocator.Current?.Channel;

@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -100,7 +101,7 @@ namespace Prisc.UI.Controls.Presets
             card.Bind(Border.BorderBrushProperty, card.GetResourceObservable("SemiColorBorder"));
             card.Bind(Border.BackgroundProperty, card.GetResourceObservable("ButtonDefaultBackground"));
 
-            var add = new Button { Content = "Add preset", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+            var add = new Button { Content = Loc.T("Ui_AddPreset_8b7ae8b0"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
             add.Classes.Add("Tertiary");
             add.Click += (_, _) =>
             {
@@ -508,7 +509,7 @@ namespace Prisc.UI.Controls.Presets
                     PlaceholderText = CustomPresets.UntitledName,
                     HorizontalAlignment = HorizontalAlignment.Left,
                 };
-                AutomationProperties.SetName(_nameBox, "Name");
+                AutomationProperties.SetName(_nameBox, Loc.T("Ui_Name_dcd1d522"));
                 var renamed = new TextBlock
                 {
                     Text = "Renamed: a preset with that name exists",
@@ -542,7 +543,7 @@ namespace Prisc.UI.Controls.Presets
                     ColumnDefinitions = { new(LabelWidth, GridUnitType.Pixel), new(1, GridUnitType.Star) },
                     Margin = new Thickness(0, 0, 0, 8),
                 };
-                nameRow.Children.Add(new TextBlock { Text = "Name", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) });
+                nameRow.Children.Add(new TextBlock { Text = Loc.T("Ui_Name_dcd1d522"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) });
                 var nameStack = new StackPanel { Children = { box, renamed } };
                 Grid.SetColumn(nameStack, 1);
                 nameRow.Children.Add(nameStack);
@@ -550,22 +551,22 @@ namespace Prisc.UI.Controls.Presets
                 var fields = _owner._fields.Build(() => Preset, edit => _owner.Update(Id, edit),
                     new PresetFieldOptions(LabelWidth: LabelWidth));
 
-                var duplicate = new Button { Content = "Duplicate" };
+                var duplicate = new Button { Content = Loc.T("Ui_Duplicate_02cdaabf") };
                 duplicate.Click += (_, _) => _owner.Duplicate(Id);
 
-                var up = new Button { Content = "Move up", Margin = new Thickness(8, 0, 0, 0) };
+                var up = new Button { Content = Loc.T("Ui_MoveUp_c66feb5e"), Margin = new Thickness(8, 0, 0, 0) };
                 up.Classes.Add("Tertiary");
                 up.Click += (_, _) => _owner.Move(Id, -1);
-                var down = new Button { Content = "Move down", Margin = new Thickness(4, 0, 0, 0) };
+                var down = new Button { Content = Loc.T("Ui_MoveDown_40bb50da"), Margin = new Thickness(4, 0, 0, 0) };
                 down.Classes.Add("Tertiary");
                 down.Click += (_, _) => _owner.Move(Id, +1);
                 var custom = _owner._kind.Custom;
                 up.IsEnabled = custom.Count > 0 && !KeyEquals(_owner._kind.IdOf(custom[0]), Id);
                 down.IsEnabled = custom.Count > 0 && !KeyEquals(_owner._kind.IdOf(custom[^1]), Id);
 
-                var delete = new Button { Content = "Delete", Margin = new Thickness(8, 0, 0, 0) };
+                var delete = new Button { Content = Loc.T("Ui_Delete_e2d0a549"), Margin = new Thickness(8, 0, 0, 0) };
                 delete.Classes.Add("Danger");
-                ToolTip.SetTip(delete, "Delete this preset");
+                ToolTip.SetTip(delete, Loc.T("Ui_DeleteThisPreset_a491e6ac"));
                 // named after the preset; RefreshHeader keeps the name current across renames
                 AutomationProperties.SetName(delete, $"Delete {Title}");
                 _deleteButton = delete;

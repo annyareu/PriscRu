@@ -1,5 +1,6 @@
 <cp:ColorDialogTab xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
                    xmlns:cp="using:Prisc.UI.Dialogs.ColorPicker"
                    xmlns:helpers="using:Prisc.UI.Helpers"
                    x:Class="Prisc.UI.Dialogs.ColorPicker.ColorOkLchTab">
@@ -72,7 +73,7 @@
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
                                    FontSize="11.5"
-                                   Text="Outside sRGB · nearest shown" />
+                                   Text="{loc:T Ui_OutsideSRGBNearestShown_6fe78ae4}" />
                     </Border>
                 </Panel>
 
@@ -82,10 +83,10 @@
                              Classes="colorDialogField text" />
                     <Button x:Name="btnCopyHex"
                             Grid.Column="2"
-                            AutomationProperties.Name="Copy as HEX"
+                            AutomationProperties.Name="{loc:T Ui_CopyAsHEX_0fae07f6}"
                             Classes="copy"
                             Theme="{StaticResource ColorDialogBarChipButton}"
-                            ToolTip.Tip="Copy as HEX">
+                            ToolTip.Tip="{loc:T Ui_CopyAsHEX_0fae07f6}">
                         <cp:LineIcon x:Name="copyHexIcon" Width="14" Height="14" Data="{StaticResource ColorDialogIconCopy}" />
                     </Button>
                 </Grid>
@@ -96,18 +97,18 @@
                              Classes="colorDialogField text" />
                     <Button x:Name="btnCopyOkLch"
                             Grid.Column="2"
-                            AutomationProperties.Name="Copy as OKLCH"
+                            AutomationProperties.Name="{loc:T Ui_CopyAsOKLCH_1cf6e64a}"
                             Classes="copy"
                             Theme="{StaticResource ColorDialogBarChipButton}"
-                            ToolTip.Tip="Copy as OKLCH">
+                            ToolTip.Tip="{loc:T Ui_CopyAsOKLCH_1cf6e64a}">
                         <cp:LineIcon x:Name="copyOkLchIcon" Width="14" Height="14" Data="{StaticResource ColorDialogIconCopy}" />
                     </Button>
                 </Grid>
             </Grid>
 
             <Grid Grid.Row="1" Classes="header" ColumnDefinitions="*,Auto">
-                <TextBlock Classes="channel" Text="Alpha" />
-                <TextBox x:Name="txtA" Grid.Column="1" AutomationProperties.Name="Alpha" Classes="colorDialogField value" />
+                <TextBlock Classes="channel" Text="{loc:T Ui_Alpha_b1a96dd6}" />
+                <TextBox x:Name="txtA" Grid.Column="1" AutomationProperties.Name="{loc:T Ui_Alpha_b1a96dd6}" Classes="colorDialogField value" />
             </Grid>
             <cp:ChannelSlider x:Name="sliderA"
                               Grid.Row="2"
@@ -119,8 +120,8 @@
         <Grid Grid.Column="2" RowDefinitions="*,Auto,Auto">
             <cp:OkLchChart x:Name="chartL" Plane="Lightness" />
             <Grid Grid.Row="1" Classes="header" ColumnDefinitions="*,Auto">
-                <TextBlock Classes="channel" Text="Chroma" />
-                <TextBox x:Name="txtC" Grid.Column="1" AutomationProperties.Name="Chroma" Classes="colorDialogField value" />
+                <TextBlock Classes="channel" Text="{loc:T Ui_Chroma_e83fa5da}" />
+                <TextBox x:Name="txtC" Grid.Column="1" AutomationProperties.Name="{loc:T Ui_Chroma_e83fa5da}" Classes="colorDialogField value" />
             </Grid>
             <cp:ChannelSlider x:Name="sliderC" Grid.Row="2" Classes="gamut" ValueMax="0.37" />
         </Grid>
@@ -130,8 +131,8 @@
         <Grid Grid.Row="2" RowDefinitions="*,Auto,Auto">
             <cp:OkLchChart x:Name="chartH" Plane="Hue" />
             <Grid Grid.Row="1" Classes="header" ColumnDefinitions="*,Auto">
-                <TextBlock Classes="channel" Text="Lightness" />
-                <TextBox x:Name="txtL" Grid.Column="1" AutomationProperties.Name="Lightness" Classes="colorDialogField value" />
+                <TextBlock Classes="channel" Text="{loc:T Ui_Lightness_d5ce160a}" />
+                <TextBox x:Name="txtL" Grid.Column="1" AutomationProperties.Name="{loc:T Ui_Lightness_d5ce160a}" Classes="colorDialogField value" />
             </Grid>
             <cp:ChannelSlider x:Name="sliderL" Grid.Row="2" Classes="gamut" ValueMax="100" />
         </Grid>
@@ -141,8 +142,8 @@
         <Grid Grid.Row="2" Grid.Column="2" RowDefinitions="*,Auto,Auto">
             <cp:OkLchChart x:Name="chartC" Plane="Chroma" />
             <Grid Grid.Row="1" Classes="header" ColumnDefinitions="*,Auto">
-                <TextBlock Classes="channel" Text="Hue" />
-                <TextBox x:Name="txtH" Grid.Column="1" AutomationProperties.Name="Hue" Classes="colorDialogField value" />
+                <TextBlock Classes="channel" Text="{loc:T Ui_Hue_4d7056f0}" />
+                <TextBox x:Name="txtH" Grid.Column="1" AutomationProperties.Name="{loc:T Ui_Hue_4d7056f0}" Classes="colorDialogField value" />
             </Grid>
             <cp:ChannelSlider x:Name="sliderH" Grid.Row="2" Classes="gamut" ValueMax="360" />
         </Grid>

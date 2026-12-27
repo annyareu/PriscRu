@@ -2,7 +2,8 @@
     x:Class="Prisc.UI.VideoEditor.MissingMediaDialog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Missing media"
+    xmlns:loc="using:Prisc.Localization"
+    Title="{loc:T Ui_MissingMedia_b164aac3}"
     Width="520"
     MaxHeight="600"
     Background="{DynamicResource ApplicationBackgroundBrush}"
@@ -34,7 +35,7 @@
                     MinWidth="80"
                     HorizontalContentAlignment="Center"
                     Classes="Primary"
-                    Content="Continue"
+                    Content="{loc:T Ui_Continue_31fbef16}"
                     DockPanel.Dock="Right"
                     IsDefault="True"
                     Theme="{StaticResource SolidButton}" />
@@ -44,11 +45,11 @@
         <StackPanel Margin="16,18,16,16" Spacing="12">
             <TextBlock
                 Classes="H6"
-                Text="Some media used by this edit is missing"
+                Text="{loc:T Ui_SomeMediaUsedByThisEditIsMissing_d7f413b3}"
                 TextWrapping="Wrap" />
             <TextBlock
                 FontSize="13"
-                Text="These files have been moved, renamed or deleted. Locate each one, remove it from the edit, or skip it for now — a skipped file's rows are hidden so the rest of the edit still plays."
+                Text="{loc:T Ui_TheseFilesHaveBeenMovedRenamedOrDeletedLocateEac_32512566}"
                 TextWrapping="Wrap" />
 
             <ScrollViewer MaxHeight="360" HorizontalScrollBarVisibility="Disabled">

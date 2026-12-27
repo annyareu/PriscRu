@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Prisc.Localization;
+using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
@@ -23,6 +24,7 @@ namespace Prisc.UI.Pages
             BindEnumCombo(ShortcutClickCombo, nameof(SettingsGeneral.ShortcutClick), typeof(ClickAction));
             BindEnumCombo(HideFromCaptureCombo, nameof(SettingsGeneral.HideFromScreenCapture), typeof(HideFromCapture));
 
+            InitializeLanguage();
             InitializeAutoStart();
             InitializePermissions();
             InitializeAccent();
@@ -33,6 +35,28 @@ namespace Prisc.UI.Pages
         /// <see cref="SettingsGroupReset"/>), over the settings each group shows. Runs after the
         /// platform checks above, which hide the rows that do not apply here; a hidden row is left
         /// alone by its group's reset. Permissions has none: it reports OS state, not settings.</summary>
+        private void InitializeLanguage()
+        {
+            var general = SettingsRoot.Current.General;
+            var cultures = Loc.GetAvailableLanguages();
+            var names = new System.Collections.Generic.List<string> { String.Empty };
+            var labels = new System.Collections.Generic.List<string> { Loc.T("Ui_FollowOSLanguage_d7ef71a3") };
+            foreach (var culture in cultures)
+            {
+                names.Add(culture.Name);
+                labels.Add(culture.NativeName);
+            }
+            LanguageCombo.ItemsSource = labels;
+            var selected = names.FindIndex(n => String.Equals(n, general.Language ?? String.Empty, StringComparison.OrdinalIgnoreCase));
+            LanguageCombo.SelectedIndex = selected >= 0 ? selected : 0;
+            LanguageCombo.SelectionChanged += (_, _) =>
+            {
+                int index = LanguageCombo.SelectedIndex;
+                if (index >= 0 && index < names.Count)
+                    general.Language = names[index];
+            };
+        }
+
         private void InitializeGroupResets()
         {
             var general = SettingsRoot.Current.General;

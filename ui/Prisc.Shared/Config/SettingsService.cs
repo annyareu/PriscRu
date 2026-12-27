@@ -19,8 +19,7 @@ namespace Prisc.Config
     /// Loads and saves <see cref="SettingsRoot"/> as JSON using the standard .NET configuration
     /// stack. <see cref="Load(string)"/> is a pure parse with no side effects: it returns a fully
     /// populated defaults instance when the file (or any section/value) is missing.
-    /// <see cref="Load()"/> first copies the pre-rename settings file forward when this build has
-    /// none yet (<see cref="LegacyClowd.MigrateSettingsFile"/>), and otherwise does the same. Persistence
+    /// <see cref="Load()"/> reads the independent fork settings without adopting another install. Persistence
     /// is explicit — nothing in the settings object graph saves itself; UI code calls
     /// <see cref="Save(SettingsRoot)"/> after a user-visible mutation.
     /// </summary>
@@ -39,9 +38,9 @@ namespace Prisc.Config
 
         public static string FilePath =>
 #if DEBUG
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Prisc", "Prisc.DEBUG.Settings.json");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ForkIdentity.AppName, ForkIdentity.AppName + ".DEBUG.Settings.json");
 #else
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Prisc", "Prisc.Settings.json");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ForkIdentity.AppName, ForkIdentity.AppName + ".Settings.json");
 #endif
 
         /// <summary>
@@ -50,13 +49,12 @@ namespace Prisc.Config
         /// with are brought forward where they no longer work (see
         /// <see cref="SettingsHotkey.MigrateDefaults"/>; nothing is written). Throws only when the file exists but
         /// cannot be parsed (malformed JSON / unconvertible value) — callers may then offer a reset.
-        /// This overload reads <see cref="FilePath"/>, first copying the settings of a pre-rename install
-        /// forward when that file does not exist yet (the only write it ever makes; the Velopack
-        /// update hook relies on it too).
+        /// This overload reads only the fork's <see cref="FilePath"/>; legacy settings are not migrated.
         /// </summary>
         public static SettingsRoot Load()
         {
-            LegacyClowd.MigrateSettingsFile(FilePath);
+            if (ForkIdentity.MayUseOfficialIntegration)
+                LegacyClowd.MigrateSettingsFile(FilePath);
             return Load(FilePath);
         }
 

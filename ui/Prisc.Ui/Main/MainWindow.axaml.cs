@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -108,8 +109,8 @@ namespace Prisc.UI
             // the pages themselves keep their own names.
             PageTitle.Text = tab switch
             {
-                SettingsPageTab.SettingsSystem => "System",
-                SettingsPageTab.About => "About",
+                SettingsPageTab.SettingsSystem => Loc.T("Ui_System_6725e7bb"),
+                SettingsPageTab.About => Loc.T("Nav_About"),
                 _ => item.Header as string ?? tab.ToString(),
             };
             SetPageIntro(tab);
@@ -127,20 +128,20 @@ namespace Prisc.UI
             var intro = tab switch
             {
                 SettingsPageTab.SettingsSystem =>
-                    "Choose how Prisc looks and behaves.",
+                    Loc.T("Ui_ChooseHowPriscLooksAndBehaves_8c44dc61"),
                 SettingsPageTab.SettingsHotkeys =>
-                    "Global shortcuts work from anywhere, even while Prisc is in the background. An action can have more than one.",
+                    Loc.T("Ui_GlobalShortcutsWorkFromAnywhereEvenWhilePriscIsI_8711373f"),
                 SettingsPageTab.SettingsCapture => GetCaptureIntroText(),
                 SettingsPageTab.SettingsRecording =>
-                    "Changes apply to your next recording.",
+                    Loc.T("Ui_ChangesApplyToYourNextRecording_7624bde7"),
                 SettingsPageTab.SettingsShareRegion =>
-                    "A shared region mirrors part of your screen into a window a meeting app can share.",
+                    Loc.T("Ui_ASharedRegionMirrorsPartOfYourScreenIntoAWindowA_284f9a6e"),
                 SettingsPageTab.SettingsDrawOnScreen =>
-                    "These settings style the keys shown by the Draw on Screen toolbar's keyboard button.",
+                    Loc.T("Ui_TheseSettingsStyleTheKeysShownByTheDrawOnScreenT_87ad74a1"),
                 SettingsPageTab.SettingsEditor =>
-                    "Choose how the image and video editors look and how long their sessions are kept.",
+                    Loc.T("Ui_ChooseHowTheImageAndVideoEditorsLookAndHowLongTh_4c57aea1"),
                 SettingsPageTab.SettingsUploads =>
-                    "Enable the destinations you want, then click a file type to make one the default for it.",
+                    Loc.T("Ui_EnableTheDestinationsYouWantThenClickAFileTypeTo_1e529cc8"),
                 _ => null,
             };
 
@@ -153,13 +154,13 @@ namespace Prisc.UI
             // the first of the action's gestures: the caption names one key, not the whole list
             var gesture = SettingsRoot.Current.Hotkeys.CaptureRegionShortcut.FirstOrDefault()?.ToString();
             return String.IsNullOrEmpty(gesture)
-                ? "These settings apply to the capture overlay, opened from the tray menu."
-                : $"These settings apply to the capture overlay, opened with {gesture}.";
+                ? Loc.T("Ui_TheseSettingsApplyToTheCaptureOverlayOpenedFromT_85bcfb66")
+                : Loc.T("Ui_TheseSettingsApplyToTheCaptureOverlayOpenedWith0_d12533b5", gesture);
         }
 
         /// <summary>The nav's status badges: the System entry turns into a red alert reading
         /// "Permission Needed" while a macOS permission is missing (the Permissions group heads that
-        /// page), and About turns yellow and reads "Update Available" while there is an update to
+        /// page), and About turns yellow and reads Loc.T("Ui_UpdateAvailable_5ae200f9") while there is an update to
         /// download or restart into. A badged entry's label is semibold in a softer step of the icon's
         /// color (PriscNav*TextBrush), and its icon drops the nav's 0.8 dimming.
         /// Both sources are static and outlive this window, so the handlers come off in
@@ -189,13 +190,13 @@ namespace Prisc.UI
             var permissionMissing = MacPermissions.IsRelevant
                                     && !(MacPermissions.IsGranted(MacPermission.ScreenRecording)
                                          && MacPermissions.IsGranted(MacPermission.Accessibility));
-            SystemNavItem.Header = NavHeader(MacPermissions.NavLabel(permissionMissing), permissionMissing ? "PriscNavDangerTextBrush" : null);
+            SystemNavItem.Header = NavHeader(Loc.Translate(MacPermissions.NavLabel(permissionMissing)), permissionMissing ? "PriscNavDangerTextBrush" : null);
             SystemNavIcon.Data = (Geometry)this.FindResource(permissionMissing ? "IconNavAttention" : "IconNavGeneral");
             SetIconBrush(SystemNavIcon, ref _systemIconBrush, permissionMissing ? "SemiColorDanger" : null);
 
             var updateWaiting = UpdateService.Default.State
                 is UpdateState.UpdateAvailable or UpdateState.Downloading or UpdateState.ReadyToRestart;
-            AboutNavItem.Header = NavHeader(updateWaiting ? "Update Available" : "About", updateWaiting ? "PriscNavWarningTextBrush" : null);
+            AboutNavItem.Header = NavHeader(updateWaiting ? Loc.T("Ui_UpdateAvailable_5ae200f9") : Loc.T("Nav_About"), updateWaiting ? "PriscNavWarningTextBrush" : null);
             AboutNavIcon.Data = (Geometry)this.FindResource(updateWaiting ? "IconNavUpdate" : "IconNavAbout");
             SetIconBrush(AboutNavIcon, ref _aboutIconBrush, updateWaiting ? "SemiYellow5" : null);
         }

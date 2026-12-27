@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -147,7 +148,7 @@ namespace Prisc.UI.Controls
         {
             var item = new StackPanel();
             item.Bind(Visual.IsVisibleProperty, _hasSkill(field.Skill));
-            item.Children.Add(new TextBlock { Text = field.Label, VerticalAlignment = VerticalAlignment.Center });
+            item.Children.Add(new TextBlock { Text = Loc.Translate(field.Label), VerticalAlignment = VerticalAlignment.Center });
             item.Children.Add(BuildEditor(field));
 
             if (field.BarDefault != null)
@@ -192,7 +193,7 @@ namespace Prisc.UI.Controls
                 case Skill.DashStyle:
                     return DropDown(StyleValue.DashStyle, DrawingCanvas.DashStyleValues, tip: null);
                 case Skill.ObscureMode:
-                    return DropDown(StyleValue.ObscureMode, DrawingCanvas.ObscureModeValues, "How obscured regions are rendered");
+                    return DropDown(StyleValue.ObscureMode, DrawingCanvas.ObscureModeValues, Loc.T("Ui_HowObscuredRegionsAreRendered_e6be7e14"));
                 default:
                     throw new ArgumentOutOfRangeException(nameof(field), field.Skill, "No style field for this skill.");
             }
@@ -271,8 +272,8 @@ namespace Prisc.UI.Controls
         private Control FillEditor()
         {
             var swatch = Swatch(StyleValue.Fill);
-            var auto = new CaptionedCheckBox { Caption = "Auto", Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            ToolTip.SetTip(auto, "New text picks its own pastel note-card fill");
+            var auto = new CaptionedCheckBox { Caption = Loc.T("Ui_Auto_02862497"), Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            ToolTip.SetTip(auto, Loc.T("Ui_NewTextPicksItsOwnPastelNoteCardFill_d3433fc5"));
             auto.Bind(CaptionedCheckBox.IsCheckedProperty, Bind(StyleValue.AutoFill));
             auto.Bind(Visual.IsVisibleProperty, _hasSkill(Skill.AutoFill));
 

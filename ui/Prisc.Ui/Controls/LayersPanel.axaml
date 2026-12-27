@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
              xmlns:controls="using:Prisc.UI.Controls"
              x:Class="Prisc.UI.Controls.LayersPanel">
 
@@ -76,7 +77,7 @@
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    FontSize="12"
-                   Text="No objects yet" />
+                   Text="{loc:T Ui_NoObjectsYet_2c618571}" />
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <!-- the indicator is a sibling laid over the rows (not a Render call) so it paints on
                  top of the row backgrounds, and lives inside the ScrollViewer so it scrolls with

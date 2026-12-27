@@ -1,0 +1,292 @@
+name: PriscRu Windows x64 portable
+
+# Run only for this fork's dedicated branch; inherited multi-platform "CI"
+# must separately exclude prisc-ru/** from its push trigger.
+on:
+  push:
+    branches:
+      - 'prisc-ru/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: priscru-win-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PRISC_DISABLE_TELEMETRY: '1'
+
+jobs:
+  native:
+    name: Windows x64 native helpers
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      LIBCLANG_PATH: 'C:\Program Files\LLVM\bin'
+      # Exact upstream source that produced the pinned CI artifact below.
+      UPSTREAM_SHA: 1186324643716237b2b9f1be4daedeccb323d281
+      UPSTREAM_PACKAGE_ARTIFACT: '17464117638'
+      UPSTREAM_PACKAGE_SHA256: c4d430fe45feeea8a3a08b9b8726b50a5e961807d1c4feba428681b897cb69e7
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Fast path: consume ONLY the untouched native files from an official
+      # upstream CI package for the exact parent SHA. Its Windows native,
+      # recorder and assembly jobs succeeded. Never borrow managed binaries
+      # or unsigned shell registration assets. Any relevant source diff,
+      # unavailable/expired artifact, checksum mismatch or incomplete package
+      # means compile the native parts from this checkout instead.
+      - name: Try pinned native inputs from upstream
+        id: reuse
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          git merge-base --is-ancestor $env:UPSTREAM_SHA HEAD
+          if ($LASTEXITCODE -ne 0) { exit 0 }
+          git diff --quiet $env:UPSTREAM_SHA HEAD -- crates Cargo.toml Cargo.lock .cargo .gitmodules tools/staging ui/Prisc.Interop ui/Prisc.Ipc
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Native/interop inputs changed; rebuilding."
+            exit 0
+          }
+          $archive = Join-Path $env:RUNNER_TEMP upstream-prisc-win-x64.zip
+          $unpacked = Join-Path $env:RUNNER_TEMP upstream-prisc-win-x64
+          $url = "https://api.github.com/repos/priscapp/Prisc/actions/artifacts/$env:UPSTREAM_PACKAGE_ARTIFACT/zip"
+          try {
+            curl.exe --fail --silent --show-error --location --retry 2 --max-time 240 `
+              -H "Authorization: Bearer $env:GH_TOKEN" `
+              -H "Accept: application/vnd.github+json" `
+              -o "$archive" "$url"
+            if ($LASTEXITCODE -ne 0) { throw "Upstream CI download unavailable" }
+            $actual = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
+            if ($actual -ne $env:UPSTREAM_PACKAGE_SHA256) { throw "Upstream archive SHA256 mismatch" }
+            Expand-Archive -LiteralPath $archive -DestinationPath $unpacked -ErrorAction Stop
+            $files = @('prisc_capture.exe', 'prisc_scroll_driver.exe', 'prisc_interop.dll',
+              'prisc_ai.exe', 'prisc_ai.NOTICE.txt', 'DirectML.dll', 'msvcp140.dll',
+              'vcruntime140.dll', 'LICENSE.txt', 'NOTICE.txt')
+            foreach ($file in $files) {
+              if (-not (Test-Path (Join-Path $unpacked $file) -PathType Leaf)) { throw "Missing native file: $file" }
+            }
+            foreach ($file in @('prisc_recorder.exe', 'prisc_share_region.exe', 'prisc_vid2gif.exe',
+              'obs-ffmpeg-mux.exe', 'obs.dll', 'vcruntime140.dll', 'LICENSE.txt', 'NOTICE.txt')) {
+              if (-not (Test-Path (Join-Path $unpacked "recorder/$file") -PathType Leaf)) { throw "Missing recorder file: $file" }
+            }
+            foreach ($directory in @('recorder/core', 'recorder/data/libobs')) {
+              if (-not (Test-Path (Join-Path $unpacked $directory) -PathType Container)) { throw "Missing recorder directory: $directory" }
+            }
+            New-Item -ItemType Directory -Path native -Force | Out-Null
+            foreach ($file in $files) {
+              Copy-Item -LiteralPath (Join-Path $unpacked $file) -Destination native -ErrorAction Stop
+            }
+            foreach ($file in @('msvcp140_1.dll', 'vcruntime140_1.dll')) {
+              if (Test-Path (Join-Path $unpacked $file)) {
+                Copy-Item -LiteralPath (Join-Path $unpacked $file) -Destination native -ErrorAction Stop
+              }
+            }
+            Copy-Item -LiteralPath (Join-Path $unpacked recorder) -Destination native -Recurse -ErrorAction Stop
+            "Native files: official priscapp/Prisc CI run 50860042636, commit $env:UPSTREAM_SHA, package SHA256 $actual" | Set-Content -Path native/NATIVE-PROVENANCE.txt -Encoding utf8
+            echo "reused=true" >> $env:GITHUB_OUTPUT
+            Write-Host "Verified exact upstream native inputs."
+          } catch {
+            Write-Warning "Upstream reuse unavailable: $($_.Exception.Message); compiling from source."
+            if (Test-Path native) { Remove-Item -Recurse -Force native }
+          } finally {
+            if (Test-Path $archive) { Remove-Item -Force $archive }
+            if (Test-Path $unpacked) { Remove-Item -Recurse -Force $unpacked }
+          }
+          exit 0
+
+      - name: Install Rust toolchain for fallback
+        if: steps.reuse.outputs.reused != 'true'
+        id: toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Build native capture, scrolling, OCR and interop
+        if: steps.reuse.outputs.reused != 'true'
+        shell: bash
+        run: |
+          cargo build --locked --release --target x86_64-pc-windows-msvc -p prisc_capture -p prisc_scroll_driver -p prisc_ai
+          cargo build --locked --release --target x86_64-pc-windows-msvc -p prisc_interop
+          tools/staging/stage-app.sh verify-isolated win-x64 target/x86_64-pc-windows-msvc/release
+          tools/staging/stage-app.sh stage win-x64 target/x86_64-pc-windows-msvc/release native
+
+      - name: Checkout recorder submodules for fallback
+        if: steps.reuse.outputs.reused != 'true'
+        shell: bash
+        run: git submodule update --init --recursive
+
+      - name: Restore recorder cache
+        if: steps.reuse.outputs.reused != 'true'
+        id: recorder-cache
+        uses: ./.github/actions/setup-obs-build
+        with:
+          arch: x64
+          toolchain: ${{ steps.toolchain.outputs.cachekey }}
+
+      - name: Build recorder, share-region helper and GIF encoder
+        if: steps.reuse.outputs.reused != 'true'
+        shell: bash
+        run: |
+          cargo build --locked --release -p prisc_recorder -p prisc_share_region -p prisc_vid2gif
+          tools/staging/stage-recorder.sh win-x64 target/release native/recorder
+          printf 'Native files built from fork commit %s\n' "$GITHUB_SHA" > native/NATIVE-PROVENANCE.txt
+
+      - name: Save recorder cache
+        if: steps.reuse.outputs.reused != 'true' && steps.recorder-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.recorder-cache.outputs.path }}
+          key: ${{ steps.recorder-cache.outputs.key }}
+
+      - name: Upload native inputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: priscru-native-win-x64
+          path: native/
+          if-no-files-found: error
+          retention-days: 7
+
+  portable:
+    name: Test and publish PriscRu Windows x64
+    runs-on: windows-2022
+    needs: native
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Download native helpers
+        uses: actions/download-artifact@v8
+        with:
+          name: priscru-native-win-x64
+          path: native
+
+      - name: Run editor, shared settings and UI tests on Windows
+        shell: pwsh
+        run: |
+          $env:PRISC_INTEROP_REQUIRED = '1'
+          $env:PRISC_INTEROP_PATH = (Resolve-Path native/prisc_interop.dll).Path
+          dotnet test ui/Prisc.Drawing.Tests/Prisc.Drawing.Tests.csproj -c Release --nologo --logger "trx;LogFileName=drawing.trx" --results-directory test-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test ui/Prisc.Shared.Tests/Prisc.Shared.Tests.csproj -c Release --nologo --logger "trx;LogFileName=shared.trx" --results-directory test-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test ui/Prisc.Ui.Tests/Prisc.Ui.Tests.csproj -c Release --nologo --logger "trx;LogFileName=ui.trx" --results-directory test-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows test logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: priscru-tests-win-x64
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish self-contained Windows x64 app
+        shell: pwsh
+        run: |
+          dotnet publish ui/Prisc.Ui/Prisc.Ui.csproj -c Release -r win-x64 --self-contained true -o publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish ui/Prisc.VideoRender/Prisc.VideoRender.csproj -c Release -r win-x64 --self-contained true -o publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item native/* -Destination publish -Recurse -Force
+
+      # Portable package does not register Explorer's signed MSIX extension.
+      # Use the upstream check with --local, then separately require the
+      # app-local VC++ runtime shipped by the official portable layout.
+      - name: Verify package contents and record source
+        shell: bash
+        run: |
+          tools/staging/verify-package.sh win-x64 publish --local
+          test -f publish/ru/Prisc.Shared.resources.dll
+          test -f publish/msvcp140.dll
+          test -f publish/vcruntime140.dll
+          test -f publish/recorder/msvcp140.dll
+          test -f publish/recorder/vcruntime140.dll
+          printf 'Fork: %s\nCommit: %s\nWorkflow: %s/actions/runs/%s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" "$GITHUB_RUN_ID" > publish/BUILD-PROVENANCE.txt
+
+      # Same real-process interop harness as upstream CI, but exercise the
+      # assembled distributable rather than its build-tree executable.
+      - name: Smoke-test packaged app native interop
+        timeout-minutes: 15
+        shell: bash
+        env:
+          PRISC_INTEROP_REQUIRED: '1'
+        run: |
+          mkdir -p probe-out
+          probe="$(pwd -W)/probe-out/probe.json"
+          status=0
+          publish/Prisc.Ui.exe --interop-probe "$probe" || status=$?
+          if [ ! -s probe-out/probe.json ]; then
+            echo "::error::Packaged Prisc.Ui wrote no probe results (exit code $status)"
+            exit 1
+          fi
+          cat probe-out/probe.json
+          if grep -qE '"status"[[:space:]]*:[[:space:]]*"error"' probe-out/probe.json || [ "$status" -ne 0 ]; then
+            echo "::error::Packaged app interop probe reported broken contracts"
+            exit 1
+          fi
+
+      - name: Upload app native interop probe
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: priscru-interop-probe-win-x64
+          path: probe-out/probe.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Add portable launcher and instructions
+        shell: pwsh
+        run: |
+          @'
+          @echo off
+          setlocal
+          set "PRISC_DISABLE_TELEMETRY=1"
+          start "" "%~dp0Prisc.Ui.exe" %*
+          '@ | Set-Content -Path publish/Start-PriscRu.cmd -Encoding ascii
+          @'
+          PriscRu, Windows x64, переносимая версия без установки.
+
+          1. Распакуйте весь архив в новую папку. Не копируйте поверх официального Prisc.
+          2. Перед запуском полностью закройте официальный Prisc через значок в трее.
+             PriscRu использует отдельные настройки и данные, но одновременно запущенные
+             программы могут конфликтовать из-за одинаковых глобальных горячих клавиш.
+             Настройки: %APPDATA%\PriscRu\PriscRu.Settings.json.
+             Сессии, кэш и журналы: %LOCALAPPDATA%\PriscRu.
+             Старые настройки/сессии Prisc и Clowd автоматически не переносятся.
+          3. Откройте Start-PriscRu.cmd (запускает приложение без отправки диагностических данных в upstream).
+             Сборка не требует .NET SDK, Rust или других инструментов разработчика на вашем компьютере.
+          4. Эта сборка не является подписанным установщиком и не регистрирует контекстное меню Explorer.
+             Автоматическое обновление официального Prisc для этой переносимой сборки не поддерживается.
+
+          Исходный commit: BUILD-PROVENANCE.txt
+          Происхождение нативных файлов: NATIVE-PROVENANCE.txt
+          Лицензия: LICENSE.txt / NOTICE.txt
+          '@ | Set-Content -Path publish/README-PriscRu.txt -Encoding utf8
+
+      - name: Upload complete portable package
+        uses: actions/upload-artifact@v7
+        with:
+          name: PriscRu-win-x64-${{ github.run_number }}
+          path: publish/
+          if-no-files-found: error
+          retention-days: 30

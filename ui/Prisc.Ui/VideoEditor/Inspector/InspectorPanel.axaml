@@ -2,6 +2,7 @@
     x:Class="Prisc.UI.VideoEditor.Inspector.InspectorPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:colors="clr-namespace:Prisc.UI.Dialogs.ColorPicker"
     xmlns:controls="clr-namespace:Prisc.UI.Controls"
     xmlns:insp="clr-namespace:Prisc.UI.VideoEditor.Inspector"
@@ -546,7 +547,7 @@
             VerticalAlignment="Center"
             Classes="emptyText"
             IsVisible="{Binding ShowNothingSelected}"
-            Text="Nothing selected"
+            Text="{loc:T Ui_NothingSelected_f8c10424}"
             TextAlignment="Center"
             TextWrapping="Wrap" />
 
@@ -568,13 +569,13 @@
             </StackPanel>
             <StackPanel Classes="section">
                 <DockPanel>
-                    <TextBlock Classes="section" Text="TRACK" />
+                    <TextBlock Classes="section" Text="{loc:T Ui_TRACK_9a0019c1}" />
                     <Rectangle Classes="sectionRule" />
                 </DockPanel>
                 <WrapPanel ItemSpacing="6" LineSpacing="6">
-                    <Button Command="{Binding CommandGroupTracks}" Content="Group Tracks" />
-                    <Button Command="{Binding CommandUngroup}" Content="Ungroup Tracks" />
-                    <Button Command="{Binding CommandUngroupAll}" Content="Ungroup All" />
+                    <Button Command="{Binding CommandGroupTracks}" Content="{loc:T Ui_GroupTracks_2a5d65bf}" />
+                    <Button Command="{Binding CommandUngroup}" Content="{loc:T Ui_UngroupTracks_e31e23e8}" />
+                    <Button Command="{Binding CommandUngroupAll}" Content="{loc:T Ui_UngroupAll_e8c51c6a}" />
                 </WrapPanel>
             </StackPanel>
         </StackPanel>
@@ -621,7 +622,7 @@
                                 IconPath="{StaticResource IconEye}"
                                 IsChecked="{Binding TrackHidden, Mode=TwoWay}"
                                 IsVisible="{Binding ShowTrackHidden}"
-                                ToolTip.Tip="Hide this track" />
+                                ToolTip.Tip="{loc:T Ui_HideThisTrack_bc4621fd}" />
                             <controls:ToolButton
                                 x:Name="btnMute"
                                 Width="24"
@@ -631,9 +632,9 @@
                                 IconPath="{StaticResource IconSpeakerEnabled}"
                                 IsChecked="{Binding TrackMuted, Mode=TwoWay}"
                                 IsVisible="{Binding ShowTrackMuted}"
-                                ToolTip.Tip="Mute this track" />
+                                ToolTip.Tip="{loc:T Ui_MuteThisTrack_2d4449bf}" />
                         </StackPanel>
-                        <TextBlock Classes="section" Text="TRACK" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_TRACK_9a0019c1}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -656,8 +657,8 @@
                                 TextWrapping="Wrap" />
                         </Grid>
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Button Command="{Binding CommandUngroup}" Content="Ungroup" />
-                            <Button Command="{Binding CommandUngroupAll}" Content="Ungroup All" />
+                            <Button Command="{Binding CommandUngroup}" Content="{loc:T Ui_Ungroup_b57ef478}" />
+                            <Button Command="{Binding CommandUngroupAll}" Content="{loc:T Ui_UngroupAll_e8c51c6a}" />
                         </StackPanel>
                     </StackPanel>
                     <TextBlock
@@ -685,7 +686,7 @@
                             FontSize="11"
                             Classes="caption"
                             IsVisible="{Binding PlacementLocked}"
-                            Text="Can't be moved, resized, rotated or cropped on the preview. Can still move in time."
+                            Text="{loc:T Ui_CanTBeMovedResizedRotatedOrCroppedOnThePreviewCa_26820639}"
                             TextWrapping="Wrap" />
                     </StackPanel>
 
@@ -693,7 +694,7 @@
                         FontSize="11"
                         Classes="caption"
                         IsVisible="{Binding ShowCursorTrack}"
-                        Text="Draws while a clip of its recording is on the timeline at the same moment. Hide that clip's row to show only the cursor."
+                        Text="{loc:T Ui_DrawsWhileAClipOfItsRecordingIsOnTheTimelineAtTh_9fdf9a68}"
                         TextWrapping="Wrap" />
 
                     <!--  AI denoise, a property of the row like the mute above it: the mix
@@ -711,7 +712,7 @@
                                   enum ones are: a XAML DefaultValue is a string  -->
                             <controls:ResetDefaultButton x:Name="dotDenoise" CurrentValue="{Binding Denoise, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Speech Enhancer" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_SpeechEnhancer_756cdf4c}" />
                         <CheckBox
                             IsChecked="{Binding Denoise, Mode=TwoWay}"
                             IsEnabled="{Binding AiEffectsSupported}"
@@ -722,7 +723,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding DenoiseStrength, Mode=TwoWay}" DefaultValue="1" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Strength" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Strength_63ee3a1b}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="1"
@@ -780,7 +781,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotSpeed" CurrentValue="{Binding SpeedChoice, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Speed" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Speed_c372fee9}" />
                         <controls:ThemedDropDown x:Name="ddSpeed" ItemsSource="{x:Static insp:SelectedItemViewModel.SpeedOptions}" SelectedItem="{Binding SpeedChoice, Mode=TwoWay}" />
                     </DockPanel>
                     <!--  indented to the label column, like the analysis note in AUDIO  -->
@@ -789,14 +790,14 @@
                         FontSize="11"
                         Classes="caption"
                         IsVisible="{Binding ShowSpeedGroupCaption}"
-                        Text="This clip only. A Speed effect changes every track together."
+                        Text="{loc:T Ui_ThisClipOnlyASpeedEffectChangesEveryTrackTogethe_7f9560be}"
                         TextWrapping="Wrap" />
                 </StackPanel>
 
                 <!--  placement  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowTransform}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="PLACEMENT" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_PLACEMENT_1b8f6afa}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -806,7 +807,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding PositionX, Mode=TwoWay}" DefaultValue="0.5" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Center X" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_CenterX_b095bb43}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="{Binding PositionMax}"
@@ -820,7 +821,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding PositionY, Mode=TwoWay}" DefaultValue="0.5" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Center Y" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_CenterY_fa9e17cd}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="{Binding PositionMax}"
@@ -854,7 +855,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ScaleHeight, Mode=TwoWay}" DefaultValue="1" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Height" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Height_bfe2eca4}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="4"
@@ -871,7 +872,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding Rotation, Mode=TwoWay}" DefaultValue="0" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Rotation" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Rotation_57b5e2fc}" />
                         <controls:ThemedSpinner
                             Max="360"
                             Min="-360"
@@ -885,7 +886,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding Opacity, Mode=TwoWay}" DefaultValue="1" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Opacity" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Opacity_6062652e}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="1"
@@ -904,7 +905,7 @@
                           a free height are all dropped by WindowCropMath.Effective. See
                           SelectedItemViewModel.ShowAspect. The Manual tile below is the way back.  -->
                     <DockPanel IsVisible="{Binding ShowAspect}">
-                        <TextBlock Classes="section" Text="ASPECT RATIO" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_ASPECTRATIO_767e5205}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -924,8 +925,8 @@
                             GroupName="ItemAspect"
                             IsChecked="{Binding AspectOriginal, Mode=TwoWay}"
                             Theme="{StaticResource RatioTile}"
-                            ToolTip.Tip="The picture's own aspect ratio">
-                            <TextBlock Classes="plainText" Text="Original" />
+                            ToolTip.Tip="{loc:T Ui_ThePictureSOwnAspectRatio_899418e2}">
+                            <TextBlock Classes="plainText" Text="{loc:T Ui_Original_88d759ea}" />
                         </RadioButton>
                         <RadioButton
                             Grid.Row="0"
@@ -934,7 +935,7 @@
                             GroupName="ItemAspect"
                             IsChecked="{Binding Aspect169, Mode=TwoWay}"
                             Theme="{StaticResource RatioTile}"
-                            ToolTip.Tip="16:9 — widescreen">
+                            ToolTip.Tip="{loc:T Ui_169Widescreen_378ac6e7}">
                             <Panel>
                                 <Rectangle
                                     Width="43"
@@ -950,7 +951,7 @@
                             GroupName="ItemAspect"
                             IsChecked="{Binding Aspect11, Mode=TwoWay}"
                             Theme="{StaticResource RatioTile}"
-                            ToolTip.Tip="1:1 — square">
+                            ToolTip.Tip="{loc:T Ui_11Square_202204a4}">
                             <Panel>
                                 <Rectangle
                                     Width="24"
@@ -966,7 +967,7 @@
                             GroupName="ItemAspect"
                             IsChecked="{Binding Aspect45, Mode=TwoWay}"
                             Theme="{StaticResource RatioTile}"
-                            ToolTip.Tip="4:5 — portrait">
+                            ToolTip.Tip="{loc:T Ui_45Portrait_268fd2bd}">
                             <Panel>
                                 <Rectangle
                                     Width="22"
@@ -985,7 +986,7 @@
                             GroupName="ItemAspect"
                             IsChecked="{Binding Aspect32, Mode=TwoWay}"
                             Theme="{StaticResource RatioTile}"
-                            ToolTip.Tip="3:2 — classic photo">
+                            ToolTip.Tip="{loc:T Ui_32ClassicPhoto_c77cc3cc}">
                             <Panel>
                                 <Rectangle
                                     Width="36"
@@ -1001,7 +1002,7 @@
                             GroupName="ItemAspect"
                             IsChecked="{Binding Aspect43, Mode=TwoWay}"
                             Theme="{StaticResource RatioTile}"
-                            ToolTip.Tip="4:3 — standard">
+                            ToolTip.Tip="{loc:T Ui_43Standard_1e605ec1}">
                             <Panel>
                                 <Rectangle
                                     Width="32"
@@ -1017,8 +1018,8 @@
                             GroupName="ItemAspect"
                             IsChecked="{Binding AspectCustom, Mode=TwoWay}"
                             Theme="{StaticResource RatioTile}"
-                            ToolTip.Tip="Custom ratio — type your own W:H below">
-                            <TextBlock Classes="plainText" Text="W:H" />
+                            ToolTip.Tip="{loc:T Ui_CustomRatioTypeYourOwnWHBelow_e5743761}">
+                            <TextBlock Classes="plainText" Text="{loc:T Ui_WH_d7dc4939}" />
                         </RadioButton>
                         <RadioButton
                             Grid.Row="1"
@@ -1027,7 +1028,7 @@
                             GroupName="ItemAspect"
                             IsChecked="{Binding AspectUnlocked, Mode=TwoWay}"
                             Theme="{StaticResource RatioTile}"
-                            ToolTip.Tip="Unlocked — size the width and height freely (adds edge handles on the preview)">
+                            ToolTip.Tip="{loc:T Ui_UnlockedSizeTheWidthAndHeightFreelyAddsEdgeHandl_6a0626db}">
                             <!--  Width only, height from the ink — a fixed Height would top-align
                                   the Uniform-stretched glyph (see the shape-tile note)  -->
                             <Path
@@ -1042,7 +1043,7 @@
 
                     <DockPanel Classes="row" IsVisible="{Binding ShowCustomAspect}">
                         <Panel Classes="dot" DockPanel.Dock="Left" />
-                        <TextBlock Classes="label" Text="Ratio" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Ratio_1348beb0}" />
                         <StackPanel
                             HorizontalAlignment="Right"
                             Orientation="Horizontal"
@@ -1077,24 +1078,24 @@
                         IsVisible="{Binding ShowAspect}">
                         <RadioButton
                             Grid.Column="0"
-                            Content="Fill"
+                            Content="{loc:T Ui_Fill_033955d4}"
                             GroupName="ItemFit"
                             IsChecked="{Binding AspectFill, Mode=TwoWay}"
                             Tag="{StaticResource FitIconFill}"
                             Theme="{StaticResource MaskShapeTile}"
-                            ToolTip.Tip="Crop the edges so the picture covers the new shape" />
+                            ToolTip.Tip="{loc:T Ui_CropTheEdgesSoThePictureCoversTheNewShape_ae3504f4}" />
                         <RadioButton
                             Grid.Column="1"
-                            Content="Stretch"
+                            Content="{loc:T Ui_Stretch_a33fbcf8}"
                             GroupName="ItemFit"
                             IsChecked="{Binding AspectStretch, Mode=TwoWay}"
                             Tag="{StaticResource FitIconStretch}"
                             Theme="{StaticResource MaskShapeTile}"
-                            ToolTip.Tip="Distort the picture to fit the new shape exactly" />
+                            ToolTip.Tip="{loc:T Ui_DistortThePictureToFitTheNewShapeExactly_20933d37}" />
                     </Grid>
 
                     <DockPanel Margin="0,8,0,0">
-                        <TextBlock Classes="section" Text="CROP" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_CROP_59fdcb56}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1108,20 +1109,20 @@
                         IsVisible="{Binding ShowCropSource}">
                         <RadioButton
                             Grid.Column="0"
-                            Content="Manual"
+                            Content="{loc:T Ui_Manual_b0b9fe24}"
                             GroupName="ItemCropSource"
                             IsChecked="{Binding CropManual, Mode=TwoWay}"
                             Tag="{StaticResource CropIconManual}"
                             Theme="{StaticResource MaskShapeTile}"
-                            ToolTip.Tip="Set the crop by hand" />
+                            ToolTip.Tip="{loc:T Ui_SetTheCropByHand_ef07f195}" />
                         <RadioButton
                             Grid.Column="1"
-                            Content="Window"
+                            Content="{loc:T Ui_Window_19734a1b}"
                             GroupName="ItemCropSource"
                             IsChecked="{Binding CropFollowsWindow, Mode=TwoWay}"
                             Tag="{StaticResource CropIconWindow}"
                             Theme="{StaticResource MaskShapeTile}"
-                            ToolTip.Tip="Follow one window for the whole recording" />
+                            ToolTip.Tip="{loc:T Ui_FollowOneWindowForTheWholeRecording_0c76754b}" />
                     </Grid>
 
                     <!--  the picked window. ItemsSource is filled from code-behind with the rest of
@@ -1129,7 +1130,7 @@
                           default to write back, and the Manual tile is the way out.  -->
                     <DockPanel Classes="row" IsVisible="{Binding ShowCropWindow}">
                         <Panel Classes="dot" DockPanel.Dock="Left" />
-                        <TextBlock Classes="label" Text="Window" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Window_19734a1b}" />
                         <controls:ThemedDropDown
                             x:Name="ddCropWindow"
                             SelectedItem="{Binding CropWindow, Mode=TwoWay}"
@@ -1146,7 +1147,7 @@
                         HorizontalContentAlignment="Center"
                         IsChecked="{Binding CropDrawActive, Mode=TwoWay}"
                         IsVisible="{Binding ShowCropDraw}"
-                        ToolTip.Tip="Drag a rectangle on the preview to crop to it (Esc cancels)">
+                        ToolTip.Tip="{loc:T Ui_DragARectangleOnThePreviewToCropToItEscCancels_5f80bde9}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path
                                 Width="14"
@@ -1155,7 +1156,7 @@
                                 Data="{StaticResource CropIconManual}"
                                 Fill="{Binding $parent[ToggleButton].Foreground}"
                                 Stretch="Uniform" />
-                            <TextBlock VerticalAlignment="Center" Text="Draw crop" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_DrawCrop_e8a13667}" />
                         </StackPanel>
                     </ToggleButton>
 
@@ -1169,7 +1170,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CropLeft, Mode=TwoWay}" DefaultValue="0" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Left" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Left_58eb9032}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="0.95"
@@ -1186,7 +1187,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CropTop, Mode=TwoWay}" DefaultValue="0" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Top" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Top_d5cdfcf7}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="0.95"
@@ -1203,7 +1204,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CropRight, Mode=TwoWay}" DefaultValue="0" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Right" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Right_883361d5}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="0.95"
@@ -1220,7 +1221,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CropBottom, Mode=TwoWay}" DefaultValue="0" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Bottom" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Bottom_479ad21a}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="0.95"
@@ -1234,7 +1235,7 @@
                 <!--  mask  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowMask}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="SHAPE" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_SHAPE_cfb25fc2}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1248,7 +1249,7 @@
                         <RadioButton
                             Grid.Row="0"
                             Grid.Column="0"
-                            Content="Square"
+                            Content="{loc:T Ui_Square_c11092bc}"
                             GroupName="ItemMask"
                             IsChecked="{Binding MaskSquare, Mode=TwoWay}"
                             Tag="{StaticResource MaskIconSquare}"
@@ -1256,7 +1257,7 @@
                         <RadioButton
                             Grid.Row="0"
                             Grid.Column="1"
-                            Content="Circle"
+                            Content="{loc:T Ui_Circle_b93d3bce}"
                             GroupName="ItemMask"
                             IsChecked="{Binding MaskCircle, Mode=TwoWay}"
                             Tag="{StaticResource MaskIconCircle}"
@@ -1264,7 +1265,7 @@
                         <RadioButton
                             Grid.Row="1"
                             Grid.Column="0"
-                            Content="Rounded"
+                            Content="{loc:T Ui_Rounded_0a62cd80}"
                             GroupName="ItemMask"
                             IsChecked="{Binding MaskRounded, Mode=TwoWay}"
                             Tag="{StaticResource MaskIconRounded}"
@@ -1272,7 +1273,7 @@
                         <RadioButton
                             Grid.Row="1"
                             Grid.Column="1"
-                            Content="Squircle"
+                            Content="{loc:T Ui_Squircle_7c243a9e}"
                             GroupName="ItemMask"
                             IsChecked="{Binding MaskSquircle, Mode=TwoWay}"
                             Tag="{x:Static ve:MaskOutlines.SquircleIcon}"
@@ -1283,7 +1284,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CornerRadius, Mode=TwoWay}" DefaultValue="0.25" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Corners" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Corners_1d3cc47e}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="0.5"
@@ -1311,7 +1312,7 @@
                     insp:BackgroundStylePreview.TilesLive="{Binding ShowBackground}"
                     IsVisible="{Binding ShowBackground}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="BACKGROUND" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_BACKGROUND_b0943e2c}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1367,7 +1368,7 @@
                           never both up — a style either offers themes or is the solid one.  -->
                     <DockPanel Classes="row" IsVisible="{Binding ShowBackgroundColor}">
                         <Panel Classes="dot" DockPanel.Dock="Left" />
-                        <TextBlock Classes="label" Text="Color" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Color_6b73191a}" />
                         <Border
                             x:Name="backgroundColorWell"
                             Margin="6,0,0,0"
@@ -1402,7 +1403,7 @@
                           style tile. Header and tiles show and hide together, and both are absent
                           rather than single-tiled for a style that has only one look.  -->
                     <DockPanel Margin="0,8,0,0" IsVisible="{Binding BackgroundThemesVisible}">
-                        <TextBlock Classes="section" Text="THEME" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_THEME_56ec7f17}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1459,7 +1460,7 @@
                 <!--  text  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowText}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="TEXT" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_TEXT_e4ba216b}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1470,7 +1471,7 @@
                         MaxHeight="120"
                         Text="{Binding Text, Mode=TwoWay}"
                         TextWrapping="Wrap"
-                        PlaceholderText="Text" />
+                        PlaceholderText="{loc:T Draw_Tool_Text}" />
 
                     <!--  the button previews the face itself; clicking opens the font picker.
                           Content is kept in step by the code-behind (this project binds at
@@ -1483,7 +1484,7 @@
                             <!--  empty is the renderer's default face  -->
                             <controls:ResetDefaultButton CurrentValue="{Binding FontFamily, Mode=TwoWay}" DefaultValue="" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Font" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Font_64d0b3ad}" />
                         <!--  sized and placed like the spinners (120px, on the row's right edge)  -->
                         <Button
                             x:Name="btnFont"
@@ -1492,8 +1493,8 @@
                             HorizontalAlignment="Right"
                             HorizontalContentAlignment="Left"
                             Classes="fieldButton"
-                            ToolTip.Tip="Choose a font">
-                            <TextBlock x:Name="txtFontName" Text="Default font" TextTrimming="CharacterEllipsis" />
+                            ToolTip.Tip="{loc:T Ui_ChooseAFont_9b5e5e62}">
+                            <TextBlock x:Name="txtFontName" Text="{loc:T Ui_DefaultFont_72a34869}" TextTrimming="CharacterEllipsis" />
                         </Button>
                     </DockPanel>
 
@@ -1501,7 +1502,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding FontSize, Mode=TwoWay}" DefaultValue="48" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Size" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Size_1af85190}" />
                         <controls:ThemedSpinner
                             Max="2000"
                             Min="1"
@@ -1514,7 +1515,7 @@
                     <!--  swatch + hex, one click target: opens the mini color picker in place  -->
                     <DockPanel Classes="row">
                         <Panel Classes="dot" DockPanel.Dock="Left" />
-                        <TextBlock Classes="label" Text="Color" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Color_6b73191a}" />
                         <Border
                             x:Name="colorWell"
                             Margin="6,0,0,0"
@@ -1546,7 +1547,7 @@
 
                     <DockPanel Classes="row">
                         <Panel Classes="dot" DockPanel.Dock="Left" />
-                        <TextBlock Classes="label" Text="Align" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Align_b1b1b4e5}" />
                         <controls:ThemedDropDown x:Name="comboAlign" SelectedItem="{Binding TextAlign, Mode=TwoWay}" />
                     </DockPanel>
                 </StackPanel>
@@ -1554,7 +1555,7 @@
                 <!--  audio  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowAudio}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="AUDIO" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_AUDIO_859e89a7}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1562,7 +1563,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding Volume, Mode=TwoWay}" DefaultValue="1" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Volume" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Volume_b10fb966}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="2"
@@ -1581,7 +1582,7 @@
                         Classes="row"
                         Background="Transparent"
                         IsVisible="{Binding ShowSpeedWarpExempt}"
-                        ToolTip.Tip="Plays in real time even where Speed effects change the pace of everything else. On by default for recorded voice-overs.">
+                        ToolTip.Tip="{loc:T Ui_PlaysInRealTimeEvenWhereSpeedEffectsChangeThePac_fa057ec2}">
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <!--  bool default is assigned in code-behind for the same reason the
                                   enum ones are: a XAML DefaultValue is a string  -->
@@ -1589,7 +1590,7 @@
                         </Panel>
                         <TextBlock
                             Classes="label"
-                            Text="Exempt from speed warp"
+                            Text="{loc:T Ui_ExemptFromSpeedWarp_7a057910}"
                             TextWrapping="Wrap" />
                         <CheckBox IsChecked="{Binding SpeedWarpExempt, Mode=TwoWay}" Theme="{StaticResource InspectorCheckBox}" />
                     </DockPanel>
@@ -1599,7 +1600,7 @@
                       the playhead, so the item has one property and it is this one  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowSpeedEffect}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="SPEED" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_SPEED_6129de1e}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1609,7 +1610,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotSpeedTarget" CurrentValue="{Binding SpeedTarget, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Target" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Target_978354db}" />
                         <controls:ThemedDropDown x:Name="ddSpeedTarget" ItemsSource="{x:Static insp:SelectedItemViewModel.SpeedTargetOptions}" SelectedItem="{Binding SpeedTarget, Mode=TwoWay}" />
                     </DockPanel>
 
@@ -1619,7 +1620,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotSpeedPitch" CurrentValue="{Binding SpeedPitchCorrect, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Pitch Correction" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_PitchCorrection_e3dfb560}" />
                         <CheckBox IsChecked="{Binding SpeedPitchCorrect, Mode=TwoWay}" Theme="{StaticResource InspectorCheckBox}" />
                     </DockPanel>
                 </StackPanel>
@@ -1628,7 +1629,7 @@
                       is the same pair of numbers the preview's crosshair drags.  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowZoomEffect}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="ZOOM" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_ZOOM_b842a849}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1636,7 +1637,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ZoomFactor, Mode=TwoWay}" DefaultValue="1.5" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Zoom" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Zoom_509c517e}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="5"
@@ -1650,7 +1651,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ZoomFocusX, Mode=TwoWay}" DefaultValue="0.5" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Focus X" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_FocusX_260b289c}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="1"
@@ -1664,7 +1665,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ZoomFocusY, Mode=TwoWay}" DefaultValue="0.5" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Focus Y" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_FocusY_72119206}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="1"
@@ -1679,7 +1680,7 @@
                       have one) how coarse. Placement is the ordinary PLACEMENT section above.  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowObscure}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="OBSCURE" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_OBSCURE_418ac2dc}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1687,7 +1688,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotObscureKind" CurrentValue="{Binding ObscureKind, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Mode" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Mode_5e23ec6a}" />
                         <controls:ThemedDropDown x:Name="comboObscureKind" SelectedItem="{Binding ObscureKind, Mode=TwoWay}" />
                     </DockPanel>
 
@@ -1697,7 +1698,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ObscureStrength, Mode=TwoWay}" DefaultValue="8" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Strength" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Strength_63ee3a1b}" />
                         <controls:ThemedSpinner
                             Max="200"
                             Min="1"
@@ -1715,7 +1716,7 @@
                       on show together: a shape takes no mask).  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowShape}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="SHAPE" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_SHAPE_cfb25fc2}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1774,7 +1775,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ShapePolygonSides, Mode=TwoWay}" DefaultValue="6" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Sides" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Sides_1c3607d5}" />
                         <controls:ThemedSpinner
                             Max="12"
                             Min="3"
@@ -1787,7 +1788,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ShapeStarPoints, Mode=TwoWay}" DefaultValue="5" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Points" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Points_77deabe2}" />
                         <controls:ThemedSpinner
                             Max="12"
                             Min="3"
@@ -1801,7 +1802,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ShapeStarInnerRatio, Mode=TwoWay}" DefaultValue="0.5" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Inner" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Inner_fa338a5e}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="0.95"
@@ -1816,7 +1817,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ShapeCornerRadius, Mode=TwoWay}" DefaultValue="0" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Corners" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Corners_1d3cc47e}" />
                         <controls:ThemedSpinner
                             Max="1000"
                             Min="0"
@@ -1836,7 +1837,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ShapeStrokeWidth, Mode=TwoWay}" DefaultValue="6" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Width" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Width_3019947b}" />
                         <controls:ThemedSpinner
                             Max="200"
                             Min="{Binding ShapeStrokeMin}"
@@ -1850,7 +1851,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ShapeStrokeColorHex, Mode=TwoWay}" DefaultValue="#FFFF0000" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Color" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Color_6b73191a}" />
                         <Border
                             x:Name="shapeStrokeColorWell"
                             Margin="6,0,0,0"
@@ -1884,13 +1885,13 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotShapeDash" CurrentValue="{Binding ShapeDash, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Style" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Style_7e744141}" />
                         <controls:ThemedDropDown x:Name="comboShapeDash" SelectedItem="{Binding ShapeDash, Mode=TwoWay}" />
                     </DockPanel>
 
                     <!--  closed kinds only: a line has no inside to fill  -->
                     <DockPanel Margin="0,8,0,0" IsVisible="{Binding ShowShapeFill}">
-                        <TextBlock Classes="section" Text="FILL" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_FILL_391edbf2}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1900,7 +1901,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotShapeFill" CurrentValue="{Binding ShapeFill, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Fill" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Fill_033955d4}" />
                         <CheckBox IsChecked="{Binding ShapeFill, Mode=TwoWay}" Theme="{StaticResource InspectorCheckBox}" />
                     </DockPanel>
 
@@ -1910,7 +1911,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ShapeFillColorHex, Mode=TwoWay}" DefaultValue="#59FF0000" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Color" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Color_6b73191a}" />
                         <Border
                             x:Name="shapeFillColorWell"
                             Margin="6,0,0,0"
@@ -1948,7 +1949,7 @@
                         FontSize="11"
                         Classes="caption"
                         IsVisible="{Binding ShowShapeInvisibleHint}"
-                        Text="Nothing is drawn. Turn on the fill or give the outline a width."
+                        Text="{loc:T Ui_NothingIsDrawnTurnOnTheFillOrGiveTheOutlineAWidt_78288278}"
                         TextWrapping="Wrap" />
                 </StackPanel>
 
@@ -1958,7 +1959,7 @@
                       the recorded cursor box and carries both of its own.  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowCursorTrack}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="PLACEMENT" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_PLACEMENT_1b8f6afa}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -1970,7 +1971,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CursorSize, Mode=TwoWay}" DefaultValue="1" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Size" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Size_1af85190}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="5"
@@ -1989,7 +1990,7 @@
                                   enum ones are: a XAML DefaultValue is a string  -->
                             <controls:ResetDefaultButton x:Name="dotCursorDebounce" CurrentValue="{Binding CursorDebounce, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Debounce Visibility" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_DebounceVisibility_a256eeb5}" />
                         <CheckBox IsChecked="{Binding CursorDebounce, Mode=TwoWay}" Theme="{StaticResource InspectorCheckBox}" />
                     </DockPanel>
 
@@ -2000,7 +2001,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CursorSmoothing, Mode=TwoWay}" DefaultValue="0" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Cursor Smoothing" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_CursorSmoothing_aaf2cd81}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="1"
@@ -2011,7 +2012,7 @@
                     </DockPanel>
 
                     <DockPanel Margin="0,8,0,0">
-                        <TextBlock Classes="section" Text="CURSOR" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_CURSOR_dfac2bee}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2068,7 +2069,7 @@
                           Header and tiles show and hide together — only for a themed style that
                           has more than one palette to choose between.  -->
                     <DockPanel Margin="0,8,0,0" IsVisible="{Binding CursorVariantsVisible}">
-                        <TextBlock Classes="section" Text="THEME" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_THEME_56ec7f17}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2119,7 +2120,7 @@
                     <!--  a sub-header, like CROP under ASPECT RATIO: what a click leaves behind is
                           its own subject, not one more property of the pointer.  -->
                     <DockPanel Margin="0,8,0,0">
-                        <TextBlock Classes="section" Text="HIGHLIGHT" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_HIGHLIGHT_157712f3}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2180,7 +2181,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CursorClickColorHex, Mode=TwoWay}" DefaultValue="#FFFF0000" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Color" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Color_6b73191a}" />
                         <Border
                             x:Name="cursorClickColorWell"
                             Margin="6,0,0,0"
@@ -2214,7 +2215,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CursorFillOpacity, Mode=TwoWay}" DefaultValue="0.15" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Fill opacity" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_FillOpacity_644af725}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="1"
@@ -2228,7 +2229,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CursorHoldSize, Mode=TwoWay}" DefaultValue="1" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Hold size" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_HoldSize_a6b0f3de}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="4"
@@ -2242,7 +2243,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CursorClickSize, Mode=TwoWay}" DefaultValue="1" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Effect size" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_EffectSize_3574a0a1}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="4"
@@ -2256,7 +2257,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding CursorAnimationSpeed, Mode=TwoWay}" DefaultValue="1" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Speed" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Speed_c372fee9}" />
                         <controls:ThemedSpinner
                             Max="4"
                             Min="0.25"
@@ -2272,7 +2273,7 @@
                       and how wide it wraps is placement, above.  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowKeyboardTrack}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="KEYSTROKES" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_KEYSTROKES_17becf01}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2284,7 +2285,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotKeyFilter" CurrentValue="{Binding KeyboardFilter, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Filter" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Filter_638e249f}" />
                         <controls:ThemedDropDown x:Name="ddKeyFilter" ItemsSource="{x:Static insp:SelectedItemViewModel.KeystrokeFilterOptions}" SelectedItem="{Binding KeyboardFilter, Mode=TwoWay}" />
                     </DockPanel>
 
@@ -2292,7 +2293,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding KeyboardFontSize, Mode=TwoWay}" DefaultValue="40" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Size" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Size_1af85190}" />
                         <controls:ThemedSpinner
                             Max="200"
                             Min="8"
@@ -2306,7 +2307,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding KeyboardLingerMs, Mode=TwoWay}" DefaultValue="1000" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Linger" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Linger_a250ec8a}" />
                         <controls:ThemedSpinner
                             Max="10000"
                             Min="0"
@@ -2320,7 +2321,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding KeyboardPauseBreakMs, Mode=TwoWay}" DefaultValue="1000" />
                         </Panel>
-                        <TextBlock Classes="label" Text="New row" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_NewRow_8ea6cab3}" />
                         <controls:ThemedSpinner
                             Max="10000"
                             Min="0"
@@ -2345,7 +2346,7 @@
                       treatment inside the same viewfinder.  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowEffect}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="EFFECT" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_EFFECT_d7baf549}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2357,21 +2358,21 @@
                         <RadioButton
                             Grid.Row="0"
                             Grid.Column="0"
-                            Content="None"
+                            Content="{loc:T Ui_None_dc937b59}"
                             GroupName="ItemEffect"
                             IsChecked="{Binding EffectNone, Mode=TwoWay}"
                             Tag="{StaticResource IconEffectNone}"
                             Theme="{StaticResource MaskShapeTile}"
-                            ToolTip.Tip="Draw the video untouched" />
+                            ToolTip.Tip="{loc:T Ui_DrawTheVideoUntouched_001b4ba9}" />
                         <RadioButton
                             Grid.Row="0"
                             Grid.Column="1"
-                            Content="Blur"
+                            Content="{loc:T Ui_Blur_cd83e673}"
                             GroupName="ItemEffect"
                             IsChecked="{Binding EffectBlur, Mode=TwoWay}"
                             Tag="{StaticResource IconEffectBlur}"
                             Theme="{StaticResource MaskShapeTile}"
-                            ToolTip.Tip="Blur the whole picture" />
+                            ToolTip.Tip="{loc:T Ui_BlurTheWholePicture_041e09b9}" />
                         <!--  the AI-backed pair grays out on Intel Macs (the inference binary is
                               Apple Silicon only); each tile's wrapping panel stays hittable so
                               the why-tooltip still shows over the disabled tile  -->
@@ -2381,13 +2382,13 @@
                             Background="Transparent"
                             ToolTip.Tip="{Binding AiEffectsDisabledTip}">
                             <RadioButton
-                                Content="Bg Blur"
+                                Content="{loc:T Ui_BgBlur_f88b93c3}"
                                 GroupName="ItemEffect"
                                 IsChecked="{Binding EffectBgBlur, Mode=TwoWay}"
                                 IsEnabled="{Binding AiEffectsSupported}"
                                 Tag="{StaticResource IconEffectBgBlur}"
                                 Theme="{StaticResource MaskShapeTile}"
-                                ToolTip.Tip="Blur everything behind the person" />
+                                ToolTip.Tip="{loc:T Ui_BlurEverythingBehindThePerson_094fa0f9}" />
                         </Panel>
                         <Panel
                             Grid.Row="1"
@@ -2395,13 +2396,13 @@
                             Background="Transparent"
                             ToolTip.Tip="{Binding AiEffectsDisabledTip}">
                             <RadioButton
-                                Content="Bg Remove"
+                                Content="{loc:T Ui_BgRemove_d55f5b0a}"
                                 GroupName="ItemEffect"
                                 IsChecked="{Binding EffectBgRemove, Mode=TwoWay}"
                                 IsEnabled="{Binding AiEffectsSupported}"
                                 Tag="{StaticResource IconEffectBgRemove}"
                                 Theme="{StaticResource MaskShapeTile}"
-                                ToolTip.Tip="Remove everything behind the person" />
+                                ToolTip.Tip="{loc:T Ui_RemoveEverythingBehindThePerson_029a9ee4}" />
                         </Panel>
                     </Grid>
 
@@ -2411,7 +2412,7 @@
                                   the kind seeding can never disagree  -->
                             <controls:ResetDefaultButton x:Name="dotEffectAmount" CurrentValue="{Binding EffectAmount, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Amount" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Amount_49e96d7c}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="1"
@@ -2466,7 +2467,7 @@
                       pixels (a blur, a color grade) — inside the silhouette, not around it.  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowSurround}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="SURROUND" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_SURROUND_384bb280}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2488,7 +2489,7 @@
                             GroupName="ItemSurround"
                             IsChecked="{Binding SurroundNone, Mode=TwoWay}"
                             Theme="{StaticResource PreviewTile}"
-                            ToolTip.Tip="Draw the item with nothing around it">
+                            ToolTip.Tip="{loc:T Ui_DrawTheItemWithNothingAroundIt_791a2703}">
                             <StackPanel
                                 Margin="6,0,4,0"
                                 HorizontalAlignment="Left"
@@ -2499,7 +2500,7 @@
                                 <TextBlock
                                     Classes="tileText"
                                     VerticalAlignment="Center"
-                                    Text="None" />
+                                    Text="{loc:T Ui_None_dc937b59}" />
                             </StackPanel>
                         </RadioButton>
                         <RadioButton
@@ -2508,7 +2509,7 @@
                             GroupName="ItemSurround"
                             IsChecked="{Binding SurroundShadow, Mode=TwoWay}"
                             Theme="{StaticResource PreviewTile}"
-                            ToolTip.Tip="Drop a shadow behind the item, down and to the right">
+                            ToolTip.Tip="{loc:T Ui_DropAShadowBehindTheItemDownAndToTheRight_f7e98c97}">
                             <StackPanel
                                 Margin="6,0,4,0"
                                 HorizontalAlignment="Left"
@@ -2522,7 +2523,7 @@
                                 <TextBlock
                                     Classes="tileText"
                                     VerticalAlignment="Center"
-                                    Text="Shadow" />
+                                    Text="{loc:T Ui_Shadow_4c764cb6}" />
                             </StackPanel>
                         </RadioButton>
                         <RadioButton
@@ -2531,7 +2532,7 @@
                             GroupName="ItemSurround"
                             IsChecked="{Binding SurroundGlow, Mode=TwoWay}"
                             Theme="{StaticResource PreviewTile}"
-                            ToolTip.Tip="Surround the item with a soft halo of color">
+                            ToolTip.Tip="{loc:T Ui_SurroundTheItemWithASoftHaloOfColor_d6294d6b}">
                             <StackPanel
                                 Margin="6,0,4,0"
                                 HorizontalAlignment="Left"
@@ -2545,7 +2546,7 @@
                                 <TextBlock
                                     Classes="tileText"
                                     VerticalAlignment="Center"
-                                    Text="Glow" />
+                                    Text="{loc:T Ui_Glow_f534ed97}" />
                             </StackPanel>
                         </RadioButton>
                         <RadioButton
@@ -2554,7 +2555,7 @@
                             GroupName="ItemSurround"
                             IsChecked="{Binding SurroundOutline, Mode=TwoWay}"
                             Theme="{StaticResource PreviewTile}"
-                            ToolTip.Tip="Trace the item's edge with a solid ring of color">
+                            ToolTip.Tip="{loc:T Ui_TraceTheItemSEdgeWithASolidRingOfColor_5b279140}">
                             <StackPanel
                                 Margin="6,0,4,0"
                                 HorizontalAlignment="Left"
@@ -2568,7 +2569,7 @@
                                 <TextBlock
                                     Classes="tileText"
                                     VerticalAlignment="Center"
-                                    Text="Outline" />
+                                    Text="{loc:T Ui_Outline_eabbf3ab}" />
                             </StackPanel>
                         </RadioButton>
                     </Grid>
@@ -2579,7 +2580,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding SurroundColorHex, Mode=TwoWay}" DefaultValue="{Binding DefaultSurroundColorHex}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Color" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Color_6b73191a}" />
                         <Border
                             x:Name="surroundColorWell"
                             Margin="6,0,0,0"
@@ -2615,7 +2616,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding SurroundDistance, Mode=TwoWay}" DefaultValue="{Binding DefaultSurroundDistance}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Distance" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Distance_b7bdf7a2}" />
                         <controls:ThemedSpinner
                             DisplayScale="100"
                             Max="0.5"
@@ -2647,7 +2648,7 @@
                       lengths, applied per row by the compositor.  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowTransitions}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="ANIMATION" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_ANIMATION_51c95d4c}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2658,7 +2659,7 @@
                                   needs the real enum value  -->
                             <controls:ResetDefaultButton x:Name="dotEntryKind" CurrentValue="{Binding EntryKind, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Entry" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Entry_2649e082}" />
                         <controls:ThemedDropDown x:Name="comboEntryKind" SelectedItem="{Binding EntryKind, Mode=TwoWay}" />
                     </DockPanel>
 
@@ -2666,7 +2667,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding EntryDurationMs, Mode=TwoWay}" DefaultValue="300" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Length" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Length_adc95605}" />
                         <controls:ThemedSpinner
                             Max="10000"
                             Min="0"
@@ -2680,7 +2681,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotEntryEasing" CurrentValue="{Binding EntryEasing, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Easing" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Easing_eb9952b0}" />
                         <controls:ThemedDropDown x:Name="comboEntryEasing" SelectedItem="{Binding EntryEasing, Mode=TwoWay}" />
                     </DockPanel>
 
@@ -2688,7 +2689,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotExitKind" CurrentValue="{Binding ExitKind, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Exit" />
+                        <TextBlock Classes="label" Text="{loc:T Tray_Exit}" />
                         <controls:ThemedDropDown x:Name="comboExitKind" SelectedItem="{Binding ExitKind, Mode=TwoWay}" />
                     </DockPanel>
 
@@ -2696,7 +2697,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding ExitDurationMs, Mode=TwoWay}" DefaultValue="300" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Length" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Length_adc95605}" />
                         <controls:ThemedSpinner
                             Max="10000"
                             Min="0"
@@ -2710,7 +2711,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotExitEasing" CurrentValue="{Binding ExitEasing, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Easing" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Easing_eb9952b0}" />
                         <controls:ThemedDropDown x:Name="comboExitEasing" SelectedItem="{Binding ExitEasing, Mode=TwoWay}" />
                     </DockPanel>
                 </StackPanel>
@@ -2723,7 +2724,7 @@
                       ticked (an obscure box is asked only the length: its fade is always linear).  -->
                 <StackPanel Classes="section" IsVisible="{Binding ShowRamp}">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="ANIMATION" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_ANIMATION_51c95d4c}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2733,7 +2734,7 @@
                                   enum ones are: a XAML DefaultValue is a string  -->
                             <controls:ResetDefaultButton x:Name="dotRampEntryEnabled" CurrentValue="{Binding RampEntryEnabled, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Entry" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Entry_2649e082}" />
                         <CheckBox IsChecked="{Binding RampEntryEnabled, Mode=TwoWay}" Theme="{StaticResource InspectorCheckBox}" />
                     </DockPanel>
 
@@ -2741,7 +2742,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding RampEntryMs, Mode=TwoWay}" DefaultValue="300" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Length" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Length_adc95605}" />
                         <controls:ThemedSpinner
                             Max="10000"
                             Min="10"
@@ -2755,7 +2756,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotRampEntryEasing" CurrentValue="{Binding RampEntryEasing, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Easing" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Easing_eb9952b0}" />
                         <controls:ThemedDropDown x:Name="comboRampEntryEasing" SelectedItem="{Binding RampEntryEasing, Mode=TwoWay}" />
                     </DockPanel>
 
@@ -2763,7 +2764,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotRampExitEnabled" CurrentValue="{Binding RampExitEnabled, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Exit" />
+                        <TextBlock Classes="label" Text="{loc:T Tray_Exit}" />
                         <CheckBox IsChecked="{Binding RampExitEnabled, Mode=TwoWay}" Theme="{StaticResource InspectorCheckBox}" />
                     </DockPanel>
 
@@ -2771,7 +2772,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton CurrentValue="{Binding RampExitMs, Mode=TwoWay}" DefaultValue="300" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Length" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Length_adc95605}" />
                         <controls:ThemedSpinner
                             Max="10000"
                             Min="10"
@@ -2785,7 +2786,7 @@
                         <Panel Classes="dot" DockPanel.Dock="Left">
                             <controls:ResetDefaultButton x:Name="dotRampExitEasing" CurrentValue="{Binding RampExitEasing, Mode=TwoWay}" />
                         </Panel>
-                        <TextBlock Classes="label" Text="Easing" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Easing_eb9952b0}" />
                         <controls:ThemedDropDown x:Name="comboRampExitEasing" SelectedItem="{Binding RampExitEasing, Mode=TwoWay}" />
                     </DockPanel>
                 </StackPanel>
@@ -2802,7 +2803,7 @@
             <StackPanel Margin="10" Spacing="14">
                 <StackPanel Classes="section">
                     <DockPanel>
-                        <TextBlock Classes="section" Text="VOICE RECORDER" />
+                        <TextBlock Classes="section" Text="{loc:T Ui_VOICERECORDER_3c26d28f}" />
                         <Rectangle Classes="sectionRule" />
                     </DockPanel>
 
@@ -2811,7 +2812,7 @@
                           up with every other row in the panel  -->
                     <DockPanel Classes="row">
                         <Panel Classes="dot" DockPanel.Dock="Left" />
-                        <TextBlock Classes="label" Text="Device" />
+                        <TextBlock Classes="label" Text="{loc:T Ui_Device_6ba0bdec}" />
                         <controls:ThemedDropDown x:Name="ddVoiceMic" SelectedItem="{Binding VoiceRecorderDevice, Mode=TwoWay}" />
                     </DockPanel>
 
@@ -2820,7 +2821,7 @@
                         Margin="14,2,0,0"
                         FontSize="11"
                         Classes="caption"
-                        Text="Playback starts from the playhead after a 3 second countdown. Takes land on the Voice track as ordinary audio clips."
+                        Text="{loc:T Ui_PlaybackStartsFromThePlayheadAfterA3SecondCountd_267af8f3}"
                         TextWrapping="Wrap" />
                 </StackPanel>
             </StackPanel>

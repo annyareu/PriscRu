@@ -445,6 +445,67 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaTheory]
+        [InlineData(TextDraftHintPlacement.Above)]
+        [InlineData(TextDraftHintPlacement.Inside)]
+        [InlineData(TextDraftHintPlacement.Off)]
+        public void NewText_StartsBlankAndFocused_HintIsTransient(TextDraftHintPlacement placement)
+        {
+            var prior = SettingsRoot.Current.Editor.TextDraftHintPlacement;
+            SettingsRoot.Current.Editor.TextDraftHintPlacement = placement;
+            var canvas = new DrawingCanvas { Tool = ToolType.Text };
+            var window = Host(canvas);
+            try {
+                var pointer = MakePointer();
+                Press(canvas, pointer, new Point(100, 100), MouseButton.Left);
+                Release(canvas, pointer, new Point(100, 100));
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                var text = Assert.IsType<GraphicText>(Assert.Single(canvas.GraphicsList));
+                var box = Assert.Single(canvas.Children.OfType<TextBox>());
+                var hint = canvas.Children.OfType<Border>().SingleOrDefault(x => x.Name == "TextDraftHint");
+                Assert.Equal("", text.Body);
+                Assert.Equal("", box.Text);
+                Assert.True(box.MinWidth > text.FontSize * 8);
+                Assert.True(box.MinHeight >= text.FontSize * 2);
+                Assert.True(box.IsFocused);
+                if (placement == TextDraftHintPlacement.Off)
+                    Assert.Null(hint);
+                else {
+                    Assert.NotNull(hint);
+                    Assert.True(hint.IsVisible);
+                    Assert.False(hint.IsHitTestVisible);
+                    Assert.False(hint.Focusable);
+                }
+                box.Text = "  Первая строка\nВторая строка  ";
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                if (hint != null) Assert.False(hint.IsVisible);
+                canvas.CommitTextEdit();
+                Assert.Equal("  Первая строка\nВторая строка  ", text.Body);
+                Assert.Empty(canvas.Children.OfType<TextBox>());
+                Assert.DoesNotContain(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint");
+            } finally {
+                window.Close();
+                SettingsRoot.Current.Editor.TextDraftHintPlacement = prior;
+            }
+        }
+
+        [AvaloniaFact]
+        public void EmptyText_CancelsWithoutSavingTheHint()
+        {
+            var canvas = new DrawingCanvas { Tool = ToolType.Text };
+            var window = Host(canvas);
+            try {
+                var pointer = MakePointer();
+                Press(canvas, pointer, new Point(100, 100), MouseButton.Left);
+                Release(canvas, pointer, new Point(100, 100));
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                canvas.CommitTextEdit();
+                Assert.Empty(canvas.GraphicsList);
+                Assert.Empty(canvas.Children.OfType<TextBox>());
+                Assert.DoesNotContain(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint");
+            } finally { window.Close(); }
+        }
+
+        [AvaloniaTheory]
         [InlineData(false)]
         [InlineData(true)]
         public void RightPress_LeavesTheToolAlone_OnlyInOverlayMode(bool overlay)

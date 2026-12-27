@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Prisc.Localization;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -165,7 +166,7 @@ namespace Prisc.UI.Config
 
                 var box = new HeaderedContentControl
                 {
-                    Header = reset.IsEmpty ? group.Key : reset.CreateHeader(),
+                    Header = reset.IsEmpty ? Loc.Translate(group.Key) : reset.CreateHeader(),
                     Content = panel,
                 };
                 var app = Application.Current;
@@ -268,7 +269,9 @@ namespace Prisc.UI.Config
             if (_obj is SettingsEditor && pd.Name == nameof(SettingsEditor.RegisterExplorerEditVerb) && !SparsePackageManager.IsSupported)
                 return;
 
-            var description = GetFirstAttributeOrDefault<DescriptionAttribute>(pd)?.Description;
+            var description = pd.ComponentType == typeof(SettingsEditor) && pd.Name == "TextDraftHintPlacement"
+                ? Loc.T("TextDraft_HintPlacement_Desc")
+                : Loc.Translate(GetFirstAttributeOrDefault<DescriptionAttribute>(pd)?.Description);
 
             // the image editor's tool styles are a list too big for the editor column: it goes
             // under the caption as a block of its own, with the editor column left empty. The
@@ -370,7 +373,8 @@ namespace Prisc.UI.Config
             // wraps when the panel narrows the label column (a long title in a small window)
             rowLabel.TextWrapping = TextWrapping.Wrap;
             rowLabel.Margin = new Thickness(0, 12, 0, bottom);
-            rowLabel.Text = FromCamelCase(pd.DisplayName);
+            rowLabel.Text = pd.ComponentType == typeof(SettingsEditor) && pd.Name == "TextDraftHintPlacement"
+                ? Loc.T("TextDraft_HintPlacement") : Loc.Translate(FromCamelCase(pd.DisplayName));
             SettingsRowsPanel.SetRole(rowLabel, SettingsRowsPanel.Role.Label);
 
             var rowContent = new Border();
@@ -495,7 +499,7 @@ namespace Prisc.UI.Config
 
                         var picked = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions
                         {
-                            Title = "Pick a folder",
+                            Title = Loc.T("Ui_PickAFolder_2226bfe1"),
                             AllowMultiple = false,
                         });
 
@@ -543,7 +547,7 @@ namespace Prisc.UI.Config
                 // the visible label lives in the row's label column (consistent with every other
                 // editor); the checkbox itself still carries the name for screen readers.
                 var checkbox = new CheckBox();
-                Avalonia.Automation.AutomationProperties.SetName(checkbox, FromCamelCase(pd.DisplayName));
+                Avalonia.Automation.AutomationProperties.SetName(checkbox, Loc.Translate(FromCamelCase(pd.DisplayName)));
                 return SimpleControlBinding(checkbox, pd, CheckBox.IsCheckedProperty);
             }
 
@@ -777,18 +781,27 @@ namespace Prisc.UI.Config
             if (arg == null)
                 return null;
 
+            if (arg.GetType().Name == "TextDraftHintPlacement")
+                return arg.ToString() switch
+                {
+                    "Above" => Loc.T("TextDraft_HintAbove"),
+                    "Inside" => Loc.T("TextDraft_HintInside"),
+                    "Off" => Loc.T("TextDraft_HintOff"),
+                    _ => arg.ToString(),
+                };
+
             try
             {
                 var valueAttributes = arg.GetType().GetField(arg.ToString())?.GetCustomAttributes(false);
                 var desc = valueAttributes?.FirstOrDefault(a => a is DescriptionAttribute) as DescriptionAttribute;
                 if (desc != null)
                 {
-                    return desc.Description;
+                    return Loc.Translate(desc.Description);
                 }
             }
             catch {; }
 
-            return arg.ToString();
+            return Loc.Translate(arg.ToString());
         }
 
         Binding CreateBinding(string bindingPath, IValueConverter converter = null)

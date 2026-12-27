@@ -1,7 +1,8 @@
 <UserControl
     x:Class="Prisc.UI.Controls.Presets.PresetOptionsLayout"
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization">
 
     <!--  The body of both editors' options dialogs (render video, save image), behind their preset
           menus' "More options…": the editor's own fields on top, the "Save to" path with Browse,
@@ -40,7 +41,7 @@
                         x:Name="cancelButton"
                         MinWidth="80"
                         HorizontalContentAlignment="Center"
-                        Content="Cancel"
+                        Content="{loc:T Ui_Cancel_19766ed6}"
                         IsCancel="True" />
                 </StackPanel>
             </Grid>
@@ -67,7 +68,7 @@
                 Grid.Column="0"
                 Margin="0,21,12,0"
                 Classes="rowLabel"
-                Text="Save to" />
+                Text="{loc:T Ui_SaveTo_1daa7df7}" />
             <Grid
                 Grid.Row="1"
                 Grid.Column="1"
@@ -83,7 +84,7 @@
                     MinWidth="84"
                     Margin="8,0,0,0"
                     HorizontalContentAlignment="Center"
-                    Content="Browse…" />
+                    Content="{loc:T Ui_Browse_93c6b664}" />
             </Grid>
 
             <ContentControl
@@ -97,7 +98,7 @@
                 Grid.Column="0"
                 Margin="0,16,12,0"
                 Classes="rowLabel"
-                Text="Preset" />
+                Text="{loc:T Ui_Preset_7252e7ce}" />
             <StackPanel
                 Grid.Row="3"
                 Grid.Column="1"
@@ -108,7 +109,7 @@
                     x:Name="presetNameBox"
                     IsVisible="False"
                     MaxLength="60"
-                    PlaceholderText="Preset name" />
+                    PlaceholderText="{loc:T Ui_PresetName_e534a666}" />
             </StackPanel>
         </Grid>
 

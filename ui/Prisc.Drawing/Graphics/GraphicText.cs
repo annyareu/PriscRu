@@ -104,6 +104,21 @@ namespace Prisc.Drawing.Graphics
             set => SetAndNormalize(ref _fontStretch, value);
         }
 
+        /// <summary>
+        /// Explicit width of the body, excluding the fill padding, in canvas units.
+        /// Zero retains the old auto-sized behavior, including for previously saved graphics.
+        /// </summary>
+        public double WrapWidth
+        {
+            get => _wrapWidth;
+            set
+            {
+                if (double.IsFinite(value))
+                    SetAndNormalize(ref _wrapWidth, value <= 0 ? 0 : Math.Max(24, value));
+            }
+        }
+
+        private double _wrapWidth; // persisted by GraphicsSerializer; absent from old JSON -> 0
         private string _body;
         private string _fontName = "Segoe UI";
         private double _fontSize = 12;
@@ -164,6 +179,7 @@ namespace Prisc.Drawing.Graphics
                 InvalidationAspects.Bounds | InvalidationAspects.Geometry | InvalidationAspects.Text;
             map[nameof(Body)] = text;
             map[nameof(FontName)] = text;
+            map[nameof(WrapWidth)] = text;
             map[nameof(FontSize)] = text;
             map[nameof(FontStyle)] = text;
             map[nameof(FontWeight)] = text;
@@ -171,26 +187,48 @@ namespace Prisc.Drawing.Graphics
             map[nameof(Foreground)] = InvalidationAspects.Text;
         }
 
-        internal override int HandleCount => 1;
+        // Keep the original rotation tracker as handle 1. The side trackers map onto
+        // GraphicRectangle's horizontal resize cursors, including at a rotated angle.
+        internal override int HandleCount => 3;
 
         internal override Point GetHandle(int handleNumber, DpiScale uiscale)
         {
-            // In this class, handle #1 is the rotation handle. In the base class, this is handle #9 because #1–8 are used for resizing.
-            if (handleNumber == 1)
-                return base.GetHandle(9, uiscale);
-            return base.GetHandle(0, uiscale);
+            return base.GetHandle(handleNumber switch { 1 => 9, 2 => 4, 3 => 8, _ => 0 }, uiscale);
         }
 
         internal override Cursor GetHandleCursor(int handleNumber)
         {
-            return handleNumber == 1 ? CursorResources.Rotate : HelperFunctions.DefaultCursor;
+            return base.GetHandleCursor(handleNumber switch { 1 => 9, 2 => 4, 3 => 8, _ => 0 });
         }
 
         internal override void MoveHandleTo(Point point, int handleNumber)
         {
-            // In this class, handle #1 is the rotation handle. In the base class, this is handle #9 because #1–8 are used for resizing.
-            base.MoveHandleTo(point, handleNumber == 1 ? 9 : 0);
+            if (handleNumber == 1)
+            {
+                base.MoveHandleTo(point, 9);
+                return;
+            }
+
+            if (handleNumber is not (2 or 3))
+                return;
+
+            var unrotated = UnapplyRotation(point);
+            var fromLeft = handleNumber == 3;
+            var anchor = ApplyRotation(new Point(fromLeft ? Right : Left, Top));
+            var width = fromLeft ? Right - unrotated.X : unrotated.X - Left;
+            if (!double.IsFinite(width))
+                return;
+
+            ResizeWidth(width);
+
+            // Normalize preserves the rotated top-left when the text grows; the opposite
+            // top-right should instead stay in place when pulling the left-side handle.
+            var after = ApplyRotation(new Point(fromLeft ? Right : Left, Top));
+            Move(anchor.X - after.X, anchor.Y - after.Y);
         }
+
+        protected virtual void ResizeWidth(double width) =>
+            WrapWidth = Math.Max(24, width - Padding * 2);
 
         internal override void Draw(DrawingContext context, DpiScale uiscale)
         {
@@ -203,6 +241,8 @@ namespace Prisc.Drawing.Graphics
                 {
                     DrawRotationTracker(context, new Point(Right, ((Bottom - Top) / 2) + Top), GetHandleRectangle(1, uiscale), uiscale);
                     DrawDashedBorder(context, UnrotatedBounds);
+                    DrawSingleTracker(context, 2, uiscale);
+                    DrawSingleTracker(context, 3, uiscale);
                 }
             }
         }
@@ -256,7 +296,7 @@ namespace Prisc.Drawing.Graphics
         protected virtual Size MeasureBox()
         {
             var form = CreateFormattedText();
-            return new Size(form.Width + Padding * 2, form.Height + Padding * 2);
+            return new Size((WrapWidth > 0 ? WrapWidth : form.Width) + Padding * 2, form.Height + Padding * 2);
         }
 
         /// <summary>The body as laid out: never empty (so Ctrl+A, Bksp still measures a line), and
@@ -288,7 +328,7 @@ namespace Prisc.Drawing.Graphics
             // the map (e.g. transient Editing toggles, or an ObjectColor change flipping the text
             // color); the Text aspect clear is the fast common path.
             var textColor = TextColor;
-            var key = (txt, FontName, FontSize, FontStyle, FontWeight, FontStretch, textColor);
+            var key = (txt, FontName, FontSize, FontStyle, FontWeight, FontStretch, textColor, WrapWidth);
             if (RenderCache.Text is { } cached && key.Equals(RenderCache.TextKey))
                 return cached;
 
@@ -300,6 +340,12 @@ namespace Prisc.Drawing.Graphics
                 new Typeface(FontUtil.CreateSafe(FontName), FontStyle, FontWeight, FontStretch),
                 FontSize,
                 RenderResources.GetBrush(textColor));
+            if (WrapWidth > 0)
+            {
+                form.MaxTextWidth = WrapWidth;
+                // Break a long word across lines instead of eliding it from the exported image.
+                form.Trimming = TextTrimming.None;
+            }
             RenderCache.Text = form;
             RenderCache.TextKey = key;
             return form;

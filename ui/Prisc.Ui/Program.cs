@@ -53,7 +53,7 @@ namespace Prisc
             // Velopack's log is not set up yet this early (VelopackApp.Run below does that), so
             // its lines are held by AppLog: written to that log here when this process exits, or
             // flushed once Run has returned when it carries on.
-            if (Prisc.Util.PackagedLaunch.TryHandOff(args))
+            if (ForkIdentity.MayUseOfficialIntegration && Prisc.Util.PackagedLaunch.TryHandOff(args))
             {
                 AppLog.FlushPendingToDefaultLog();
                 return;
@@ -65,7 +65,10 @@ namespace Prisc
 
             // a telemetry opt-out set under the old variable name keeps working; set at process
             // level before anything reads it, so child processes inherit the new name too.
-            LegacyClowd.BridgeTelemetryOptOut(SentryConfig.OptOutVariable);
+            if (ForkIdentity.IsPortable)
+                System.Environment.SetEnvironmentVariable(SentryConfig.OptOutVariable, "1");
+            else
+                LegacyClowd.BridgeTelemetryOptOut(SentryConfig.OptOutVariable);
 
             // First thing in the process, so a crash anywhere below is reported — including inside
             // the Velopack hooks. Disposing flushes the queue on a normal exit; the hook paths
@@ -73,82 +76,85 @@ namespace Prisc
             // own shutdown handling rather than here.
             using var sentry = SentryConfig.Init();
 
-            // Velopack hooks (install/update/uninstall) must run before anything else; Run()
-            // exits the process when invoked with a hook argument.
-            var velopack = VelopackApp.Build()
-                                      .OnFirstRun(_ => IsVelopackFirstRun = true);
-
-            // fast callbacks are Windows-only, which is exactly the platform where auto-start is on
-            // by default (SettingsGeneral.DefaultRegisterAutoStart). Registering here means the login
-            // item exists before Prisc first runs, and is gone again after an uninstall even though
-            // the settings file lingers.
-            if (OperatingSystem.IsWindows())
+            if (ForkIdentity.MayUseOfficialIntegration)
             {
-                velopack = velopack
-                    .OnAfterInstallFastCallback(_ =>
-                    {
-                        AutoStartManager.TrySetEnabled(true);
-                        // the verbs default on (an older settings file that says otherwise is
-                        // reconciled at first startup); the cheap flag writes go first
-                        ShellExtFlags.Sync(new SettingsRoot());
-                        SparsePackageManager.TrySetEnabled(true);
-                    })
-                    // the sparse package embeds the app version, so every update has to re-register
-                    // the bumped MSIX (which also retro-installs the Win11 menu on installs that
-                    // predate it). Hooks run in a fresh process before App ever loads settings, so
-                    // read the file directly — unlike install, an update must respect a user who
-                    // turned these off (a corrupt file falls back to the same defaults install uses).
-                    .OnAfterUpdateFastCallback(_ =>
-                    {
-                        // an update from the pre-rename app leaves its Run value behind
-                        LegacyClowdShellCleanup.RunRegistryCleanup();
+                // Velopack hooks (install/update/uninstall) must run before anything else; Run()
+                // exits the process when invoked with a hook argument.
+                var velopack = VelopackApp.Build()
+                                          .OnFirstRun(_ => IsVelopackFirstRun = true);
 
-                        // also copies the pre-rename settings forward (SettingsService.Load())
-                        SettingsRoot settings;
-                        try { settings = SettingsService.Load(); }
-                        catch { settings = new SettingsRoot(); }
+                // fast callbacks are Windows-only, which is exactly the platform where auto-start is on
+                // by default (SettingsGeneral.DefaultRegisterAutoStart). Registering here means the login
+                // item exists before Prisc first runs, and is gone again after an uninstall even though
+                // the settings file lingers.
+                if (OperatingSystem.IsWindows())
+                {
+                    velopack = velopack
+                        .OnAfterInstallFastCallback(_ =>
+                        {
+                            AutoStartManager.TrySetEnabled(true);
+                            // the verbs default on (an older settings file that says otherwise is
+                            // reconciled at first startup); the cheap flag writes go first
+                            ShellExtFlags.Sync(new SettingsRoot());
+                            SparsePackageManager.TrySetEnabled(true);
+                        })
+                        // the sparse package embeds the app version, so every update has to re-register
+                        // the bumped MSIX (which also retro-installs the Win11 menu on installs that
+                        // predate it). Hooks run in a fresh process before App ever loads settings, so
+                        // read the file directly — unlike install, an update must respect a user who
+                        // turned these off (a corrupt file falls back to the same defaults install uses).
+                        .OnAfterUpdateFastCallback(_ =>
+                        {
+                            // an update from the pre-rename app leaves its Run value behind
+                            LegacyClowdShellCleanup.RunRegistryCleanup();
 
-                        AutoStartManager.Sync(settings.General.RegisterAutoStart);
+                            // also copies the pre-rename settings forward (SettingsService.Load())
+                            SettingsRoot settings;
+                            try { settings = SettingsService.Load(); }
+                            catch { settings = new SettingsRoot(); }
 
-                        // the shell extension is part of the install (its verbs and Open With), so
-                        // it is always re-registered at the new version; the settings only decide
-                        // which of its verbs show, through the flags.
-                        ClassicContextMenuCleanup.Run();
-                        ShellExtFlags.Sync(settings);
-                        SparsePackageManager.Sync(true);
+                            AutoStartManager.Sync(settings.General.RegisterAutoStart);
 
-                        // last: it can wait on the deployment service, and the hook is killed after
-                        // 15s, which must never cost the registrations above. Startup retries whatever it misses.
-                        LegacyClowdShellCleanup.RunPackageCleanup();
-                    })
-                    // the settings file outlives an uninstall, so all registrations have to be torn
-                    // down explicitly here or they linger pointing at a deleted executable.
-                    .OnBeforeUninstallFastCallback(_ =>
-                    {
-                        AutoStartManager.TrySetEnabled(false);
-                        ClassicContextMenuCleanup.Run();
-                        ShellExtFlags.Remove();
-                        SparsePackageManager.TrySetEnabled(false);
-                        LegacyClowdShellCleanup.RunRegistryCleanup();
-                        LegacyClowdShellCleanup.RunPackageCleanup();
-                    });
+                            // the shell extension is part of the install (its verbs and Open With), so
+                            // it is always re-registered at the new version; the settings only decide
+                            // which of its verbs show, through the flags.
+                            ClassicContextMenuCleanup.Run();
+                            ShellExtFlags.Sync(settings);
+                            SparsePackageManager.Sync(true);
+
+                            // last: it can wait on the deployment service, and the hook is killed after
+                            // 15s, which must never cost the registrations above. Startup retries whatever it misses.
+                            LegacyClowdShellCleanup.RunPackageCleanup();
+                        })
+                        // the settings file outlives an uninstall, so all registrations have to be torn
+                        // down explicitly here or they linger pointing at a deleted executable.
+                        .OnBeforeUninstallFastCallback(_ =>
+                        {
+                            AutoStartManager.TrySetEnabled(false);
+                            ClassicContextMenuCleanup.Run();
+                            ShellExtFlags.Remove();
+                            SparsePackageManager.TrySetEnabled(false);
+                            LegacyClowdShellCleanup.RunRegistryCleanup();
+                            LegacyClowdShellCleanup.RunPackageCleanup();
+                        });
+                }
+
+                velopack.Run();
+
+                // the lines logged before Velopack's locator existed (PackagedLaunch)
+                AppLog.FlushPending();
+
+                // a macOS install upgraded across the rename still lives at Clowd.app; the first start
+                // moves it to Prisc.app and comes back from there with the same arguments.
+                if (LegacyClowdShellCleanup.TryRelaunchFromRenamedBundle(args))
+                    return;
+
+                // Records whether this process was accidentally started with the shell extension's
+                // package identity (priscapp/Prisc#83) — the one launch-origin difference that is
+                // invisible from the outside once the app is running.
+                if (OperatingSystem.IsWindows())
+                    SparsePackageManager.ReportProcessIdentity();
             }
-
-            velopack.Run();
-
-            // the lines logged before Velopack's locator existed (PackagedLaunch)
-            AppLog.FlushPending();
-
-            // a macOS install upgraded across the rename still lives at Clowd.app; the first start
-            // moves it to Prisc.app and comes back from there with the same arguments.
-            if (LegacyClowdShellCleanup.TryRelaunchFromRenamedBundle(args))
-                return;
-
-            // Records whether this process was accidentally started with the shell extension's
-            // package identity (priscapp/Prisc#83) — the one launch-origin difference that is
-            // invisible from the outside once the app is running.
-            if (OperatingSystem.IsWindows())
-                SparsePackageManager.ReportProcessIdentity();
 
             args = ConsumeStartupFlags(args);
 

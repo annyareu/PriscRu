@@ -1,3 +1,4 @@
+using Prisc.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -328,7 +329,7 @@ namespace Prisc.UI.Controls.Presets
                     VerticalAlignment = VerticalAlignment.Center,
                     Focusable = false,
                 };
-                ToolTip.SetTip(delete, "Delete preset");
+                ToolTip.SetTip(delete, Loc.T("Ui_DeletePreset_f307af85"));
                 AutomationProperties.SetName(delete, "Delete " + title);
                 delete.Click += (_, e) =>
                 {

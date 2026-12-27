@@ -1,5 +1,6 @@
 <cp:ColorDialogTab xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
                    xmlns:prisc="using:Prisc"
                    xmlns:cp="using:Prisc.UI.Dialogs.ColorPicker"
                    x:Class="Prisc.UI.Dialogs.ColorPicker.ColorImageTab"
@@ -144,7 +145,7 @@
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource ColorDialogTextBrush}"
-                                   Text="Drop an image here" />
+                                   Text="{loc:T Ui_DropAnImageHere_fed4ae07}" />
                         <TextBlock x:Name="pasteHint"
                                    MaxWidth="230"
                                    HorizontalAlignment="Center"
@@ -156,7 +157,7 @@
                                     Orientation="Horizontal"
                                     Spacing="8">
                             <Button x:Name="btnBrowse"
-                                    Content="Browse…" />
+                                    Content="{loc:T Ui_Browse_93c6b664}" />
                         </StackPanel>
                     </StackPanel>
                 </Panel>
@@ -184,13 +185,13 @@
                             Margin="10"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Bottom"
-                            AutomationProperties.Name="Replace image"
+                            AutomationProperties.Name="{loc:T Ui_ReplaceImage_fcedcb5e}"
                             Theme="{StaticResource ColorImagePillButton}"
-                            ToolTip.Tip="Replace image">
+                            ToolTip.Tip="{loc:T Ui_ReplaceImage_fcedcb5e}">
                         <Button.Flyout>
                             <MenuFlyout Placement="TopEdgeAlignedLeft">
-                                <MenuItem x:Name="miBrowse" Header="Browse…" />
-                                <MenuItem x:Name="miPaste" Header="Paste" />
+                                <MenuItem x:Name="miBrowse" Header="{loc:T Ui_Browse_93c6b664}" />
+                                <MenuItem x:Name="miPaste" Header="{loc:T Ui_Paste_f3380f7b}" />
                             </MenuFlyout>
                         </Button.Flyout>
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -198,7 +199,7 @@
                                          Height="14"
                                          VerticalAlignment="Center"
                                          Data="{StaticResource ColorDialogIconReplace}" />
-                            <TextBlock VerticalAlignment="Center" Text="Replace" />
+                            <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Replace_95e15439}" />
                         </StackPanel>
                     </Button>
 
@@ -216,30 +217,30 @@
             </Panel>
 
             <StackPanel Margin="0,4,0,0" Spacing="7">
-                <TextBlock Classes="colorDialogCaption" Text="MOOD" />
+                <TextBlock Classes="colorDialogCaption" Text="{loc:T Ui_MOOD_d5e11f35}" />
                 <WrapPanel x:Name="moodChips"
-                           AutomationProperties.Name="Mood"
+                           AutomationProperties.Name="{loc:T Ui_Mood_780fe43f}"
                            ItemSpacing="6"
                            KeyboardNavigation.TabNavigation="Once"
                            LineSpacing="6">
-                    <RadioButton Content="Colorful"
+                    <RadioButton Content="{loc:T Ui_Colorful_e0265469}"
                                  GroupName="ColorImageMood"
                                  IsChecked="True"
                                  Tag="{x:Static prisc:PaletteMood.Colorful}"
                                  Theme="{StaticResource ColorImageMoodChip}" />
-                    <RadioButton Content="Bright"
+                    <RadioButton Content="{loc:T Ui_Bright_e4378e9c}"
                                  GroupName="ColorImageMood"
                                  Tag="{x:Static prisc:PaletteMood.Bright}"
                                  Theme="{StaticResource ColorImageMoodChip}" />
-                    <RadioButton Content="Muted"
+                    <RadioButton Content="{loc:T Ui_Muted_2346f214}"
                                  GroupName="ColorImageMood"
                                  Tag="{x:Static prisc:PaletteMood.Muted}"
                                  Theme="{StaticResource ColorImageMoodChip}" />
-                    <RadioButton Content="Deep"
+                    <RadioButton Content="{loc:T Ui_Deep_c54e3625}"
                                  GroupName="ColorImageMood"
                                  Tag="{x:Static prisc:PaletteMood.Deep}"
                                  Theme="{StaticResource ColorImageMoodChip}" />
-                    <RadioButton Content="Dark"
+                    <RadioButton Content="{loc:T Ui_Dark_60acc53f}"
                                  GroupName="ColorImageMood"
                                  Tag="{x:Static prisc:PaletteMood.Dark}"
                                  Theme="{StaticResource ColorImageMoodChip}" />
@@ -256,7 +257,7 @@
               on this tab), and "To closest palette" in the slot under them.  -->
         <cp:PaletteBars x:Name="bars"
                         Grid.Column="2"
-                        Caption="FROM IMAGE"
+                        Caption="{loc:T Ui_FROMIMAGE_faf03523}"
                         HexMode="Text">
             <cp:PaletteBars.BottomContent>
                 <Button x:Name="btnClosest"
@@ -287,7 +288,7 @@
                                    DockPanel.Dock="Right"
                                    FontWeight="Normal"
                                    Foreground="{DynamicResource ColorDialogMutedTextBrush}" />
-                        <TextBlock VerticalAlignment="Center" Text="To closest palette" />
+                        <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_ToClosestPalette_8622c799}" />
                     </DockPanel>
                 </Button>
             </cp:PaletteBars.BottomContent>

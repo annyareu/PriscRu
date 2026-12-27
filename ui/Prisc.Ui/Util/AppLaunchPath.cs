@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Velopack.Locators;
+using Prisc.Config;
 
 namespace Prisc.Util
 {
@@ -21,7 +22,7 @@ namespace Prisc.Util
 
         private static string Resolve()
         {
-            var locator = VelopackLocator.Current;
+            var locator = ForkIdentity.MayUseOfficialIntegration ? VelopackLocator.Current : null;
             if (locator != null && !String.IsNullOrEmpty(locator.AppContentDir) && !String.IsNullOrEmpty(locator.ThisExeRelativePath))
                 return Path.Combine(locator.AppContentDir, locator.ThisExeRelativePath);
 

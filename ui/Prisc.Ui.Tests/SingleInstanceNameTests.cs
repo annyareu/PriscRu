@@ -11,9 +11,12 @@ namespace Prisc.Ui.Tests
         [Fact]
         public void Names_are_scoped_alike_and_stable()
         {
-            var pipeScope = Constants.PriscNamedPipe.Substring("Prisc.02c1544e.".Length);
-            Assert.StartsWith("Prisc.02c1544e.", Constants.PriscNamedPipe);
+            var pipeScope = Constants.PriscNamedPipe.Substring("PriscRu.7bf44d2c.".Length);
+            Assert.StartsWith("PriscRu.7bf44d2c.", Constants.PriscNamedPipe);
             Assert.EndsWith("." + pipeScope, Constants.PriscMutex);
+            Assert.StartsWith("PriscRuMutex:7bf44d2c-4c85-4be6-b2f4-a7c867c39fae.", Constants.PriscMutex);
+            Assert.NotEqual("Prisc.02c1544e." + pipeScope, Constants.PriscNamedPipe);
+            Assert.NotEqual("PriscMutex:02c1544e-7d60-435a-bce8-f61496bdbabe." + pipeScope, Constants.PriscMutex);
             Assert.NotEqual("u", pipeScope); // the fallback for an unreadable identity
 
             if (OperatingSystem.IsWindows())

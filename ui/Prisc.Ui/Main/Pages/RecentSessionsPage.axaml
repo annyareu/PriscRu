@@ -1,6 +1,7 @@
 <UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Prisc.Localization"
     xmlns:local="using:Prisc.UI"
     xmlns:controls="using:Prisc.UI.Controls"
     xmlns:services="using:Prisc.UI.Services"
@@ -22,7 +23,7 @@
                       Fill="{DynamicResource SemiColorWarning}"
                       Data="{StaticResource IconLightning}"
                       IsVisible="{Binding Accelerated}"
-                      ToolTip.Tip="Accelerated upload" />
+                      ToolTip.Tip="{loc:T Ui_AcceleratedUpload_fb9a5d4b}" />
                 <HyperlinkButton controls:ShrinkingRowPanel.Shrink="True"
                                  Padding="0"
                                  MinHeight="0"
@@ -37,8 +38,8 @@
                             VerticalAlignment="Center">
                     <Button Classes="rowActionSmall"
                             Click="OpenUrlClicked"
-                            ToolTip.Tip="Open in browser"
-                            AutomationProperties.Name="Open in browser">
+                            ToolTip.Tip="{loc:T Ui_OpenInBrowser_62a2dc1b}"
+                            AutomationProperties.Name="{loc:T Ui_OpenInBrowser_62a2dc1b}">
                         <Viewbox>
                             <Path Width="24" Height="24" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconOpenInNew}" />
                         </Viewbox>
@@ -46,8 +47,8 @@
                     <Button Classes="rowActionSmall"
                             Click="DeleteUploadClicked"
                             IsVisible="{Binding CanDelete}"
-                            ToolTip.Tip="Delete upload"
-                            AutomationProperties.Name="Delete upload">
+                            ToolTip.Tip="{loc:T Ui_DeleteUpload_d6da98f3}"
+                            AutomationProperties.Name="{loc:T Ui_DeleteUpload_d6da98f3}">
                         <Viewbox>
                             <Path Width="24" Height="24" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconDelete}" />
                         </Viewbox>
@@ -67,8 +68,8 @@
                 <TextBlock VerticalAlignment="Center" Opacity="0.6" Text="{Binding Status}" />
                 <Button Classes="rowActionSmall"
                         Click="CancelUploadClicked"
-                        ToolTip.Tip="Cancel upload"
-                        AutomationProperties.Name="Cancel upload">
+                        ToolTip.Tip="{loc:T Ui_CancelUpload_326d9c95}"
+                        AutomationProperties.Name="{loc:T Ui_CancelUpload_326d9c95}">
                     <Viewbox>
                         <!-- 26px canvas; sized for the same reason as the play glyph above -->
                         <Path Width="26" Height="26" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconClose}" />
@@ -95,8 +96,8 @@
                            Text="{Binding Status}" />
                 <Button Classes="rowActionSmall"
                         Click="CancelGifClicked"
-                        ToolTip.Tip="Cancel conversion"
-                        AutomationProperties.Name="Cancel conversion">
+                        ToolTip.Tip="{loc:T Ui_CancelConversion_6cbd1deb}"
+                        AutomationProperties.Name="{loc:T Ui_CancelConversion_6cbd1deb}">
                     <Viewbox>
                         <!-- 26px canvas; sized for the same reason as the play glyph above -->
                         <Path Width="26" Height="26" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconClose}" />
@@ -122,8 +123,8 @@
                            Text="{Binding Status}" />
                 <Button Classes="rowActionSmall"
                         Click="CancelRenderClicked"
-                        ToolTip.Tip="Cancel render"
-                        AutomationProperties.Name="Cancel render">
+                        ToolTip.Tip="{loc:T Ui_CancelRender_cec72286}"
+                        AutomationProperties.Name="{loc:T Ui_CancelRender_cec72286}">
                     <Viewbox>
                         <!-- 26px canvas; sized for the same reason as the play glyph above -->
                         <Path Width="26" Height="26" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconClose}" />
@@ -302,25 +303,25 @@
                                                          DeleteWithConfirmation) is disabled until it lands — that is IsIdle. -->
                                                     <!-- same order as the row's action bar, so the ⋮ overflow menu (which is
                                                          generated from those buttons) and this one agree. -->
-                                                    <MenuItem Header="Edit image" Click="OpenItemClicked" IsVisible="{Binding ShowOpen}"
+                                                    <MenuItem Header="{loc:T Ui_EditImage_d9d12b04}" Click="OpenItemClicked" IsVisible="{Binding ShowOpen}"
                                                               IsEnabled="{Binding IsIdle}" />
-                                                    <MenuItem Header="Copy" Click="CopyItemClicked" IsVisible="{Binding CanCopy}"
+                                                    <MenuItem Header="{loc:T Ui_Copy_e21f935f}" Click="CopyItemClicked" IsVisible="{Binding CanCopy}"
                                                               IsEnabled="{Binding IsIdle}" />
-                                                    <MenuItem Header="Edit video" Click="EditVideoClicked" IsVisible="{Binding ShowEditVideo}"
+                                                    <MenuItem Header="{loc:T Ui_EditVideo_fa924e29}" Click="EditVideoClicked" IsVisible="{Binding ShowEditVideo}"
                                                               IsEnabled="{Binding IsIdle}" />
-                                                    <MenuItem Header="Render video" Click="RenderVideoClicked" IsVisible="{Binding ShowRender}"
+                                                    <MenuItem Header="{loc:T Ui_RenderVideo_30c92919}" Click="RenderVideoClicked" IsVisible="{Binding ShowRender}"
                                                               IsEnabled="{Binding IsIdle}" />
-                                                    <MenuItem Header="Play" Click="PlayItemClicked" IsVisible="{Binding CanPlay}"
+                                                    <MenuItem Header="{loc:T Ui_Play_436e6101}" Click="PlayItemClicked" IsVisible="{Binding CanPlay}"
                                                               IsEnabled="{Binding IsIdle}" />
-                                                    <MenuItem Header="Create GIF" Click="CreateGifClicked" IsVisible="{Binding CanCreateGif}"
+                                                    <MenuItem Header="{loc:T Ui_CreateGIF_1716ed49}" Click="CreateGifClicked" IsVisible="{Binding CanCreateGif}"
                                                               IsEnabled="{Binding IsIdle}" />
-                                                    <MenuItem Header="Upload" Click="UploadItemClicked" IsVisible="{Binding CanUpload}" />
-                                                    <MenuItem Header="Show in folder" Click="ShowInFolderClicked" IsVisible="{Binding CanShowInFolder}"
+                                                    <MenuItem Header="{loc:T Ui_Upload_865e89de}" Click="UploadItemClicked" IsVisible="{Binding CanUpload}" />
+                                                    <MenuItem Header="{loc:T Ui_ShowInFolder_da478765}" Click="ShowInFolderClicked" IsVisible="{Binding CanShowInFolder}"
                                                               IsEnabled="{Binding IsIdle}" />
                                                     <!-- the same toggle as the row's star, in the words a menu wants:
                                                          what clicking it does, not what the entry currently is. -->
                                                     <MenuItem Header="{Binding StarMenuHeader}" Click="ToggleStarClicked" />
-                                                    <MenuItem Header="Delete" Click="DeleteItemClicked" />
+                                                    <MenuItem Header="{loc:T Ui_Delete_e2d0a549}" Click="DeleteItemClicked" />
                                                 </ContextMenu>
                                             </Grid.ContextMenu>
                                             <!-- what PulseSelection animates to point out a row the app selected on the
@@ -419,7 +420,7 @@
                                                           Height="10"
                                                           Fill="{DynamicResource SemiColorText1}"
                                                           Data="{StaticResource IconLinkTight}"
-                                                          ToolTip.Tip="The item above was made from this one" />
+                                                          ToolTip.Tip="{loc:T Ui_TheItemAboveWasMadeFromThisOne_f30287cb}" />
                                                 </Viewbox>
                                             </Grid>
                                             <!-- one control, not a converter stack: the preview a row
@@ -463,8 +464,8 @@
                                                         <Button Classes="rowAction"
                                                                 Click="OpenItemClicked"
                                                                 IsVisible="{Binding ShowOpen}"
-                                                                ToolTip.Tip="Edit image"
-                                                                AutomationProperties.Name="Edit image">
+                                                                ToolTip.Tip="{loc:T Ui_EditImage_d9d12b04}"
+                                                                AutomationProperties.Name="{loc:T Ui_EditImage_d9d12b04}">
                                                             <Viewbox>
                                                                 <Path Width="24" Height="24" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconEditScreenshot}" />
                                                             </Viewbox>
@@ -472,8 +473,8 @@
                                                         <Button Classes="rowAction"
                                                                 Click="CopyItemClicked"
                                                                 IsVisible="{Binding CanCopy}"
-                                                                ToolTip.Tip="Copy to clipboard"
-                                                                AutomationProperties.Name="Copy to clipboard">
+                                                                ToolTip.Tip="{loc:T Ui_CopyToClipboard_b749e205}"
+                                                                AutomationProperties.Name="{loc:T Ui_CopyToClipboard_b749e205}">
                                                             <Viewbox>
                                                                 <Path Width="24" Height="24" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconCopyDocument}" />
                                                             </Viewbox>
@@ -484,8 +485,8 @@
                                                         <Button Classes="rowAction"
                                                                 Click="EditVideoClicked"
                                                                 IsVisible="{Binding ShowEditVideo}"
-                                                                ToolTip.Tip="Edit video"
-                                                                AutomationProperties.Name="Edit video">
+                                                                ToolTip.Tip="{loc:T Ui_EditVideo_fa924e29}"
+                                                                AutomationProperties.Name="{loc:T Ui_EditVideo_fa924e29}">
                                                             <Viewbox>
                                                                 <Path Width="24" Height="24" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconEditRecording}" />
                                                             </Viewbox>
@@ -495,8 +496,8 @@
                                                         <Button Classes="rowAction"
                                                                 Click="RenderVideoClicked"
                                                                 IsVisible="{Binding ShowRender}"
-                                                                ToolTip.Tip="Render into a video"
-                                                                AutomationProperties.Name="Render into a video">
+                                                                ToolTip.Tip="{loc:T Ui_RenderIntoAVideo_00137ddc}"
+                                                                AutomationProperties.Name="{loc:T Ui_RenderIntoAVideo_00137ddc}">
                                                             <Viewbox>
                                                                 <!-- IconProcess is drawn on a 24px canvas (AppStyles icon table) -->
                                                                 <Path Width="24" Height="24" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconProcess}" />
@@ -505,8 +506,8 @@
                                                         <Button Classes="rowAction"
                                                                 Click="PlayItemClicked"
                                                                 IsVisible="{Binding CanPlay}"
-                                                                ToolTip.Tip="Play video"
-                                                                AutomationProperties.Name="Play video">
+                                                                ToolTip.Tip="{loc:T Ui_PlayVideo_43e3c3b1}"
+                                                                AutomationProperties.Name="{loc:T Ui_PlayVideo_43e3c3b1}">
                                                             <Viewbox>
                                                                 <!-- IconPlay is drawn on a 172px canvas (AppStyles icon table), not the 24px
                                                                      material canvas the other row icons use. Without the explicit canvas size the
@@ -519,8 +520,8 @@
                                                         <Button Classes="rowAction"
                                                                 Click="CreateGifClicked"
                                                                 IsVisible="{Binding CanCreateGif}"
-                                                                ToolTip.Tip="Create GIF"
-                                                                AutomationProperties.Name="Create GIF">
+                                                                ToolTip.Tip="{loc:T Ui_CreateGIF_1716ed49}"
+                                                                AutomationProperties.Name="{loc:T Ui_CreateGIF_1716ed49}">
                                                             <Viewbox>
                                                                 <!-- IconVideoGIF is a 36x24 wordmark canvas (AppStyles icon table) rather
                                                                      than the 24px material canvas, so it needs its size stated for the same
@@ -531,8 +532,8 @@
                                                         <Button Classes="rowAction"
                                                                 Click="UploadItemClicked"
                                                                 IsVisible="{Binding CanUpload}"
-                                                                ToolTip.Tip="Upload"
-                                                                AutomationProperties.Name="Upload">
+                                                                ToolTip.Tip="{loc:T Ui_Upload_865e89de}"
+                                                                AutomationProperties.Name="{loc:T Ui_Upload_865e89de}">
                                                             <Viewbox>
                                                                 <!-- the paper plane, the same "upload" affordance the editor's toolbar
                                                                      uses; a 24px canvas (AppStyles icon table). -->
@@ -542,16 +543,16 @@
                                                         <Button Classes="rowAction"
                                                                 Click="ShowInFolderClicked"
                                                                 IsVisible="{Binding CanShowInFolder}"
-                                                                ToolTip.Tip="Show in folder"
-                                                                AutomationProperties.Name="Show in folder">
+                                                                ToolTip.Tip="{loc:T Ui_ShowInFolder_da478765}"
+                                                                AutomationProperties.Name="{loc:T Ui_ShowInFolder_da478765}">
                                                             <Viewbox>
                                                                 <Path Width="24" Height="24" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconFolderOpen}" />
                                                             </Viewbox>
                                                         </Button>
                                                         <Button Classes="rowAction"
                                                                 Click="DeleteItemClicked"
-                                                                ToolTip.Tip="Delete"
-                                                                AutomationProperties.Name="Delete">
+                                                                ToolTip.Tip="{loc:T Ui_Delete_e2d0a549}"
+                                                                AutomationProperties.Name="{loc:T Ui_Delete_e2d0a549}">
                                                             <Viewbox>
                                                                 <Path Width="24" Height="24" Fill="{DynamicResource SemiColorText1}" Data="{StaticResource IconDelete}" />
                                                             </Viewbox>
@@ -589,7 +590,7 @@
                                                             <Button Classes="renameToggle"
                                                                     Click="RenameItemClicked"
                                                                     ToolTip.Tip="{Binding RenameTooltip}"
-                                                                    AutomationProperties.Name="Rename">
+                                                                    AutomationProperties.Name="{loc:T Ui_Rename_3064d79a}">
                                                                 <Viewbox>
                                                                     <Path Classes="renameGlyph"
                                                                           Width="24"
@@ -601,7 +602,7 @@
                                                                     Classes.on="{Binding Starred}"
                                                                     Click="ToggleStarClicked"
                                                                     ToolTip.Tip="{Binding StarTooltip}"
-                                                                    AutomationProperties.Name="Star">
+                                                                    AutomationProperties.Name="{loc:T Ui_Star_e357d396}">
                                                                 <Viewbox>
                                                                     <!-- the two states are separate glyphs rather than one path
                                                                          changing fill: the filled star is a solid silhouette and the
@@ -645,7 +646,7 @@
                                                         Background="{DynamicResource SemiColorBorder}" />
 
                                                 <TextBlock Opacity="0.6"
-                                                           Text="Not uploaded"
+                                                           Text="{loc:T Ui_NotUploaded_da13a43b}"
                                                            IsVisible="{Binding ShowNotUploaded}" />
                                                 <!-- a project is never uploaded; what it is waiting for is a render -->
                                                 <TextBlock Opacity="0.6"

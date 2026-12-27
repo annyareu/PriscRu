@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
 using Prisc.Util;
+using Prisc.Config;
 using Microsoft.Win32;
 
 namespace Prisc.UI
@@ -36,7 +37,7 @@ namespace Prisc.UI
 
         public static void Run()
         {
-            if (OperatingSystem.IsWindows())
+            if (ForkIdentity.MayUseOfficialIntegration && OperatingSystem.IsWindows())
                 RunWindows();
         }
 

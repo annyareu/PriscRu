@@ -372,7 +372,7 @@ namespace Prisc.Config
         private int? _drawOnScreenColorIndex;
         private int? _drawOnScreenSizeIndex;
         private ToolType? _drawOnScreenshotTool;
-        private string _language;
+        private string _language = "ru";
         private bool _confirmClose = true;
         private bool _registerExplorerContextMenu = DefaultRegisterExplorerContextMenu;
         private bool _registerAutoStart = DefaultRegisterAutoStart;

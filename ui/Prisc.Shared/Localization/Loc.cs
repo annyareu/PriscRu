@@ -62,6 +62,30 @@ namespace Prisc.Localization
         /// <summary>Resolves <paramref name="key"/> in the current UI culture, falling back through
         /// the resource parent chain to English. Returns the key itself when it is missing entirely,
         /// so a typo shows up on screen instead of blanking the control.</summary>
+        // The settings attributes and generated tool registry carry neutral display strings.
+        // Resolve only exact known resource values, leaving unregistered text unchanged. This
+        // keeps enum names, serialized settings and user-authored text out of localization.
+        private static readonly Lazy<Dictionary<string, string>> _displayKeys = new(() =>
+        {
+            var keys = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var key in GetAllKeys())
+            {
+                var text = Strings.ResourceManager.GetString(key, CultureInfo.InvariantCulture);
+                if (!String.IsNullOrEmpty(text))
+                {
+                    if (key.StartsWith("Ui_", StringComparison.Ordinal))
+                        keys[text] = key;
+                    else
+                        keys.TryAdd(text, key);
+                }
+            }
+            return keys;
+        });
+
+        public static string Translate(string neutralText)
+            => neutralText != null && _displayKeys.Value.TryGetValue(neutralText, out var key)
+                ? T(key) : neutralText;
+
         public static string T(string key)
         {
             if (String.IsNullOrEmpty(key))
