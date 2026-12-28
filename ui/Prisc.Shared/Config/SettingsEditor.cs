@@ -324,6 +324,17 @@ namespace Prisc.Config
             set => Set(ref _startupPadding, value);
         }
 
+        /// <summary>Repeat drawings with the same tool until the user picks another tool or
+        /// presses Escape. The image editor applies this live; draw-on-screen is independent.</summary>
+        [Category("Image Editor")]
+        [DisplayName("Keep selected tool")]
+        [Description("Keep the drawing tool active after each action. Escape cancels unfinished work first; press it again to leave the tool, or choose another tool.")]
+        public bool KeepDrawingToolSelected
+        {
+            get => _keepDrawingToolSelected;
+            set => Set(ref _keepDrawingToolSelected, value);
+        }
+
         [Category("Image Editor")]
         [DisplayName("Text draft hint")]
         [Description("Where the hint appears in an empty text annotation.")]
@@ -513,6 +524,7 @@ namespace Prisc.Config
         private EditorLayout _editorLayout = EditorLayout.Modern;
         private ToolbarOverflow _editorToolbarOverflow = ToolbarOverflow.Wrap;
         private bool _captureMediaKeys;
+        private bool _keepDrawingToolSelected = true;
         private TextDraftHintPlacement _textDraftHintPlacement = TextDraftHintPlacement.Above;
         private List<ImageSavePreset> _customImageSavePresets = new List<ImageSavePreset>();
         private Guid _lastSavePresetId = ImageSavePreset.MaximumQualityId;

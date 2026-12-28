@@ -269,6 +269,30 @@ namespace Prisc.VideoSDK.Tests
             Assert.True(on.RootElement.GetProperty("low_cpu").GetBoolean());
         }
 
+        [Theory]
+        [InlineData(true, true)]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
+        public void Studio_only_creates_tracks_for_enabled_sources(bool captureSpeaker, bool captureMic)
+        {
+            using var file = WriteSettings(Settings(speaker: "speaker-id", mic: "mic-id",
+                captureSpeaker: captureSpeaker, captureMic: captureMic));
+            Assert.Equal(captureSpeaker ? new[] { "speaker-id" } : Array.Empty<string>(),
+                file.RootElement.GetProperty("speakers").EnumerateArray().Select(e => e.GetString()));
+            Assert.Equal(captureMic ? new[] { "mic-id" } : Array.Empty<string>(),
+                file.RootElement.GetProperty("microphones").EnumerateArray().Select(e => e.GetString()));
+        }
+
+        [Fact]
+        public void Instant_keeps_muted_devices_for_live_unmute()
+        {
+            using var file = WriteSettings(Settings(composition: false, speaker: "speaker-id", mic: "mic-id",
+                captureSpeaker: false, captureMic: false));
+            Assert.Equal("speaker-id", Assert.Single(file.RootElement.GetProperty("speakers").EnumerateArray()).GetString());
+            Assert.Equal("mic-id", Assert.Single(file.RootElement.GetProperty("microphones").EnumerateArray()).GetString());
+        }
+
         // ------------------------------------------------------------------ tracks report
 
         /// <summary>The report after one wire line, decoded with the generated codec exactly as the
@@ -415,6 +439,23 @@ namespace Prisc.VideoSDK.Tests
             var session = report.ToSessionAudioTracks();
 
             Assert.Equal(new[] { "System Audio", "Microphone" }, AudioTrackLabels.From(session));
+        }
+
+        /// <summary>New recordings carry the microphone first. The preceding test deliberately
+        /// keeps the old report (system first) to guard compatibility with existing sessions.
+        /// Neither the parser nor the editor can assume a device kind from an index.</summary>
+        [Fact]
+        public void A_new_microphone_first_report_keeps_its_recorded_indices()
+        {
+            var report = Parse("""
+                {"type":"started_recording","tracks":{"screen":{"index":0,"width":1920,"height":1080},
+                           "audio":[{"index":0,"kind":"microphone","name":"Microphone 1"},
+                                    {"index":1,"kind":"speaker","name":"Speaker 1"}]}}
+                """);
+            var session = report.ToSessionAudioTracks();
+            Assert.Equal(new[] { (0, "microphone"), (1, "speaker") },
+                session.Select(track => (track.Index, track.Kind)));
+            Assert.Equal(new[] { "Microphone", "System Audio" }, AudioTrackLabels.From(session));
         }
     }
 }

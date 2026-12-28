@@ -435,8 +435,17 @@ namespace Prisc.Drawing
             var top = Math.Floor(bounds.Y);
             bounds = new Rect(left, top, Math.Ceiling(bounds.Right) - left, Math.Ceiling(bounds.Bottom) - top);
 
-            var width = (int)bounds.Width;
-            var height = (int)bounds.Height;
+            return DrawGraphicsRegionToBitmap(bounds, background);
+        }
+
+        /// <summary>Render a pixel-aligned subregion of the document without selection chrome.
+        /// Shares the exact export scene, preserving composite artwork and alpha.</summary>
+        internal Bitmap DrawGraphicsRegionToBitmap(Rect bounds, IBrush background)
+        {
+            var width = checked((int)bounds.Width);
+            var height = checked((int)bounds.Height);
+            if (width < 1 || height < 1)
+                return null;
 
             // one SceneRenderer pass: background brush over the full bitmap first, then graphics
             // (ink only, no chrome) translated from content space into bitmap space. The visual is

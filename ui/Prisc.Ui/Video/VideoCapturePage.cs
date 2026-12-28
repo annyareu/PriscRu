@@ -3,6 +3,7 @@ using System.Globalization;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Prisc.Config;
@@ -148,14 +149,16 @@ namespace Prisc.UI
                 _toolbar = new RecordingFloatingButtons();
                 _toolbar.StartClicked += (s, e) => StartRecording();
                 _toolbar.PauseToggleClicked += (s, e) => TogglePauseRecording();
-                _toolbar.FinishClicked += (s, e) => FinishRecording();
+                _toolbar.FinishClicked += (s, action) => FinishRecording(action);
                 _toolbar.CancelClicked += (s, e) => Cancel();
                 _toolbar.SettingsClicked += (s, e) => PageManager.Current.GetSettingsPage().Open(SettingsPageTab.SettingsRecording);
                 // the tray item's and hotkey's entry point: opens the drawing toolbar, or points at the open one
                 _toolbar.DrawClicked += (s, e) => DrawOnScreen.DrawOnScreenSession.Toggle();
-                // live mutes only — the toolbar itself persists the toggle settings.
-                _toolbar.MicToggled += (s, enabled) => _recorder?.SetMicrophoneMute(!enabled);
-                _toolbar.SpeakerToggled += (s, enabled) => _recorder?.SetSpeakerMute(!enabled);
+                // In Studio, pre-start toggles change the track layout via PropertyChanged.
+                // Once rolling, these events still mute/unmute each source included at start.
+                // Instant keeps its live mutes throughout.
+                _toolbar.MicToggled += (s, enabled) => OnAudioToggled(RecorderAudioKind.Microphone, enabled);
+                _toolbar.SpeakerToggled += (s, enabled) => OnAudioToggled(RecorderAudioKind.Speaker, enabled);
                 _toolbar.WebcamToggled += (s, enabled) => OnWebcamToggled(enabled);
                 _toolbar.SetWaiting(true);
                 _toolbar.ShowNear(region);
@@ -235,7 +238,8 @@ namespace Prisc.UI
             // the button says Start; the border has room for the instruction that goes with it.
             SetPrimaryState(waiting: false, "PRESS\nSTART");
 
-            // the settings file carries the devices, never the capture toggles — those are mutes.
+            // Instant carries configured sources regardless of their live mutes.
+            // Studio already excluded disabled devices when it wrote its settings file.
             ApplyCaptureMutes();
 
             // a change that landed while the pipeline was being built missed the file write above.
@@ -247,17 +251,22 @@ namespace Prisc.UI
         /// (the WAIT gate, §4.2/F6).</summary>
         public async void StartRecording()
         {
+            // Return before entering the try/finally that owns _starting: a second hotkey
+            // during an in-flight Start must not clear the first call's reentrancy gate.
+            if (IsRecording || _starting || _initializing || _closing || !_initialized)
+                return;
+            // Studio must finish reconfiguring its fixed audio streams before Start.
+            // A quick click/hotkey during the visible WAIT cannot start the stale layout.
+            if (HasOrWantsStudioLayout && (_configuring || _configurePending))
+                return;
+            _starting = true;
             try
             {
-                if (IsRecording || _starting || _initializing || _closing)
-                    return;
+                if (_appliedMultiTrack)
+                    _toolbar.SetStarting(true);
 
-                if (!_initialized)
-                    return;
-                _starting = true;
-
-                // the settings file always lists the devices; the Capture* toggles are runtime
-                // mutes, re-applied here in case a configure rebuilt the sources.
+                // Instant still carries all its configured sources; reapply the live mutes
+                // in case a configure rebuilt them. Studio includes only enabled sources.
                 ApplyCaptureMutes();
 
                 // clear the overlay BEFORE writing "start": started_recording means frames are
@@ -270,7 +279,11 @@ namespace Prisc.UI
                     return;
 
                 IsRecording = true;
-                _toolbar.SetRecordingState(true);
+                // StartAsync has published the actual stream metadata before returning. Use that,
+                // not current settings, to decide which audio sources still have a live mute.
+                _toolbar.SetRecordingState(true,
+                    AudioTrackAvailable(RecorderAudioKind.Microphone),
+                    AudioTrackAvailable(RecorderAudioKind.Speaker));
                 // OnStatusReceived feeds SetElapsed and SetActualFps from here on: the primary's
                 // timer and the FPS tile's readout.
             }
@@ -284,6 +297,8 @@ namespace Prisc.UI
             finally
             {
                 _starting = false;
+                if (!_closing)
+                    _toolbar?.SetStarting(false);
             }
         }
 
@@ -326,8 +341,9 @@ namespace Prisc.UI
             }
         }
 
-        /// <summary>Stops the recording, creates the recents session (§4.5) and closes.</summary>
-        public async void FinishRecording()
+        /// <summary>Stops the recording, creates the recents session (§4.5) and closes.
+        /// A toolbar destination is explicit; a hotkey call with no destination uses preferences.</summary>
+        public async void FinishRecording(RecordingFinishAction? requestedAction = null)
         {
             try
             {
@@ -352,31 +368,19 @@ namespace Prisc.UI
 
                 var session = CreateSession();
 
-                // "Render automatically when recording finishes": the flattened video appears as its
-                // own Recents entry with a progress bar, exactly as a GIF conversion does. Started
-                // before the finish action so the row is already there when Recents opens; it runs
-                // in the background, so nothing here waits on it.
-                if (SettingsRoot.Current.Recording.RenderWhenFinished && session?.CanEditVideo == true)
+                // A toolbar click explicitly picks what to open, with the original session
+                // intact and no flattened export. The hotkey still honors existing settings:
+                // Auto Render and OpenWhenFinished, including the historic webcam/input override.
+                var finishSettings = SettingsRoot.Current.Recording;
+                var canEdit = session?.CanEditVideo == true;
+                var hasUncompositedSources = session != null &&
+                    (session.HasWebcamTrack || !String.IsNullOrEmpty(session.InputCapturePath));
+
+                if (RecordingFinishRules.ShouldAutoRender(finishSettings.RenderWhenFinished, requestedAction, canEdit))
                     _ = Services.VideoRenderManager.StartAutoRenderAsync(session);
 
-                var finishAction = SettingsRoot.Current.Recording.OpenWhenFinished;
-
-                // A recording with a webcam is only half-finished: the camera was captured as a
-                // separate track and is composited nowhere until the user places it, so the editor
-                // *is* the "open when finished" action for those — it overrides the setting rather
-                // than dropping the user on a Recents row whose thumbnail shows no webcam at all.
-                // An input-capture recording is the same situation (the screen frames were recorded
-                // with no cursor baked in; only the editor draws it back from the jsonl sidecar).
-                // Recordings with neither honor the setting.
-                if (session != null && (session.HasWebcamTrack || !String.IsNullOrEmpty(session.InputCapturePath))
-                    && session.CanEditVideo)
-                    finishAction = RecordingFinishAction.VideoEditor;
-
-                // the editor cannot open every entry (it is Windows-only for now, CreateSession can
-                // return null, and a capture made with composition off has no tracks to compose),
-                // so that choice degrades to the Recents page rather than to nothing at all.
-                if (finishAction == RecordingFinishAction.VideoEditor && session?.CanEditVideo != true)
-                    finishAction = RecordingFinishAction.RecentsPage;
+                var finishAction = RecordingFinishRules.Resolve(finishSettings.OpenWhenFinished,
+                    requestedAction, canEdit, hasUncompositedSources);
 
                 switch (finishAction)
                 {
@@ -399,7 +403,9 @@ namespace Prisc.UI
                 // folder is its own confirmation, and "None" means none.
                 var host = Toast.GetActiveOrMainWindow();
                 if (host != null)
-                    Toast.Show(host, Prisc.Localization.Loc.T("SettingsExtra_ad320f7379d4"));
+                    Toast.Show(host, Prisc.Localization.Loc.T(
+                        requestedAction == RecordingFinishAction.VideoEditor && !canEdit
+                            ? "RecordingFinish_EditorUnavailable" : "SettingsExtra_ad320f7379d4"));
 
                 // reported after the session exists and the toast has shown: the recording itself
                 // is safe either way, this only says it is not in the folder the user picked.
@@ -407,7 +413,7 @@ namespace Prisc.UI
                 {
                     await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning,
                         Prisc.Localization.Loc.T("SettingsExtra_33209cbd274f", _savedPath, Environment.NewLine) +
-                        $"Error:{Environment.NewLine}{moveError.Message}",
+                        $"{Prisc.Localization.Loc.T("SettingsExtra_d3090e91a3b9")}:{Environment.NewLine}{moveError.Message}",
                         Prisc.Localization.Loc.T("SettingsExtra_3ad9871bfe7d"));
                 }
 
@@ -428,7 +434,8 @@ namespace Prisc.UI
         {
             try
             {
-                if (_closing)
+                // Once a save has begun, a queued discard click must not delete its source.
+                if (_closing || _finishing)
                     return;
                 _closing = true; // also suppresses CriticalError from the stop below
 
@@ -569,16 +576,10 @@ namespace Prisc.UI
 
             if (e.PropertyName is nameof(SettingsRecording.CaptureMicrophone) or nameof(SettingsRecording.CaptureSpeaker))
             {
-                // runtime mutes: the settings page and the toolbar buttons behave identically.
-                // CaptureWebcam deliberately does NOT belong here — there is no such thing as a
-                // muted camera; the recorder has to build or drop the source, so it falls through
-                // to the configure path below like any other pipeline setting.
+                // Instant toggles remain live mutes. Studio toggles during WAIT change the actual
+                // source list and encoder layout, not merely the mute state. Both modes also
+                // use the configure path (the requested mode itself may require a respawn).
                 ApplyCaptureMutes();
-
-                // …and the toggles ALSO drive the multi-track spawn decision (an enabled device is
-                // what earns a track), so fall through: ApplySettingsChange respawns the recorder
-                // when UsesMultiTrack changed — ticking the mic during WAIT must actually get it
-                // its own track — and is an acked no-op configure when the layout is unchanged.
             }
 
             if (!ReachesRecorder(e.PropertyName))
@@ -626,8 +627,8 @@ namespace Prisc.UI
             // and the extension of --output, which is how the recorder picks the container —
             // respawned the same way.
             nameof(SettingsRecording.Container) => true,
-            // applied as live mutes above, but ALSO part of the --multi-track decision (only an
-            // enabled device earns a track), so they must reach ApplySettingsChange too.
+            // Instant uses live mutes; Studio's settings file lists only enabled audio sources.
+            // These toggles must reach ApplySettingsChange before recording starts.
             nameof(SettingsRecording.CaptureSpeaker) => true,
             nameof(SettingsRecording.CaptureMicrophone) => true,
             _ => true,
@@ -650,10 +651,14 @@ namespace Prisc.UI
             if (_configuring || _initializing || !_initialized)
             {
                 _configurePending = true;
+                if (HasOrWantsStudioLayout)
+                    _toolbar?.SetWaiting(true);
                 return;
             }
 
             _configuring = true;
+            if (HasOrWantsStudioLayout)
+                _toolbar?.SetWaiting(true);
             try
             {
                 while (!_closing && !IsRecording && !_starting && _initialized && _recorder != null)
@@ -693,11 +698,9 @@ namespace Prisc.UI
                     if (_closing || !ReferenceEquals(_recorder, recorder))
                         return;
 
-                    // Start is actionable throughout the (up to 10 s) wait for the ack, and the
-                    // recorder handles commands in order — so "start" is queued behind this
-                    // configure and by now frames may already be flowing. Respawning here would
-                    // quit that process and truncate video.mp4 while the toolbar offers Finish: the
-                    // recording wins, and the settings apply to the next one.
+                    // Instant can still start while a configure is in flight. Its start queues
+                    // behind that command, so frames may already be flowing here. Never respawn
+                    // and truncate that recording. Studio waits for its settled track layout.
                     if (IsRecording || _starting)
                     {
                         if (result == null || !result.Applied)
@@ -728,7 +731,10 @@ namespace Prisc.UI
 
                     _appliedWebcam = wantedWebcam;
 
-                    // rebuilt audio sources come back unmuted.
+                    // Rebuilt Instant sources come back unmuted. In Studio a removed source
+                    // might never emit levels again, so clear the stale meters after the ack.
+                    if (_appliedMultiTrack)
+                        _toolbar?.SetAudioLevels(null, null);
                     ApplyCaptureMutes();
 
                     // the recorder only ignores keys once recording has started, which is not a
@@ -758,6 +764,8 @@ namespace Prisc.UI
                 // cannot re-enter through the frame that set the flag.
                 if (_configurePending && !_closing)
                     Dispatcher.UIThread.Post(ApplySettingsChange);
+                else if (!_closing && _initialized && !_initializing && !IsRecording && !_starting)
+                    _toolbar?.SetWaiting(false);
             }
         }
 
@@ -854,11 +862,31 @@ namespace Prisc.UI
             _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning, message, Prisc.Localization.Loc.T("SettingsExtra_3cec0513e28e"));
         }
 
-        /// <summary>Applies the CaptureSpeaker/CaptureMicrophone toggles as live mutes — the
-        /// settings file lists the devices unconditionally, so these are the only thing deciding
-        /// whether audio is actually recorded.</summary>
+        /// <summary>Either the current or requested pipeline has a fixed Studio track layout.
+        /// In-flight configuration must settle before a recording can start in/from that mode.</summary>
+        private bool HasOrWantsStudioLayout => _appliedMultiTrack || RecorderArguments.UsesMultiTrack(_settings);
+
+        /// <summary>In Studio a source omitted at Start has no track for the duration of this MP4.
+        /// Instant still has its shared mixed audio track and retains the original device toggles.</summary>
+        private bool AudioTrackAvailable(RecorderAudioKind kind)
+            => !_appliedMultiTrack || _recorder?.LastReport?.Tracks?.Audio?.Any(track => track.Kind == kind) == true;
+
+        private void OnAudioToggled(RecorderAudioKind kind, bool enabled)
+        {
+            if (_appliedMultiTrack && (!IsRecording || !AudioTrackAvailable(kind)))
+                return;
+            if (kind == RecorderAudioKind.Microphone)
+                _recorder?.SetMicrophoneMute(!enabled);
+            else if (kind == RecorderAudioKind.Speaker)
+                _recorder?.SetSpeakerMute(!enabled);
+        }
+
+        /// <summary>Instant keeps all configured sources and applies Capture* as live mutes.
+        /// Studio pre-start configuration instead creates tracks only for enabled devices.</summary>
         private void ApplyCaptureMutes()
         {
+            if (_appliedMultiTrack)
+                return;
             _recorder?.SetSpeakerMute(!_settings.CaptureSpeaker);
             _recorder?.SetMicrophoneMute(!_settings.CaptureMicrophone);
         }

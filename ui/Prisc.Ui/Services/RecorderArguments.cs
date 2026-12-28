@@ -94,7 +94,7 @@ namespace Prisc.UI
 
         /// <summary>Recorder flag selecting the hybrid mp4 output (<c>mp4_output</c>), which writes
         /// one track per stream: video track 0 = screen, video track 1 = webcam, one audio track per
-        /// configured device (speakers first). Without it the single-track ffmpeg muxer writes one
+        /// enabled device (microphones first). Without it the single-track ffmpeg muxer writes one
         /// video track and mixes every audio device into one.</summary>
         private const string MultiTrackArg = "--multi-track";
 
@@ -205,12 +205,10 @@ namespace Prisc.UI
             && settings.CaptureWebcam
             && !String.IsNullOrEmpty(settings.WebcamDeviceId);
 
-        /// <summary>The audio devices the user actually asked to record. The settings file still
-        /// lists muted devices (so a live unmute stays possible — see
-        /// <see cref="WriteSettingsFile"/>), but the track layout is a spawn-time choice and should
-        /// reflect the capture toggles: a device that is configured yet off must not earn the file
-        /// a permanent silent track. VideoCapturePage routes toggle changes through the configure
-        /// path, which respawns the recorder when this flips <see cref="UsesMultiTrack"/>.</summary>
+        /// <summary>The audio devices the user actually asked to record. In Studio mode the
+        /// settings file lists just these devices (see <see cref="WriteSettingsFile"/>), so a
+        /// configured but disabled source does not earn the file a permanent silent track.
+        /// VideoCapturePage applies toggle changes before recording starts.</summary>
         private static int AudioDeviceCount(SettingsRecording settings)
             => (settings.CaptureSpeaker ? DeviceList(settings.SpeakerDeviceId).Length : 0)
              + (settings.CaptureMicrophone ? DeviceList(settings.MicrophoneDeviceId).Length : 0);
@@ -242,11 +240,12 @@ namespace Prisc.UI
                 Cursor = !inputCapture && settings.ShowMouseCursor,
                 Tracker = !inputCapture && settings.HighlightClicks,
                 TrackerColor = TrackerColor,
-                // The devices are listed regardless of the CaptureSpeaker/CaptureMicrophone
-                // toggles — those are runtime mutes applied over stdin; omitting the device would
-                // make a live unmute impossible ("default" is a valid device id).
-                Speakers = DeviceList(settings.SpeakerDeviceId),
-                Microphones = DeviceList(settings.MicrophoneDeviceId),
+                // Studio's MP4 has a fixed track layout once it starts. Only enabled sources earn
+                // a track; a disabled microphone must not displace the speaker as track 0. While
+                // waiting, VideoCapturePage reconfigures these lists when toggles change. Instant
+                // keeps its mixed encoder and all configured sources for live mute/unmute.
+                Speakers = inputCapture && !settings.CaptureSpeaker ? Array.Empty<string>() : DeviceList(settings.SpeakerDeviceId),
+                Microphones = inputCapture && !settings.CaptureMicrophone ? Array.Empty<string>() : DeviceList(settings.MicrophoneDeviceId),
                 SpeakerVolumeCompensation = settings.SpeakerVolumeCompensation,
                 // …and the camera, which is the opposite case: the source has to exist in the
                 // pipeline from the start or not at all, so an unticked box (or no device picked)

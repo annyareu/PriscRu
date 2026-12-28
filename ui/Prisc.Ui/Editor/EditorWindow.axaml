@@ -641,6 +641,49 @@
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch" />
 
+                        <!-- Raster region actions are visible only after a completed selection.
+                             This panel is editor UI, never captured by the artwork renderer. -->
+                        <Border
+                            x:Name="imageRegionActions"
+                            Margin="12"
+                            Padding="6"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
+                            Background="{DynamicResource PriscEditorCanvasBrush}"
+                            BorderBrush="{DynamicResource SemiColorBorder}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            IsVisible="{Binding ElementName=drawingCanvas, Path=ImageRegionReady}">
+                            <WrapPanel Orientation="Horizontal">
+                                <Button x:Name="btnRegionCopy" Margin="2"
+                                    Content="{loc:T Region_Copy}"
+                                    AutomationProperties.Name="{loc:T Region_Copy}"
+                                    Click="RegionCopy_Click" />
+                                <Button x:Name="btnRegionCut" Margin="2"
+                                    Content="{loc:T Region_Cut}"
+                                    AutomationProperties.Name="{loc:T Region_Cut}"
+                                    Click="RegionCut_Click" />
+                                <CheckBox x:Name="regionAutoFill" Margin="6,2"
+                                    IsChecked="True" VerticalAlignment="Center"
+                                    Content="{loc:T Region_AutoFill}"
+                                    ToolTip.Tip="{loc:T Region_AutoFillTip}" />
+                                <Button Margin="2" Click="RegionFill_Click"
+                                    AutomationProperties.Name="{loc:T Region_ManualFill}"
+                                    ToolTip.Tip="{loc:T Region_ManualFillTip}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Border x:Name="regionFillSwatch" Width="16" Height="16"
+                                            Background="White"
+                                            BorderThickness="1"
+                                            BorderBrush="{DynamicResource SemiColorBorder}"
+                                            VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:T Region_ManualFill}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Margin="2" Content="{loc:T Region_Cancel}"
+                                    Click="RegionCancel_Click" />
+                            </WrapPanel>
+                        </Border>
+
                         <!--  Zoom, floating in the canvas's corner so it is always there without
                               costing the properties bar any room. A sibling of the canvas, not a
                               child: the canvas zooms by transforming itself. Dark whatever the

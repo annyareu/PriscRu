@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 
@@ -18,6 +19,10 @@ namespace Prisc.UI.Controls.Presets
         public static readonly StyledProperty<object> AfterFieldsProperty =
             AvaloniaProperty.Register<PresetOptionsLayout, object>(nameof(AfterFields));
 
+        public static readonly StyledProperty<double> LabelWidthProperty =
+            AvaloniaProperty.Register<PresetOptionsLayout, double>(nameof(LabelWidth), 96,
+                validate: width => Double.IsFinite(width) && width > 0);
+
         public static readonly StyledProperty<string> PrimaryTextProperty =
             AvaloniaProperty.Register<PresetOptionsLayout, string>(nameof(PrimaryText), "OK");
 
@@ -30,6 +35,7 @@ namespace Prisc.UI.Controls.Presets
         public PresetOptionsLayout()
         {
             InitializeComponent();
+            optionsGrid.ColumnDefinitions[0].Width = new GridLength(LabelWidth);
             primaryButton.Content = PrimaryText;
             savePresetCheck.Content = SavePresetText;
         }
@@ -47,6 +53,13 @@ namespace Prisc.UI.Controls.Presets
         {
             get => GetValue(AfterFieldsProperty);
             set => SetValue(AfterFieldsProperty, value);
+        }
+
+        /// <summary>Width shared with the host's own <see cref="PresetFieldOptions.LabelWidth"/>.</summary>
+        public double LabelWidth
+        {
+            get => GetValue(LabelWidthProperty);
+            set => SetValue(LabelWidthProperty, value);
         }
 
         /// <summary>The primary button's label ("Render", "Save").</summary>
@@ -91,6 +104,8 @@ namespace Prisc.UI.Controls.Presets
                 fieldsHost.Content = change.NewValue;
             else if (change.Property == AfterFieldsProperty)
                 afterFieldsHost.Content = change.NewValue;
+            else if (change.Property == LabelWidthProperty)
+                optionsGrid.ColumnDefinitions[0].Width = new GridLength(LabelWidth);
             else if (change.Property == PrimaryTextProperty)
                 primaryButton.Content = change.NewValue;
             else if (change.Property == PathTipProperty)

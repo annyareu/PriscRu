@@ -567,11 +567,11 @@ namespace Prisc.Drawing.Graphics
             if (pen.ConsumeJustClosed(this))
                 return;
 
-            // a finished path goes to the pointer, like Enter; an untouched continuation (the
+            // a finished path follows the common repeat/handoff policy, like Enter; an untouched continuation (the
             // first press of this double-click re-entered it on an end anchor) falls through
             if (pen.IsExtending(this) && pen.Finish(canvas))
             {
-                canvas.Tool = ToolType.Pointer;
+                canvas.OnToolGestureEnded();
                 return;
             }
 

@@ -1,10 +1,12 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Prisc.Config;
+using Prisc.Localization;
 using Prisc.UI.Helpers;
 using Prisc.UI.VideoEditor;
 using Prisc.VideoSDK;
@@ -111,25 +113,55 @@ namespace Prisc.UI.Services
     /// <summary>
     /// Renders an edited recording beside its source (<c>video.mp4</c> → <c>video-edited.mp4</c>)
     /// in the out-of-process <c>Prisc.VideoRender</c> tool. The render is surfaced as its own Recent-page entry
-    /// named "Render - {source name}" carrying a <see cref="SessionInfo.ActiveRender"/> while it runs; when it
+    /// with a localized default display name carrying a <see cref="SessionInfo.ActiveRender"/> while it runs; when it
     /// finishes the entry drops the render and behaves like any other video entry, and when it is
     /// canceled or fails the entry is removed again. Re-rendering the same recording replaces the
     /// entry it made last time rather than accumulating them.
     /// </summary>
     public static class VideoRenderManager
     {
-        private const string RenderedNamePrefix = "Render - ";
+        private const string LegacyRenderedNamePrefix = "Render - ";
+        private const string RenderedNamePrefixKey = "VideoSave_RenderedPrefix";
 
-        /// <summary><paramref name="session"/>'s name without the prefix a rendered entry starts
-        /// with, for naming something made from it. A rendered entry the user has renamed, or any
-        /// other entry that merely has a name like that, keeps its name as it is.</summary>
+        private static string[] RenderedNamePrefixes => new[]
+        {
+            LegacyRenderedNamePrefix,
+            Strings.ResourceManager.GetString(RenderedNamePrefixKey, CultureInfo.InvariantCulture),
+            Strings.ResourceManager.GetString(RenderedNamePrefixKey, CultureInfo.GetCultureInfo("ru")),
+        };
+
+        internal static string GeneratedNameFor(string sourceName) => Loc.T(RenderedNamePrefixKey) + sourceName;
+
+        /// <summary>Names are purely display text; only EditSourceVideoPath identifies the output.
+        /// Old rows keep the previous prefix convention, even after changing UI language. New rows
+        /// remember their generated name, so a custom title beginning with a prefix is not stripped.</summary>
         public static string NameWithoutRenderedPrefix(SessionInfo session)
         {
             var name = session.Name;
-            return !String.IsNullOrEmpty(session.EditSourceVideoPath) &&
-                   name != null && name.StartsWith(RenderedNamePrefix, StringComparison.Ordinal)
-                ? name.Substring(RenderedNamePrefix.Length)
-                : name;
+            if (String.IsNullOrEmpty(session.EditSourceVideoPath) || name == null ||
+                (session.GeneratedRenderName != null &&
+                 !String.Equals(session.GeneratedRenderName, name, StringComparison.Ordinal)))
+                return name;
+
+            var prefix = RenderedNamePrefixes.FirstOrDefault(p =>
+                !String.IsNullOrEmpty(p) && name.StartsWith(p, StringComparison.Ordinal));
+            return prefix == null ? name : name.Substring(prefix.Length);
+        }
+
+        /// <summary>On re-render, preserve a custom display name. Legacy rows have no marker:
+        /// recognize an exact default based on the source's current name, otherwise preserve the
+        /// stored value conservatively. No migration or file rename is performed on old rows.</summary>
+        internal static string NameForNewRender(string sourceName, string existingName, string previousGeneratedName)
+        {
+            var generated = GeneratedNameFor(sourceName);
+            if (String.IsNullOrEmpty(existingName))
+                return generated;
+            if (previousGeneratedName != null)
+                return String.Equals(existingName, previousGeneratedName, StringComparison.Ordinal) ? generated : existingName;
+
+            return RenderedNamePrefixes.Any(p => !String.IsNullOrEmpty(p) &&
+                String.Equals(existingName, p + sourceName, StringComparison.Ordinal))
+                ? generated : existingName;
         }
 
         /// <summary>Name of the render-args file written into the session directory. Unchanged
@@ -372,13 +404,14 @@ namespace Prisc.UI.Services
             // be one they chose, kept and already shared: re-rendering the edit under a different
             // name must not delete it behind their back. A render that does reuse the name was
             // confirmed by the dialog's overwrite prompt.
+            var displayName = NameForNewRender(source.Name, existing?.Name, existing?.GeneratedRenderName);
             if (existing != null)
                 DeleteQuietly(existing);
 
             SessionInfo session;
             try
             {
-                session = CreateEditedSession(source, outputPath, durationTicks / TimeSpan.TicksPerMillisecond);
+                session = CreateEditedSession(source, outputPath, durationTicks / TimeSpan.TicksPerMillisecond, displayName);
             }
             catch (Exception ex)
             {
@@ -415,7 +448,7 @@ namespace Prisc.UI.Services
         /// <summary>Builds the Recent-page entry the render will fill in: a video session whose
         /// VideoPath is the mp4 that does not exist yet, tagged with the recording it was edited
         /// from so the entry can be found (and replaced) again.</summary>
-        private static SessionInfo CreateEditedSession(SessionInfo source, string outputPath, long durationMs)
+        private static SessionInfo CreateEditedSession(SessionInfo source, string outputPath, long durationMs, string displayName)
         {
             var dir = SessionManager.Current.GetNextSessionDirectory();
             Directory.CreateDirectory(dir); // CreateSessionInDirectory expects the directory to exist
@@ -423,7 +456,8 @@ namespace Prisc.UI.Services
             var session = SessionManager.Current.CreateSessionInDirectory(dir);
             // only the starting name, to tell the entry apart from the project it was rendered from:
             // it can be renamed like any other, and nothing looks an entry up by it.
-            session.Name = RenderedNamePrefix + source.Name;
+            session.GeneratedRenderName = GeneratedNameFor(source.Name);
+            session.Name = displayName;
             session.CreatedUtc = DateTime.UtcNow;
             session.ContentKind = "video";
             session.VideoPath = outputPath;

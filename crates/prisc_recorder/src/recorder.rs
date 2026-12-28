@@ -184,10 +184,11 @@ fn build_mic_sources(devices: &[String]) -> Result<BuiltSide, AudioBuildError> {
 /// Routes every audio source to the libobs mixer feeding its output track:
 /// one mixer per device in multi-track mode, mixer 0 for everything in
 /// single-track mode (`tracks::audio_mixer_mask`). Must be re-applied over the
-/// WHOLE list whenever either side changes — a speaker added or removed
-/// shifts every microphone's track index.
+/// WHOLE list whenever either side changes — a microphone added or removed
+/// shifts every speaker's track index. Output channels, per-side mute indices
+/// and meter order are independent of this mixer/track order.
 fn apply_audio_mixers(speakers: &[ObsSource], mics: &[ObsSource], multi_track: bool) {
-    for (index, source) in speakers.iter().chain(mics.iter()).enumerate() {
+    for (index, (_, _, source)) in tracks::audio_sources_in_track_order(speakers, mics).enumerate() {
         source.set_audio_mixers(tracks::audio_mixer_mask(index, multi_track));
     }
 }
@@ -712,7 +713,7 @@ impl Recorder {
         };
         video_encoder.set_video(context.get_video());
         // One audio encoder per track: with --multi-track that is one per
-        // configured device (speakers then mics), otherwise a single encoder
+        // configured device (mics then speakers), otherwise a single encoder
         // reading mixer 0, into which every source is mixed.
         let audio_tracks =
             tracks::plan_audio_tracks(&settings.speakers, &settings.microphones, multi_track);
@@ -1535,7 +1536,7 @@ impl Recorder {
             self.context.set_output_source(unused, None);
         }
         // Over the whole list, not just the replaced side: in multi-track mode
-        // a changed speaker count shifts every microphone's track index.
+        // a changed microphone count shifts every speaker's track index.
         apply_audio_mixers(&self.speakers, &self.mics, self.multi_track);
         if speakers_replaced && compensate {
             apply_speaker_compensation(&self.speakers, &self.speaker_devices);

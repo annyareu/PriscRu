@@ -14,7 +14,7 @@ namespace Prisc.UI
     /// The floating recording strip: grip · FPS (target to cycle before, measured readout after) ·
     /// primary (Start / timer) · microphone · system audio · camera (Studio mode only) · draw ·
     /// options (Instant mode only) ·
-    /// end (Cancel before the recording starts, Finish after).
+    /// end (Cancel before recording; two explicit save destinations and discard after).
     /// A thin composition over the generic tray chassis: every window, placement, drag, rotate and
     /// tooltip behaviour is <see cref="FloatingTrayWindow"/>'s, the settings mirror and device audit
     /// are <see cref="RecordingSources"/>', the device menus are <see cref="RecordingDeviceMenu"/>'s,
@@ -25,16 +25,15 @@ namespace Prisc.UI
     /// <para>
     /// Deliberately decoupled from <see cref="VideoCapturePage"/> — it only raises events and persists
     /// the mic/speaker/camera toggles (and the device ids its own pickers write); the page wires the
-    /// events and drives state via the Set* methods. The two physical transport tiles carry four
-    /// commands, multiplexed here on <see cref="_recording"/>: the page never learns which tile was
-    /// pressed, only what was asked for.
+    /// events and drives state via the Set* methods. The primary tile multiplexes start and pause;
+    /// each separate finish tile carries its explicit post-save destination.
     /// </para>
     /// </summary>
     public sealed class RecordingFloatingButtons : FloatingTrayWindow
     {
         public event EventHandler StartClicked;
         public event EventHandler PauseToggleClicked;
-        public event EventHandler FinishClicked;
+        public event EventHandler<RecordingFinishAction> FinishClicked;
         public event EventHandler CancelClicked;
         public event EventHandler SettingsClicked;
 
@@ -66,9 +65,16 @@ namespace Prisc.UI
         private readonly TraySplitToggle _cam;
         private readonly TrayButton _options;
         private readonly TrayButton _draw;
-        private readonly TraySplitButton _end;
+        private readonly TrayButton _finishFolder;
+        private readonly TrayButton _finishEditor;
+        private readonly TrayButton _cancel;
 
         private bool _recording;
+        private bool _starting;
+        // Fixed at Start from the recorder's report. A Studio source omitted from the MP4
+        // cannot be added once recording starts, but an included track can still be muted.
+        private bool _microphoneTrackAvailable = true;
+        private bool _speakerTrackAvailable = true;
         private bool _paused;
         // the recorder is still being built (or rebuilt): the primary cannot act yet, so it waits
         // visibly until VideoCapturePage says otherwise.
@@ -134,26 +140,14 @@ namespace Prisc.UI
             AutomationProperties.SetName(_options, Prisc.Localization.Loc.T("SettingsExtra_b2b05ed3047d"));
             _options.Click += (s, e) => SettingsClicked?.Invoke(this, EventArgs.Empty);
 
-            // one slot, two verbs, fixed glyphs (stop | X): the stop is Finish (save) once recording and
-            // Cancel before — white until then, red after; the narrow X is always Cancel (discard), so a
-            // rolling recording can be thrown away from the strip without going through the page.
-            _end = new TraySplitButton
-            {
-                Glyph = TrayGlyphs.Stop,
-                MainToolTip = Prisc.Localization.Loc.T("SettingsExtra_b0622f39eb57"),
-                MainName = Prisc.Localization.Loc.T("SettingsExtra_b0622f39eb57"),
-                SideGlyph = TrayGlyphs.X,
-                SideToolTip = Prisc.Localization.Loc.T("SettingsExtra_acd1bb6f4240"),
-                SideName = Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"),
-            };
-            _end.MainClicked += (s, e) =>
-            {
-                if (_recording)
-                    FinishClicked?.Invoke(this, EventArgs.Empty);
-                else
-                    CancelClicked?.Invoke(this, EventArgs.Empty);
-            };
-            _end.SideClicked += (s, e) => CancelClicked?.Invoke(this, EventArgs.Empty);
+            // Save and stop destinations are separate tiles, not a split menu. Before Start,
+            // there is nothing to save; the discard/Cancel X remains available in either state.
+            _finishFolder = BuildFinishButton(TrayGlyphs.StopFolder,
+                Loc.T("RecordingFinish_SaveAndOpenFolder"), RecordingFinishAction.OutputFolder);
+            _finishEditor = BuildFinishButton(TrayGlyphs.StopEditor,
+                Loc.T("RecordingFinish_SaveAndOpenEditor"), RecordingFinishAction.VideoEditor);
+            _cancel = new TrayButton { Glyph = TrayGlyphs.X, Look = TrayButtonLook.Quiet };
+            _cancel.Click += (s, e) => CancelClicked?.Invoke(this, EventArgs.Empty);
 
             Tray.Items.Add(_fps);
             Tray.Items.Add(_primary);
@@ -162,7 +156,9 @@ namespace Prisc.UI
             Tray.Items.Add(_cam);
             Tray.Items.Add(_draw);
             Tray.Items.Add(_options);
-            Tray.Items.Add(_end);
+            Tray.Items.Add(_finishFolder);
+            Tray.Items.Add(_finishEditor);
+            Tray.Items.Add(_cancel);
 
             MirrorSources();
             ApplyMode();
@@ -189,12 +185,14 @@ namespace Prisc.UI
         }
 
         /// <summary>Modes the strip for a rolling recording: the primary becomes the Active timer
-        /// (zeroed until the first status), the trailing Cancel button becomes Finish, and the
+        /// (zeroed until the first status), the two finish destinations appear, and the
         /// camera slot and every device chevron lock (<see cref="UpdateLocks"/>). False is the
         /// symmetric reverse.</summary>
-        public void SetRecordingState(bool recording)
+        public void SetRecordingState(bool recording, bool microphoneTrackAvailable = true, bool speakerTrackAvailable = true)
         {
             _recording = recording;
+            _microphoneTrackAvailable = !recording || microphoneTrackAvailable;
+            _speakerTrackAvailable = !recording || speakerTrackAvailable;
             _paused = false;
 
             // an elapsed status can arrive before the page hears that frames are flowing, and the old
@@ -204,10 +202,19 @@ namespace Prisc.UI
             // same for the measured rate: the FPS tile becomes a readout of it on the way in and a
             // target button again on the way out.
             _actualFps = recording ? _actualFps : null;
+            MirrorSources();
             UpdateLocks();
             UpdatePrimary();
             UpdateEnd();
             UpdateFps();
+        }
+
+        /// <summary>Briefly freezes source choices while Studio starts its fixed MP4 layout.
+        /// After Start, included audio tracks still support the ordinary live mutes.</summary>
+        public void SetStarting(bool starting)
+        {
+            _starting = starting;
+            UpdateLocks();
         }
 
         /// <summary>Flips the primary between the Active timer and the amber Paused state. Statuses
@@ -281,13 +288,31 @@ namespace Prisc.UI
             AutomationProperties.SetName(_primary, tip);
         }
 
-        /// <summary>The single writer of the end slot's main half. Glyphs, tip and name never change —
-        /// stop "Finish and save" | X "Cancel" — only the stop's colour does: quiet white before the
-        /// recording starts (when there is nothing to save yet and it cancels, the same as the X beside
-        /// it), red once it is rolling. Same slot, same width — the strip never resizes across states.</summary>
+        private TrayButton BuildFinishButton(TrayGlyph glyph, string name, RecordingFinishAction action)
+        {
+            var button = new TrayButton { Glyph = glyph, Look = TrayButtonLook.Danger, IsVisible = false };
+            ToolTip.SetTip(button, name);
+            AutomationProperties.SetName(button, name);
+            button.Click += (s, e) =>
+            {
+                if (_recording)
+                    FinishClicked?.Invoke(this, action);
+            };
+            return button;
+        }
+
+        /// <summary>The two explicit finish destinations are available while recording, including
+        /// paused recordings. Before Start the only end action is Cancel.</summary>
         private void UpdateEnd()
         {
-            _end.Look = _recording ? TrayButtonLook.Danger : TrayButtonLook.Quiet;
+            var changed = _finishFolder.IsVisible != _recording || _finishEditor.IsVisible != _recording;
+            _finishFolder.IsVisible = _recording;
+            _finishEditor.IsVisible = _recording;
+            var cancelName = Loc.T(_recording ? "SettingsExtra_acd1bb6f4240" : "SettingsExtra_a2892bb0e98b");
+            ToolTip.SetTip(_cancel, cancelName);
+            AutomationProperties.SetName(_cancel, cancelName);
+            if (changed)
+                QueueReposition();
         }
 
         /// <summary>The region's monitor decides the FPS cycle: its refresh rate caps and completes
@@ -355,17 +380,17 @@ namespace Prisc.UI
             // actually built a source to mute. With no device there is nothing to unmute, and the
             // picker that would fix that is frozen too, so the toggle locks with it rather than
             // lighting up over silence.
-            _mic.IsEnabled = RecordingSourceRules.SourceEnabled(_recording, _sources.HasDevice(CaptureSource.Microphone));
-            _spk.IsEnabled = RecordingSourceRules.SourceEnabled(_recording, _sources.HasDevice(CaptureSource.Speaker));
+            _mic.IsEnabled = !_starting && RecordingSourceRules.SourceEnabled(_recording, _sources.HasDevice(CaptureSource.Microphone), _microphoneTrackAvailable);
+            _spk.IsEnabled = !_starting && RecordingSourceRules.SourceEnabled(_recording, _sources.HasDevice(CaptureSource.Speaker), _speakerTrackAvailable);
 
             // the webcam is a pipeline element rather than a mute (there is no live equivalent of
             // the audio mutes), and the device ids are read when the pipeline is built, so neither
             // can change mid-recording: the camera slot and every chevron are disabled — not removed,
             // so the strip keeps its width — once frames flow.
-            _cam.IsEnabled = !_recording;
-            _mic.IsChevronEnabled = !_recording;
-            _spk.IsChevronEnabled = !_recording;
-            _cam.IsChevronEnabled = !_recording;
+            _cam.IsEnabled = !_starting && !_recording;
+            _mic.IsChevronEnabled = !_starting && !_recording;
+            _spk.IsChevronEnabled = !_starting && !_recording;
+            _cam.IsChevronEnabled = !_starting && !_recording;
 
             // A chevron only exists when there is a choice to make with it — more than one real
             // device behind the source. Re-evaluated only while not recording: the device ids are
@@ -425,8 +450,8 @@ namespace Prisc.UI
         /// is what lights the slot up after a click that could only send the user there).</summary>
         private void MirrorSources()
         {
-            _mic.IsOn = _sources.IsEnabled(CaptureSource.Microphone);
-            _spk.IsOn = _sources.IsEnabled(CaptureSource.Speaker);
+            _mic.IsOn = (!_recording || _microphoneTrackAvailable) && _sources.IsEnabled(CaptureSource.Microphone);
+            _spk.IsOn = (!_recording || _speakerTrackAvailable) && _sources.IsEnabled(CaptureSource.Speaker);
             _cam.IsOn = _sources.IsEnabled(CaptureSource.Webcam);
             UpdateSourceToolTips();
         }
@@ -438,6 +463,12 @@ namespace Prisc.UI
             SetSourceToolTips(_mic, Prisc.Localization.Loc.T("SettingsExtra_d25fa87bc267"), Prisc.Localization.Loc.T("SettingsExtra_d9275d5bcd25"));
             SetSourceToolTips(_spk, Prisc.Localization.Loc.T("SettingsExtra_6ca2958dad18"), Prisc.Localization.Loc.T("SettingsExtra_d4f4b1573885"));
             SetSourceToolTips(_cam, Prisc.Localization.Loc.T("SettingsExtra_ea8fbc57093b"), Prisc.Localization.Loc.T("SettingsExtra_d3647bd18a6a"));
+            // Explain that an omitted track is not simply muted, and don't imply it can be
+            // switched on while this recording is already being written.
+            if (_recording && !_microphoneTrackAvailable)
+                _mic.ToggleToolTip += Environment.NewLine + Prisc.Localization.Loc.T("Recording_AudioTrackUnavailable");
+            if (_recording && !_speakerTrackAvailable)
+                _spk.ToggleToolTip += Environment.NewLine + Prisc.Localization.Loc.T("Recording_AudioTrackUnavailable");
         }
 
         private static void SetSourceToolTips(TraySplitToggle slot, string name, string chevronTip)
@@ -478,13 +509,15 @@ namespace Prisc.UI
         /// </summary>
         private void OnSourceClicked(CaptureSource source)
         {
-            if (source == CaptureSource.Webcam && _recording)
+            if (_starting || (source == CaptureSource.Webcam && _recording))
                 return;
 
             // a click is the moment a device that appeared since the strip opened (AirPods
             // connecting, a camera plugged in) has to be noticed, and the audit is a cheap
             // enumeration.
             UpdateLocks();
+            if (!Slot(source).IsEnabled)
+                return;
 
             var on = _sources.IsEnabled(source);
 
@@ -553,6 +586,10 @@ namespace Prisc.UI
         /// already written.</summary>
         private void SetSourceEnabled(CaptureSource source, bool on)
         {
+            // A device picker opened during WAIT can finish after Start. Do not let a deferred
+            // click turn on an absent track (or change the camera) in a running Studio file.
+            if (_starting || (_recording && !Slot(source).IsEnabled))
+                return;
             _sources.SetEnabled(source, on);
 
             switch (source)

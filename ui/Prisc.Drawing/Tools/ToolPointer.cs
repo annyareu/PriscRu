@@ -29,6 +29,7 @@ namespace Prisc.Drawing.Tools
         private int _handleGrabbed;
         private double _handleRatio;
         private GraphicText.CornerResize _textCornerResize;
+        private GraphicText.SpacingResize _textSpacingResize;
 
         // Keep state about last and current point (used to edit objects via dragging, e.g. move and resize).
         // Drag bookkeeping is root-window space in DOUBLE precision. The previous screen-space scheme
@@ -111,6 +112,7 @@ namespace Prisc.Drawing.Tools
         {
             var wpfPt = s.Position;
             _textCornerResize = null;
+            _textSpacingResize = null;
             _lastPointRoot = CanvasToRoot(drawingCanvas, s.Position);
 
             int handleNumber;
@@ -167,7 +169,10 @@ namespace Prisc.Drawing.Tools
                     _handleGrabbedObject = graphic;
                     _handleGrabbed = handleNumber;
                     if (graphic is GraphicText text)
+                    {
                         _textCornerResize = text.BeginCornerResize(handleNumber, wpfPt, drawingCanvas.CanvasUiElementScale);
+                        _textSpacingResize = text.BeginSpacingResize(handleNumber, wpfPt, drawingCanvas.CanvasUiElementScale);
+                    }
 
                     // initial aspect ratio
                     var rotatableGraphic = graphic as GraphicRectangle;
@@ -269,6 +274,10 @@ namespace Prisc.Drawing.Tools
                         {
                             text.MoveCornerTo(wpfPt, _textCornerResize);
                         }
+                        else if (_textSpacingResize != null && _handleGrabbedObject is GraphicText spacingText)
+                        {
+                            spacingText.MoveSpacingTo(wpfPt, _textSpacingResize);
+                        }
                         else if (shiftPressed && rotatableGraphic != null && IsCornerHandle(_handleGrabbed)
                             && double.IsFinite(_handleRatio) && _handleRatio > 0)
                         {
@@ -333,6 +342,7 @@ namespace Prisc.Drawing.Tools
         public override void OnMouseUp(DrawingCanvas drawingCanvas, PointerState s)
         {
             _textCornerResize = null;
+            _textSpacingResize = null;
             if (!drawingCanvas.IsMouseCaptured)
             {
                 drawingCanvas.Cursor = HelperFunctions.DefaultCursor;

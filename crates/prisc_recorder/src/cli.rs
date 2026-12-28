@@ -34,7 +34,7 @@ pub struct Cli {
 
     /// Record every stream to its own track using OBS's hybrid mp4 output:
     /// video track 0 = screen, video track 1 = webcam (--webcam), and one
-    /// audio track per --speaker / --microphone device (speakers first) —
+    /// audio track per --speaker / --microphone device (microphones first) —
     /// at most 6 audio tracks. Off by default: without it the recording uses
     /// the single-track ffmpeg muxer, mixing all audio into one track, and
     /// --webcam is unavailable.

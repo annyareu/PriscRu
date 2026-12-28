@@ -31,8 +31,8 @@ namespace Prisc.Ui.Tests
         [Fact]
         public void All_lists_every_glyph_exactly_once()
         {
-            // 18 glyphs in spec §13 plus the later Draw on Screen tile; the grip dots are generated, not an icon.
-            Assert.Equal(19, TrayGlyphs.All.Count);
+            // Original 18, Draw on Screen, and the two distinct stop/destination tiles.
+            Assert.Equal(21, TrayGlyphs.All.Count);
             Assert.Equal(TrayGlyphs.All.Count, TrayGlyphs.All.Select(g => g.Name).Distinct().Count());
             Assert.All(TrayGlyphs.All, g => Assert.NotNull(g));
         }
@@ -123,11 +123,21 @@ namespace Prisc.Ui.Tests
         }
 
         [Fact]
+        public void Finish_destinations_share_a_stop_square_but_have_distinct_destination_art()
+        {
+            Assert.NotEqual(TrayGlyphs.StopFolder.Name, TrayGlyphs.StopEditor.Name);
+            Assert.Equal(Assert.Single(TrayGlyphs.StopFolder.FillPaths), Assert.Single(TrayGlyphs.StopEditor.FillPaths));
+            Assert.NotEmpty(TrayGlyphs.StopFolder.StrokePaths);
+            Assert.NotEmpty(TrayGlyphs.StopEditor.StrokePaths);
+            Assert.NotEqual(TrayGlyphs.StopFolder.StrokePaths[0], TrayGlyphs.StopEditor.StrokePaths[0]);
+        }
+
+        [Fact]
         public void Every_other_glyph_is_stroke_only()
         {
             var mixed = new[]
             {
-                TrayGlyphs.Spk, TrayGlyphs.SpkOff,
+                TrayGlyphs.Spk, TrayGlyphs.SpkOff, TrayGlyphs.StopFolder, TrayGlyphs.StopEditor,
                 TrayGlyphs.Play, TrayGlyphs.Pause, TrayGlyphs.Stop, TrayGlyphs.Rec, TrayGlyphs.Draw,
             };
 

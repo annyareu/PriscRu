@@ -1,9 +1,12 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
 using Avalonia;
 using Avalonia.Headless.XUnit;
+using Avalonia.Controls;
+using Avalonia.Threading;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -101,7 +104,7 @@ namespace Prisc.Drawing.Tests
             var target = anchor + diagonal * 2;
             var mouse = new Pointer(1, PointerType.Mouse, true);
 
-            Assert.Equal(7, text.HandleCount);
+            Assert.Equal(9, text.HandleCount);
             Assert.Same(text, canvas.ToolPointer.MakeHitTest(canvas, grab, out var hit));
             Assert.Equal(handle, hit);
             canvas.ToolPointer.OnMouseMove(canvas, State(grab, mouse, false));
@@ -145,6 +148,154 @@ namespace Prisc.Drawing.Tests
             Assert.Equal(beforeFont * 2, redone.FontSize, 6);
             Assert.Equal(360, redone.WrapWidth, 6);
             EqualPoint(anchor, Corner(redone, Opposite(handle)));
+        }
+
+        [AvaloniaTheory]
+        [InlineData(GraphicText.TopSpacingHandle, 0)]
+        [InlineData(GraphicText.BottomSpacingHandle, 38)]
+        public void PlainText_SpacingHandlesGrowShrinkAndKeepOppositeRotatedEdge(int handle, double angle)
+        {
+            var text = Make("H\nH\nH\nH");
+            text.FontSize = 32;
+            text.WrapWidth = 100;
+            text.Angle = angle;
+            var canvas = SelectInPointer(text);
+            var grab = Corner(text, handle);
+            var otherHandle = handle == GraphicText.TopSpacingHandle
+                ? GraphicText.BottomSpacingHandle : GraphicText.TopSpacingHandle;
+            var anchor = Corner(text, otherHandle);
+            var axis = grab - anchor;
+            var startHeight = text.Bottom - text.Top;
+            var startWidth = text.Right - text.Left;
+            var font = text.FontSize;
+            var dpi = new DpiScale(2, 2);
+            var press = grab + new Vector(1, 1);
+            var mouse = new Pointer(1, PointerType.Mouse, true);
+            int steps = 0;
+            canvas.HistoryAppended += (_, _) => steps++;
+
+            Assert.Equal(9, text.HandleCount);
+            Assert.Equal(handle, text.MakeHitTest(text.ApplyRotation(text.GetHandle(handle, dpi)), dpi));
+            Assert.Equal(handle, text.MakeHitTest(press, Dpi));
+            canvas.ToolPointer.OnMouseDown(canvas, State(press, mouse), 1);
+
+            // Non-center press does not jump; crossing the pinned edge cannot flip the box.
+            canvas.ToolPointer.OnMouseMove(canvas, State(press, mouse));
+            Assert.Equal(0, text.LineHeightFactor);
+            canvas.ToolPointer.OnMouseMove(canvas, State(anchor - axis, mouse));
+            Assert.True(text.Bottom - text.Top < startHeight);
+            Assert.True(text.EffectiveSpacing.Clearance >= 0.09999);
+            EqualPoint(anchor, Corner(text, otherHandle));
+
+            // Reverse out of the clamp, then expand. Repeated events cannot accumulate drift.
+            canvas.ToolPointer.OnMouseMove(canvas, State(press, mouse));
+            Assert.Equal(0, text.LineHeightFactor);
+            EqualPoint(grab, Corner(text, handle));
+            var target = press + axis * 0.5;
+            canvas.ToolPointer.OnMouseMove(canvas, State(target, mouse));
+            canvas.ToolPointer.OnMouseMove(canvas, State(target, mouse));
+            canvas.ToolPointer.OnMouseUp(canvas, State(target, mouse, false));
+            Assert.Equal(1, steps);
+            Assert.Equal(startHeight * 1.5, text.Bottom - text.Top, 5);
+            Assert.Equal(startWidth, text.Right - text.Left, 5);
+            Assert.Equal(font, text.FontSize);
+            Assert.Equal(100, text.WrapWidth);
+            EqualPoint(anchor, Corner(text, otherHandle));
+
+            var factor = text.LineHeightFactor;
+            var saved = GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[] { text });
+            var loaded = Assert.IsType<GraphicText>(Assert.Single(GraphicsSerializer.DeserializeFromUtf8Bytes(saved)));
+            Assert.Equal(factor, loaded.LineHeightFactor);
+            Assert.Equal(text.UnrotatedBounds, loaded.UnrotatedBounds);
+            loaded.Normalize();
+            EqualPoint(anchor, Corner(loaded, otherHandle));
+            canvas.Undo();
+            var undone = Assert.IsType<GraphicText>(Assert.Single(canvas.GraphicsList));
+            Assert.Equal(0, undone.LineHeightFactor);
+            EqualPoint(grab, Corner(undone, handle));
+            canvas.Redo();
+            var redone = Assert.IsType<GraphicText>(Assert.Single(canvas.GraphicsList));
+            Assert.Equal(factor, redone.LineHeightFactor);
+            EqualPoint(anchor, Corner(redone, otherHandle));
+
+            // Old JSON lacked the new field; loading it retains the original auto line spacing.
+            var oldJson = JsonNode.Parse(saved)!.AsArray();
+            Assert.True(oldJson[0]!.AsObject().Remove("lineHeightFactor"));
+            var old = Assert.IsType<GraphicText>(Assert.Single(GraphicsSerializer.DeserializeFromUtf8Bytes(
+                Encoding.UTF8.GetBytes(oldJson.ToJsonString()))));
+            Assert.Equal(0, old.LineHeightFactor);
+            old.Normalize();
+            Assert.Equal(startHeight, old.Bottom - old.Top, 5);
+        }
+
+        [AvaloniaFact]
+        public void PlainText_CompactWrappedLettersKeepActualExportedGlyphsAndCanBeEdited()
+        {
+            // The one-letter-per-row annotation from the real screenshot, with no explicit
+            // line breaks. The wrapping width must remain unchanged when squeezing vertically.
+            var text = Make("HHHHHH");
+            text.FontSize = 32;
+            text.WrapWidth = 28;
+            var canvas = SelectInPointer(text);
+            using var before = canvas.GraphicsList.DrawGraphicsToBitmap(null);
+            var grab = Corner(text, GraphicText.BottomSpacingHandle);
+            var anchor = Corner(text, GraphicText.TopSpacingHandle);
+            text.MoveHandleTo(anchor - (grab - anchor), GraphicText.BottomSpacingHandle);
+            using var after = canvas.GraphicsList.DrawGraphicsToBitmap(null);
+            Assert.Equal(28, text.WrapWidth);
+            Assert.Equal(32, text.FontSize);
+            Assert.True(text.EffectiveSpacing.Clearance >= 0.09999);
+            Assert.True(after.PixelSize.Height < before.PixelSize.Height);
+            Assert.InRange(after.PixelSize.Width, before.PixelSize.Width - 1, before.PixelSize.Width + 1);
+            // Same glyphs, not vertically squashed, and no clipped / missing last line.
+            Assert.InRange((double)InkPixels(after) / InkPixels(before), 0.9, 1.1);
+
+            // A more demanding replacement (accent + descenders) must re-clamp the interval,
+            // in the actual in-place editing control and the subsequently exported graphic.
+            var window = new Window { Width = 700, Height = 450, Content = canvas };
+            window.Show();
+            try
+            {
+                canvas.ToolText.CreateTextBox(text, canvas);
+                Dispatcher.UIThread.RunJobs();
+                var box = Assert.Single(canvas.Children.OfType<TextBox>());
+                Assert.Equal(text.EffectiveSpacing.LineHeight, box.LineHeight, 6);
+                box.Text = "Й\nу\nÅ\ng\nÄ";
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(text.EffectiveSpacing.LineHeight, box.LineHeight, 6);
+                Assert.True(text.EffectiveSpacing.Clearance >= 0.09999);
+                Assert.Equal(28, text.WrapWidth);
+                canvas.CommitTextEdit();
+                Assert.False(canvas.IsTextEditing);
+                Assert.Equal("Й\nу\nÅ\ng\nÄ", text.Body);
+                using var edited = canvas.GraphicsList.DrawGraphicsToBitmap(null);
+                Assert.True(InkPixels(edited) > 0);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaFact]
+        public void PlainText_SpacingRemainsProportionalUnderCornersAndIgnoresOtherTextTypes()
+        {
+            var text = Make("HH\nHH\nHH");
+            text.WrapWidth = 100;
+            var grab = Corner(text, GraphicText.BottomSpacingHandle);
+            var anchor = Corner(text, GraphicText.TopSpacingHandle);
+            text.MoveHandleTo(anchor + (grab - anchor) * 1.7, GraphicText.BottomSpacingHandle);
+            var factor = text.LineHeightFactor;
+            var oldFont = text.FontSize;
+            var oldAdvance = text.EffectiveSpacing.LineHeight;
+            var corner = Corner(text, 6);
+            var opposite = Corner(text, 4);
+            text.MoveHandleTo(opposite + (corner - opposite) * 2, 6);
+            Assert.Equal(factor, text.LineHeightFactor);
+            Assert.Equal(oldFont * 2, text.FontSize, 6);
+            Assert.Equal(oldAdvance * 2, text.EffectiveSpacing.LineHeight, 5);
+            Assert.Equal(200, text.WrapWidth, 6);
+            Assert.Equal(7, Make("single line").HandleCount);
+            Assert.Equal(7, new GraphicStickyNote(Colors.LightYellow, new Point(50, 50), 1, 0, null,
+                "note\ntext").HandleCount);
+            Assert.Equal(2, new GraphicCount(Colors.Red, 2, new Point(50, 50), "2").HandleCount);
         }
 
         [AvaloniaFact]
@@ -249,6 +400,17 @@ namespace Prisc.Drawing.Tests
                 Assert.Equal(0, without[alphaIndex]);
                 Assert.True(with[alphaIndex] > 127, $"corner {handle} was not rendered");
                 Assert.Equal(handle, text.MakeHitTest(corner, dpi));
+            }
+            // Midpoint trackers are likewise painted and hit-tested on the outside of the frame.
+            foreach (var handle in new[] { GraphicText.TopSpacingHandle, GraphicText.BottomSpacingHandle })
+            {
+                var midpoint = text.GetHandle(handle, dpi);
+                var x = (int)Math.Round(midpoint.X);
+                var y = (int)Math.Round(midpoint.Y + (handle == GraphicText.TopSpacingHandle ? -4 : 4));
+                var alphaIndex = (y * width + x) * 4 + 3;
+                Assert.Equal(0, without[alphaIndex]);
+                Assert.True(with[alphaIndex] > 127, $"spacing handle {handle} was not rendered");
+                Assert.Equal(handle, text.MakeHitTest(midpoint, dpi));
             }
         }
 

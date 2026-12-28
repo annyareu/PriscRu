@@ -161,7 +161,7 @@ namespace Prisc.UI.VideoEditor
         private void RebuildFields()
         {
             layout.Fields = _fields.Build(() => _values, Edit,
-                new PresetFieldOptions(LabelWidth: 96, RowGap: 14));
+                new PresetFieldOptions(LabelWidth: layout.LabelWidth, RowGap: 14));
         }
 
         private void Edit(Func<RenderUserPreset, RenderUserPreset> change)

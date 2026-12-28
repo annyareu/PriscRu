@@ -210,8 +210,12 @@ fn multi_track_records_four_separate_streams() {
     assert_eq!(tracks["webcam"]["index"].as_u64(), Some(1), "{started}");
     let audio = tracks["audio"].as_array().expect("audio track array");
     assert_eq!(audio.len(), 2, "expected 2 audio tracks: {started}");
-    assert_eq!(audio[0]["kind"].as_str(), Some("speaker"), "{started}");
-    assert_eq!(audio[1]["kind"].as_str(), Some("microphone"), "{started}");
+    assert_eq!(audio[0]["index"].as_u64(), Some(0), "{started}");
+    assert_eq!(audio[0]["kind"].as_str(), Some("microphone"), "{started}");
+    assert_eq!(audio[0]["name"].as_str(), Some("Microphone 1"), "{started}");
+    assert_eq!(audio[1]["index"].as_u64(), Some(1), "{started}");
+    assert_eq!(audio[1]["kind"].as_str(), Some("speaker"), "{started}");
+    assert_eq!(audio[1]["name"].as_str(), Some("Speaker 1"), "{started}");
 
     let statuses = reader.collect_for("status", Duration::from_millis(3500));
     assert!(statuses.len() >= 2, "got {} status lines", statuses.len());
@@ -227,7 +231,86 @@ fn multi_track_records_four_separate_streams() {
     validate_mp4(&data);
     let (video, audio) = count_tracks(&data);
     assert_eq!(video, 2, "expected 2 video tracks (screen + webcam)");
-    assert_eq!(audio, 2, "expected 2 audio tracks (speaker + microphone)");
+    assert_eq!(audio, 2, "expected 2 audio tracks (microphone + speaker)");
+    // Check actual MP4 stream order, not only the recorder's JSON metadata.
+    assert_eq!(audio_track_names(&data), ["Microphone 1", "Speaker 1"]);
+    assert_eq!(stopped["tracks"]["audio"], started["tracks"]["audio"]);
+}
+
+/// Adding/removing a microphone while waiting to start shifts the existing
+/// speaker's mixer slot. Verify the last pre-start layout reaches both the
+/// file's stream names and the two protocol reports. This requires actual
+/// default audio devices just like the 4-stream smoke test above.
+#[test]
+#[ignore]
+fn multi_track_reconfigure_reassigns_speakers_after_mics() {
+    let out_dir = std::env::temp_dir().join("prisc-recorder-smoke");
+    std::fs::create_dir_all(&out_dir).unwrap();
+    let out_mp4 = out_dir.join("smoke-multi-track-reconfigure.mp4");
+    let settings = out_dir.join("smoke-multi-track-reconfigure.json");
+    let _ = std::fs::remove_file(&out_mp4);
+
+    let exe = env!("CARGO_BIN_EXE_prisc_recorder");
+    let mut child = Command::new(exe)
+        .args(["--region", "0,0,640,480"])
+        .args(["--fps", "30"])
+        .arg("--multi-track")
+        .args(["--speaker", "default"])
+        .arg("--pause")
+        .arg("--output")
+        .arg(&out_mp4)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn prisc_recorder");
+
+    let reader = ProtocolReader::new(&mut child);
+    let mut stdin = child.stdin.take().expect("stdin piped");
+    reader.wait_for("initialized", Duration::from_secs(30));
+
+    for microphones in [vec!["default"], vec![], vec!["default"]] {
+        std::fs::write(
+            &settings,
+            serde_json::json!({"speakers": ["default"], "microphones": microphones}).to_string(),
+        )
+        .expect("write settings");
+        writeln!(
+            stdin,
+            "{}",
+            serde_json::json!({"type": "configure", "path": settings.to_str().expect("UTF-8 settings path")})
+        )
+        .unwrap();
+        stdin.flush().unwrap();
+        let ack = reader.wait_for("configure_applied", Duration::from_secs(15));
+        assert_eq!(ack["ignored_keys"], serde_json::json!([]), "{ack}");
+    }
+
+    stdin.write_all(b"{\"type\":\"start\"}\n").unwrap();
+    stdin.flush().unwrap();
+    let started = reader.wait_for("started_recording", Duration::from_secs(10));
+    let audio = started["tracks"]["audio"].as_array().expect("audio tracks");
+    assert_eq!(audio.len(), 2, "{started}");
+    assert_eq!(audio[0]["kind"].as_str(), Some("microphone"), "{started}");
+    assert_eq!(audio[0]["index"].as_u64(), Some(0), "{started}");
+    assert_eq!(audio[1]["kind"].as_str(), Some("speaker"), "{started}");
+    assert_eq!(audio[1]["index"].as_u64(), Some(1), "{started}");
+
+    let statuses = reader.collect_for("status", Duration::from_millis(3500));
+    assert!(statuses.len() >= 2, "got {} status lines", statuses.len());
+
+    stdin.write_all(b"{\"type\":\"quit\"}\n").unwrap();
+    stdin.flush().unwrap();
+    let stopped = reader.wait_for("done", Duration::from_secs(35));
+    assert_eq!(stopped["result"].as_str(), Some("stopped"), "{stopped}");
+    assert_eq!(stopped["code"].as_i64(), Some(0), "{stopped}");
+    assert_eq!(stopped["tracks"]["audio"], started["tracks"]["audio"]);
+    assert_eq!(child.wait().expect("wait for exit").code(), Some(0));
+    let data = std::fs::read(&out_mp4).expect("read mp4");
+    validate_mp4(&data);
+    assert_eq!(count_tracks(&data), (1, 2));
+    assert_eq!(audio_track_names(&data), ["Microphone 1", "Speaker 1"]);
+    let _ = std::fs::remove_file(&settings);
 }
 
 /// Single-track (the default): everything is mixed down to one video and one
@@ -368,6 +451,33 @@ fn count_tracks(data: &[u8]) -> (usize, usize) {
         }
     }
     (video, audio)
+}
+
+/// `mp4_output` writes each track's name as the raw UTF-8 payload of
+/// `moov/trak/udta/name`. Return only audio tracks, in container order.
+fn audio_track_names(data: &[u8]) -> Vec<String> {
+    let (_, moov) = parse_boxes(data)
+        .into_iter()
+        .find(|(typ, _)| typ == b"moov")
+        .expect("no moov box");
+    parse_boxes(moov)
+        .into_iter()
+        .filter(|(typ, _)| typ == b"trak")
+        .filter_map(|(_, trak)| {
+            let boxes = parse_boxes(trak);
+            let (_, mdia) = boxes.iter().find(|(typ, _)| typ == b"mdia")?;
+            let (_, hdlr) = parse_boxes(mdia).into_iter().find(|(typ, _)| typ == b"hdlr")?;
+            if !matches!(hdlr.get(8..12), Some(b"soun")) {
+                return None;
+            }
+            let (_, udta) = boxes.iter().find(|(typ, _)| typ == b"udta").expect("no audio udta");
+            let (_, name) = parse_boxes(udta)
+                .into_iter()
+                .find(|(typ, _)| typ == b"name")
+                .expect("no audio udta/name");
+            Some(std::str::from_utf8(name).expect("invalid track name").to_owned())
+        })
+        .collect()
 }
 
 /// Minimal top-level MP4 box validation: `ftyp` first, `moov` present, a size

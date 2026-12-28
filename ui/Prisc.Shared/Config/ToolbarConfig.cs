@@ -12,6 +12,7 @@ namespace Prisc.Config
         {
             ToolType.None,
             ToolType.Pointer,
+            ToolType.ImageRegion,
             ToolType.Rectangle,
             ToolType.FilledRectangle,
             ToolType.Ellipse,

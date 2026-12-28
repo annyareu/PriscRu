@@ -126,7 +126,7 @@ namespace Prisc.UI.VideoEditor
         private JobRunner _devRunner;
         private bool _devRenderRunning;
 
-        private static string RenderTooltip => Loc.T("VideoExtra_Render_edited_video_7eac97a");
+        private static string RenderTooltip => Loc.T("VideoSave_MenuTooltip");
         private static string CancelRenderTooltip => Loc.T("Ui_CancelRender_cec72286");
 
         /// <summary>The speeds the transport's picker offers. Audio follows the speed with its
@@ -314,9 +314,10 @@ namespace Prisc.UI.VideoEditor
                 Executed = _ => _ = ImportMediaAsync(Loc.T("VideoExtra_Import_audio_4fbd518"), MediaFileTypes.Audio),
                 Text = Loc.T("VideoExtra_Import_Audio_47a0ace"),
             };
-            CommandRender = new RelayCommand { Executed = _ => RenderClicked(), Text = Loc.T("VideoExtra_Render_37a60fe") };
+            CommandRender = new RelayCommand { Executed = _ => RenderClicked(), Text = Loc.T("VideoSave_MenuButton") };
 
             InitializeComponent();
+            btnOpenSourceVideo.IsVisible = btnRevealSourceVideo.IsVisible = OriginalVideoPath != null;
 
             // the inspector first: bound from XAML ({Binding Inspector}) it would inherit this
             // window as its DataContext until that binding ran, and its bindings (typed to the
@@ -364,6 +365,12 @@ namespace Prisc.UI.VideoEditor
             AddCommandKeyBinding(CommandUndo, mutatesProject: true);
             AddCommandKeyBinding(CommandRedo, mutatesProject: true,
                 extraGesture: new SimpleKeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift));
+            AddCommandKeyBinding(new RelayCommand
+            {
+                Executed = _ => RenderClicked(),
+                CanExecute = _ => _editor != null && !_closing && _trackedRender == null && !_devRenderRunning,
+                Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control),
+            }, mutatesProject: true); // no export during an incomplete edit/voice take
             AddHandler(KeyDownEvent, OnTunnelKeyDown, RoutingStrategies.Tunnel);
 
             // dropping files in from Explorer/Finder (DragDrop.AllowDrop is set on the window in
@@ -2264,6 +2271,46 @@ namespace Prisc.UI.VideoEditor
         }
 
         private void TelegramVideo_Click(object sender, RoutedEventArgs e) => RenderClicked(sendToTelegram: true);
+
+        /// <summary>The media this editor was opened on. Imported single-file projects retain
+        /// their original path in InitialFilePath; blank compositions have no single original.
+        /// Never use SaveDestination (an export) or EditSourceVideoPath (a linkage key which
+        /// can point to session.json). Check again on click: a file may move while the editor is open.</summary>
+        private string OriginalVideoPath => OriginalVideoActions.ResolvePath(_videoPath, _session?.InitialFilePath);
+
+        private async void openSourceVideo_Click(object sender, RoutedEventArgs e)
+        {
+            var path = OriginalVideoPath;
+            if (!await CheckOriginalVideoAsync(path))
+                return;
+            try
+            {
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Open original video failed: " + ex);
+                SentryConfig.CaptureHandled(ex, "videoeditor.open-original");
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, Loc.T("VideoSave_OriginalUnavailable"));
+            }
+        }
+
+        private async void revealSourceVideo_Click(object sender, RoutedEventArgs e)
+        {
+            var path = OriginalVideoPath;
+            if (await CheckOriginalVideoAsync(path))
+                ShellHelper.RevealFileInFolder(path);
+        }
+
+        private async Task<bool> CheckOriginalVideoAsync(string path)
+        {
+            if (OriginalVideoActions.CanOpen(path))
+                return true;
+            await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
+                Loc.T("VideoSave_OriginalMissing") + Environment.NewLine + path,
+                Loc.T("VideoSave_OriginalUnavailable"));
+            return false;
+        }
 
         /// <summary>Wires the Render menu once: the keyboard goes back to the Render button when it
         /// closes (unless the window is closing). The menu's own keys come through

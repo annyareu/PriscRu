@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using Prisc.Drawing.Graphics;
 
 namespace Prisc.Drawing.Rendering
 {
@@ -44,6 +45,12 @@ namespace Prisc.Drawing.Rendering
                 HoveredSet: _canvas.HoveredGraphics);
 
             SceneRenderer.Render(context, list.GraphicsSnapshot(), in options);
+            // The raster region is ephemeral UI chrome, never part of GraphicsList or export.
+            if (_canvas.ImageRegion is { } region)
+            {
+                var outline = new GraphicSelectionRectangle(region);
+                outline.Draw(context, list.Dpi);
+            }
         }
     }
 }

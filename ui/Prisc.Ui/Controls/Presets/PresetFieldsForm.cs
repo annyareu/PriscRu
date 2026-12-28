@@ -71,7 +71,9 @@ namespace Prisc.UI.Controls.Presets
             {
                 Text = label,
                 VerticalAlignment = labelTop == null ? VerticalAlignment.Center : VerticalAlignment.Top,
-                TextTrimming = TextTrimming.CharacterEllipsis,
+                // Full labels, even on a narrow settings list or with a larger UI font.
+                TextWrapping = TextWrapping.Wrap,
+                TextTrimming = TextTrimming.None,
                 Margin = new Thickness(0, gap + (labelTop ?? 0), 12, 0),
             };
             editor.HorizontalAlignment = HorizontalAlignment.Left;

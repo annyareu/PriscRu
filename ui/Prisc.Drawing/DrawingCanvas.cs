@@ -24,7 +24,7 @@ using Prisc.UI.Helpers;
 
 namespace Prisc.Drawing
 {
-    public class DrawingCanvas : Canvas
+    public partial class DrawingCanvas : Canvas
     {
         // ====================================================================
         // Styled properties (decision table #2: hand-written, exact names/defaults,
@@ -134,6 +134,9 @@ namespace Prisc.Drawing
 
         public static readonly StyledProperty<bool> IsOverlayModeProperty =
             AvaloniaProperty.Register<DrawingCanvas, bool>(nameof(IsOverlayMode));
+
+        public static readonly StyledProperty<bool> KeepDrawingToolSelectedProperty =
+            AvaloniaProperty.Register<DrawingCanvas, bool>(nameof(KeepDrawingToolSelected));
 
         public static readonly StyledProperty<ZoomSampling> ZoomSamplingProperty =
             AvaloniaProperty.Register<DrawingCanvas, ZoomSampling>(nameof(ZoomSampling));
@@ -376,6 +379,17 @@ namespace Prisc.Drawing
             set => SetValue(IsOverlayModeProperty, value);
         }
 
+        /// <summary>Image-editor repeat-draw preference. The host sets this from its settings
+        /// (enabled by default in PriscRu); independent canvases retain the previous behaviour.
+        /// Draw-on-screen is always sticky and does not consult the preference.</summary>
+        public bool KeepDrawingToolSelected
+        {
+            get => GetValue(KeepDrawingToolSelectedProperty);
+            set => SetValue(KeepDrawingToolSelectedProperty, value);
+        }
+
+        internal bool RepeatsDrawingTool => IsOverlayMode || KeepDrawingToolSelected;
+
         // ====================================================================
         // Public surface
         // ====================================================================
@@ -406,6 +420,8 @@ namespace Prisc.Drawing
 
         /// <summary>True while a tool drag operation is in progress (EditorWindow guards on this).</summary>
         public bool IsToolDragActive => _isToolMouseDown;
+        private bool _skipCancelledRepeatRelease;
+
 
         /// <summary>True while the text tool's in-place TextBox is open on a graphic.</summary>
         public bool IsTextEditing { get; private set; }
@@ -643,6 +659,7 @@ namespace Prisc.Drawing
             _toolStore = new Dictionary<ToolType, ToolDesc>();
             _toolStore[ToolType.None] = Desc(ToolType.None, "Panning", new ToolPanning());
             _toolStore[ToolType.Pointer] = Desc(ToolType.Pointer, "Pointer", ToolPointer);
+            _toolStore[ToolType.ImageRegion] = Desc(ToolType.ImageRegion, "Move / Delete Region", new ToolImageRegion());
             _toolStore[ToolType.Rectangle] = Desc(ToolType.Rectangle, "Rectangle", toolRectangle);
             _toolStore[ToolType.FilledRectangle] = Desc(ToolType.FilledRectangle, "Filled Rectangle", toolFilledRectangle);
             _toolStore[ToolType.Ellipse] = Desc(ToolType.Ellipse, "Ellipse", toolEllipse);
@@ -880,6 +897,10 @@ namespace Prisc.Drawing
                 OnContentOffsetChanged(change.GetNewValue<Point>());
         }
 
+        // A one-shot text gesture has just opened its editor before handing the selection
+        // to the pointer. That automatic handoff must not commit the brand-new draft.
+        private bool _oneShotToolHandoff;
+
         private void OnToolChanged(ToolType newValue)
         {
             if (_toolStore == null)
@@ -896,7 +917,7 @@ namespace Prisc.Drawing
 
             // a persisted name that no longer has a tool (the legacy pencil) falls back to the
             // pointer — through the property, so Tool and CurrentTool never disagree
-            if (!_toolStore.TryGetValue(newValue, out var desc))
+            if ((IsOverlayMode && newValue == ToolType.ImageRegion) || !_toolStore.TryGetValue(newValue, out var desc))
             {
                 Tool = ToolType.Pointer;
                 return;
@@ -906,7 +927,8 @@ namespace Prisc.Drawing
             // being extended) so the switch never leaves a half-built graphic behind. Its commit
             // may already have run SyncObjectState against the new Tool value with the OLD
             // CurrentTool, so the resync below is forced rather than early-outing on it.
-            CurrentTool.Instance?.CommitPending(this);
+            if (!_oneShotToolHandoff || CurrentTool.Instance is not ToolText)
+                CurrentTool.Instance?.CommitPending(this);
             _syncStateForced = true;
 
             CurrentTool = desc;
@@ -1077,6 +1099,8 @@ namespace Prisc.Drawing
 
         public void AddGraphic(GraphicBase g)
         {
+            PrepareExplicitObjectPlacement();
+
             // center the object in the current viewport. The viewport→canvas inverse is
             // (v - offset) / s with s = ContentScale/DpiZoom (UpdateScaleTransform) — dividing by
             // ContentScale alone lands the graphic at 1/DpiZoom of the intended spot, i.e. dragged
@@ -1106,6 +1130,8 @@ namespace Prisc.Drawing
                 return;
             }
 
+            PrepareExplicitObjectPlacement();
+
             // center the collection of items in the current viewport
             Rect bounds = graphics[0].Bounds;
             for (int i = 1; i < graphics.Length; i++)
@@ -1128,6 +1154,17 @@ namespace Prisc.Drawing
                 this.GraphicsList.Add(g);
             }
             AddCommandToHistory(false);
+        }
+
+        /// <summary>Clipboard/file placement is an explicit object insertion rather than a drawing
+        /// gesture. Leave the inserted object manipulable (the pointer owns resize handles).</summary>
+        private void PrepareExplicitObjectPlacement()
+        {
+            if (!IsOverlayMode && KeepDrawingToolSelected)
+            {
+                CommitTextEdit();
+                Tool = ToolType.Pointer;
+            }
         }
 
         public void SetBackgroundColor(Color clr)
@@ -1312,6 +1349,7 @@ namespace Prisc.Drawing
 
         public void RestoreState(JsonObject data)
         {
+            SetImageRegion(null, false);
             var prev = _syncingState;
             _syncingState = true;
             try
@@ -1733,26 +1771,47 @@ namespace Prisc.Drawing
         /// </summary>
         public void CommitTextEdit()
         {
+            if (!IsTextEditing)
+                return;
+            Focus();
+            // The edit's initial focus is dispatcher-posted. A rapid next press before it
+            // lands cannot raise LostFocus; finish that editor explicitly before another starts.
             if (IsTextEditing)
-                Focus();
+                foreach (var tool in _toolStore.Values.Select(d => d.Instance).OfType<ToolText>())
+                {
+                    if (!IsTextEditing)
+                        break;
+                    tool.CommitPending(this);
+                }
         }
 
         /// <summary>
-        /// A one-shot drawing tool's gesture is over (ToolBase.OnMouseUp). The editor hands the
-        /// result to the pointer, selected, for immediate editing; the overlay keeps the tool
-        /// (so the next press draws again) and leaves nothing selected — editing there is the
-        /// select tool's job, picked on purpose.
+        /// A drawing gesture is over (ToolBase.OnMouseUp or a finished pen path). In
+        /// repeat mode keep the tool ready for another drawing; the pointer remains the
+        /// explicit way to select and resize the finished object. A text editor stays open.
+        /// Without repeat mode hand the selected object back to the pointer as before.
         /// </summary>
         internal void OnToolGestureEnded()
         {
-            if (IsOverlayMode)
+            // Tools such as region extraction may explicitly hand their new object to the
+            // pointer. Do not clear that selection just because repeat mode is enabled.
+            if (!IsOverlayMode && Tool == ToolType.Pointer)
             {
-                UnselectAll();
+                Cursor = HelperFunctions.DefaultCursor;
+                return;
+            }
+
+            if (RepeatsDrawingTool)
+            {
+                if (IsOverlayMode || !IsTextEditing)
+                    UnselectAll();
                 CurrentTool.Instance.SetCursor(this);
             }
             else
             {
-                Tool = ToolType.Pointer;
+                _oneShotToolHandoff = true;
+                try { Tool = ToolType.Pointer; }
+                finally { _oneShotToolHandoff = false; }
                 Cursor = HelperFunctions.DefaultCursor;
             }
         }
@@ -2051,6 +2110,9 @@ namespace Prisc.Drawing
             _textEditingAtPress = false;
 
             this.Focus();
+            // Commit the previous text before a rapid repeat press can create another one.
+            if (RepeatsDrawingTool && wasEditing && IsTextEditing)
+                CommitTextEdit();
 
             var s = PointerState.From(e, this);
             _lastPointerState = s;
@@ -2065,6 +2127,7 @@ namespace Prisc.Drawing
             var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
             if (kind == PointerUpdateKind.LeftButtonPressed)
             {
+                _skipCancelledRepeatRelease = false;
                 // overlay: a press that ended a text edit only commits it — with the text tool
                 // sticky, letting it through would open a new box on every commit click
                 if (IsOverlayMode && wasEditing)
@@ -2073,10 +2136,11 @@ namespace Prisc.Drawing
                     return;
                 }
 
-                // the eraser treats a double-click as two clicks (it has nothing to activate), and
-                // so do the overlay's drawing tools (they are sticky: a quick second press draws
-                // again); only its select tool hands a double-click to Activate
-                if (e.ClickCount == 2 && (!IsOverlayMode || Tool == ToolType.Pointer) && Tool != ToolType.Eraser)
+                // Repeated drawing treats a quick second click as another drawing, not object
+                // activation. Pen is the exception: double-click is one of its finish gestures.
+                // The raster region tool always handles its own selection, even in one-shot mode.
+                if (e.ClickCount == 2 && (!RepeatsDrawingTool || Tool == ToolType.Pointer || Tool == ToolType.Pen)
+                    && Tool != ToolType.Eraser && Tool != ToolType.ImageRegion)
                 {
                     // on double click, execute GraphicBase.Activate().
                     // this allows GraphicText to launch an editor etc.
@@ -2100,10 +2164,16 @@ namespace Prisc.Drawing
                 if (IsOverlayMode)
                     return;
 
-                // fake a mouse up for left mouse button if user is in the middle of an operation
+                // Fake a mouse up if there was an active gesture. A context menu is not an
+                // explicit tool change in repeat mode; the right-click selection still works.
+                var wasDragging = _isToolMouseDown;
                 _isToolMouseDown = false;
-                CurrentTool.Instance.OnMouseUp(this, s with { LeftPressed = false });
-                Tool = ToolType.Pointer;
+                if (wasDragging || !KeepDrawingToolSelected)
+                    CurrentTool.Instance.OnMouseUp(this, s with { LeftPressed = false });
+                if (KeepDrawingToolSelected && CurrentTool.Instance is ToolPen)
+                    CurrentTool.Instance.CommitPending(this);
+                if (!KeepDrawingToolSelected)
+                    Tool = ToolType.Pointer;
 
                 // Change current selection if necessary
                 Point point = s.Position;
@@ -2147,6 +2217,11 @@ namespace Prisc.Drawing
             if (e.InitialPressMouseButton == MouseButton.Left)
             {
                 _isToolMouseDown = false;
+                if (_skipCancelledRepeatRelease)
+                {
+                    _skipCancelledRepeatRelease = false;
+                    return; // the cancelled press no longer belongs to this tool
+                }
                 CurrentTool.Instance.OnMouseUp(this, s);
                 // drag over: the drag may have cleared Bounds caches without a raise (e.g. the
                 // drag-end re-round in ToolPointer), so revalidate the content bounds
@@ -2168,7 +2243,7 @@ namespace Prisc.Drawing
             _capturedPointer = null;
             if (_isToolMouseDown)
             {
-                CancelCurrentOperation();
+                CancelCurrentOperation(KeepDrawingToolSelected);
             }
         }
 
@@ -2340,7 +2415,21 @@ namespace Prisc.Drawing
             }
         }
 
+        /// <summary>Escape in repeat mode first cancels unfinished work, then leaves the
+        /// selected tool on a fresh idle press. Pointer, one-shot and overlay behavior is unchanged.</summary>
         public void CancelCurrentOperation()
+        {
+            bool repeatTool = !IsOverlayMode && KeepDrawingToolSelected
+                && Tool is not (ToolType.Pointer or ToolType.None);
+            bool pending = IsToolDragActive || IsMouseCaptured || IsTextEditing
+                || (Tool == ToolType.ImageRegion && ImageRegionReady)
+                || (Tool == ToolType.Pen && ToolPen.HasPendingGesture);
+            if (repeatTool && IsToolDragActive)
+                _skipCancelledRepeatRelease = true;
+            CancelCurrentOperation(preserveTool: repeatTool && pending, cancelPenDraft: repeatTool && pending);
+        }
+
+        private void CancelCurrentOperation(bool preserveTool, bool cancelPenDraft = false)
         {
             if (Tool == ToolType.Pointer)
             {
@@ -2361,20 +2450,30 @@ namespace Prisc.Drawing
             }
             else
             {
-                // Delete last graphics object which is currently drawn
-                CurrentTool.Instance.AbortOperation(this);
+                // A text field can still be awaiting its posted focus. Cancel the actual
+                // editor instance without focusing the canvas first (that would commit it).
+                if (IsTextEditing && preserveTool)
+                {
+                    foreach (var tool in _toolStore.Values.Select(d => d.Instance).OfType<ToolText>())
+                        if (tool.TryAbortTextEdit(this))
+                            break;
+                }
+                else if (cancelPenDraft && CurrentTool.Instance is ToolPen pen)
+                    pen.CancelPendingGesture(this);
+                else
+                    CurrentTool.Instance.AbortOperation(this);
             }
 
-            // the overlay's tools are sticky: cancelling aborts the gesture but keeps the tool
-            // (and its cursor). The other revert-to-pointer sites — ToolPen's Enter and close,
-            // GraphicPath's double-click finish — belong to the pen, which the overlay never offers.
-            if (!IsOverlayMode)
+            // An active repeat-tool gesture is canceled without leaving its mode;
+            // idle Escape leaves it, capture loss and overlay keep their old semantics.
+            bool keepTool = IsOverlayMode || preserveTool;
+            if (!keepTool)
                 Tool = ToolType.Pointer;
             _isToolMouseDown = false;
             GraphicsList.RequestValidation(); // the gesture may have cleared Bounds caches without a raise
 
             this.ReleaseMouseCapture();
-            if (IsOverlayMode)
+            if (keepTool)
                 CurrentTool.Instance.SetCursor(this);
             else
                 this.Cursor = HelperFunctions.DefaultCursor;

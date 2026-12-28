@@ -131,14 +131,6 @@ namespace Prisc.Drawing.Tools
             }
             else
             {
-                var finalTransform = new TransformGroup();
-                finalTransform.Children.Add(new TranslateTransform(graphicsText.Padding + TEXTBOX_ALIGN_X, graphicsText.Padding));
-                finalTransform.Children.Add(new RotateTransform(graphicsText.Angle, (graphicsText.Right - graphicsText.Left) / 2,
-                    (graphicsText.Bottom - graphicsText.Top) / 2));
-                _txtBox.RenderTransform = finalTransform;
-                // decision #15: Avalonia defaults to center; WPF rotated around the top-left implicitly
-                _txtBox.RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Relative);
-
                 // Empty plain-text drafts get usable caret space, never persisted sample text.
                 // Keep old annotations auto-sized unless the user has dragged a wrap-width handle.
                 _txtBox.MinWidth = newGraphic ? graphicsText.FontSize * 9 : 0;
@@ -152,19 +144,20 @@ namespace Prisc.Drawing.Tools
                 _txtBox.BorderThickness = new Thickness(1);
                 _txtBox.AcceptsTab = true;
 
-                Canvas.SetLeft(_txtBox, graphicsText.Left);
-                Canvas.SetTop(_txtBox, graphicsText.Top);
+                PlaceOverPlainText(graphicsText);
+                ApplyLineSpacing(graphicsText);
                 if (String.IsNullOrEmpty(graphicsText.Body))
                     ShowDraftHint(graphicsText, drawingCanvas);
             }
 
+            var editBox = _txtBox;
             Dispatcher.UIThread.Post(() =>
             {
-                if (_txtBox == null)
-                    return;
-                _txtBox.Focus();
+                if (!ReferenceEquals(_txtBox, editBox))
+                    return; // a stale posted focus must never select text in the next draft
+                editBox.Focus();
                 // all text starts selected, for new graphics and double-click edits alike
-                _txtBox.SelectAll();
+                editBox.SelectAll();
             });
 
             // decision #39: WPF LostFocus + LostKeyboardFocus → LostFocus once + TopLevel.Deactivated
@@ -182,6 +175,8 @@ namespace Prisc.Drawing.Tools
                 if (e.Key == Key.Escape)
                 {
                     e.Handled = true;
+                    // An open draft consumes the first Escape; selecting Pointer is a
+                    // separate idle Escape, handled by the enclosing editor.
                     AbortOperation(drawingCanvas);
                 }
 
@@ -204,6 +199,13 @@ namespace Prisc.Drawing.Tools
                     PlaceOverBadge(badge);
                 else if (graphicsText is GraphicStickyNote stickyNote)
                     PlaceOverNote(stickyNote);
+                else if (graphicsText.LineHeightFactor > 0)
+                {
+                    // Recompute the minimum safe advance after edits introduce taller glyphs or
+                    // change the wrap. Keep the caret/selection and exported layout in agreement.
+                    PlaceOverPlainText(graphicsText);
+                    ApplyLineSpacing(graphicsText);
+                }
             };
 
             // Notes:
@@ -266,6 +268,31 @@ namespace Prisc.Drawing.Tools
             _draftHint = null;
         }
 
+        private void PlaceOverPlainText(GraphicText text)
+        {
+            var transform = new TransformGroup();
+            transform.Children.Add(new TranslateTransform(text.Padding + TEXTBOX_ALIGN_X, text.Padding));
+            transform.Children.Add(new RotateTransform(text.Angle, (text.Right - text.Left) / 2,
+                (text.Bottom - text.Top) / 2));
+            _txtBox.RenderTransform = transform;
+            // decision #15: Avalonia defaults to center; rotate this body around its original top-left
+            _txtBox.RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Relative);
+            Canvas.SetLeft(_txtBox, text.Left);
+            Canvas.SetTop(_txtBox, text.Top);
+        }
+
+        private void ApplyLineSpacing(GraphicText text)
+        {
+            // New drafts and legacy text keep their unchanged template defaults. Multiline text
+            // with a manual advance uses the same TextLayout line height as the exported graphic.
+            if (text.LineHeightFactor <= 0)
+                return;
+            var spacing = text.EffectiveSpacing;
+            _txtBox.LineHeight = spacing.LineHeight > 0 ? spacing.LineHeight : double.NaN;
+            _txtBox.Padding = new Thickness(0, spacing.TopExtra, 0, spacing.BottomExtra);
+            _txtBox.MinHeight = spacing.BodyHeight;
+        }
+
         private void PlaceOverBadge(GraphicCount count)
         {
             var bounds = count.BadgeRect;
@@ -285,6 +312,14 @@ namespace Prisc.Drawing.Tools
             // rotate with the note, around its center (the editor's origin is its top-left)
             var center = note.CenterOfRotation;
             _txtBox.RenderTransform = new RotateTransform(note.Angle, center.X - bounds.Left, center.Y - bounds.Top);
+        }
+
+        internal bool TryAbortTextEdit(DrawingCanvas canvas)
+        {
+            if (_editText == null || _txtBox == null)
+                return false;
+            AbortOperation(canvas);
+            return true;
         }
 
         public override void AbortOperation(DrawingCanvas canvas)
@@ -307,8 +342,8 @@ namespace Prisc.Drawing.Tools
                     // otherwise, revert it to it's previous text
                     _editText.Body = _oldText;
                     _editText.Editing = false;
-                    // the overlay leaves nothing selected, unless the edit came from its select tool
-                    _editText.IsSelected = !canvas.IsOverlayMode || canvas.Tool == ToolType.Pointer;
+                    // a repeat drawing leaves nothing selected, unless edited using the pointer
+                    _editText.IsSelected = !canvas.RepeatsDrawingTool || canvas.Tool == ToolType.Pointer;
                 }
 
                 _editText = null;
@@ -331,6 +366,14 @@ namespace Prisc.Drawing.Tools
             canvas.Focus();
         }
 
+        /// <summary>Finalize this instance's open text box before a tool switch or a rapid
+        /// subsequent press. An empty draft follows the normal abort path.</summary>
+        public override void CommitPending(DrawingCanvas canvas)
+        {
+            if (_txtBox != null && _editText != null)
+                FinishEdit(canvas, false);
+        }
+
         private void FinishEdit(DrawingCanvas drawingCanvas, bool newGraphic)
         {
             if (_txtBox == null || _editText == null || String.IsNullOrWhiteSpace(_txtBox.Text))
@@ -348,8 +391,8 @@ namespace Prisc.Drawing.Tools
             }
 
             _editText.Editing = false;
-            // the overlay leaves nothing selected, unless the edit came from its select tool
-            _editText.IsSelected = !drawingCanvas.IsOverlayMode || drawingCanvas.Tool == ToolType.Pointer;
+            // a repeat drawing leaves nothing selected, unless edited using the pointer
+            _editText.IsSelected = !drawingCanvas.RepeatsDrawingTool || drawingCanvas.Tool == ToolType.Pointer;
 
             // null the fields before removal so re-entrant LostFocus is a no-op (see AbortOperation)
             var txtBox = _txtBox;
@@ -406,6 +449,7 @@ namespace Prisc.Drawing.Tools
                     [!TextPresenter.SelectionEndProperty] = new TemplateBinding(TextBox.SelectionEndProperty),
                     [!TextPresenter.TextAlignmentProperty] = new TemplateBinding(TextBox.TextAlignmentProperty),
                     [!TextPresenter.TextWrappingProperty] = new TemplateBinding(TextBox.TextWrappingProperty),
+                    [!TextPresenter.LineHeightProperty] = new TemplateBinding(TextBox.LineHeightProperty),
                     [!TextPresenter.SelectionBrushProperty] = new TemplateBinding(TextBox.SelectionBrushProperty),
                     [!TextPresenter.SelectionForegroundBrushProperty] = new TemplateBinding(TextBox.SelectionForegroundBrushProperty),
                     [!TextPresenter.CaretBrushProperty] = new TemplateBinding(TextBox.CaretBrushProperty),

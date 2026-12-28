@@ -217,6 +217,20 @@ namespace Prisc.UI.Controls.Tray
             "M8.5,6 h7 a2.5,2.5 0 0 1 2.5,2.5 v7 a2.5,2.5 0 0 1 -2.5,2.5 h-7 a2.5,2.5 0 0 1 -2.5,-2.5 v-7 a2.5,2.5 0 0 1 2.5,-2.5 Z",
         });
 
+        // A small stop square at the left of each icon identifies the shared transport
+        // action. The folder and pencil at the right distinguish the two destinations.
+        public static readonly TrayGlyph StopFolder = new TrayGlyph("stopFolder", new[]
+        {
+            "M10 8V5H17L19 7H22V19H10V16",
+            "M10 10H22",
+        }, new[] { "M2 8H8V14H2Z" });
+
+        public static readonly TrayGlyph StopEditor = new TrayGlyph("stopEditor", new[]
+        {
+            "M11 20L12 14L19 7L23 11L16 18Z",
+            "M17 9L21 13",
+        }, new[] { "M2 8H8V14H2Z" });
+
         public static readonly TrayGlyph Rec = new TrayGlyph("rec", Array.Empty<string>(), new[]
         {
             // spec: circle(12,12,r7)
@@ -236,7 +250,7 @@ namespace Prisc.UI.Controls.Tray
         public static IReadOnlyList<TrayGlyph> All { get; } = new[]
         {
             Mic, MicOff, Spk, SpkOff, Cam, CamOff, Sliders, X, Rotate, Chev,
-            Check, Eye, EyeOff, Resize, Play, Pause, Stop, Rec, Draw,
+            Check, Eye, EyeOff, Resize, Play, Pause, Stop, StopFolder, StopEditor, Rec, Draw,
         };
     }
 }

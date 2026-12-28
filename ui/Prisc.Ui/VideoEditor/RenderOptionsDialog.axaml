@@ -4,8 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Prisc.Localization"
     xmlns:presets="using:Prisc.UI.Controls.Presets"
-    Title="{loc:T Ui_RenderVideo_30c92919}"
-    Width="520"
+    Title="{loc:T VideoSave_DialogTitle}"
+    Width="640"
     Background="{DynamicResource ApplicationBackgroundBrush}"
     CanResize="False"
     ShowInTaskbar="False"
@@ -19,6 +19,7 @@
     <presets:PresetOptionsLayout
         x:Name="layout"
         PathTip="{loc:T VideoExtra_The_full_path_this_render_is_written_to_b0fb57d}"
-        PrimaryText="{loc:T Ui_Render_6d89eb7d}" />
+        LabelWidth="152"
+        PrimaryText="{loc:T VideoSave_ConfirmButton}" />
 
 </presets:PresetOptionsDialog>

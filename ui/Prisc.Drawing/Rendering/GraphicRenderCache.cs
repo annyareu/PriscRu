@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 
 namespace Prisc.Drawing.Rendering
 {
@@ -44,6 +45,10 @@ namespace Prisc.Drawing.Rendering
         // ---- Text aspect ----
         public FormattedText Text;
         public object TextKey;
+        // Opt-in manual line spacing is rendered with the same TextLayout formatter as the
+        // live TextPresenter. Default text and notes still use their original FormattedText.
+        public TextLayout SpacedText;
+        public object SpacedTextKey;
 
         public void Clear(InvalidationAspects aspects)
         {
@@ -64,6 +69,9 @@ namespace Prisc.Drawing.Rendering
             {
                 Text = null;
                 TextKey = null;
+                SpacedText?.Dispose();
+                SpacedText = null;
+                SpacedTextKey = null;
             }
 
             // ImageCache has no slots here: GraphicImage owns _imageSource/_imageObscured and

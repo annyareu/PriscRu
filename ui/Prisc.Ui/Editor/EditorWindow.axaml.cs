@@ -55,6 +55,7 @@ namespace Prisc.UI
         private int _nudgeRepeatCount;
         private ScreenRect _normalBounds; // tracked manually while WindowState == Normal (decision table #55)
         private readonly HashSet<Key> _pressedKeys = new HashSet<Key>(); // repeat tracker (decision table #37)
+        private bool _stickyEscapeHeld; // one physical press cannot cancel both stages
 
         // the swatch that opened the mini color picker, so closing the popup puts keyboard focus
         // back where it came from instead of dropping it into the popup root as it disappears
@@ -159,6 +160,7 @@ namespace Prisc.UI
 
             drawingCanvas.ArtworkBackground = _settings.Editor.CanvasBackground;
             drawingCanvas.ZoomSampling = _settings.Editor.ZoomSampling;
+            drawingCanvas.KeepDrawingToolSelected = _settings.Editor.KeepDrawingToolSelected;
             drawingCanvas.HandleColor = AppStyles.AccentColor;
             drawingCanvas.StateUpdated += drawingCanvas_StateUpdated;
             LoadSessionState();
@@ -217,6 +219,7 @@ namespace Prisc.UI
             };
             Deactivated += (_, _) => {
                 _pressedKeys.Clear();
+                _stickyEscapeHeld = false;
                 if (_panPreviousTool != null) {
                     // the pan key's KeyUp will never arrive; restore the tool now
                     drawingCanvas.Tool = _panPreviousTool.Value;
@@ -252,6 +255,7 @@ namespace Prisc.UI
             miniColor.ParentWindow = this;
             miniColor.Canceled += (_, _) => miniColorPopup.IsOpen = false;
             InitStyleFields();
+            InitImageRegionControls();
 
             // covers every close path, light dismiss included
             miniColorPopup.Closed += (_, _) =>
@@ -761,6 +765,29 @@ namespace Prisc.UI
             if (renamePopup.IsOpen && renamePopup.HandleKey(e))
                 return;
 
+            if (e.Key == Key.Escape)
+            {
+                if (isRepeat && _stickyEscapeHeld)
+                {
+                    e.Handled = true;
+                    return;
+                }
+
+                // Deal with actual in-place editing here even before its deferred TextBox
+                // focus arrives. Do not steal Escape from a property-bar or other ordinary field.
+                if (e.KeyModifiers == KeyModifiers.None && drawingCanvas.KeepDrawingToolSelected
+                    && drawingCanvas.Tool is not (ToolType.Pointer or ToolType.None)
+                    && (drawingCanvas.IsTextEditing
+                        || (e.Source is not TextBox && FocusManager?.GetFocusedElement() is not TextBox)))
+                {
+                    _stickyEscapeHeld = true;
+                    _panPreviousTool = null;
+                    drawingCanvas.CancelCurrentOperation();
+                    e.Handled = true;
+                    return;
+                }
+            }
+
             if (e.Source is TextBox || FocusManager?.GetFocusedElement() is TextBox || drawingCanvas.IsTextEditing)
                 return;
 
@@ -817,6 +844,7 @@ namespace Prisc.UI
 
             switch (e.Key) {
             case Key.Escape:
+                _panPreviousTool = null; // Escape leaves the drawing tool even during temporary pan
                 drawingCanvas.CancelCurrentOperation();
                 e.Handled = true;
                 return;
@@ -846,6 +874,8 @@ namespace Prisc.UI
         private void OnTunnelKeyUp(object sender, KeyEventArgs e)
         {
             _pressedKeys.Remove(e.Key);
+            if (e.Key == Key.Escape)
+                _stickyEscapeHeld = false;
 
             // restore the saved tool once no pan key (space) remains held
             if (IsPanKey(e.Key) && _panPreviousTool != null && !_pressedKeys.Any(IsPanKey)) {
@@ -860,6 +890,8 @@ namespace Prisc.UI
                 return;
 
             var tool = (ToolType) Enum.Parse(typeof(ToolType), (string) parameter);
+            drawingCanvas.CommitTextEdit();
+            _panPreviousTool = null; // an explicit choice wins over temporary Space-pan
             drawingCanvas.Tool = tool;
         }
 
@@ -905,8 +937,10 @@ namespace Prisc.UI
         {
             new ToolRegistryEntry { Tool = ToolType.None, DisplayName = "Pan", Shortcut = Key.Space, IconKey = "IconToolNone", DemoName = "pan",
                 Description = "Drag to move the view around. Hold Space with any tool to pan for a moment." },
-            new ToolRegistryEntry { Tool = ToolType.Pointer, DisplayName = "Selection", Shortcut = Key.Escape, IconKey = "IconToolSelection", DemoName = "select",
+            new ToolRegistryEntry { Tool = ToolType.Pointer, DisplayName = "Element Selection", Shortcut = Key.Escape, IconKey = "IconToolSelection", DemoName = "select",
                 Description = "Click an object to select it and drag to move it, or drag across empty canvas to select everything inside the box." },
+            new ToolRegistryEntry { Tool = ToolType.ImageRegion, DisplayName = "Move / Delete Region", Shortcut = Key.G, IconKey = "IconToolImageRegion",
+                Description = "Drag a rectangle over the image, then Copy to duplicate it or Cut to cover the source with a local background color. Move or resize the independent fragment." },
             new ToolRegistryEntry { Tool = ToolType.Rectangle, DisplayName = "Rectangle", Shortcut = Key.R, IconKey = "IconToolRectangle", DemoName = "rectangle",
                 Description = "Drag from one corner to the opposite one to draw an outline. Hold Shift for a perfect square." },
             new ToolRegistryEntry { Tool = ToolType.FilledRectangle, DisplayName = "Filled Rectangle", Shortcut = Key.F, IconKey = "IconToolFilledRectangle", DemoName = "filled",
@@ -1052,6 +1086,8 @@ namespace Prisc.UI
                 ApplyToolbarOverflow();
             if (e.PropertyName is null or nameof(SettingsEditor.ZoomSampling))
                 drawingCanvas.ZoomSampling = _settings.Editor.ZoomSampling;
+            if (e.PropertyName is null or nameof(SettingsEditor.KeepDrawingToolSelected))
+                drawingCanvas.KeepDrawingToolSelected = _settings.Editor.KeepDrawingToolSelected;
             if (e.PropertyName is null or nameof(SettingsEditor.CustomImageSavePresets) or nameof(SettingsEditor.DefaultCopyPresetId)
                 or nameof(SettingsEditor.LastSavePresetId))
             {

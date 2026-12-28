@@ -245,6 +245,12 @@
   <data name="TextDraft_HintOff" xml:space="preserve">
     <value>Без подсказки</value>
   </data>
+  <data name="StickyTool_KeepTool" xml:space="preserve">
+    <value>Сохранять выбранный инструмент</value>
+  </data>
+  <data name="StickyTool_KeepTool_Desc" xml:space="preserve">
+    <value>После каждого действия оставлять инструмент активным. Escape сначала отменяет незавершённое действие, повторное нажатие снимает инструмент. Можно сразу выбрать другой инструмент.</value>
+  </data>
   <data name="TextDraft_HintPlacement" xml:space="preserve">
     <value>Расположение подсказки ввода</value>
   </data>
@@ -502,7 +508,7 @@
     <value>Отменить преобразование</value>
   </data>
   <data name="Ui_CancelRender_cec72286" xml:space="preserve">
-    <value>Отменить рендеринг</value>
+    <value>Отменить сохранение видео</value>
   </data>
   <data name="Ui_CancelUpload_326d9c95" xml:space="preserve">
     <value>Отменить загрузку</value>
@@ -607,7 +613,7 @@
     <value>_Закрыть</value>
   </data>
   <data name="Ui_ClosesTheEditorAndDeletesTheSessionFromRecentsOn_265e7867" xml:space="preserve">
-    <value>Закрывает редактор и удаляет сеанс из недавних после успешного рендеринга</value>
+    <value>Закрывает редактор и удаляет сеанс из недавних после успешного сохранения видео</value>
   </data>
   <data name="Ui_ColorShownBehindTransparentAreasOfAnImage_4d263029" xml:space="preserve">
     <value>Цвет под прозрачными областями изображения.</value>
@@ -1570,7 +1576,7 @@
     <value>Пресет</value>
   </data>
   <data name="Ui_PresetsInRenderSMenuAddYourOwnHereOrSaveOneFromM_efd81988" xml:space="preserve">
-    <value>Пресеты в меню рендеринга. Добавьте свой или сохраните из дополнительных параметров.</value>
+    <value>Пресеты в меню сохранения видео. Добавьте свой или сохраните из дополнительных параметров.</value>
   </data>
   <data name="Ui_PresetsInSaveSMenuAddYourOwnHereOrSaveOneFromMor_9acd2b01" xml:space="preserve">
     <value>Пресеты в меню сохранения. Добавьте свой здесь или сохраните из дополнительных параметров.</value>
@@ -1663,13 +1669,13 @@
     <value>Создать видео</value>
   </data>
   <data name="Ui_RenderPresets_2591b4a5" xml:space="preserve">
-    <value>Пресеты рендеринга</value>
+    <value>Пресеты сохранения видео</value>
   </data>
   <data name="Ui_RenderVideo_30c92919" xml:space="preserve">
-    <value>Рендеринг видео</value>
+    <value>Сохранить видео</value>
   </data>
   <data name="Ui_Render_6d89eb7d" xml:space="preserve">
-    <value>Рендеринг</value>
+    <value>Сохранить</value>
   </data>
   <data name="Ui_ReopenEditorsLeftOpenWhenPriscRestartsOrTheCompu_64ed36cc" xml:space="preserve">
     <value>Повторно открывать редакторы, оставленные при перезапуске Prisc или выключении ПК.</value>
@@ -1811,6 +1817,45 @@
   </data>
   <data name="Ui_Selected_57fd7a0c" xml:space="preserve">
     <value>Выбранный</value>
+  </data>
+  <data name="Ui_RegionSelectElements" xml:space="preserve">
+    <value>Выделение элементов</value>
+  </data>
+  <data name="Ui_RegionMoveDelete" xml:space="preserve">
+    <value>Перемещение / удаление</value>
+  </data>
+  <data name="Ui_RegionMoveDeleteDescription" xml:space="preserve">
+    <value>Выделите прямоугольную область. Копирование создаёт отдельную копию, вырезание также заполняет исходное место ближайшим основным цветом. Фрагмент можно перемещать и растягивать.</value>
+  </data>
+  <data name="Region_Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Region_Cut" xml:space="preserve">
+    <value>Вырезать</value>
+  </data>
+  <data name="Region_AutoFill" xml:space="preserve">
+    <value>Автозаливка</value>
+  </data>
+  <data name="Region_AutoFillTip" xml:space="preserve">
+    <value>Заполняет вырезанную область преобладающим цветом вокруг неё. При копировании исходник не меняется.</value>
+  </data>
+  <data name="Region_ManualFill" xml:space="preserve">
+    <value>Цвет заливки…</value>
+  </data>
+  <data name="Region_ManualFillTip" xml:space="preserve">
+    <value>Выберите сплошной цвет заливки вместо автоматического подбора.</value>
+  </data>
+  <data name="Region_Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Region_ActionFailed" xml:space="preserve">
+    <value>Не удалось создать фрагмент изображения</value>
+  </data>
+  <data name="Region_ActionFailedDetail" xml:space="preserve">
+    <value>Не удалось сохранить фрагмент. Попробуйте уменьшить область выделения или проверьте свободное место на диске.</value>
+  </data>
+  <data name="Region_ColorFailed" xml:space="preserve">
+    <value>Не удалось определить ближайший цвет.</value>
   </data>
   <data name="Ui_Selection_ca406707" xml:space="preserve">
     <value>Выделение</value>
@@ -2008,7 +2053,7 @@
     <value>Буфер обмена не содержит изображения или текста.</value>
   </data>
   <data name="Ui_TheFrameRatesTheFPSTileOnTheRecordingToolbarCycl_5b80c1af" xml:space="preserve">
-    <value>Частоты кадров, между которыми переключает кнопка FPS панели записи; они также доступны при рендеринге. Частоты выше частоты монитора пропускаются. 0 удаляет пресет.</value>
+    <value>Частоты кадров, между которыми переключает кнопка FPS панели записи; они также доступны при сохранении видео. Частоты выше частоты монитора пропускаются. 0 удаляет пресет.</value>
   </data>
   <data name="Ui_TheItemAboveWasMadeFromThisOne_f30287cb" xml:space="preserve">
     <value>Элемент выше создан из этого</value>
@@ -2417,7 +2462,7 @@
     <value>{0}: клипов — {1}</value>
   </data>
   <data name="VideoExtra_0_The_render_was_left_at_1_d77f948" xml:space="preserve">
-    <value>{0} Результат рендеринга сохранён: {1}.</value>
+    <value>{0} Готовое видео сохранено: {1}.</value>
   </data>
   <data name="VideoExtra_0_clips_selected_5f6566e" xml:space="preserve">
     <value>Выделено клипов: {0}</value>
@@ -2444,7 +2489,7 @@
     <value>Не найден файл, используемый в монтаже. Возможно, он перемещён или удалён:</value>
   </data>
   <data name="VideoExtra_A_render_of_this_video_is_already_running_the_sessio_05527ad" xml:space="preserve">
-    <value>Рендеринг этого видео уже выполняется. Сеанс сохранён.</value>
+    <value>Сохранение видео уже выполняется. Сеанс сохранён.</value>
   </data>
   <data name="VideoExtra_Add_Background_6f13b24" xml:space="preserve">
     <value>Добавить _фон</value>
@@ -2825,13 +2870,40 @@
     <value>Удалено из монтажа.</value>
   </data>
   <data name="VideoExtra_Render_37a60fe" xml:space="preserve">
-    <value>_Рендеринг</value>
+    <value>_Сохранить видео…</value>
   </data>
   <data name="VideoExtra_Render_edited_video_7eac97a" xml:space="preserve">
     <value>Сохранить смонтированное видео</value>
   </data>
   <data name="VideoExtra_Render_video_2b9301a" xml:space="preserve">
     <value>Сохранить видео</value>
+  </data>
+  <data name="VideoSave_MenuButton" xml:space="preserve">
+    <value>Сохранить видео…</value>
+  </data>
+  <data name="VideoSave_MenuTooltip" xml:space="preserve">
+    <value>Сохранить смонтированное видео (Ctrl+S)</value>
+  </data>
+  <data name="VideoSave_DialogTitle" xml:space="preserve">
+    <value>Сохранение видео</value>
+  </data>
+  <data name="VideoSave_ConfirmButton" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="VideoSave_OpenOriginal" xml:space="preserve">
+    <value>Открыть исходное видео</value>
+  </data>
+  <data name="VideoSave_RevealOriginal" xml:space="preserve">
+    <value>Показать исходное видео в папке</value>
+  </data>
+  <data name="VideoSave_OriginalMissing" xml:space="preserve">
+    <value>Исходное видео не найдено. Возможно, его переместили или удалили.</value>
+  </data>
+  <data name="VideoSave_OriginalUnavailable" xml:space="preserve">
+    <value>Не удалось открыть исходное видео</value>
+  </data>
+  <data name="VideoSave_RenderedPrefix" xml:space="preserve">
+    <value>Готовое видео — </value>
   </data>
   <data name="VideoExtra_Reset_to_the_default_zoom_ceede0b" xml:space="preserve">
     <value>Вернуть стандартный масштаб</value>
@@ -2993,7 +3065,7 @@
     <value>Видеоредактор отключён. Включите запись в настройках, чтобы редактировать видео.</value>
   </data>
   <data name="VideoExtra_The_video_render_failed_e2e6958" xml:space="preserve">
-    <value>Не удалось выполнить рендеринг видео.</value>
+    <value>Не удалось сохранить видео.</value>
   </data>
   <data name="VideoExtra_There_is_nothing_on_the_timeline_to_render_import_me_18cfecd" xml:space="preserve">
     <value>На шкале времени нечего сохранять. Импортируйте медиа и повторите попытку.</value>
@@ -3008,7 +3080,7 @@
     <value>В монтаже не осталось материала записи. Отмените изменение или добавьте материал и повторите попытку.</value>
   </data>
   <data name="VideoExtra_This_edit_reads_0_so_the_harness_can_t_render_over_i_ee18578" xml:space="preserve">
-    <value>Монтаж использует файл {0}, поэтому нельзя перезаписать его при рендеринге. Выберите другое имя.</value>
+    <value>Монтаж использует файл {0}, поэтому нельзя перезаписать его при сохранении видео. Выберите другое имя.</value>
   </data>
   <data name="VideoExtra_This_file_66d8ea0" xml:space="preserve">
     <value>Этот файл</value>
@@ -3071,7 +3143,7 @@
     <value>Воспроизведение видео недоступно: </value>
   </data>
   <data name="VideoExtra_Video_render_failed_182cd97" xml:space="preserve">
-    <value>Ошибка рендеринга видео</value>
+    <value>Ошибка сохранения видео</value>
   </data>
   <data name="VideoExtra_Voice_recording_is_not_available_on_this_platform_ye_8007e09" xml:space="preserve">
     <value>Запись голоса пока недоступна на этой платформе.</value>
@@ -3115,7 +3187,7 @@
     <value>Не удалось заменить {0}: у Prisc нет прав на запись или файл доступен только для чтения.</value>
   </data>
   <data name="VideoExtra_0_couldn_t_be_replaced_because_another_program_has_i_9b2f3dc" xml:space="preserve">
-    <value>Не удалось заменить {0}: файл открыт другой программой. Закройте его и повторите рендеринг.</value>
+    <value>Не удалось заменить {0}: файл открыт другой программой. Закройте его и повторите сохранение.</value>
   </data>
   <data name="VideoExtra_Abyss_030d931" xml:space="preserve">
     <value>Бездна</value>
@@ -3289,7 +3361,7 @@
     <value>В записи нет видеопотока.</value>
   </data>
   <data name="VideoExtra_The_rendered_video_went_missing_before_it_could_repl_d4f83e7" xml:space="preserve">
-    <value>Результат рендеринга пропал до замены файла {0}.</value>
+    <value>Готовое видео пропало до замены файла {0}.</value>
   </data>
   <data name="VideoExtra_Ungrouped_0_tracks_36ba808" xml:space="preserve">
     <value>Разгруппировано дорожек: {0}.</value>
@@ -4185,6 +4257,15 @@
   <data name="SettingsExtra_af7e920af44f" xml:space="preserve">
     <value>Нет разрешения</value>
   </data>
+  <data name="RecordingFinish_SaveAndOpenFolder" xml:space="preserve">
+    <value>Сохранить и открыть папку</value>
+  </data>
+  <data name="RecordingFinish_SaveAndOpenEditor" xml:space="preserve">
+    <value>Завершить и открыть редактор</value>
+  </data>
+  <data name="RecordingFinish_EditorUnavailable" xml:space="preserve">
+    <value>Запись сохранена. Эту запись нельзя открыть в видеоредакторе.</value>
+  </data>
   <data name="SettingsExtra_b0622f39eb57" xml:space="preserve">
     <value>Завершить и сохранить</value>
   </data>
@@ -4516,7 +4597,7 @@
     <value>Без потерь</value>
   </data>
   <data name="SettingsExtra_f00dafc02d89" xml:space="preserve">
-    <value>После экспорта</value>
+    <value>После сохранения</value>
   </data>
   <data name="SettingsExtra_f0dee9ca9e74" xml:space="preserve">
     <value>файл изображения</value>
@@ -5038,4 +5119,7 @@
     <value>этот браузер не может передавать файлы через форму</value>
   </data>
 
+  <data name="Recording_AudioTrackUnavailable" xml:space="preserve">
+    <value>Эта аудиодорожка не была включена перед началом записи. Включите её для следующей записи.</value>
+  </data>
 </root>

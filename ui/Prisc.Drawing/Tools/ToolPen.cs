@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Input;
+using Avalonia.Media;
 using Prisc.Config;
 using Prisc.Drawing.Graphics;
 
@@ -10,8 +11,8 @@ namespace Prisc.Drawing.Tools
     /// The pen: click to place a corner anchor, press-and-drag to pull mirrored handles out of the
     /// anchor being placed (Alt: a cusp with one handle, Shift: 15° snap), click anchor 0 to close
     /// (the rubber band snaps onto it within <see cref="GraphicPath.CloseSnapRadius"/>), Enter /
-    /// Escape / double-click / a tool switch to finish. Closing, Enter, Escape and double-click all
-    /// hand the finished path to the pointer, like the one-shot drawing tools; a pen re-selected
+    /// Escape / double-click / a tool switch to finish in the legacy mode. In repeat mode Escape
+    /// instead cancels the pending path/gesture while keeping the pen selected; a pen re-selected
     /// afterwards stays active: the next click starts a new path — or, while exactly one path is
     /// selected, grabs one of its anchors or handles and drags it in place. Pressing and releasing
     /// an end anchor of an open path without moving re-enters the extending mode at that end (the
@@ -60,6 +61,11 @@ namespace Prisc.Drawing.Tools
         private bool _closedBefore;
         private bool _touched;
         private bool _reversed;
+        private Color _colorBefore;
+        private double _widthBefore;
+        private LineDashStyle _dashBefore;
+
+        internal bool HasPendingGesture => _mode != Mode.Idle;
 
         // the path showing the ghost anchor of an idle hover, if any
         private GraphicPath _ghostPath;
@@ -141,6 +147,7 @@ namespace Prisc.Drawing.Tools
                 if (selected != null && (handle = selected.MakeHitTest(pt, dpi)) > 0)
                 {
                     _path = selected;
+                    SaveGestureBaseline(selected);
                     _grab = selected.ResolveGrab(handle, s.Modifiers);
                     selected.SetActiveAnchor(_grab);
                     _continueCandidate = selected.IsEndpointHandle(handle) && (s.Modifiers & KeyModifiers.Alt) == 0;
@@ -161,6 +168,7 @@ namespace Prisc.Drawing.Tools
                     }
 
                     _path = ins.Path;
+                    SaveGestureBaseline(_path);
                     _grab = _path.AnchorHandle(_path.InsertAnchor(ins.Segment, ins.T));
                     _continueCandidate = false;
                     _edited = true;
@@ -267,10 +275,10 @@ namespace Prisc.Drawing.Tools
                 _path.Normalize();
                 if (_path.Closed)
                 {
-                    // a closed path is done: hand it to the pointer, still selected, like Enter
+                    // a closed path is done: follow the normal repeat or pointer-handoff policy
                     _justClosed = _path;
                     Finish(canvas);
-                    canvas.Tool = ToolType.Pointer;
+                    canvas.OnToolGestureEnded();
                 }
                 else
                 {
@@ -305,14 +313,13 @@ namespace Prisc.Drawing.Tools
             Validate(canvas);
             _justClosed = null;
 
-            // Enter finishes the path and hands it to the pointer (still selected, so it can be
-            // edited straight away), like every other drawing tool reverting once it is done.
-            // Escape needs nothing here: the editor's CancelCurrentOperation finishes it through
-            // AbortOperation and reverts too.
+            // Enter finishes the path and follows the shared repeat / pointer-handoff policy.
+            // Escape needs nothing here: the canvas decides between two-stage cancellation
+            // (repeat mode) and the legacy finish behavior.
             if (key == Key.Enter && _mode != Mode.DraggingHandle && _mode != Mode.PlacingAnchor)
             {
                 Finish(canvas);
-                canvas.Tool = ToolType.Pointer;
+                canvas.OnToolGestureEnded();
                 return true;
             }
 
@@ -347,12 +354,65 @@ namespace Prisc.Drawing.Tools
             Finish(canvas);
         }
 
-        // Escape FINISHES a pen path (every reference editor does); only a path with fewer than two
-        // anchors is discarded. Capture loss mid-drag therefore keeps what was dragged so far.
+        // The legacy Escape and capture-loss paths still finish a pen path; only the
+        // explicit first Escape in repeat mode discards or restores the unfinished gesture.
         public override void AbortOperation(DrawingCanvas canvas)
         {
             SetGhost(null, default);
             Finish(canvas);
+        }
+
+        private void SaveGestureBaseline(GraphicPath path, bool reversed = false)
+        {
+            _anchorsBefore = (PathAnchor[])path.Anchors.Clone();
+            _closedBefore = path.Closed;
+            _colorBefore = path.ObjectColor;
+            _widthBefore = path.LineWidth;
+            _dashBefore = path.DashStyle;
+            _reversed = reversed;
+        }
+
+        /// <summary>Repeat-mode Escape cancels a draft instead of committing it. An existing
+        /// path is restored in place (including a continuation from its reversed start);
+        /// a brand-new path is removed without a history step.</summary>
+        internal void CancelPendingGesture(DrawingCanvas canvas)
+        {
+            SetGhost(null, default);
+            _justClosed = null;
+            if (_mode == Mode.Idle || _path == null)
+                return;
+
+            var path = _path;
+            path.PreviewPoint = null;
+            path.ClearActiveAnchor();
+            if (canvas.GraphicsList.Contains(path))
+            {
+                if (_anchorsBefore.Length == 0)
+                {
+                    _mode = Mode.Idle;
+                    canvas.GraphicsList.Remove(path);
+                }
+                else
+                {
+                    // Suppress bound style-history during restoration, exactly as for edits
+                    // while a path is extending; no new history state belongs to this Escape.
+                    _mode = Mode.Extending;
+                    path.Anchors = (PathAnchor[])_anchorsBefore.Clone();
+                    path.Closed = _closedBefore;
+                    path.ObjectColor = _colorBefore;
+                    path.LineWidth = _widthBefore;
+                    path.DashStyle = _dashBefore;
+                    if (_reversed)
+                        path.ReverseDirection();
+                    path.Normalize();
+                    path.OnGestureCompleted();
+                }
+            }
+
+            _mode = Mode.Idle;
+            _path = null;
+            _edited = false;
+            _continueCandidate = false;
         }
 
         public override void OnMouseLeave(DrawingCanvas canvas) => SetGhost(null, default);
@@ -427,9 +487,7 @@ namespace Prisc.Drawing.Tools
             if (atStart)
                 path.ReverseDirection();
 
-            _reversed = atStart;
-            _anchorsBefore = (PathAnchor[])path.Anchors.Clone();
-            _closedBefore = path.Closed;
+            SaveGestureBaseline(path, reversed: atStart);
             _touched = false;
             _path = path;
             _edited = false;

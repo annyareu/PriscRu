@@ -245,6 +245,12 @@
   <data name="TextDraft_HintOff" xml:space="preserve">
     <value>Off</value>
   </data>
+  <data name="StickyTool_KeepTool" xml:space="preserve">
+    <value>Keep selected tool</value>
+  </data>
+  <data name="StickyTool_KeepTool_Desc" xml:space="preserve">
+    <value>Keep the drawing tool active after each action. Escape cancels unfinished work first; press it again to leave the tool, or choose another tool.</value>
+  </data>
   <data name="TextDraft_HintPlacement" xml:space="preserve">
     <value>Text hint position</value>
   </data>
@@ -1812,6 +1818,45 @@
   <data name="Ui_Selected_57fd7a0c" xml:space="preserve">
     <value>Selected</value>
   </data>
+  <data name="Ui_RegionSelectElements" xml:space="preserve">
+    <value>Element Selection</value>
+  </data>
+  <data name="Ui_RegionMoveDelete" xml:space="preserve">
+    <value>Move / Delete Region</value>
+  </data>
+  <data name="Ui_RegionMoveDeleteDescription" xml:space="preserve">
+    <value>Drag a rectangle over the image, then Copy to duplicate it or Cut to cover the source with a local background color. Move or resize the independent fragment.</value>
+  </data>
+  <data name="Region_Copy" xml:space="preserve">
+    <value>Copy region</value>
+  </data>
+  <data name="Region_Cut" xml:space="preserve">
+    <value>Cut region</value>
+  </data>
+  <data name="Region_AutoFill" xml:space="preserve">
+    <value>Automatic fill</value>
+  </data>
+  <data name="Region_AutoFillTip" xml:space="preserve">
+    <value>Fill the original cut area with the dominant nearby color. Copy leaves the source unchanged.</value>
+  </data>
+  <data name="Region_ManualFill" xml:space="preserve">
+    <value>Fill color…</value>
+  </data>
+  <data name="Region_ManualFillTip" xml:space="preserve">
+    <value>Choose a solid color to cover the original cut area instead of the automatic color.</value>
+  </data>
+  <data name="Region_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Region_ActionFailed" xml:space="preserve">
+    <value>Could not create the image region</value>
+  </data>
+  <data name="Region_ActionFailedDetail" xml:space="preserve">
+    <value>The region could not be saved. Try a smaller selection or check available disk space.</value>
+  </data>
+  <data name="Region_ColorFailed" xml:space="preserve">
+    <value>Could not determine the nearby color.</value>
+  </data>
   <data name="Ui_Selection_ca406707" xml:space="preserve">
     <value>Selection</value>
   </data>
@@ -2832,6 +2877,33 @@ Would you like to reset the config to default or exit the application?</value>
   </data>
   <data name="VideoExtra_Render_video_2b9301a" xml:space="preserve">
     <value>Render video</value>
+  </data>
+  <data name="VideoSave_MenuButton" xml:space="preserve">
+    <value>Save video…</value>
+  </data>
+  <data name="VideoSave_MenuTooltip" xml:space="preserve">
+    <value>Save edited video (Ctrl+S)</value>
+  </data>
+  <data name="VideoSave_DialogTitle" xml:space="preserve">
+    <value>Save video</value>
+  </data>
+  <data name="VideoSave_ConfirmButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="VideoSave_OpenOriginal" xml:space="preserve">
+    <value>Open original video</value>
+  </data>
+  <data name="VideoSave_RevealOriginal" xml:space="preserve">
+    <value>Show original video in folder</value>
+  </data>
+  <data name="VideoSave_OriginalMissing" xml:space="preserve">
+    <value>The original video could not be found. It may have been moved or deleted.</value>
+  </data>
+  <data name="VideoSave_OriginalUnavailable" xml:space="preserve">
+    <value>Could not open original video</value>
+  </data>
+  <data name="VideoSave_RenderedPrefix" xml:space="preserve">
+    <value>Finished video — </value>
   </data>
   <data name="VideoExtra_Reset_to_the_default_zoom_ceede0b" xml:space="preserve">
     <value>Reset to the default zoom</value>
@@ -4185,6 +4257,15 @@ Would you like to reset the config to default or exit the application?</value>
   <data name="SettingsExtra_af7e920af44f" xml:space="preserve">
     <value>Not granted</value>
   </data>
+  <data name="RecordingFinish_SaveAndOpenFolder" xml:space="preserve">
+    <value>Save and open folder</value>
+  </data>
+  <data name="RecordingFinish_SaveAndOpenEditor" xml:space="preserve">
+    <value>Finish and open editor</value>
+  </data>
+  <data name="RecordingFinish_EditorUnavailable" xml:space="preserve">
+    <value>Recording saved. This recording cannot be opened in the video editor.</value>
+  </data>
   <data name="SettingsExtra_b0622f39eb57" xml:space="preserve">
     <value>Finish and save</value>
   </data>
@@ -5038,4 +5119,7 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
     <value>this browser cannot hand files to a form</value>
   </data>
 
+  <data name="Recording_AudioTrackUnavailable" xml:space="preserve">
+    <value>This audio track was not enabled at the start. Enable it before the next recording.</value>
+  </data>
 </root>

@@ -80,11 +80,12 @@ namespace Prisc.UI
 
         /// <summary>
         /// Whether a source's toggle stays usable. Mic and system audio are mutes, so they stay live
-        /// while recording — but only where the recorder actually built a source to mute. With no
-        /// device there is nothing to unmute, and the picker that would fix that is frozen too, so
-        /// the toggle locks with it rather than lighting up over silence.
+        /// while recording — but only where the recorder actually built a source to mute. A source
+        /// that was disabled at Studio Start has no track; a missing device is equally unusable.
+        /// The toggle locks rather than lighting up over silence.
         /// </summary>
-        public static bool SourceEnabled(bool recording, bool hasDevice) => !recording || hasDevice;
+        public static bool SourceEnabled(bool recording, bool hasDevice, bool includedInRecording = true)
+            => !recording || (hasDevice && includedInRecording);
 
         /// <summary>
         /// The transport state of the primary button. Recording wins over waiting (a respawn while

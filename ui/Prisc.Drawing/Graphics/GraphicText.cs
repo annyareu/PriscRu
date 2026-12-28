@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Prisc.Drawing.Rendering;
 using Prisc.Localization;
 
@@ -119,6 +120,23 @@ namespace Prisc.Drawing.Graphics
             }
         }
 
+        /// <summary>
+        /// Requested line advance in font-size units (0 = the original automatic font metrics).
+        /// Expressing this as an em ratio keeps corner transforms proportional. The effective
+        /// height is always clamped against the current shaped text, including fallback fonts.
+        /// </summary>
+        public double LineHeightFactor
+        {
+            get => _lineHeightFactor;
+            private set => SetAndNormalize(ref _lineHeightFactor, value);
+        }
+
+        private double _lineHeightFactor; // old documents retain their original automatic layout
+        [Transient] private LineSpacingProfile _spacingProfile;
+        [Transient] private object _spacingProfileKey;
+        [Transient] private double _effectiveSpacingFactor;
+        [Transient] private TextSpacingMetrics _effectiveSpacing;
+
         private double _wrapWidth; // persisted by GraphicsSerializer; absent from old JSON -> 0
         private double _paddingScale = 1; // corner scaling also scales the inset; old JSON -> 1
         private string _body;
@@ -182,6 +200,7 @@ namespace Prisc.Drawing.Graphics
             map[nameof(Body)] = text;
             map[nameof(FontName)] = text;
             map[nameof(WrapWidth)] = text;
+            map[nameof(LineHeightFactor)] = text;
             map[nameof(Padding)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry;
             map[nameof(FontSize)] = text;
             map[nameof(FontStyle)] = text;
@@ -192,11 +211,23 @@ namespace Prisc.Drawing.Graphics
 
         // Preserve the familiar right/left width and rotation trackers. The four corners
         // scale text, wrapping width and inset together, just like a proportional transform.
-        internal override int HandleCount => 7;
+        // Only free-form text gets the independent line-spacing trackers. A one-line label has
+        // no interval to change; the square sticky note and badge keep their previous handles.
+        internal const int TopSpacingHandle = 8;
+        internal const int BottomSpacingHandle = 9;
+        internal override int HandleCount => HasMultipleTextLines ? 9 : 7;
+
+        private bool IsPlainText => GetType() == typeof(GraphicText);
+        private static readonly char[] _lineBreaks = { '\r', '\n', '\v', '\f', '\u0085', '\u2028', '\u2029' };
+        private string SpacingText => String.IsNullOrEmpty(Body) ? " " : Body;
+        private bool HasMultipleTextLines => IsPlainText
+            && (WrapWidth > 0 || SpacingText.IndexOfAny(_lineBreaks) >= 0)
+            && GetSpacingProfile().Count > 1;
 
         private static int RectangleHandle(int handleNumber) => handleNumber switch
         {
-            1 => 9, 2 => 4, 3 => 8, 4 => 1, 5 => 3, 6 => 5, 7 => 7, _ => 0,
+            1 => 9, 2 => 4, 3 => 8, 4 => 1, 5 => 3, 6 => 5, 7 => 7,
+            TopSpacingHandle => 2, BottomSpacingHandle => 6, _ => 0,
         };
 
         internal override Point GetHandle(int handleNumber, DpiScale uiscale) =>
@@ -304,6 +335,50 @@ namespace Prisc.Drawing.Graphics
             RenderCache.Clear(InvalidationAspects.Bounds);
         }
 
+        internal sealed record SpacingResize(int Handle, Point Anchor, Point Grab, Vector Axis,
+            Vector PressOffset, double InitialBodyHeight, double InitialFactor);
+
+        private Point OppositeSpacingEdge(int handle) => new Point((Left + Right) / 2,
+            handle == TopSpacingHandle ? Bottom : Top);
+
+        internal SpacingResize BeginSpacingResize(int handle, Point pressed, DpiScale dpi)
+        {
+            if (handle is not (TopSpacingHandle or BottomSpacingHandle) || !HasMultipleTextLines)
+                return null;
+
+            var grab = ApplyRotation(GetHandle(handle, dpi));
+            var anchor = ApplyRotation(OppositeSpacingEdge(handle));
+            var delta = grab - anchor;
+            var length = Math.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
+            if (!double.IsFinite(length) || length <= 0)
+                return null;
+            return new SpacingResize(handle, anchor, grab, delta / length, pressed - grab,
+                Bottom - Top - Padding * 2, LineHeightFactor);
+        }
+
+        internal void MoveSpacingTo(Point point, SpacingResize drag)
+        {
+            // Derive every move from the original gesture (not from the last clamped position).
+            // Project onto the rotated vertical axis so off-axis movement cannot skew the text.
+            var movement = point - drag.PressOffset - drag.Grab;
+            var delta = movement.X * drag.Axis.X + movement.Y * drag.Axis.Y;
+            if (!double.IsFinite(delta))
+                return;
+
+            if (Math.Abs(delta) < 1e-8)
+                LineHeightFactor = drag.InitialFactor;
+            else
+            {
+                var profile = GetSpacingProfile();
+                var height = profile.LineHeightForBodyHeight(drag.InitialBodyHeight + delta, FontSize);
+                LineHeightFactor = height / FontSize;
+            }
+
+            var after = ApplyRotation(OppositeSpacingEdge(drag.Handle));
+            Move(drag.Anchor.X - after.X, drag.Anchor.Y - after.Y);
+            RenderCache.Clear(InvalidationAspects.Bounds);
+        }
+
         internal override void MoveHandleTo(Point point, int handleNumber)
         {
             if (handleNumber == 1)
@@ -319,6 +394,15 @@ namespace Prisc.Drawing.Graphics
                 var drag = BeginCornerResize(handleNumber, ApplyRotation(GetHandle(handleNumber, dpi)), dpi);
                 if (drag != null)
                     MoveCornerTo(point, drag);
+                return;
+            }
+
+            if (handleNumber is TopSpacingHandle or BottomSpacingHandle)
+            {
+                var dpi = new DpiScale(1, 1);
+                var drag = BeginSpacingResize(handleNumber, ApplyRotation(GetHandle(handleNumber, dpi)), dpi);
+                if (drag != null)
+                    MoveSpacingTo(point, drag);
                 return;
             }
 
@@ -354,7 +438,8 @@ namespace Prisc.Drawing.Graphics
                 {
                     DrawRotationTracker(context, new Point(Right, ((Bottom - Top) / 2) + Top), GetHandleRectangle(1, uiscale), uiscale);
                     DrawDashedBorder(context, UnrotatedBounds);
-                    for (int i = 2; i <= HandleCount; i++)
+                    int count = HandleCount;
+                    for (int i = 2; i <= count; i++)
                         DrawSingleTracker(context, i, uiscale);
                 }
             }
@@ -385,8 +470,12 @@ namespace Prisc.Drawing.Graphics
                 context.DrawRectangle(RenderResources.GetBrush(ObjectColor), null, UnrotatedBounds);
             if (showText)
             {
-                var form = CreateFormattedText();
-                context.DrawText(form, new Point(Left + Padding, Top + Padding));
+                var spacing = EffectiveSpacing;
+                if (spacing.LineHeight > 0)
+                    GetSpacedTextLayout(spacing).Draw(context,
+                        new Point(Left + Padding, Top + Padding + spacing.TopExtra));
+                else
+                    context.DrawText(CreateFormattedText(), new Point(Left + Padding, Top + Padding));
             }
         }
 
@@ -408,6 +497,13 @@ namespace Prisc.Drawing.Graphics
         /// <summary>The bounds size the current body needs.</summary>
         protected virtual Size MeasureBox()
         {
+            var spacing = EffectiveSpacing;
+            if (spacing.LineHeight > 0)
+            {
+                var layout = GetSpacedTextLayout(spacing);
+                return new Size((WrapWidth > 0 ? WrapWidth : layout.Width) + Padding * 2,
+                    layout.Height + spacing.TopExtra + spacing.BottomExtra + Padding * 2);
+            }
             var form = CreateFormattedText();
             return new Size((WrapWidth > 0 ? WrapWidth : form.Width) + Padding * 2, form.Height + Padding * 2);
         }
@@ -427,6 +523,64 @@ namespace Prisc.Drawing.Graphics
                     txt += "_";
                 return txt;
             }
+        }
+
+        private LineSpacingProfile GetSpacingProfile()
+        {
+            var txt = SpacingText;
+            var key = (txt, FontName, FontSize, FontStyle, FontWeight, FontStretch, WrapWidth);
+            if (_spacingProfile != null && key.Equals(_spacingProfileKey))
+                return _spacingProfile;
+            _spacingProfile = new LineSpacingProfile(txt,
+                new Typeface(FontUtil.CreateSafe(FontName), FontStyle, FontWeight, FontStretch),
+                FontSize, WrapWidth);
+            _spacingProfileKey = key;
+            _effectiveSpacingFactor = 0;
+            return _spacingProfile;
+        }
+
+        internal override void TrimTransientCaches()
+        {
+            base.TrimTransientCaches();
+            _spacingProfile = null;
+            _spacingProfileKey = null;
+            _effectiveSpacingFactor = 0;
+            _effectiveSpacing = default;
+        }
+
+        // The legacy zero value and single-line texts keep the original FormattedText layout.
+        // On changes to body, font or wrap width, the same saved em ratio is re-clamped against
+        // the newly shaped glyphs, so replacing small letters with tall glyphs cannot overlap.
+        internal TextSpacingMetrics EffectiveSpacing
+        {
+            get
+            {
+                if (!IsPlainText || !double.IsFinite(LineHeightFactor) || LineHeightFactor <= 0
+                    || !HasMultipleTextLines)
+                    return default;
+                var profile = GetSpacingProfile();
+                if (_effectiveSpacingFactor != LineHeightFactor)
+                {
+                    _effectiveSpacing = profile.Effective(LineHeightFactor * FontSize, FontSize);
+                    _effectiveSpacingFactor = LineHeightFactor;
+                }
+                return _effectiveSpacing;
+            }
+        }
+
+        private TextLayout GetSpacedTextLayout(TextSpacingMetrics spacing)
+        {
+            var txt = SpacingText;
+            var color = TextColor;
+            var key = (txt, FontName, FontSize, FontStyle, FontWeight, FontStretch, color, WrapWidth, spacing.LineHeight);
+            if (RenderCache.SpacedText != null && key.Equals(RenderCache.SpacedTextKey))
+                return RenderCache.SpacedText;
+            RenderCache.SpacedText?.Dispose();
+            RenderCache.SpacedText = LineSpacingProfile.CreateLayout(txt,
+                new Typeface(FontUtil.CreateSafe(FontName), FontStyle, FontWeight, FontStretch),
+                FontSize, RenderResources.GetBrush(color), WrapWidth, spacing.LineHeight);
+            RenderCache.SpacedTextKey = key;
+            return RenderCache.SpacedText;
         }
 
         protected virtual FormattedText CreateFormattedText()

@@ -6,9 +6,9 @@
 //!
 //! `--multi-track` (the hybrid `mp4_output`) instead gives every stream its
 //! own track: video track 0 = screen, video track 1 = webcam, and one audio
-//! track per configured device — speakers first, then microphones, in the
-//! order they were given. A screen + webcam + speaker + mic recording is
-//! therefore a 4-track mp4.
+//! track per configured device — microphones first, then speakers, in the
+//! order they were given on each side. A screen + webcam + speaker + mic
+//! recording is therefore a 4-track mp4.
 //!
 //! The mapping is pure so it can be unit-tested on every platform: libobs
 //! routes a source to track `i` by giving the source the audio-mixer bitmask
@@ -50,6 +50,26 @@ pub struct AudioTrack {
     pub name: String,
 }
 
+/// The canonical per-device track order, used by both the track/encoder plan
+/// and the OBS mixer routing. Keep source-channel, meter and mute indices
+/// independent: those use the per-side device lists instead of track indices.
+/// Microphones come first so a player that defaults to its first audio stream
+/// plays the recorded voice; speakers follow without being mixed into it.
+pub(crate) fn audio_sources_in_track_order<'a, T>(
+    speakers: &'a [T],
+    mics: &'a [T],
+) -> impl Iterator<Item = (AudioKind, usize, &'a T)> + 'a {
+    mics.iter()
+        .enumerate()
+        .map(|(i, source)| (AudioKind::Microphone, i, source))
+        .chain(
+            speakers
+                .iter()
+                .enumerate()
+                .map(|(i, source)| (AudioKind::Speaker, i, source)),
+        )
+}
+
 /// Resolves the audio track layout for a configuration.
 ///
 /// Always returns at least one track: a libobs A/V output cannot start
@@ -73,21 +93,21 @@ pub fn plan_audio_tracks(
         }];
     }
 
-    let speaker_tracks = speakers.iter().enumerate().map(|(i, device)| AudioTrack {
-        kind: AudioKind::Speaker,
-        device: Some(device.clone()),
-        name: format!("Speaker {}", i + 1),
-    });
-    let mic_tracks = mics.iter().enumerate().map(|(i, device)| AudioTrack {
-        kind: AudioKind::Microphone,
-        device: Some(device.clone()),
-        name: format!("Microphone {}", i + 1),
-    });
-    speaker_tracks.chain(mic_tracks).collect()
+    audio_sources_in_track_order(speakers, mics)
+        .map(|(kind, index, device)| AudioTrack {
+            kind,
+            device: Some(device.clone()),
+            name: match kind {
+                AudioKind::Microphone => format!("Microphone {}", index + 1),
+                AudioKind::Speaker => format!("Speaker {}", index + 1),
+                AudioKind::Mixed => unreachable!("per-device order contains no mixed tracks"),
+            },
+        })
+        .collect()
 }
 
 /// Audio-mixer bitmask for the audio source at `index` of the combined
-/// speakers-then-microphones source list.
+/// microphones-then-speakers source list (see [`audio_sources_in_track_order`]).
 ///
 /// Multi-track: source `i` feeds mixer `i` alone, which is the mixer its
 /// track's encoder reads. Single-track: every source feeds mixer 0, the one
@@ -130,34 +150,95 @@ mod tests {
         // which these two are the audio ones.
         let tracks = plan_audio_tracks(&ids(&["spk"]), &ids(&["mic"]), true);
         assert_eq!(tracks.len(), 2);
-        assert_eq!(tracks[0].kind, AudioKind::Speaker);
-        assert_eq!(tracks[0].device.as_deref(), Some("spk"));
-        assert_eq!(tracks[0].name, "Speaker 1");
-        assert_eq!(tracks[1].kind, AudioKind::Microphone);
-        assert_eq!(tracks[1].device.as_deref(), Some("mic"));
-        assert_eq!(tracks[1].name, "Microphone 1");
+        assert_eq!(tracks[0].kind, AudioKind::Microphone);
+        assert_eq!(tracks[0].device.as_deref(), Some("mic"));
+        assert_eq!(tracks[0].name, "Microphone 1");
+        assert_eq!(tracks[1].kind, AudioKind::Speaker);
+        assert_eq!(tracks[1].device.as_deref(), Some("spk"));
+        assert_eq!(tracks[1].name, "Speaker 1");
     }
 
     #[test]
-    fn multi_track_orders_speakers_before_mics() {
+    fn multi_track_orders_mics_before_speakers() {
         let tracks = plan_audio_tracks(&ids(&["s0", "s1"]), &ids(&["m0", "m1", "m2"]), true);
         let devices: Vec<&str> = tracks
             .iter()
             .map(|t| t.device.as_deref().unwrap())
             .collect();
-        assert_eq!(devices, ["s0", "s1", "m0", "m1", "m2"]);
+        assert_eq!(devices, ["m0", "m1", "m2", "s0", "s1"]);
         let names: Vec<&str> = tracks.iter().map(|t| t.name.as_str()).collect();
         assert_eq!(
             names,
             [
-                "Speaker 1",
-                "Speaker 2",
                 "Microphone 1",
                 "Microphone 2",
-                "Microphone 3"
+                "Microphone 3",
+                "Speaker 1",
+                "Speaker 2"
             ]
         );
         assert_eq!(tracks.len(), MAX_AUDIO_TRACKS - 1);
+    }
+
+    #[test]
+    fn multi_track_one_device_is_one_unmixed_track_zero() {
+        let speaker = plan_audio_tracks(&ids(&["s"]), &[], true);
+        let microphone = plan_audio_tracks(&[], &ids(&["m"]), true);
+        for (tracks, expected_kind, expected_device) in [
+            (speaker, AudioKind::Speaker, "s"),
+            (microphone, AudioKind::Microphone, "m"),
+        ] {
+            assert_eq!(tracks.len(), 1);
+            assert_eq!(tracks[0].kind, expected_kind);
+            assert_eq!(tracks[0].device.as_deref(), Some(expected_device));
+        }
+    }
+
+    #[test]
+    fn mixer_routing_matches_tracks_when_device_counts_change() {
+        // Pre-start configure calls the same order/routing functions as
+        // initial creation: adding/removing mics must reassign every existing
+        // speaker, even if its own device-list index hasn't changed.
+        for (speaker_ids, mic_ids, expected_routes) in [
+            (vec!["s0"], vec![], vec![(AudioKind::Speaker, 0, "s0", 1)]),
+            (
+                vec!["s0"],
+                vec!["m0"],
+                vec![(AudioKind::Microphone, 0, "m0", 1), (AudioKind::Speaker, 0, "s0", 2)],
+            ),
+            (
+                vec!["s0", "s1"],
+                vec!["m0", "m1"],
+                vec![
+                    (AudioKind::Microphone, 0, "m0", 1),
+                    (AudioKind::Microphone, 1, "m1", 2),
+                    (AudioKind::Speaker, 0, "s0", 4),
+                    (AudioKind::Speaker, 1, "s1", 8),
+                ],
+            ),
+            (
+                vec!["s0", "s1"],
+                vec![],
+                vec![(AudioKind::Speaker, 0, "s0", 1), (AudioKind::Speaker, 1, "s1", 2)],
+            ),
+            (vec![], vec!["m0"], vec![(AudioKind::Microphone, 0, "m0", 1)]),
+        ] {
+            let speaker_devices = ids(&speaker_ids);
+            let mic_devices = ids(&mic_ids);
+            let tracks = plan_audio_tracks(&speaker_devices, &mic_devices, true);
+            let routes: Vec<_> = audio_sources_in_track_order(&speaker_devices, &mic_devices)
+                .enumerate()
+                .map(|(track_index, (kind, device_index, device))| {
+                    (kind, device_index, device.as_str(), audio_mixer_mask(track_index, true))
+                })
+                .collect();
+            assert_eq!(routes, expected_routes);
+            assert_eq!(tracks.len(), routes.len());
+            for (track, (kind, _, device, _)) in tracks.iter().zip(routes) {
+                assert_eq!(track.kind, kind);
+                assert_eq!(track.device.as_deref(), Some(device));
+            }
+        }
     }
 
     #[test]

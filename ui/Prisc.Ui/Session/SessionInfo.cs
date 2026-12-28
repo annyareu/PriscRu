@@ -571,6 +571,15 @@ namespace Prisc
             }
         }
 
+        /// <summary>The default display name of a rendered entry at its creation, not the
+        /// file name. Comparing this snapshot with Name distinguishes a user-renamed entry
+        /// even when the new name starts with an automatic prefix. Old rows lack this field.</summary>
+        public string GeneratedRenderName
+        {
+            get => Get<string>();
+            set => Set(value);
+        }
+
         // set on recordings captured with composition turned off: prisc_recorder was run without
         // --multi-track and wrote one flattened track, so there are no separate streams for the
         // editor to trim, place or mix. Written once, when the session is created. Absent (false)

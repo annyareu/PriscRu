@@ -178,6 +178,16 @@ namespace Prisc.Ui.Tests
             Assert.Equal(expected, RecordingSourceRules.SourceEnabled(recording, hasDevice));
         }
 
+        [Theory]
+        [InlineData(false, true, false, true)] // available to include during WAIT
+        [InlineData(true, true, false, false)] // device configured but no track was created at Studio Start
+        [InlineData(true, true, true, true)] // included track remains live and can be unmuted
+        [InlineData(true, false, true, false)] // device went away
+        public void A_studio_source_omitted_at_start_cannot_be_enabled_mid_recording(bool recording, bool hasDevice, bool included, bool expected)
+        {
+            Assert.Equal(expected, RecordingSourceRules.SourceEnabled(recording, hasDevice, included));
+        }
+
         // -- PrimaryState: the transport --
 
         [Theory]

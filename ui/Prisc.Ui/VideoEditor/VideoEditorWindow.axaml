@@ -401,6 +401,26 @@
                 IsChecked="{Binding Topmost, Mode=TwoWay}"
                 ToolTip.Tip="{loc:T Ui_AlwaysOnTop_56130e65}" />
 
+            <!--  Original media actions never export the edited timeline or open the Recents
+                  output. A blank project has no single original file.  -->
+            <controls:ToolButton
+                x:Name="btnOpenSourceVideo"
+                Classes="wide"
+                controls:DockAndWrapPanel.DockToEnd="True"
+                Click="openSourceVideo_Click"
+                IconPath="{StaticResource IconVideoClip}"
+                AutomationProperties.Name="{loc:T VideoSave_OpenOriginal}"
+                ToolTip.Tip="{loc:T VideoSave_OpenOriginal}" />
+
+            <controls:ToolButton
+                x:Name="btnRevealSourceVideo"
+                Classes="wide"
+                controls:DockAndWrapPanel.DockToEnd="True"
+                Click="revealSourceVideo_Click"
+                IconPath="{StaticResource IconFolderOpen}"
+                AutomationProperties.Name="{loc:T VideoSave_RevealOriginal}"
+                ToolTip.Tip="{loc:T VideoSave_RevealOriginal}" />
+
             <controls:ToolButton
                 x:Name="btnTelegramVideo"
                 Classes="wide"
@@ -414,10 +434,11 @@
                 x:Name="btnRender"
                 controls:DockAndWrapPanel.DockToEnd="True"
                 Command="{Binding CommandRender}"
-                Content="{loc:T Ui_Render_6d89eb7d}"
+                Content="{loc:T VideoSave_MenuButton}"
                 IconPath="{StaticResource IconProcess}"
                 Theme="{StaticResource AccentActionButtonTheme}"
-                ToolTip.Tip="{loc:T Ui_RenderEditedVideo_452f1e69}" />
+                AutomationProperties.Name="{loc:T VideoSave_MenuButton}"
+                ToolTip.Tip="{loc:T VideoSave_MenuTooltip}" />
 
         </controls:DockAndWrapPanel>
 
