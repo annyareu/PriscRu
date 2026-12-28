@@ -230,7 +230,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test ui/Prisc.Ui.Tests/Prisc.Ui.Tests.csproj -c Release --nologo --logger "trx;LogFileName=ui.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test ui/Prisc.VideoSDK.Tests/Prisc.VideoSDK.Tests.csproj -c Release --nologo --filter "FullyQualifiedName~AddText_accepts_localized_sample|FullyQualifiedName~KeystrokeStyleTests|FullyQualifiedName~KeyboardLayoutTests|FullyQualifiedName~LiveKeystrokesTests" --logger "trx;LogFileName=video-locale.trx" --results-directory test-results
+          dotnet test ui/Prisc.VideoSDK.Tests/Prisc.VideoSDK.Tests.csproj -c Release --nologo --filter "FullyQualifiedName~AddText_accepts_localized_sample|FullyQualifiedName~KeystrokeStyleTests|FullyQualifiedName~KeyboardLayoutTests|FullyQualifiedName~LiveKeystrokesTests|FullyQualifiedName~RecorderPlumbingTests" --logger "trx;LogFileName=video-locale.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows test logs

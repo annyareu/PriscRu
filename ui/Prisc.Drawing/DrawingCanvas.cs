@@ -927,7 +927,7 @@ namespace Prisc.Drawing
             // being extended) so the switch never leaves a half-built graphic behind. Its commit
             // may already have run SyncObjectState against the new Tool value with the OLD
             // CurrentTool, so the resync below is forced rather than early-outing on it.
-            if (!_oneShotToolHandoff || CurrentTool.Instance is not ToolText)
+            if (!_oneShotToolHandoff || CurrentTool.Instance is not global::Prisc.Drawing.Tools.ToolText)
                 CurrentTool.Instance?.CommitPending(this);
             _syncStateForced = true;
 
@@ -2170,7 +2170,7 @@ namespace Prisc.Drawing
                 _isToolMouseDown = false;
                 if (wasDragging || !KeepDrawingToolSelected)
                     CurrentTool.Instance.OnMouseUp(this, s with { LeftPressed = false });
-                if (KeepDrawingToolSelected && CurrentTool.Instance is ToolPen)
+                if (KeepDrawingToolSelected && CurrentTool.Instance is global::Prisc.Drawing.Tools.ToolPen)
                     CurrentTool.Instance.CommitPending(this);
                 if (!KeepDrawingToolSelected)
                     Tool = ToolType.Pointer;
@@ -2458,7 +2458,7 @@ namespace Prisc.Drawing
                         if (tool.TryAbortTextEdit(this))
                             break;
                 }
-                else if (cancelPenDraft && CurrentTool.Instance is ToolPen pen)
+                else if (cancelPenDraft && CurrentTool.Instance is global::Prisc.Drawing.Tools.ToolPen pen)
                     pen.CancelPendingGesture(this);
                 else
                     CurrentTool.Instance.AbortOperation(this);
