@@ -97,7 +97,7 @@ namespace Prisc.Ui.Tests
         [Fact]
         public void Concurrent_capture_notifications_consume_the_marker_exactly_once()
         {
-            for (var attempt = 0; attempt < 8; attempt++)
+            for (var attempt = 0; attempt < 32; attempt++)
             {
                 var folder = Path.Combine(_root, "race-" + attempt);
                 Directory.CreateDirectory(folder);
@@ -109,17 +109,34 @@ namespace Prisc.Ui.Tests
                         Interlocked.Increment(ref successes);
                 });
                 Assert.Equal(1, successes);
+                Assert.False(File.Exists(Path.Combine(folder, "action.txt")));
+                Assert.True(File.Exists(Path.Combine(folder, ".telegram-action-consumed")));
             }
         }
 
         [Fact]
-        public void A_marker_moved_between_the_initial_check_and_read_is_not_a_default_Edit()
+        public void A_claim_prevents_sharing_and_default_edit_even_if_the_original_marker_remains()
+        {
+            var marker = Path.Combine(_root, "action.txt");
+            File.WriteAllText(marker, "telegram\n");
+            File.WriteAllText(Path.Combine(_root, ".telegram-action-consumed"), String.Empty);
+            Assert.False(CaptureSessionDispatcher.TryConsumeTelegramCaptureAction(_root));
+            var readCalled = false;
+            Assert.False(CaptureSessionDispatcher.TryReadUnconsumedCaptureAction(
+                _root, _ => { readCalled = true; return "telegram"; }, out var action));
+            Assert.False(readCalled);
+            Assert.Null(action);
+            Assert.True(File.Exists(marker));
+        }
+
+        [Fact]
+        public void A_marker_removed_between_the_initial_check_and_read_is_not_a_default_Edit()
         {
             File.WriteAllText(Path.Combine(_root, "action.txt"), "telegram\n");
             var read = CaptureSessionDispatcher.TryReadUnconsumedCaptureAction(_root, marker =>
             {
-                // Deterministic interleaving: the second completion claims
-                // Telegram after our first check but before we read action.txt.
+                // Deterministic interleaving: the second completion claims and
+                // removes Telegram after our first check but before we read action.txt.
                 Assert.True(CaptureSessionDispatcher.TryConsumeTelegramCaptureAction(_root));
                 Assert.False(File.Exists(marker));
                 return null;

@@ -592,22 +592,39 @@ namespace Prisc.UI
             {
                 if (File.Exists(consumed) || !File.Exists(action))
                     return false;
-                // Windows requires every concurrent reader to permit rename.
-                // Otherwise a competing reader's open handle can block the
-                // winner's atomic move with a sharing violation.
+                // Keep the marker readable while the successful claimant
+                // removes it. Reading alone never grants the right to share.
                 using (var stream = new FileStream(action, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
                 using (var reader = new StreamReader(stream))
                 {
                     if (ParseSessionAction(reader.ReadToEnd().Trim()) != CaptureAction.Telegram)
                         return false;
                 }
-                File.Move(action, consumed);
-                return true;
+                // CreateNew is an exclusive filesystem claim. On Windows,
+                // concurrent File.Move calls on the same open source can both
+                // report success; neither a prior Exists check nor a rename
+                // is a substitute for creating a previously absent file.
+                using (new FileStream(consumed, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+                {
+                }
             }
             catch (IOException) when (File.Exists(consumed) || !File.Exists(action))
             {
                 return false;
             }
+
+            // The durable claim is authoritative even if cleanup fails.
+            // Never make another notification eligible to share this capture.
+            try
+            {
+                File.Delete(action);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Debug.WriteLine("Failed to remove consumed Telegram action: " + ex);
+                SentryConfig.CaptureHandled(ex, "capture.delete-telegram-action-file");
+            }
+            return true;
         }
 
         private static string ReadCaptureActionMarker(string actionPath)
@@ -638,7 +655,7 @@ namespace Prisc.UI
                 SentryConfig.CaptureHandled(ex, "capture.read-action-file");
             }
 
-            // Another completion can atomically move action.txt between our
+            // Another completion can claim and remove action.txt between our
             // initial check and read. Never mistake its absence for Edit.
             return !File.Exists(consumedPath);
         }
@@ -671,6 +688,10 @@ namespace Prisc.UI
                 var session = SessionManager.Current.RegisterCapturedSession(jsonPath);
                 if (session != null)
                 {
+                    var requested = ParseSessionAction(action);
+                    if (requested == CaptureAction.Telegram && !TryConsumeTelegramCaptureAction(sessionDir))
+                        return null;
+
                     // the legacy C# shell named sessions after the capture callback fired.
                     session.Name = Loc.T("ScreenExtra_CaptureScreenshotName");
 
@@ -679,9 +700,6 @@ namespace Prisc.UI
                     // place "Save a copy of every screenshot" needs (issue #186).
                     ScreenshotCopy.SaveIfEnabled(session);
 
-                    var requested = ParseSessionAction(action);
-                    if (requested == CaptureAction.Telegram && !TryConsumeTelegramCaptureAction(sessionDir))
-                        return null;
                     return new CaptureResult { Action = requested, Session = session };
                 }
 
