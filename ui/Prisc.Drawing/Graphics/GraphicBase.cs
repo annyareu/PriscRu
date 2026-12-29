@@ -169,10 +169,13 @@ namespace Prisc.Drawing.Graphics
 
         internal const double UnscaledControlSize = 12.0;
         internal const double UnscaledBorderSize = 2.0;
-        internal static IBrush HandleBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0, 0, 255));
-        internal static readonly IBrush HandleBrush2 = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255));
+        // Selection trackers are shared by canvases and render contexts. Never keep a mutable,
+        // dispatcher-owned SolidColorBrush in a static field: a different UI thread can draw
+        // the same tracker (including the headless compositor) after the first canvas is gone.
+        internal static ImmutableSolidColorBrush HandleBrush { get; set; } = RenderResources.GetBrush(Color.FromRgb(0, 0, 255));
+        internal static readonly ImmutableSolidColorBrush HandleBrush2 = RenderResources.GetBrush(Colors.White);
         // the accent color behind HandleBrush, for the pen cache (handles are drawn per frame)
-        internal static Color HandleColor => HandleBrush is ISolidColorBrush solid ? solid.Color : Color.FromRgb(0, 0, 255);
+        internal static Color HandleColor => HandleBrush.Color;
 
         internal abstract bool Contains(Point point);
         internal abstract void Move(double deltaX, double deltaY);
