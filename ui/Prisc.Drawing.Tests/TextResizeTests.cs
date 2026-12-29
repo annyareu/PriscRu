@@ -293,7 +293,7 @@ namespace Prisc.Drawing.Tests
             Assert.Equal(oldAdvance * 2, text.EffectiveSpacing.LineHeight, 5);
             Assert.Equal(200, text.WrapWidth, 6);
             Assert.Equal(7, Make("single line").HandleCount);
-            Assert.Equal(7, new GraphicStickyNote(Colors.LightYellow, new Point(50, 50), 1, 0, null,
+            Assert.Equal(9, new GraphicStickyNote(Colors.LightYellow, new Point(50, 50), 1, 0, null,
                 "note\ntext").HandleCount);
             Assert.Equal(2, new GraphicCount(Colors.Red, 2, new Point(50, 50), "2").HandleCount);
         }
@@ -543,16 +543,16 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaFact]
-        public void StickyNote_SideHandleScalesSquareAndFont_NotWrapWidth()
+        public void StickyNote_SideHandleChangesPaperWidth_NotFontHeightOrWrapWidth()
         {
             var note = new GraphicStickyNote(Colors.LightYellow, new Point(200, 200), 1, 0, null, "Hi");
             var grab = note.GetHandle(2, Dpi);
             note.MoveHandleTo(new Point(note.Left + 324, grab.Y), 2);
 
-            Assert.Equal(2, note.Scale);
+            Assert.Equal(1, note.Scale);
             Assert.Equal(324, note.Right - note.Left, 6);
-            Assert.Equal(324, note.Bottom - note.Top, 6);
-            Assert.Equal(54, note.FittedFontSize);
+            Assert.Equal(162, note.Bottom - note.Top, 6);
+            Assert.Equal(27, note.FittedFontSize);
             Assert.Equal(0, note.WrapWidth);
         }
     }

@@ -1,7 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Prisc.Config;
+using Prisc.Drawing;
+using Prisc.Drawing.Graphics;
 using Prisc;
 using Prisc.Interop.Testing;
 using Prisc.UI.DrawOnScreen;
@@ -13,6 +19,7 @@ namespace Prisc.Ui.Tests
     /// The draw-on-screen hotkey table (issue #110): every tile has a key, no two bindings collide, the
     /// shared tools keep the image editor's letters, and an auto-repeat never re-runs a toggle.
     /// </summary>
+    [Collection(HeadlessApp.Collection)]
     public class DrawHotkeysTests
     {
         [Fact]
@@ -90,6 +97,72 @@ namespace Prisc.Ui.Tests
             Assert.True(hotkeys.KeyDown(Key.Z, AppControl));
             Assert.True(hotkeys.KeyDown(Key.Z, AppControl));
             Assert.Equal(new[] { "Undo", "Undo" }, controller.Calls);
+        }
+
+        [Fact]
+        public void Shared_toolbar_and_canvas_modifier_router_does_not_consume_or_rebind_Shift()
+        {
+            var c = new RecordingController();
+            var transitions = new List<bool>();
+            var keys = new DrawHotkeys(c, transitions.Add);
+            Assert.False(keys.KeyDown(Key.RightShift, KeyModifiers.Shift));
+            Assert.False(keys.KeyDown(Key.RightShift, KeyModifiers.Shift)); // repeat
+            keys.KeyDown(Key.LeftShift, KeyModifiers.Shift);
+            keys.KeyUp(Key.RightShift, KeyModifiers.Shift); // still holding the other Shift
+            Assert.DoesNotContain(false, transitions);
+            keys.KeyUp(Key.LeftShift, KeyModifiers.None);
+            Assert.False(transitions.Last());
+            Assert.Empty(c.Calls); // no mode switch or global key binding
+            Assert.True(keys.KeyDown(Key.D1, KeyModifiers.Shift)); // existing Shift+1 colour shortcut
+            Assert.Equal("SelectColor 0", Assert.Single(c.Calls));
+        }
+
+        [AvaloniaFact]
+        public void Separate_toolbar_Shift_edges_freeze_and_reanchor_the_captured_overlay_ink_without_mouse_motion()
+        {
+            PriscRuAcceptanceLocalizationTests.IncludeApplicationResources(); // production tray tips and icon resources
+            var old = SettingsRoot.Current;
+            SettingsRoot.Current = new SettingsRoot();
+            // The real overlay resolves session-local tool settings, including deferred selection callbacks.
+            var settings = SavedToolSettings.CreateDefault(ToolType.Brush);
+            var canvas = new DrawingCanvas { IsOverlayMode = true, ToolSettingsResolver = _ => settings, Tool = ToolType.Brush };
+            var window = new Window { Width = 400, Height = 300, Content = canvas };
+            var c = new RecordingController();
+            var toolbar = new DrawOnScreenToolbar(c, new DrawHotkeys(c, canvas.ReplayOverlayInkShift));
+            var pointer = new Pointer(42, PointerType.Mouse, true);
+            try
+            {
+                window.Show();
+                toolbar.Show();
+                var source = canvas.Children[0];
+                Point Root(int x, int y) => canvas.TranslatePoint(new Point(x, y), window)!.Value;
+                void Shift(bool down) => toolbar.RaiseEvent(new KeyEventArgs { Source = toolbar,
+                    RoutedEvent = down ? InputElement.KeyDownEvent : InputElement.KeyUpEvent,
+                    Key = Key.LeftShift, KeyModifiers = down ? KeyModifiers.Shift : 0 });
+                void Move(int x, int y, ulong time) => source.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent,
+                    source, pointer, window, Root(x, y), time, new PointerPointProperties(RawInputModifiers.LeftMouseButton,
+                    PointerUpdateKind.Other), KeyModifiers.Shift));
+                source.RaiseEvent(new PointerPressedEventArgs(source, pointer, window, Root(20, 20), 100,
+                    new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
+                    KeyModifiers.Shift, 1));
+                Move(139, 23, 116);
+                Shift(false); Shift(true); // no pointer event between edges; second segment begins at first end
+                Move(142, 113, 132);
+                source.RaiseEvent(new PointerReleasedEventArgs(source, pointer, window, Root(142, 113), 148,
+                    new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased),
+                    KeyModifiers.Shift, MouseButton.Left));
+                var stroke = Assert.IsType<GraphicBrush>(Assert.Single(canvas.GraphicsList));
+                Assert.Equal(3, stroke.Samples.Length);
+                Assert.Equal(new Point(119, 0), stroke.Samples[1].P);
+                Assert.Equal(119, stroke.Samples[2].P.X, 6);
+                Assert.Equal(90, stroke.Samples[2].P.Y, 6);
+            }
+            finally
+            {
+                toolbar.Close(); window.Close();
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                SettingsRoot.Current = old;
+            }
         }
 
         [Fact]

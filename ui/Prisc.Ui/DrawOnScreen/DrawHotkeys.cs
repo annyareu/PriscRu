@@ -57,13 +57,15 @@ namespace Prisc.UI.DrawOnScreen
         private readonly IDrawOnScreenController _controller;
         private readonly HashSet<Key> _held = new();
         private bool _selectionKeyBound;
+        private readonly Action<bool> _inkShift;
 
         // Physical S works independently of the active keyboard layout. Other hotkeys retain their
         // existing mapping. TextBox input is filtered by the host, never by this mapping.
         public static Key SelectionKey(Key key, PhysicalKey physical) => physical == PhysicalKey.S ? Key.S : key;
 
-        public DrawHotkeys(IDrawOnScreenController controller)
+        public DrawHotkeys(IDrawOnScreenController controller, Action<bool> inkShift = null)
         {
+            _inkShift = inkShift;
             _controller = controller ?? throw new ArgumentNullException(nameof(controller));
         }
 
@@ -72,6 +74,8 @@ namespace Prisc.UI.DrawOnScreen
         public bool KeyDown(Key key, KeyModifiers modifiers)
         {
             var repeat = !_held.Add(key);
+            if (!repeat && key is Key.LeftShift or Key.RightShift)
+                _inkShift?.Invoke(true);
             if (Find(key, modifiers) is not { } run)
                 return false;
 
@@ -84,9 +88,11 @@ namespace Prisc.UI.DrawOnScreen
             return true;
         }
 
-        public void KeyUp(Key key)
+        public void KeyUp(Key key, KeyModifiers modifiers = KeyModifiers.None)
         {
             _held.Remove(key);
+            if ((key is Key.LeftShift or Key.RightShift) && (modifiers & KeyModifiers.Shift) == 0)
+                _inkShift?.Invoke(false);
             if (key == Key.S && _selectionKeyBound)
             {
                 _selectionKeyBound = false;

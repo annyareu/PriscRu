@@ -95,9 +95,12 @@ namespace Prisc.Ui.Tests
             // A remembered tool in click-through isn't lit and must resume drawing on click.
             Assert.Equal(Drawing, Through.ClickTool(ToolType.Brush));
             Assert.Equal(Drawing, Hidden.ClickTool(ToolType.Brush));
-            // An overridden selection isn't the underlying drawing tool's active button.
+            // The hybrid lock and current drawing tool are both lit. A repeated tool click
+            // still changes the active tool to Pointer, without releasing the lock.
             var locked = Drawing.ToggleSelectionLock();
-            Assert.Equal(Drawing, locked.ClickTool(ToolType.Brush));
+            Assert.True(locked.IsToolLit(ToolType.Brush));
+            Assert.True(locked.IsToolLit(ToolType.Pointer));
+            Assert.Equal(locked with { Tool = ToolType.Pointer }, locked.ClickTool(ToolType.Brush));
         }
 
         [Fact]
@@ -322,15 +325,45 @@ namespace Prisc.Ui.Tests
         public void Locked_selection_outlives_key_release_and_unlock_resumes_drawing()
         {
             var rect = Drawing.PickTool(ToolType.Rectangle);
-            var locked = rect.BeginSelection().ToggleSelectionLock();
-            Assert.True(locked.SelectionLocked);
-            Assert.False(locked.SelectionHeld);
-            Assert.Equal(ToolType.Pointer, locked.EffectiveTool);
+            var lockedWhileHeld = rect.BeginSelection().ToggleSelectionLock();
+            Assert.True(lockedWhileHeld.SelectionLocked);
+            Assert.True(lockedWhileHeld.SelectionHeld);
+            Assert.Equal(ToolType.Pointer, lockedWhileHeld.EffectiveTool);
+            var locked = lockedWhileHeld.EndSelection();
+            Assert.True(locked.HybridGeometry);
+            Assert.Equal(ToolType.Rectangle, locked.EffectiveTool);
+            Assert.True(locked.IsToolLit(ToolType.Pointer));
+            Assert.True(locked.IsToolLit(ToolType.Rectangle));
             Assert.Equal(locked, locked.BeginSelection().EndSelection());
             Assert.Equal(rect, locked.ToggleSelectionLock());
             Assert.Equal(rect, locked.LeaveSelectionOverride());
-            Assert.Equal(ToolType.Line, locked.PickTool(ToolType.Line).EffectiveTool);
+            var line = locked.PickTool(ToolType.Line);
+            Assert.True(line.SelectionLocked);
+            Assert.Equal(ToolType.Line, line.EffectiveTool);
             Assert.False(locked.StopDrawing().SelectionLocked);
+            Assert.Equal(ToolType.Pointer, locked.BeginSelection().ToggleSelectionLock().EffectiveTool);
+        }
+
+        [Fact]
+        public void ControlGestureIsIndependentFromSAndLeavesTheHybridLockIntact()
+        {
+            var locked = Drawing.PickTool(ToolType.Arrow).ToggleSelectionLock();
+            var selecting = locked.BeginControlSelection();
+            Assert.True(selecting.ControlSelectionGesture);
+            Assert.False(selecting.SelectionHeld);
+            Assert.Equal(ToolType.Pointer, selecting.EffectiveTool);
+            Assert.True(selecting.SelectionLocked);
+            Assert.Equal(selecting, selecting.ToggleKeys().ToggleKeys()); // Ctrl+K is not a mode switch
+            Assert.Equal(locked, selecting.EndControlSelection());
+            var both = locked.BeginSelection().BeginControlSelection();
+            Assert.True(both.SelectionHeld);
+            Assert.Equal(ToolType.Pointer, both.EndSelection().EffectiveTool);
+            Assert.Equal(ToolType.Pointer, both.EndControlSelection().EffectiveTool);
+            Assert.Equal(locked, both.EndSelection().EndControlSelection());
+            Assert.Equal(locked, both.EndControlSelection().EndSelection());
+            Assert.False(both.StopDrawing().ControlSelectionGesture);
+            Assert.False(both.LeaveSelectionOverride().ControlSelectionGesture);
+            Assert.Equal(Drawing, Drawing.BeginControlSelection()); // unlocked modes unchanged
         }
 
         [Fact]

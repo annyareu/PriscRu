@@ -189,7 +189,7 @@
     <value>Выделить — удерживайте клавишу, ПКМ закрепляет режим</value>
   </data>
   <data name="Draw_SelectionLocked" xml:space="preserve">
-    <value>Выделение закреплено — ПКМ снимает закрепление</value>
+    <value>Выбор и рисование — Ctrl: добавить объект или область; ПКМ: снять закрепление</value>
   </data>
   <data name="Draw_Tool_Rectangle" xml:space="preserve">
     <value>Прямоугольник</value>
@@ -624,10 +624,10 @@ Shift+Enter — перенос строки
     <value>Щёлкните, чтобы поставить следующий номер. Не отпуская кнопку, перетащите, чтобы добавить стрелку.</value>
   </data>
   <data name="Ui_ClickToStickANoteThenTypeIntoItEnterCommitsAndSh_ffa6d699" xml:space="preserve">
-    <value>Щёлкните для заметки и введите текст. Enter завершает ввод, Shift+Enter — новая строка. Потяните за угол, чтобы изменить размер заметки вместе со шрифтом.</value>
+    <value>Щёлкните, чтобы создать заметку и ввести текст. Enter — завершить ввод, Shift+Enter — новая строка. Боковые маркеры меняют размер листа без изменения шрифта, угловые масштабируют лист вместе с текстом.</value>
   </data>
   <data name="Ui_ClickWhereTheTextShouldGoThenTypeEnterCommitsAnd_c4657f78" xml:space="preserve">
-    <value>Щёлкните в нужном месте и введите текст. Enter завершает ввод, Shift+Enter — новая строка. Угловые маркеры масштабируют текст и рамку; боковые меняют ширину.</value>
+    <value>Щелчок задаёт центр поля с авторазмером; протяжка рисует рамку с автопереносом. Enter — завершить ввод, Shift+Enter — новая строка. Угловые маркеры масштабируют текст и рамку, боковые меняют ширину.</value>
   </data>
   <data name="Ui_Close_29b7344a" xml:space="preserve">
     <value>_Закрыть</value>
@@ -5184,11 +5184,23 @@ Shift+Enter — перенос строки
   <data name="Preset_CopyName" xml:space="preserve">
     <value>{0} — копия</value>
   </data>
+  <data name="Brush_Style_Label" xml:space="preserve">
+    <value>Тип кисти</value>
+  </data>
+  <data name="Shape_Shadow_On" xml:space="preserve">
+    <value>С тенью</value>
+  </data>
+  <data name="Shape_Shadow_Off" xml:space="preserve">
+    <value>Без тени</value>
+  </data>
   <data name="Brush_Style_Solid" xml:space="preserve">
     <value>Обычная кисть</value>
   </data>
   <data name="Brush_Style_Artistic" xml:space="preserve">
     <value>Художественная кисть</value>
+  </data>
+  <data name="Ink_Straight_Tip" xml:space="preserve">
+    <value>Удерживайте Shift, чтобы провести прямой отрезок с шагом 15°. Отпустите Shift, чтобы снова рисовать от руки.</value>
   </data>
   <data name="Brush_Style_Tip" xml:space="preserve">
     <value>Правая кнопка мыши — выбрать тип кисти.</value>

@@ -103,7 +103,8 @@ namespace Prisc.UI
         /// current scaling. The frame is purely a function of the region, so a setter is the whole
         /// border-side cost of the share-region resize mode.
         ///
-        /// Every caller is ShareRegionPage. Resize mode is a swap (addendum 8.1): this window is
+        /// For a recording the pre-start editor uses this to preview the drag; its narrow input strips
+        /// are closed before frames flow. For ShareRegionPage, Resize mode is a swap (addendum 8.1): this window is
         /// hidden for the whole of it and ShareResizeWindow draws the frame the user watches follow
         /// their pointer, so what re-homes the border is the APPLIED region, written here just
         /// before it is shown again. The page does also call this once per accepted drag step, but
@@ -164,6 +165,12 @@ namespace Prisc.UI
             var value = text ?? String.Empty;
             OverlayText.Text = value;
             OverlayBox.IsVisible = value.Length > 0;
+        }
+
+        internal void SetRegionSize(ScreenRect region)
+        {
+            SizeBadge.IsVisible = region != null;
+            SizeText.Text = region == null ? String.Empty : $"{region.Width} × {region.Height}";
         }
 
         /// <summary>

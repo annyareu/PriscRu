@@ -51,6 +51,7 @@ namespace Prisc.UI.Config
         }
 
         private readonly SettingsEditor _editor;
+        private static readonly SettingsEditor FactoryEditor = new(); // read-only reference values for shared brush mode
         private readonly StackPanel _stack = new();
         private readonly List<ToolRow> _rows = new();
         private readonly Popup _colorPopup;
@@ -164,6 +165,7 @@ namespace Prisc.UI.Config
             // in place, entry by entry: an open editor's property bar is bound to these instances
             foreach (var (tool, settings) in _editor.Tools.ToList())
                 settings?.ResetToDefault(tool);
+            _editor.BrushStyle = FactoryEditor.BrushStyle;
 
             foreach (var row in _rows)
                 row.Refresh();
@@ -196,6 +198,8 @@ namespace Prisc.UI.Config
             // the rows
             if (e.PropertyName is null or nameof(SettingsEditor.Tools) && !ReferenceEquals(_boundTools, _editor.Tools))
                 Rebuild();
+            else if (e.PropertyName is null or nameof(SettingsEditor.BrushStyle))
+                _rows.FirstOrDefault(r => r.Tool == ToolType.Brush)?.Refresh();
         }
 
         private void Rebuild()
@@ -272,7 +276,7 @@ namespace Prisc.UI.Config
                 Tool = tool;
                 _skills = skills;
                 _fields = fields;
-                _defaults = For(SavedToolSettings.CreateDefault(tool));
+                _defaults = For(SavedToolSettings.CreateDefault(tool), FactoryEditor);
 
                 var icon = new PathIcon { Width = 18, Height = 18, VerticalAlignment = VerticalAlignment.Center };
                 if (owner.TryFindResource(iconKey, out var geometry) && geometry is Geometry g)
@@ -301,6 +305,8 @@ namespace Prisc.UI.Config
                 {
                     e.Handled = true; // not a header click
                     Resolve(create: false)?.ResetToDefault(Tool);
+                    if (Tool == ToolType.Brush)
+                        _owner._editor.BrushStyle = FactoryEditor.BrushStyle;
                     Refresh();
                     _owner._editor.NotifyToolSettingsChanged();
                 };
@@ -371,8 +377,8 @@ namespace Prisc.UI.Config
             }
 
             /// <summary>The shared field builder over one settings instance.</summary>
-            private ToolStyleFields For(SavedToolSettings settings)
-                => new(settings, ToolStyleFields.SettingsPaths,
+            private ToolStyleFields For(SavedToolSettings settings, SettingsEditor editor = null)
+                => new(settings, editor ?? _owner._editor, ToolStyleFields.SettingsPaths,
                        skill => new Binding { Source = _skills.HasFlag(skill), Mode = BindingMode.OneTime },
                        _owner.OpenColorPicker);
 
@@ -384,7 +390,8 @@ namespace Prisc.UI.Config
                 return _owner._editor.Tools.TryGetValue(Tool, out var s) ? s : null;
             }
 
-            private ToolStyleFields Current => Resolve(create: false) is { } s ? For(s) : _defaults;
+            private ToolStyleFields Current => Resolve(create: false) is { } s ? For(s)
+                : Tool == ToolType.Brush ? For(SavedToolSettings.CreateDefault(Tool)) : _defaults;
 
             public void SetExpanded(bool expanded)
             {
@@ -523,6 +530,10 @@ namespace Prisc.UI.Config
                         return Prisc.Localization.Loc.T("SettingsExtra_fb36ca752d11", s.Get(StyleValue.CornerRadius));
                     case Skill.DashStyle:
                         return UiCorrectionText.EnumLabel((LineDashStyle)s.Get(StyleValue.DashStyle)).ToLowerInvariant();
+                    case Skill.Shadow:
+                        return Loc.T(s.Get(StyleValue.Shadow) is true ? "Shape_Shadow_On" : "Shape_Shadow_Off");
+                    case Skill.BrushStyle:
+                        return UiCorrectionText.EnumLabel((BrushInkStyle)s.Get(StyleValue.BrushStyle));
                     case Skill.ObscureMode:
                         return UiCorrectionText.EnumLabel((ObscureMode)s.Get(StyleValue.ObscureMode)).ToLowerInvariant();
                     default:

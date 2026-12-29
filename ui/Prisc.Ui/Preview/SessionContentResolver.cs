@@ -57,7 +57,8 @@ namespace Prisc.UI.Preview
                 FirstUploadFileName: FirstUploadFileName(s),
                 DurationMs: s.DurationMs,
                 TargetWidth: PreviewFormat.TileWidth,
-                TargetHeight: PreviewFormat.TileHeight);
+                TargetHeight: PreviewFormat.TileHeight,
+                IgnoreInitialCapturePoster: s.IgnoreInitialCapturePoster);
         }
 
         /// <summary>
@@ -128,7 +129,7 @@ namespace Prisc.UI.Preview
 
             // 5. the capture overlay writes cropped.png into every recording's directory too, so a
             //    recording whose mp4 has been moved or deleted still has something to show.
-            if (!String.IsNullOrEmpty(dir))
+            if (!r.IgnoreInitialCapturePoster && !String.IsNullOrEmpty(dir))
             {
                 var cropped = Path.Combine(dir, "cropped.png");
                 if (TryStat(cropped, out var croppedMtime, out var croppedLength))

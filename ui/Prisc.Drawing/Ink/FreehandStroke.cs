@@ -193,7 +193,7 @@ namespace Prisc.Drawing.Ink
 
             for (int i = 1; i < n; i++)
             {
-                if (StrokeStep(ref st, pts[i - 1], pts[i], i == n - 1, size, out var point))
+                if (StrokeStep(ref st, pts[i - 1], pts[i], i == n - 1 || pts[i].StraightEnd || pts[i + 1].StraightEnd, size, out var point))
                     output.Add(point);
             }
 

@@ -34,7 +34,13 @@ namespace Prisc.Drawing.Graphics
         /// milliseconds since the stroke began. Raw on purpose: smoothing and pressure are recomputed
         /// from these by <see cref="FreehandStroke"/>, so the live stroke and the saved stroke are
         /// the same function of the same input.</summary>
-        public record struct Sample(Point P, double T);
+        public record struct Sample(Point P, double T)
+        {
+            // Pins both ends of a Shift segment when the brush's centreline smooths adjacent
+            // freehand samples. Ordinary strokes keep their original P/T-only JSON contract.
+            [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+            public bool StraightEnd { get; init; }
+        }
 
         /// <summary>The mouse-down point; the samples are offsets from it.</summary>
         public Point Origin
@@ -171,6 +177,37 @@ namespace Prisc.Drawing.Graphics
             return true;
         }
 
+        /// <summary>Updates the one live endpoint after an untouched sample prefix. The
+        /// builders never settle the last sample, so changing only its location can reuse
+        /// every settled chunk. Going back to the anchor removes the temporary endpoint.</summary>
+        internal bool SetSegmentTip(int prefixCount, Point point, double time, double dedupe)
+        {
+            var samples = _building ??= new List<Sample>(_samples);
+            var local = new Point(point.X - Origin.X, point.Y - Origin.Y);
+            if (GraphicLine.Distance(local, samples[prefixCount - 1].P) < dedupe)
+            {
+                if (samples.Count == prefixCount)
+                    return false;
+                samples.RemoveAt(prefixCount);
+                _stroke = null; // the preceding sample is the live tip again
+            }
+            else
+            {
+                var tip = new Sample(local, Math.Max(samples[prefixCount - 1].T, time)) { StraightEnd = true };
+                if (samples.Count == prefixCount)
+                    samples.Add(tip);
+                else
+                {
+                    if (GraphicLine.Distance(local, samples[prefixCount].P) < dedupe)
+                        return false;
+                    samples[prefixCount] = tip;
+                    _stroke?.InvalidateTip();
+                }
+            }
+            _hoverOutline = null;
+            return true;
+        }
+
         /// <summary>Raises for samples appended with <c>notify: false</c>.</summary>
         internal void NotifySamplesChanged() => OnPropertyChanged(nameof(Samples));
 
@@ -185,7 +222,12 @@ namespace Prisc.Drawing.Graphics
 
             _samples = _building.ToArray();
             _building = null;
-            _stroke?.Compact();
+            // The final move can replace a live tip before its next paint. A compacted
+            // builder cannot regenerate that stale tip: cold-rebuild on the next draw instead.
+            if (_stroke?.Tail != null && _stroke.SampleCount == _samples.Length)
+                _stroke.Compact();
+            else
+                _stroke = null;
         }
 
         // ---- handles: none --------------------------------------------------------------------

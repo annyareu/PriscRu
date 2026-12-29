@@ -5,7 +5,7 @@ using Prisc.Drawing.Rendering;
 
 namespace Prisc.Drawing.Graphics
 {
-    [GraphicDesc("Ellipse", Skills = Skill.Stroke | Skill.Color | Skill.Angle | Skill.DashStyle)]
+    [GraphicDesc("Ellipse", Skills = Skill.Stroke | Skill.Color | Skill.Angle | Skill.DashStyle | Skill.Shadow)]
     public class GraphicEllipse : GraphicRectangle
     {
         protected GraphicEllipse()

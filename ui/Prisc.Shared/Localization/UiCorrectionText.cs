@@ -40,6 +40,8 @@ namespace Prisc.Localization
         {
             if (value == null)
                 return null;
+            if (value is BrushInkStyle ink)
+                return Loc.T(ink == BrushInkStyle.Solid ? "Brush_Style_Solid" : "Brush_Style_Artistic");
             if (Loc.CurrentUICulture.TwoLetterISOLanguageName != "ru")
                 return value.ToString();
             return value switch

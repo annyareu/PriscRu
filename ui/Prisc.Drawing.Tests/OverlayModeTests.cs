@@ -529,7 +529,7 @@ namespace Prisc.Drawing.Tests
                     else
                         Assert.True(hintMid.Y >= ToRoot(box, default).Y);
                     if (placement == TextDraftHintPlacement.Inside)
-                        Assert.True(box.Width >= hint.DesiredSize.Width);
+                        Assert.True(box.Bounds.Width >= hint.DesiredSize.Width);
                 }
                 box.Text = "  Первая строка\nВторая строка  ";
                 Avalonia.Threading.Dispatcher.UIThread.RunJobs();

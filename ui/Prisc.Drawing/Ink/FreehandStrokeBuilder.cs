@@ -103,6 +103,8 @@ namespace Prisc.Drawing.Ink
         /// <summary>First point of the open chunk (what <see cref="Tail"/> starts at).</summary>
         public int OpenStart => _openStart;
 
+        public void InvalidateTip() => _tail = null;
+
         /// <summary>
         /// True when <see cref="Update"/> can take <paramref name="sampleCount"/> samples as a
         /// continuation of what it has: the same samples it saw plus appended ones, unless the
@@ -161,7 +163,7 @@ namespace Prisc.Drawing.Ink
 
             for (int i = _consumed; i <= n - 2; i++)
             {
-                if (StrokeStep(ref _strokeState, samples[i - 1], samples[i], false, _size, out var point))
+                if (StrokeStep(ref _strokeState, samples[i - 1], samples[i], samples[i].StraightEnd || samples[i + 1].StraightEnd, _size, out var point))
                 {
                     _points.Add(InkPoint(point));
                     if (_points.Count == 2)

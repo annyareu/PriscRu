@@ -85,6 +85,287 @@ namespace Prisc.Drawing.Tests
             Release(canvas, window, pointer, to);
         }
 
+        [AvaloniaFact]
+        public void ExplicitMultiGeometryStyle_UsesCommonFieldsAndOneUndo_NotCreationDefaults()
+        {
+            var defaults = SavedToolSettings.CreateDefault(ToolType.Arrow);
+            defaults.ObjectColor = Colors.Orange;
+            defaults.LineWidth = 3;
+            defaults.DashStyle = LineDashStyle.Solid;
+            var canvas = new DrawingCanvas { ToolSettingsResolver = _ => defaults, KeepDrawingToolSelected = true, Tool = ToolType.Arrow };
+            var window = Host(canvas);
+            try
+            {
+                var a = new GraphicArrow(Colors.Red, 2, new Point(90, 90), new Point(230, 160));
+                var b = new GraphicLine(Colors.Green, 5, new Point(100, 240), new Point(230, 320));
+                var untouched = new GraphicRectangle(Colors.Purple, 7, new Rect(450, 90, 140, 80));
+                canvas.GraphicsList.Add(a);
+                canvas.GraphicsList.Add(b);
+                canvas.GraphicsList.Add(untouched);
+                canvas.AddCommandToHistory(false);
+                void SelectPair(GraphicBase first, GraphicBase second)
+                {
+                    Draw(canvas, window, BodyPoint(first), BodyPoint(first));
+                    RealDrag(canvas, window, BodyPoint(second), BodyPoint(second), KeyModifiers.Control);
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.Equal(2, canvas.SelectedCount);
+                    Assert.Equal(ToolType.Arrow, canvas.Tool);
+                    Assert.Equal("Selection", canvas.SubjectType);
+                    Assert.Equal("Multiple", canvas.SubjectName);
+                    Assert.Equal(Skill.Color | Skill.Stroke | Skill.DashStyle | Skill.Shadow, canvas.SubjectSkill);
+                }
+                SelectPair(a, b);
+                Assert.Equal(Colors.Red, canvas.ObjectColor);
+                int history = 0;
+                canvas.HistoryAppended += (_, _) => ++history;
+                // The picker can choose the first object's current color. Still update the
+                // other selected object, even though no styled-property change would fire.
+                canvas.ObjectColor = Colors.Red;
+                Assert.Equal(Colors.Red, a.ObjectColor);
+                Assert.Equal(Colors.Red, b.ObjectColor);
+                Assert.Equal(Colors.Orange, defaults.ObjectColor);
+                Assert.Equal(Colors.Purple, untouched.ObjectColor);
+                Assert.Equal(1, history);
+                canvas.Undo();
+                a = Assert.IsType<GraphicArrow>(canvas.GraphicsList[0]);
+                b = Assert.IsType<GraphicLine>(canvas.GraphicsList[1]);
+                Assert.Equal(Colors.Red, a.ObjectColor);
+                Assert.Equal(Colors.Green, b.ObjectColor);
+                canvas.Redo();
+                a = Assert.IsType<GraphicArrow>(canvas.GraphicsList[0]);
+                b = Assert.IsType<GraphicLine>(canvas.GraphicsList[1]);
+                Assert.Equal(Colors.Red, b.ObjectColor);
+
+                canvas.UnselectAll();
+                SelectPair(a, b);
+                // The numeric spinner/drop-down writes a styled property, distinct from
+                // the color picker's reflection-based CLR setter above.
+                canvas.SetCurrentValue(DrawingCanvas.LineWidthProperty, 9d);
+                Assert.Equal(9d, a.LineWidth);
+                Assert.Equal(9d, b.LineWidth);
+                canvas.SetCurrentValue(DrawingCanvas.DashStyleProperty, LineDashStyle.Dashed);
+                Assert.Equal(LineDashStyle.Dashed, a.DashStyle);
+                Assert.Equal(LineDashStyle.Dashed, b.DashStyle);
+                Assert.Equal(7d, canvas.GraphicsList[2].LineWidth);
+                Assert.Equal(3d, defaults.LineWidth);
+                Assert.Equal(LineDashStyle.Solid, defaults.DashStyle);
+                // A fresh creation must synchronously rebind defaults after the group
+                // selection is cleared. It must not inherit the selected stroke's style.
+                RealDrag(canvas, window, new Point(460, 300), new Point(620, 370));
+                var fresh = Assert.IsType<GraphicArrow>(canvas.GraphicsList.Last());
+                Assert.Equal(Colors.Orange, fresh.ObjectColor);
+                Assert.Equal(3d, fresh.LineWidth);
+                Assert.Equal(LineDashStyle.Solid, fresh.DashStyle);
+                Assert.False(fresh.IsSelected);
+                Assert.Equal(ToolType.Arrow, canvas.Tool);
+
+                SelectPair(a, b);
+                canvas.UnselectAll(); // selection validation is still queued
+                canvas.ObjectColor = Colors.Black; // stale selection control action
+                Assert.Equal(Colors.Orange, defaults.ObjectColor);
+                Assert.Equal(Colors.Red, a.ObjectColor);
+                Assert.Equal(Colors.Red, b.ObjectColor);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaFact]
+        public void MultiGeometryStyle_MixedOrLockedSelectionNeverFallsBackToCreationDefaults()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".png");
+            using (var pixels = new SKBitmap(8, 8))
+            {
+                pixels.Erase(SKColors.White);
+                using var bitmap = SKImage.FromBitmap(pixels);
+                using var encoded = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+                using var stream = File.Create(path);
+                encoded.SaveTo(stream);
+            }
+            var defaults = SavedToolSettings.CreateDefault(ToolType.Rectangle);
+            defaults.ObjectColor = Colors.Orange;
+            var canvas = new DrawingCanvas { ToolSettingsResolver = _ => defaults, KeepDrawingToolSelected = true, Tool = ToolType.Rectangle };
+            var window = Host(canvas);
+            try
+            {
+                var outlined = new GraphicRectangle(Colors.Red, 2, new Rect(80, 80, 150, 100));
+                var filled = new GraphicFilledRectangle(Colors.Green, new Rect(80, 260, 150, 100));
+                var image = new GraphicImage(path, new Rect(430, 80, 80, 80), default);
+                canvas.GraphicsList.Add(outlined);
+                canvas.GraphicsList.Add(filled);
+                canvas.GraphicsList.Add(image);
+                canvas.AddCommandToHistory(false);
+                Draw(canvas, window, BodyPoint(outlined), BodyPoint(outlined));
+                RealDrag(canvas, window, BodyPoint(filled), BodyPoint(filled), KeyModifiers.Control);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(2, canvas.SelectedCount);
+                Assert.Equal(Skill.Color | Skill.Radius, canvas.SubjectSkill);
+                canvas.ObjectColor = Colors.Blue;
+                Assert.Equal(Colors.Blue, outlined.ObjectColor);
+                Assert.Equal(Colors.Blue, filled.ObjectColor);
+                Assert.Equal(Colors.Orange, defaults.ObjectColor);
+
+                canvas.SetPanelSelection(image, true);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(3, canvas.SelectedCount);
+                Assert.Equal("Selection", canvas.SubjectType);
+                Assert.Equal(Skill.None, canvas.SubjectSkill);
+                Assert.Equal(Colors.Orange, defaults.ObjectColor);
+
+                canvas.SetPanelSelection(image, true);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(Skill.Color | Skill.Radius, canvas.SubjectSkill);
+                canvas.ToggleLocked(filled);
+                Assert.Equal(Skill.None, canvas.SubjectSkill);
+                Assert.Equal(Colors.Blue, filled.ObjectColor);
+                Assert.Equal(Colors.Orange, defaults.ObjectColor);
+                canvas.ToggleLocked(filled);
+                Assert.Equal(Skill.Color | Skill.Radius, canvas.SubjectSkill);
+            }
+            finally
+            {
+                window.Close();
+                File.Delete(path);
+            }
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ToolType.Rectangle)]
+        [InlineData(ToolType.FilledRectangle)]
+        [InlineData(ToolType.Ellipse)]
+        [InlineData(ToolType.Line)]
+        [InlineData(ToolType.Arrow)]
+        [InlineData(ToolType.Measure)]
+        public void SkiaRoutedClick_OnEachGeometryType_ChangesOnlyItsSupportedStyle(ToolType tool)
+        {
+            var defaults = SavedToolSettings.CreateDefault(tool);
+            defaults.ObjectColor = Colors.Red;
+            defaults.LineWidth = 3;
+            defaults.DashStyle = LineDashStyle.Solid;
+            var canvas = new DrawingCanvas { ToolSettingsResolver = _ => defaults, KeepDrawingToolSelected = true, Tool = tool };
+            var window = Host(canvas);
+            try
+            {
+                RealDrag(canvas, window, new Point(100, 90), new Point(230, 180));
+                RealDrag(canvas, window, new Point(400, 90), new Point(540, 180));
+                Dispatcher.UIThread.RunJobs();
+                var shape = canvas.GraphicsList[0];
+                var other = canvas.GraphicsList[1];
+                Assert.False(shape.IsSelected);
+                Assert.False(other.IsSelected);
+                var otherWidth = other.LineWidth;
+                var otherDash = other.DashStyle;
+
+                // This suite uses actual Skia hit-test geometry, unlike the UI-only mock.
+                Draw(canvas, window, BodyPoint(shape), BodyPoint(shape));
+                Assert.Same(shape, Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.Equal(tool, canvas.Tool);
+                var skills = canvas.SubjectSkill;
+                Assert.True(skills.HasFlag(Skill.Color));
+                canvas.ObjectColor = Colors.Blue; // color picker setter
+                if (skills.HasFlag(Skill.Stroke))
+                {
+                    canvas.SetCurrentValue(DrawingCanvas.LineWidthProperty, 8d);
+                    Assert.Equal(8d, shape.LineWidth);
+                }
+                if (skills.HasFlag(Skill.DashStyle))
+                {
+                    canvas.SetCurrentValue(DrawingCanvas.DashStyleProperty, LineDashStyle.Dashed);
+                    Assert.Equal(LineDashStyle.Dashed, shape.DashStyle);
+                }
+                Assert.Equal(Colors.Blue, shape.ObjectColor);
+                Assert.Equal(Colors.Red, other.ObjectColor);
+                Assert.Equal(otherWidth, other.LineWidth);
+                Assert.Equal(otherDash, other.DashStyle);
+                Assert.Equal(Colors.Red, defaults.ObjectColor);
+                Assert.Equal(3d, defaults.LineWidth);
+                Assert.Equal(LineDashStyle.Solid, defaults.DashStyle);
+                RealDrag(canvas, window, new Point(400, 300), new Point(540, 410));
+                var fresh = canvas.GraphicsList.Last();
+                Assert.Equal(Colors.Red, fresh.ObjectColor);
+                Assert.Equal(otherWidth, fresh.LineWidth);
+                Assert.Equal(otherDash, fresh.DashStyle);
+                Assert.False(fresh.IsSelected);
+                Assert.Equal(tool, canvas.Tool);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ToolType.Rectangle)]
+        [InlineData(ToolType.Ellipse)]
+        [InlineData(ToolType.Line)]
+        [InlineData(ToolType.Arrow)]
+        [InlineData(ToolType.Measure)]
+        public void Geometry_shadow_setting_creates_shadowless_shape_and_edits_selection_without_changing_default(ToolType tool)
+        {
+            var settings = SavedToolSettings.CreateDefault(tool);
+            var canvas = new DrawingCanvas { ToolSettingsResolver = _ => settings, KeepDrawingToolSelected = true, Tool = tool };
+            var window = Host(canvas);
+            try
+            {
+                Assert.True(canvas.ShapeShadow);
+                canvas.SetCurrentValue(DrawingCanvas.ShapeShadowProperty, false);
+                Assert.False(settings.DropShadowEffect);
+                RealDrag(canvas, window, new Point(90, 90), new Point(210, 170));
+                var shape = Assert.Single(canvas.GraphicsList);
+                Assert.False(shape.DropShadowEffect);
+                var center = BodyPoint(shape);
+                Draw(canvas, window, center, center);
+                Assert.Same(shape, Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.Equal(tool, canvas.Tool);
+                Assert.True(canvas.HasStyleSubject);
+                canvas.SetCurrentValue(DrawingCanvas.ShapeShadowProperty, true);
+                Assert.True(shape.DropShadowEffect);
+                Assert.False(settings.DropShadowEffect);
+
+                canvas.Undo();
+                Assert.False(Assert.Single(canvas.GraphicsList).DropShadowEffect);
+                canvas.Redo();
+                Assert.True(Assert.Single(canvas.GraphicsList).DropShadowEffect);
+
+                // Re-select the edited shape before drawing on empty space, without pumping
+                // the render queue between mouse events.
+                Draw(canvas, window, center, center);
+                Dispatcher.UIThread.RunJobs(); // selection is delivered at the next render pass
+                Assert.Single(canvas.GraphicsList.SelectedItems);
+                Assert.True(canvas.ShapeShadow);
+                canvas.KeepDrawingToolSelected = false;
+                Assert.False(canvas.ShapeShadow); // the non-repeating tool edits its defaults
+                canvas.KeepDrawingToolSelected = true;
+                Assert.True(canvas.ShapeShadow);
+                canvas.SetCurrentValue(DrawingCanvas.ObjectColorProperty, Colors.Blue);
+                canvas.SetCurrentValue(DrawingCanvas.LineWidthProperty, 1d);
+                RealDrag(canvas, window, new Point(320, 280), new Point(410, 340));
+                Assert.Equal(new[] { true, false }, canvas.GraphicsList.Select(g => g.DropShadowEffect));
+                Assert.Equal(Colors.Blue, canvas.GraphicsList[0].ObjectColor);
+                Assert.Equal(1d, canvas.GraphicsList[0].LineWidth);
+                Assert.Equal(settings.ObjectColor, canvas.GraphicsList[1].ObjectColor);
+                Assert.Equal(settings.LineWidth, canvas.GraphicsList[1].LineWidth);
+                Assert.NotEqual(Colors.Blue, settings.ObjectColor);
+                Assert.NotEqual(1d, settings.LineWidth);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaFact]
+        public void Shadow_setting_does_not_change_filled_rectangle_or_overlay_defaults()
+        {
+            var settings = new SavedToolSettings { DropShadowEffect = false };
+            var canvas = new DrawingCanvas { ToolSettingsResolver = _ => settings, IsOverlayMode = true, Tool = ToolType.Rectangle };
+            var window = Host(canvas);
+            try
+            {
+                RealDrag(canvas, window, new Point(90, 90), new Point(210, 170));
+                Assert.True(Assert.Single(canvas.GraphicsList).DropShadowEffect);
+                canvas.Tool = ToolType.FilledRectangle;
+                settings.DropShadowEffect = true;
+                RealDrag(canvas, window, new Point(320, 280), new Point(410, 340));
+                Assert.False(canvas.GraphicsList.Last().DropShadowEffect);
+                Assert.False(GraphicFilledRectangle.CreateRegionCover(Colors.Black, new Rect(0, 0, 10, 10)).DropShadowEffect);
+            }
+            finally { window.Close(); }
+        }
+
         private static Point BodyPoint(GraphicBase graphic) => graphic switch
         {
             GraphicLine line => line.LineStart + (line.LineEnd - line.LineStart) * 0.25,
@@ -548,6 +829,9 @@ namespace Prisc.Drawing.Tests
                 Assert.Equal("Первый текст", text.Body);
                 Assert.Equal(2, canvas.Count);
                 var before = text.UnrotatedBounds;
+                // Centered creation can have fractional edges; UnrotatedBounds is rounded.
+                var beforeLeft = text.Left;
+                var beforeTop = text.Top;
                 var point = before.Center;
                 var target = point + new Vector(60, 40);
                 var pointer = Pointer();
@@ -558,16 +842,18 @@ namespace Prisc.Drawing.Tests
                 Release(canvas, window, pointer, target);
                 Assert.Equal(2, canvas.Count);
                 Assert.Equal(tool, canvas.Tool);
-                Assert.Equal(before.X + 60, text.Left, 5);
-                Assert.Equal(before.Y + 40, text.Top, 5);
+                Assert.Equal(beforeLeft + 60, text.Left, 5);
+                Assert.Equal(beforeTop + 40, text.Top, 5);
                 Assert.True(text.IsSelected);
                 KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
                 var undone = Assert.IsAssignableFrom<GraphicText>(canvas.GraphicsList[1]);
                 Assert.Equal(before, undone.UnrotatedBounds);
+                Assert.Equal(beforeLeft, undone.Left, 5);
+                Assert.Equal(beforeTop, undone.Top, 5);
                 KeyStroke(window, Key.Y, RawInputModifiers.Control, PhysicalKey.Y, "y");
                 var redone = Assert.IsAssignableFrom<GraphicText>(canvas.GraphicsList[1]);
-                Assert.Equal(before.X + 60, redone.Left, 5);
-                Assert.Equal(before.Y + 40, redone.Top, 5);
+                Assert.Equal(beforeLeft + 60, redone.Left, 5);
+                Assert.Equal(beforeTop + 40, redone.Top, 5);
                 Assert.Equal(tool, canvas.Tool);
 
                 // A double-click at the existing body is editing rather than producing a fresh

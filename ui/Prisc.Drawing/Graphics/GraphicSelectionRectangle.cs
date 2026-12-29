@@ -46,4 +46,34 @@ namespace Prisc.Drawing.Graphics
                 rect);
         }
     }
+
+    /// <summary>Editor-only chrome. Reuse the rectangle's eight existing resize trackers and
+    /// directional cursors, without the annotation-only ninth rotation tracker.</summary>
+    internal sealed class ImageRegionMarquee : GraphicSelectionRectangle
+    {
+        internal const int Outside = -1, Body = 0;
+        internal override int HandleCount => 8;
+
+        internal ImageRegionMarquee(Rect rect) : base(rect) { }
+
+        internal void DrawHandles(DrawingContext context, DpiScale scale) => DrawTrackers(context, scale);
+
+        internal int HitPart(Point pt, DpiScale scale)
+        {
+            var r = UnrotatedBounds;
+            // Keep a movable centre even when a tiny region's handles overlap.
+            if (Math.Abs(pt.X - r.Center.X) < r.Width / 4 && Math.Abs(pt.Y - r.Center.Y) < r.Height / 4)
+                return Body;
+            int part = r.Contains(pt) ? Body : Outside;
+            double nearest = double.PositiveInfinity;
+            for (int i = 1; i <= HandleCount; i++)
+            {
+                if (!GetHandleRectangle(i, scale).Contains(pt)) continue;
+                var d = pt - GetHandle(i, scale);
+                var distance = d.X * d.X + d.Y * d.Y;
+                if (distance < nearest) { nearest = distance; part = i; }
+            }
+            return part;
+        }
+    }
 }

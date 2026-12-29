@@ -52,6 +52,22 @@ namespace Prisc.Shared.Tests
         }
 
         [Fact]
+        public void Legacy_tool_defaults_keep_shadows_and_one_tool_can_disable_them_independently()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            File.WriteAllText(_path, """{"Editor":{"ToolsV2":{"Rectangle":{"LineWidth":1}}}}""");
+            var root = SettingsService.Load(_path);
+            var rect = root.Editor.GetToolSettings(ToolType.Rectangle);
+            Assert.Equal(1d, rect.LineWidth);
+            Assert.True(rect.DropShadowEffect);
+            rect.DropShadowEffect = false;
+            SettingsService.Save(root, _path);
+            var loaded = SettingsService.Load(_path).Editor;
+            Assert.False(loaded.GetToolSettings(ToolType.Rectangle).DropShadowEffect);
+            Assert.True(loaded.GetToolSettings(ToolType.Ellipse).DropShadowEffect);
+        }
+
+        [Fact]
         public void BrushStyleDefaultsToSolidAndRemembersArtistic()
         {
             var settings = SettingsService.Load(_path);

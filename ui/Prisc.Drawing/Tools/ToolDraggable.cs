@@ -21,6 +21,11 @@ namespace Prisc.Drawing.Tools
             _end = end;
         }
 
+        // Only geometry tools opt in under the overlay's explicit hybrid lock.
+        // Brush/freehand and text creation retain their original overlay behavior.
+        protected override bool CanDelegate(DrawingCanvas canvas) => base.CanDelegate(canvas) ||
+            canvas.IsOverlayMode && canvas.OverlayHybridGeometrySelection;
+
         // A geometric tool can manipulate all six geometric annotation kinds. Use exact
         // classes: text, bitmap, sticky notes and selection rectangles inherit GraphicRectangle
         // too, but are placement surfaces or different tools, not geometry targets.
@@ -32,8 +37,15 @@ namespace Prisc.Drawing.Tools
                 || type == typeof(GraphicLine) || type == typeof(GraphicArrow) || type == typeof(GraphicMeasure);
         }
 
+        internal override bool EditsExistingStyle(GraphicBase graphic)
+            => !graphic.Locked && !graphic.Hidden && AcceptsGraphic(graphic);
+
         protected override void OnMouseDownImpl(DrawingCanvas canvas, Point pt)
         {
+            // ToolBase just cleared the selection; selection notification is normally deferred
+            // to a render frame. A new shape must read the tool defaults, not the shape we left.
+            if (canvas.SubjectType == "Selection" && canvas.KeepDrawingToolSelected && !canvas.IsOverlayMode)
+                canvas.ResyncToolSettings();
             _instance = _create(pt);
             _instance.IsSelected = true;
             canvas.GraphicsList.Add(_instance);

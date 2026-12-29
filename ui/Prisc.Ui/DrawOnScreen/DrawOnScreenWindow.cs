@@ -176,14 +176,16 @@ namespace Prisc.UI.DrawOnScreen
         /// committed, a half-drawn shape or a live eraser marquee is aborted); overlay mode keeps the
         /// tool, so coming back resumes it with its cursor.
         /// </summary>
-        public void SetClickThrough(bool on)
+        public void SetClickThrough(bool on, bool preserveSelection = false)
         {
             if (on == ClickThrough)
                 return;
 
             ClickThrough = on;
 
-            if (on)
+            // The modal colour picker borrows input while idle without leaving the
+            // drawing/selection mode. Its click-through interval must not deselect the ink.
+            if (on && !preserveSelection)
             {
                 Canvas.CommitTextEdit();
                 Canvas.CancelCurrentOperation();

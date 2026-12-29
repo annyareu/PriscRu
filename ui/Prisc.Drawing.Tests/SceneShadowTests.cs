@@ -24,12 +24,18 @@ namespace Prisc.Drawing.Tests
         // the export spans the two specks: (0,0) to (200,200)
         private const int Size = 200;
 
-        private static byte[] Export(bool shadow)
+        private static byte[] Export(bool shadow, double width = 10)
         {
             var canvas = new DrawingCanvas { Tool = ToolType.None };
             // a thick light gray frame casting the shadow, and shadowless specks at two corners so the export
             // bounds leave room for the shadow on every side
-            canvas.GraphicsList.Add(new GraphicRectangle(Color.FromRgb(200, 200, 200), 10, new Rect(40, 40, 100, 100), dropShadowEffect: shadow));
+            var frame = new GraphicRectangle(Color.FromRgb(200, 200, 200), width, new Rect(40, 40, 100, 100));
+            canvas.GraphicsList.Add(frame);
+            canvas.Tool = ToolType.Pointer;
+            frame.IsSelected = true;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs(); // deliver the frame-coalesced selection change
+            canvas.SetCurrentValue(DrawingCanvas.ShapeShadowProperty, shadow);
+            Assert.Equal(shadow, frame.DropShadowEffect);
             canvas.GraphicsList.Add(new GraphicRectangle(Colors.Blue, 1, new Rect(0, 0, 1, 1), dropShadowEffect: false));
             canvas.GraphicsList.Add(new GraphicRectangle(Colors.Blue, 1, new Rect(199, 199, 1, 1), dropShadowEffect: false));
 
@@ -55,6 +61,16 @@ namespace Prisc.Drawing.Tests
         {
             var i = (y * Size + x) * 4;
             return (buf[i], buf[i + 3]);
+        }
+
+        [AvaloniaFact]
+        public void One_pixel_frame_has_ink_on_its_border_and_no_halo_when_shadow_is_off()
+        {
+            var off = Export(false, width: 1);
+            Assert.NotEqual(0, Pixel(off, 139, 90).Alpha);
+            Assert.Equal(0, Pixel(off, 138, 90).Alpha);
+            Assert.Equal(0, Pixel(off, 140, 90).Alpha);
+            Assert.Equal(0, Pixel(off, 141, 90).Alpha);
         }
 
         [AvaloniaFact]

@@ -47,7 +47,7 @@ namespace Prisc.UI.Dialogs
         public MessageDialog(NiceDialogIcon icon, string content, string mainInstruction,
                              string trueTxt, string falseTxt,
                              NiceDialogIcon footerIcon = NiceDialogIcon.None, string footerTxt = null,
-                             string altTxt = null, string verificationTxt = null)
+                             string altTxt = null, string verificationTxt = null, bool focusCancel = false)
         {
             InitializeComponent();
             Icon = AppStyles.AppIcon;
@@ -111,7 +111,13 @@ namespace Prisc.UI.Dialogs
                 FooterPanel.IsVisible = true;
             }
 
-            Opened += (_, _) => TrueButton.Focus();
+            var cancelIsDefault = focusCancel && FalseButton.IsVisible;
+            if (cancelIsDefault)
+            {
+                TrueButton.IsDefault = false;
+                FalseButton.IsDefault = true;
+            }
+            Opened += (_, _) => (cancelIsDefault ? FalseButton : TrueButton).Focus();
 
             // Cmd+W is the macOS close gesture — same "not true" resolution as Escape (issue #73)
             MacWindowShortcuts.AddCloseShortcut(this, () => CloseWithResult(MessageDialogChoice.Cancel));

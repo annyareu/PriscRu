@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -7,6 +8,7 @@ using Prisc.Config;
 using Prisc.PlatformUtil;
 using Prisc.Localization;
 using Prisc.UI.Controls.Tray;
+using Prisc.UI.Helpers;
 
 namespace Prisc.UI
 {
@@ -64,6 +66,18 @@ namespace Prisc.UI
         private readonly TraySplitToggle _spk;
         private readonly TraySplitToggle _cam;
         private readonly TrayButton _options;
+        private readonly RecordingSizeMenu _size;
+        private ScreenRect _sizeRegion;
+        internal Func<(int W, int H), bool> SelectFrameRatio { set => _size.SelectFrameRatio = value; }
+        internal Action<(int Long, int Short)> SelectOutputLimit { set => _size.SelectOutputLimit = value; }
+        internal Func<(int Width, int Height)> GetOutputLimit { set => _size.GetOutputLimit = value; }
+        internal void SetFrameSize(int width, int height) => _size.SetFrameSize(width, height);
+
+        internal void HideFrameControls()
+        {
+            if (_size.Hide()) QueueReposition();
+        }
+
         private readonly TrayButton _draw;
         private readonly TrayButton _finishFolder;
         private readonly TrayButton _finishEditor;
@@ -136,6 +150,8 @@ namespace Prisc.UI
             if (SettingsRoot.Current?.DrawOnScreen is { } drawSettings)
                 _draw.Bind(IsVisibleProperty, CompiledBinding.Create<SettingsDrawOnScreen, bool>(d => d.IsEnabled, source: drawSettings));
 
+            _size = new RecordingSizeMenu(ShowMenu) { GetMonitorSize = GetRecordingMonitorSize };
+
             _options = new TrayButton { Glyph = TrayGlyphs.Sliders };
             ToolTip.SetTip(_options, Prisc.Localization.Loc.T("SettingsExtra_b2b05ed3047d"));
             AutomationProperties.SetName(_options, Prisc.Localization.Loc.T("SettingsExtra_b2b05ed3047d"));
@@ -158,6 +174,7 @@ namespace Prisc.UI
             Tray.Items.Add(_spk);
             Tray.Items.Add(_cam);
             Tray.Items.Add(_draw);
+            Tray.Items.Add(_size.Button);
             Tray.Items.Add(_options);
             Tray.Items.Add(_finishFolder);
             Tray.Items.Add(_finishEditor);
@@ -195,6 +212,7 @@ namespace Prisc.UI
         public void SetRecordingState(bool recording, bool microphoneTrackAvailable = true, bool speakerTrackAvailable = true)
         {
             _recording = recording;
+            if (recording) HideFrameControls();
             _microphoneTrackAvailable = !recording || microphoneTrackAvailable;
             _speakerTrackAvailable = !recording || speakerTrackAvailable;
             _paused = false;
@@ -265,6 +283,7 @@ namespace Prisc.UI
         {
             // unsubscribes from the settings and flushes a pending debounced save, so a quick
             // toggle-then-finish is not lost.
+            HideFrameControls();
             _sources.Dispose();
             base.OnClosed(e);
         }
@@ -329,8 +348,29 @@ namespace Prisc.UI
         protected override void OnRegionAssigned(ScreenRect region)
         {
             base.OnRegionAssigned(region);
+            _sizeRegion = region;
             _regionHz = RegionRefreshRate(region);
             UpdateFps();
+        }
+
+        /// <summary>
+        /// Query the monitor containing most of the capture region on each menu opening (not the
+        /// possibly manually placed toolbar or the smaller selection's dimensions). The shared
+        /// monitor helper returns live physical bounds on Windows, so DPI and taskbar size do not
+        /// reduce available resolution classes; moving the selection changes the lookup.
+        /// </summary>
+        private (int W, int H)? GetRecordingMonitorSize()
+        {
+            var region = _sizeRegion;
+            if (region == null) return null;
+            var bounds = new PixelRect(region.X, region.Y, region.Width, region.Height);
+            var screen = DesktopScreens.FromRect(this, bounds)
+                ?? DesktopScreens.FromPoint(this, new PixelPoint(region.Center.X, region.Center.Y));
+            if (screen == null) return null;
+            // macOS screen bounds are CG points; capture plans can use Retina backing pixels.
+            double scale = OperatingSystem.IsMacOS() ? screen.Scaling : 1.0;
+            if (!Double.IsFinite(scale) || scale <= 0) return null;
+            return ((int)Math.Floor(screen.Bounds.Width * scale), (int)Math.Floor(screen.Bounds.Height * scale));
         }
 
         /// <summary>

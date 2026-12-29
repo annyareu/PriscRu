@@ -119,6 +119,12 @@ namespace Prisc.Config
             set => Set(ref _cornerRadius, value);
         }
 
+        public bool DropShadowEffect
+        {
+            get => _dropShadowEffect ?? true;
+            set => Set(ref _dropShadowEffect, value);
+        }
+
         public LineDashStyle DashStyle
         {
             get => _dashStyle ?? LineDashStyle.Solid;
@@ -212,6 +218,7 @@ namespace Prisc.Config
             FontStretch = d.FontStretch;
             BlurRadius = d.BlurRadius;
             CornerRadius = d.CornerRadius;
+            DropShadowEffect = d.DropShadowEffect;
             DashStyle = d.DashStyle;
             ObscureMode = d.ObscureMode;
             FillColor = d.FillColor;
@@ -232,6 +239,7 @@ namespace Prisc.Config
             _objectColor = _objectColor,
             _blurRadius = _blurRadius,
             _cornerRadius = _cornerRadius,
+            _dropShadowEffect = _dropShadowEffect,
             _dashStyle = _dashStyle,
             _obscureMode = _obscureMode,
             _scale = _scale,
@@ -248,6 +256,7 @@ namespace Prisc.Config
         private Color? _objectColor;
         private double? _blurRadius;
         private double? _cornerRadius;
+        private bool? _dropShadowEffect;
         private LineDashStyle? _dashStyle;
         private ObscureMode? _obscureMode;
         private double? _scale;

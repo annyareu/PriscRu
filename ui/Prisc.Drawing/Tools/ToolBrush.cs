@@ -29,6 +29,13 @@ namespace Prisc.Drawing.Tools
         private ulong _lastTimestamp;  // the previous event, in the pointer's clock
         private double _elapsedMs;     // the stroke's own clock (sum of clamped gaps)
 
+        // A constrained interval owns one mutable tip; preceding samples are never rewritten.
+        private int _snapPrefix;
+        private Point _snapAnchor, _snapPointer, _lastRaw;
+        private Vector _resumeOffset;
+        private Point _resumePrevious;
+        private double _resumeDistance;
+
         public ToolBrush() : base(() => HelperFunctions.DefaultCursor, SnapMode.None)
         { }
 
@@ -58,6 +65,11 @@ namespace Prisc.Drawing.Tools
 
             // unselected while drawing so no selection border follows the tip; the release selects it
             _stroke = CreateStroke(canvas, s.Position);
+            _lastRaw = s.Position;
+            _snapPrefix = 0;
+            _resumeOffset = default;
+            if ((s.Modifiers & KeyModifiers.Shift) != 0)
+                BeginSegment(s.Position);
             _lastTimestamp = s.Timestamp;
             _elapsedMs = 0;
             canvas.GraphicsList.Add(_stroke);
@@ -65,38 +77,84 @@ namespace Prisc.Drawing.Tools
 
         public override void OnMouseMove(DrawingCanvas canvas, PointerState s)
         {
-            // a synthetic Shift replay carries no new input sample (and Shift means nothing here)
-            if (_stroke == null || s.Pointer == null)
+            if (_stroke == null)
+                return;
+
+            bool shift = (s.Modifiers & KeyModifiers.Shift) != 0;
+            if (shift && _snapPrefix == 0)
+                BeginSegment(s.Pointer == null ? s.Position : _lastRaw);
+            else if (!shift && _snapPrefix != 0)
+            {
+                _snapPrefix = 0;
+                // The projected tip is normally a little off the physical pointer. Never add
+                // a diagonal spur on key-up/button-up at that same point. As the pointer moves,
+                // steadily return to 1:1 tracking instead of teleporting the tip on the first px.
+                var tip = _stroke.Origin + _stroke.GetSamples()[^1].P;
+                _resumeOffset = new Vector(tip.X - _lastRaw.X, tip.Y - _lastRaw.Y);
+                _resumePrevious = _lastRaw;
+                _resumeDistance = 0;
+            }
+
+            // A key edge starts/freezes an interval but carries no sample or elapsed time.
+            if (s.Pointer == null)
                 return;
 
             double dedupe = DedupeDistance * canvas.CanvasUiElementScale.DpiScaleX;
             double gap = Math.Clamp(s.Timestamp > _lastTimestamp ? s.Timestamp - _lastTimestamp : 0, 1, MaxEventGapMs);
 
             // one raise per event however many samples it carries (see GraphicBrush.AddSample)
-            var points = s.Args?.GetIntermediatePoints(canvas);
+            var points = shift ? null : s.Args?.GetIntermediatePoints(canvas);
             int count = points?.Count ?? 0;
             bool added;
-            if (count <= 1)
+            if (shift)
             {
-                added = _stroke.AddSample(s.Position, _elapsedMs + gap, dedupe, notify: false);
+                var target = _snapAnchor + (s.Position - _snapPointer);
+                var projected = HelperFunctions.SnapPointToCommonAngle(_snapAnchor, target, false);
+                added = _stroke.SetSegmentTip(_snapPrefix, projected, _elapsedMs + gap, dedupe);
+            }
+            else if (count <= 1)
+            {
+                added = _stroke.AddSample(ResumePoint(s.Position), _elapsedMs + gap, dedupe, notify: false);
             }
             else
             {
                 // the coalesced points have no times of their own: spread them evenly over the gap
                 added = false;
                 for (int j = 0; j < count; j++)
-                    added |= _stroke.AddSample(points[j].Position, _elapsedMs + gap * (j + 1) / count, dedupe, notify: false);
+                    added |= _stroke.AddSample(ResumePoint(points[j].Position), _elapsedMs + gap * (j + 1) / count, dedupe, notify: false);
 
                 var tail = points[count - 1].Position;
                 if (Math.Abs(tail.X - s.Position.X) > 0.01 || Math.Abs(tail.Y - s.Position.Y) > 0.01)
-                    added |= _stroke.AddSample(s.Position, _elapsedMs + gap, dedupe, notify: false);
+                    added |= _stroke.AddSample(ResumePoint(s.Position), _elapsedMs + gap, dedupe, notify: false);
             }
 
             if (added)
                 _stroke.NotifySamplesChanged();
 
+            _lastRaw = s.Position;
             _elapsedMs += gap;
             _lastTimestamp = s.Timestamp;
+        }
+
+        private void BeginSegment(Point pointer)
+        {
+            _snapPrefix = _stroke.SampleCount;
+            _snapAnchor = _stroke.Origin + _stroke.GetSamples()[^1].P;
+            _snapPointer = pointer;
+            _resumeOffset = default;
+        }
+
+        private Point ResumePoint(Point raw)
+        {
+            if (_resumeOffset == default)
+                return raw;
+            _resumeDistance += GraphicLine.Distance(_resumePrevious, raw);
+            _resumePrevious = raw;
+            double remaining = 1 - _resumeDistance / (2 * _resumeOffset.Length);
+            if (remaining > 0)
+                return raw + _resumeOffset * remaining;
+            _resumeOffset = default;
+            return raw;
         }
 
         // ToolBase.OnMouseUp replays the final move with the real pointer (the release position

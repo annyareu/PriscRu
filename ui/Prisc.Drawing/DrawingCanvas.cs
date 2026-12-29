@@ -101,6 +101,9 @@ namespace Prisc.Drawing
         public static readonly StyledProperty<double> CornerRadiusProperty =
             AvaloniaProperty.Register<DrawingCanvas, double>(nameof(CornerRadius), 0d, defaultBindingMode: BindingMode.TwoWay);
 
+        public static readonly StyledProperty<bool> ShapeShadowProperty =
+            AvaloniaProperty.Register<DrawingCanvas, bool>(nameof(ShapeShadow), true, defaultBindingMode: BindingMode.TwoWay);
+
         public static readonly StyledProperty<LineDashStyle> DashStyleProperty =
             AvaloniaProperty.Register<DrawingCanvas, LineDashStyle>(nameof(DashStyle), LineDashStyle.Solid,
                                                                     defaultBindingMode: BindingMode.TwoWay);
@@ -182,13 +185,13 @@ namespace Prisc.Drawing
         public double LineWidth
         {
             get => GetValue(LineWidthProperty);
-            set => SetValue(LineWidthProperty, value);
+            set => SetGroupStyleValue(LineWidthProperty, value);
         }
 
         public Color ObjectColor
         {
             get => GetValue(ObjectColorProperty);
-            set => SetValue(ObjectColorProperty, value);
+            set => SetGroupStyleValue(ObjectColorProperty, value);
         }
 
         public double ObjectAngle
@@ -212,7 +215,7 @@ namespace Prisc.Drawing
         public double ObjectScale
         {
             get => GetValue(ObjectScaleProperty);
-            set => SetValue(ObjectScaleProperty, value);
+            set => SetGroupStyleValue(ObjectScaleProperty, value);
         }
 
         public bool ObjectCursorVisible
@@ -266,13 +269,19 @@ namespace Prisc.Drawing
         public double CornerRadius
         {
             get => GetValue(CornerRadiusProperty);
-            set => SetValue(CornerRadiusProperty, value);
+            set => SetGroupStyleValue(CornerRadiusProperty, value);
+        }
+
+        public bool ShapeShadow
+        {
+            get => GetValue(ShapeShadowProperty);
+            set => SetGroupStyleValue(ShapeShadowProperty, value);
         }
 
         public LineDashStyle DashStyle
         {
             get => GetValue(DashStyleProperty);
-            set => SetValue(DashStyleProperty, value);
+            set => SetGroupStyleValue(DashStyleProperty, value);
         }
 
         /// <summary>Item source for the property bar's dash-style picker.</summary>
@@ -513,6 +522,10 @@ namespace Prisc.Drawing
         private readonly List<IDisposable> _skillBindings = new List<IDisposable>();
         private readonly HashSet<string> _boundGraphicProps = new HashSet<string>();
         private GraphicBase _boundGraphic;
+        // Repeat-mode geometry can explicitly select several compatible shapes. A shared
+        // property bar value represents that selection, never the active tool's defaults.
+        private sealed record GroupStyleField(Func<GraphicBase, object> Read, Action<GraphicBase, object> Write);
+        private readonly Dictionary<AvaloniaProperty, GroupStyleField> _groupStyleFields = new();
         private bool _syncingState;
         private bool _documentDirtySinceCommit;
 
@@ -548,7 +561,7 @@ namespace Prisc.Drawing
             [ToolType.Line] = (typeof(GraphicLine), Skill.None),
             [ToolType.Arrow] = (typeof(GraphicArrow), Skill.None),
             [ToolType.Pen] = (typeof(GraphicPath), Skill.None),
-            [ToolType.Brush] = (typeof(GraphicBrush), Skill.None),
+            [ToolType.Brush] = (typeof(GraphicBrush), Skill.BrushStyle),
             [ToolType.Highlighter] = (typeof(GraphicHighlighter), Skill.None),
             [ToolType.Text] = (typeof(GraphicText), Skill.AutoFill),
             [ToolType.StickyNote] = (typeof(GraphicStickyNote), Skill.None),
@@ -622,6 +635,7 @@ namespace Prisc.Drawing
                 {
                     CornerRadius = CornerRadius,
                     DashStyle = DashStyle,
+                    DropShadowEffect = IsOverlayMode || ShapeShadow,
                 },
                 (point, g) => g.MoveHandleTo(point, 5),
                 snapMode: SnapMode.Diagonal);
@@ -640,6 +654,7 @@ namespace Prisc.Drawing
                 point => new GraphicEllipse(ObjectColor, LineWidth, new Rect(point, new Size(1, 1)))
                 {
                     DashStyle = DashStyle,
+                    DropShadowEffect = IsOverlayMode || ShapeShadow,
                 },
                 (point, g) => g.MoveHandleTo(point, 5),
                 snapMode: SnapMode.Diagonal);
@@ -649,6 +664,7 @@ namespace Prisc.Drawing
                 point => new GraphicLine(ObjectColor, LineWidth, point, point)
                 {
                     DashStyle = DashStyle,
+                    DropShadowEffect = IsOverlayMode || ShapeShadow,
                 },
                 (point, g) => g.MoveHandleTo(point, 2),
                 snapMode: SnapMode.All);
@@ -658,6 +674,7 @@ namespace Prisc.Drawing
                 point => new GraphicArrow(ObjectColor, LineWidth, point, point)
                 {
                     DashStyle = DashStyle,
+                    DropShadowEffect = IsOverlayMode || ShapeShadow,
                     HeadStyle = IsOverlayMode ? NewArrowHeadStyle : ArrowHeadStyle.Tapered,
                 },
                 (point, g) => g.MoveHandleTo(point, 2),
@@ -665,7 +682,10 @@ namespace Prisc.Drawing
 
             var toolMeasure = new ToolDraggable<GraphicMeasure>(
                 () => CursorResources.Measure,
-                point => new GraphicMeasure(ObjectColor, LineWidth, point, point, ObjectScale),
+                point => new GraphicMeasure(ObjectColor, LineWidth, point, point, ObjectScale)
+                {
+                    DropShadowEffect = IsOverlayMode || ShapeShadow,
+                },
                 (point, g) => g.MoveHandleTo(point, 2),
                 snapMode: SnapMode.All);
 
@@ -888,6 +908,11 @@ namespace Prisc.Drawing
         {
             base.OnPropertyChanged(change);
 
+            // Two-way bindings from the existing numeric/dropdown/checkbox controls update
+            // the styled canvas value; route that change to the selected group as one edit.
+            if (!_syncingState && _groupStyleFields?.ContainsKey(change.Property) == true)
+                TryApplyGroupStyleValue(change.Property, change.NewValue);
+
             if (change.Property == ToolProperty)
                 OnToolChanged(change.GetNewValue<ToolType>());
             else if (change.Property == GraphicsListProperty)
@@ -901,6 +926,8 @@ namespace Prisc.Drawing
                 OnContentScaleChanged();
                 RaisePropertyChanged(ViewportZoomProperty, change.GetOldValue<double>(), change.GetNewValue<double>());
             }
+            else if (change.Property == KeepDrawingToolSelectedProperty && _toolStore != null)
+                ResyncToolSettings(); // a pinned geometry tool can edit a selected shape, a one-shot tool cannot
             else if (change.Property == IsOverlayModeProperty)
                 OnOverlayModeChanged(change.GetNewValue<bool>());
             else if (change.Property == ZoomSamplingProperty)
@@ -934,7 +961,7 @@ namespace Prisc.Drawing
                 _isToolMouseDown = false;
                 // Finish delegated editor gestures on an explicit tool switch as well as Escape;
                 // clear the press first so releasing capture cannot trigger another cancellation.
-                if (wasDelegated)
+                if (wasDelegated || CurrentTool.Instance is ToolImageRegion)
                 {
                     _skipCancelledRepeatRelease = true;
                     ReleaseMouseCapture();
@@ -1260,6 +1287,9 @@ namespace Prisc.Drawing
             g.Locked = !g.Locked;
             AddCommandToHistory(false);
             GraphicsList.RequestValidation();
+            if (g.IsSelected && !IsOverlayMode && KeepDrawingToolSelected && IsGeometryDrawingTool(Tool)
+                && SelectedCount > 1)
+                ResyncToolSettings();
         }
 
         /// <summary>Locks or unlocks every selected graphic. The selection is kept, so the
@@ -1275,6 +1305,8 @@ namespace Prisc.Drawing
                 g.Locked = locked;
             AddCommandToHistory(false);
             GraphicsList.RequestValidation();
+            if (!IsOverlayMode && KeepDrawingToolSelected && IsGeometryDrawingTool(Tool) && SelectedCount > 1)
+                ResyncToolSettings();
             RequeryCommands(); // Lock/Unlock CanExecute read the flags, which raise no selection change
         }
 
@@ -1504,7 +1536,7 @@ namespace Prisc.Drawing
 
         /// <summary>The skills that make up a graphic's style: everything the property bar edits
         /// except geometry (angle) and per-object state (crop, cursor).</summary>
-        private const Skill StyleSkills = Skill.Color | Skill.Fill | Skill.Stroke | Skill.Radius | Skill.DashStyle
+        private const Skill StyleSkills = Skill.Color | Skill.Fill | Skill.Stroke | Skill.Radius | Skill.DashStyle | Skill.Shadow
                                           | Skill.Font | Skill.FontFamily | Skill.Scale;
 
         /// <summary>One style property: the skill that exposes it, the graphic type that carries
@@ -1519,6 +1551,7 @@ namespace Prisc.Drawing
             new(Skill.Stroke, typeof(GraphicBase), _ => nameof(GraphicBase.LineWidth), nameof(SavedToolSettings.LineWidth)),
             new(Skill.Radius, typeof(GraphicRectangle), _ => nameof(GraphicRectangle.CornerRadius), nameof(SavedToolSettings.CornerRadius)),
             new(Skill.DashStyle, typeof(GraphicBase), _ => nameof(GraphicBase.DashStyle), nameof(SavedToolSettings.DashStyle)),
+            new(Skill.Shadow, typeof(GraphicBase), _ => nameof(GraphicBase.DropShadowEffect), nameof(SavedToolSettings.DropShadowEffect)),
             new(Skill.Font | Skill.FontFamily, typeof(GraphicText), _ => nameof(GraphicText.FontName), nameof(SavedToolSettings.FontFamily)),
             new(Skill.Font, typeof(GraphicText), _ => nameof(GraphicText.FontWeight), nameof(SavedToolSettings.FontWeight)),
             new(Skill.Font, typeof(GraphicText), _ => nameof(GraphicText.FontStretch), nameof(SavedToolSettings.FontStretch)),
@@ -1923,6 +1956,9 @@ namespace Prisc.Drawing
             _syncingState = true;
             try
             {
+                foreach (var property in _groupStyleFields.Keys)
+                    ClearValue(property);
+                _groupStyleFields.Clear();
                 foreach (var binding in _skillBindings)
                     binding.Dispose();
                 _skillBindings.Clear();
@@ -1946,11 +1982,23 @@ namespace Prisc.Drawing
                     return;
                 }
 
+                // Pointer multi-selection, overlay and one-shot tools keep their old behavior.
+                // With a repeating geometry tool, explicitly selecting multiple objects must
+                // not expose the creation defaults as if they were the selection's style.
+                if (!IsOverlayMode && KeepDrawingToolSelected && selected.Length > 1
+                    && IsGeometryDrawingTool(Tool))
+                {
+                    BindGroupStyleFields(selected);
+                    return;
+                }
+
                 // the pen stays active with the path it just drew (or is still extending) selected,
                 // and the bar then describes that path, as it would under the pointer — otherwise
                 // a color or width change would land in the pen's settings and never reach it
                 var editsSelection = Tool == ToolType.Pointer
-                                     || (Tool == ToolType.Pen && selected.Length == 1 && selected[0] is GraphicPath);
+                                     || (Tool == ToolType.Pen && selected.Length == 1 && selected[0] is GraphicPath)
+                                     || (!IsOverlayMode && KeepDrawingToolSelected && selected.Length == 1
+                                         && CurrentTool.Instance.EditsExistingStyle(selected[0]));
 
                 // if we are not editing the selection, or if there are no objects selected, use tool skills
                 if (selected.Length == 0 || !editsSelection)
@@ -1991,6 +2039,7 @@ namespace Prisc.Drawing
                     AddSettingBinding(Skill.BlurRadius, BlurRadiusProperty, nameof(SavedToolSettings.BlurRadius));
                     AddSettingBinding(Skill.Radius, CornerRadiusProperty, nameof(SavedToolSettings.CornerRadius));
                     AddSettingBinding(Skill.DashStyle, DashStyleProperty, nameof(SavedToolSettings.DashStyle));
+                    AddSettingBinding(Skill.Shadow, ShapeShadowProperty, nameof(SavedToolSettings.DropShadowEffect));
                     AddSettingBinding(Skill.ObscureMode, ObscureModeProperty, nameof(SavedToolSettings.ObscureMode));
 
                     SubjectType = "Tool";
@@ -2023,6 +2072,7 @@ namespace Prisc.Drawing
                     AddObjectBinding<GraphicRectangle>(Skill.Angle, ObjectAngleProperty, x => nameof(x.Angle));
                     AddObjectBinding<GraphicRectangle>(Skill.Radius, CornerRadiusProperty, x => nameof(x.CornerRadius));
                     AddObjectBinding<GraphicBase>(Skill.DashStyle, DashStyleProperty, x => nameof(x.DashStyle));
+                    AddObjectBinding<GraphicBase>(Skill.Shadow, ShapeShadowProperty, x => nameof(x.DropShadowEffect));
                     AddObjectBinding<GraphicText>(Skill.Font, TextFontFamilyNameProperty, x => nameof(x.FontName));
                     AddObjectBinding<GraphicText>(Skill.Font, TextFontWeightProperty, x => nameof(x.FontWeight));
                     AddObjectBinding<GraphicText>(Skill.Font, TextFontStretchProperty, x => nameof(x.FontStretch));
@@ -2059,6 +2109,90 @@ namespace Prisc.Drawing
             {
                 _syncingState = prev;
             }
+        }
+
+        private static bool IsGeometryDrawingTool(ToolType tool) =>
+            tool is ToolType.Arrow or ToolType.Line or ToolType.Rectangle or ToolType.FilledRectangle
+                or ToolType.Ellipse or ToolType.Measure;
+
+        private void BindGroupStyleFields(GraphicBase[] selected)
+        {
+            SubjectType = "Selection";
+            SubjectName = "Multiple";
+            SubjectSkill = Skill.None;
+            // Do not partially mutate an incompatible or locked/hidden selection. Keep the
+            // selected objects and hide fields that cannot consistently act on all of them.
+            if (selected.Any(g => !CurrentTool.Instance.EditsExistingStyle(g)))
+                return;
+
+            var common = selected.Aggregate(StyleSkills, (skills, g) =>
+                skills & (g.GetType().GetCustomAttribute<GraphicDescAttribute>()?.Skills ?? Skill.None));
+            var shown = Skill.None;
+            void Add<T, V>(Skill skill, StyledProperty<V> property, Func<T, V> read, Action<T, V> write)
+                where T : GraphicBase
+            {
+                if (!common.HasFlag(skill) || selected.Any(g => g is not T))
+                    return;
+                var field = new GroupStyleField(g => read((T)g), (g, value) => write((T)g, (V)value));
+                _groupStyleFields.Add(property, field);
+                SetCurrentValue(property, read((T)selected[0]));
+                shown |= skill;
+            }
+
+            // Only already existing geometry style controls, and only their common skills.
+            // Angle belongs to the individual geometry, not the shared style.
+            Add<GraphicBase, Color>(Skill.Color, ObjectColorProperty, g => g.ObjectColor, (g, v) => g.ObjectColor = v);
+            Add<GraphicBase, double>(Skill.Stroke, LineWidthProperty, g => g.LineWidth, (g, v) => g.LineWidth = v);
+            Add<GraphicRectangle, double>(Skill.Radius, CornerRadiusProperty, g => g.CornerRadius, (g, v) => g.CornerRadius = v);
+            Add<GraphicBase, LineDashStyle>(Skill.DashStyle, DashStyleProperty, g => g.DashStyle, (g, v) => g.DashStyle = v);
+            Add<GraphicBase, bool>(Skill.Shadow, ShapeShadowProperty, g => g.DropShadowEffect, (g, v) => g.DropShadowEffect = v);
+            Add<GraphicMeasure, double>(Skill.Scale, ObjectScaleProperty, g => g.Scale, (g, v) => g.Scale = v);
+            SubjectSkill = shown;
+        }
+
+        // CLR property writes (notably the existing color picker's reflection-based setter)
+        // are deliberate actions even when the value equals the first selected shape. The
+        // remaining shapes may differ, so don't depend on a value-changed event for this case.
+        private void SetGroupStyleValue<T>(StyledProperty<T> property, T value)
+        {
+            if (!TryApplyGroupStyleValue(property, value))
+                SetValue(property, value);
+        }
+
+        private bool TryApplyGroupStyleValue(AvaloniaProperty property, object value)
+        {
+            if (_syncingState || _groupStyleFields?.ContainsKey(property) != true)
+                return false;
+            var selected = GraphicsList.SelectedItems; // force any queued selection rebind
+            if (!_groupStyleFields.TryGetValue(property, out var field))
+                return true; // a stale group control must not write the newly rebound defaults
+            if (selected.Length <= 1 || selected.Any(g => !CurrentTool.Instance.EditsExistingStyle(g)))
+            {
+                // A panel may lock an already selected object. Do not write to it, nor drop
+                // through to creation settings because the old controls have not refreshed yet.
+                ResyncToolSettings();
+                return true;
+            }
+
+            bool changed = false;
+            _syncingState = true;
+            try
+            {
+                foreach (var graphic in selected)
+                {
+                    var before = field.Read(graphic);
+                    if (Equals(before, value))
+                        continue;
+                    field.Write(graphic, value);
+                    changed |= !Equals(before, field.Read(graphic));
+                }
+                SetCurrentValue(property, field.Read(selected[0]));
+            }
+            finally { _syncingState = false; }
+
+            if (changed)
+                AddCommandToHistory(false);
+            return true;
         }
 
         private void DetachBoundGraphic()
@@ -2167,7 +2301,8 @@ namespace Prisc.Drawing
                 // Repeated drawing treats a quick second click as another drawing, not object
                 // activation. Pen is the exception: double-click is one of its finish gestures.
                 // The raster region tool always handles its own selection, even in one-shot mode.
-                if (e.ClickCount == 2 && (!RepeatsDrawingTool || Tool == ToolType.Pointer || Tool == ToolType.Pen)
+                if (e.ClickCount == 2 && !(IsOverlayMode && OverlayControlSelectionGesture) &&
+                    (!RepeatsDrawingTool || Tool == ToolType.Pointer || Tool == ToolType.Pen)
                     && Tool != ToolType.Eraser && Tool != ToolType.ImageRegion)
                 {
                     // on double click, execute GraphicBase.Activate().
@@ -2422,6 +2557,15 @@ namespace Prisc.Drawing
             }
         }
 
+        // The non-activating draw-on-screen canvas can receive the mouse while its separate
+        // toolbar receives the keyboard. Replay only this modifier on the canvas owning the
+        // live ink gesture; do not enable any of the editor's shortcuts in the overlay.
+        public void ReplayOverlayInkShift(bool down)
+        {
+            if (IsOverlayMode && IsMouseCaptured && (Tool == ToolType.Brush || Tool == ToolType.Highlighter))
+                ReplayCachedPointerMove(down);
+        }
+
         /// <summary>
         /// Replays the cached PointerState as a synthetic move with updated modifiers (decision
         /// table #8 — replaces WPF's synthesized MouseMove on Shift press/release mid-drag).
@@ -2485,22 +2629,28 @@ namespace Prisc.Drawing
 
         private void CancelCurrentOperation(bool preserveTool, bool cancelPenDraft = false)
         {
+            // A canceled overlay press may return from temporary Pointer to its drawing
+            // tool before the physical release arrives. That stale release belongs to the
+            // canceled gesture, not to the new tool.
+            bool canceledOverlayPress = IsOverlayMode && OverlaySelectionLockActive && _isToolMouseDown;
+            if (canceledOverlayPress)
+                _skipCancelledRepeatRelease = true;
+            // Escape/capture loss while adjusting an existing marquee rolls back that edit;
+            // a subsequent idle Escape follows the ordinary tool cancellation policy.
+            preserveTool |= CurrentTool.Instance is ToolImageRegion { IsAdjusting: true };
             if (Tool == ToolType.Pointer)
             {
                 if (GraphicsList.Count > 0)
                 {
                     if (GraphicsList[GraphicsList.Count - 1] is GraphicSelectionRectangle sel)
-                    {
-                        // Delete selection rectangle if it exists
-                        GraphicsList.Remove(sel);
-                    }
-                    else
-                    {
-                        // Pointer tool moved or resized graphics object.
-                        // Add this action to the history
-                        AddCommandToHistory(false);
-                    }
+                        GraphicsList.Remove(sel); // discard the draft marquee
+                    else if (!canceledOverlayPress)
+                        AddCommandToHistory(false); // historic ordinary pointer completion
                 }
+                // Normalize/commit a real move once; reset the pointer snapshot even when
+                // the operation was only an additive click or the discarded marquee.
+                if (canceledOverlayPress)
+                    ToolPointer.EndDelegatedGesture(this);
             }
             else
             {

@@ -101,7 +101,11 @@ namespace Prisc.UI.DrawOnScreen
         private DrawOnScreenSession(bool frozen)
         {
             _frozen = frozen;
-            _canvasHotkeys = new DrawHotkeys(this);
+            _canvasHotkeys = new DrawHotkeys(this, down =>
+            {
+                foreach (var overlay in _overlays)
+                    overlay.Canvas.ReplayOverlayInkShift(down);
+            });
         }
 
         public DrawOnScreenState State { get; private set; } = DrawOnScreenState.Initial;
@@ -273,6 +277,8 @@ namespace Prisc.UI.DrawOnScreen
 
         public void PickTool(ToolType tool)
         {
+            if (_closing || LockedGestureActive)
+                return;
             CommitTextEdits();
             Apply(State.PickTool(tool));
         }
@@ -289,6 +295,8 @@ namespace Prisc.UI.DrawOnScreen
 
         public void PickArrowStyle(ArrowHeadStyle style)
         {
+            if (_closing || LockedGestureActive)
+                return;
             CommitTextEdits();
             Apply(State.PickArrowStyle(style));
             Dispatcher.UIThread.Post(() => { if (!_closing) TakeKeyboard(); }, DispatcherPriority.Background);
@@ -331,11 +339,16 @@ namespace Prisc.UI.DrawOnScreen
 
         private void FinishTemporarySelection()
         {
-            if (_releaseSelectionAfterDrag && !_overlays.Any(o => o.Canvas.IsToolDragActive || o.Canvas.IsTextEditing))
+            if (_closing || _overlays.Any(o => o.Canvas.IsToolDragActive || o.Canvas.IsTextEditing))
+                return;
+            var next = State.EndControlSelection();
+            if (_releaseSelectionAfterDrag)
             {
                 _releaseSelectionAfterDrag = false;
-                Apply(State.EndSelection());
+                next = next.EndSelection();
             }
+            if (next != State)
+                Apply(next);
         }
 
         public void ToggleSelectionLock()
@@ -388,10 +401,39 @@ namespace Prisc.UI.DrawOnScreen
 
         public void ToggleKeys() => Apply(State.ToggleKeys());
 
+        private bool CanEditPalette => !_closing && _colorDialog == null &&
+            !_overlays.Any(o => o.Canvas.IsToolDragActive);
+
+        private bool HasPaletteSelection => State.IsDrawing &&
+            (State.EffectiveTool == ToolType.Pointer || State.SelectionLocked) &&
+            _overlays.Any(o => o.Canvas.SelectedCount > 0);
+
         public void SelectColor(int index)
         {
+            if (!CanEditPalette)
+                return;
             CommitTextEdits();
-            Apply(State.SelectColor(index));
+            bool selected = HasPaletteSelection;
+            var next = State.SelectColor(index, selected);
+            ApplyPalette(next, selected, canvas => canvas.ApplyOverlaySelectionColor(next.ActiveColor));
+        }
+
+        // Even a click on the already lit swatch/size is an intentional edit. State is the
+        // new palette default as before; only the captured, unfinished gesture is excluded.
+        // Each canvas contributes at most one history entry to a multi-monitor action.
+        private void ApplyPalette(DrawOnScreenState next, bool selected, Action<DrawingCanvas> edit)
+        {
+            Apply(next);
+            if (!selected)
+                return;
+
+            _history.BeginGroup();
+            try
+            {
+                foreach (var overlay in _overlays)
+                    edit(overlay.Canvas);
+            }
+            finally { _history.EndGroup(); }
         }
 
         /// <summary>Reuse the full application picker (including its existing desktop eyedropper).
@@ -399,7 +441,7 @@ namespace Prisc.UI.DrawOnScreen
         /// screenshot. Cancel leaves the colour and tool as they were.</summary>
         public async void OpenColorPicker()
         {
-            if (_closing || _toolbar == null || _colorDialog != null)
+            if (_toolbar == null || !CanEditPalette)
                 return;
 
             CommitTextEdits();
@@ -409,7 +451,8 @@ namespace Prisc.UI.DrawOnScreen
                 var dialog = new ColorDialog(State.ActiveColor, asDialog: true) { Topmost = true };
                 _colorDialog = dialog;
                 _focusLoss?.Stop();
-                _canvasHotkeys.Reset();
+                // Do not release temporary S-selection until the picker has acted on its
+                // targets. The selection shortcut's usual reset runs when the modal ends.
                 // Do not let a click in another monitor start ink while the picker owns input.
                 // Keep all canvases visible, so the eyedropper samples what the user sees.
                 foreach (var overlay in _overlays)
@@ -433,41 +476,39 @@ namespace Prisc.UI.DrawOnScreen
                 return;
             if (chosen is { } color)
             {
-                Apply(State.SelectCustomColor(color));
-                TakeKeyboard();
+                bool selected = HasPaletteSelection;
+                ApplyPalette(State.SelectCustomColor(color, selected), selected,
+                    canvas => canvas.ApplyOverlaySelectionColor(color));
             }
-            else
-                OnFocusMoved();
+
+            // The modal window could have received the S-up instead of our hotkey handler.
+            // Preserve explicit pointer and locked selection; only the temporary hold resumes
+            // its original drawing tool, just like releasing S outside the dialog.
+            _canvasHotkeys.Reset();
+            if (chosen.HasValue) TakeKeyboard();
+            else OnFocusMoved();
         }
 
         public void SelectSize(int index)
         {
-            if (_closing)
+            if (!CanEditPalette)
                 return;
             CommitTextEdits();
-            if (State.IsDrawing && State.EffectiveTool == ToolType.Pointer &&
-                _overlays.Any(o => o.Canvas.SelectedCount > 0))
-            {
-                index = Math.Clamp(index, 0, DrawPalette.Sizes.Count - 1);
-                var size = DrawPalette.Sizes[index];
-                // The selected objects are the target; do not resume Brush or unlock S.
-                // This updates the future default too. An identical-index click still edits.
-                Apply(State with { SizeIndex = index });
-                _history.BeginGroup();
-                try
-                {
-                    foreach (var overlay in _overlays)
-                        overlay.Canvas.ApplyOverlaySelectionStrokeWidth(tool => DrawPalette.LineWidthFor(tool, size));
-                }
-                finally { _history.EndGroup(); }
-                return;
-            }
-            Apply(State.SelectSize(index));
+            bool selected = HasPaletteSelection;
+            var next = State.SelectSize(index, selected);
+            var size = DrawPalette.Sizes[next.SizeIndex];
+            ApplyPalette(next, selected, canvas => canvas.ApplyOverlaySelectionStrokeWidth(
+                tool => DrawPalette.LineWidthFor(tool, size)));
         }
+
+        // The global history must not begin Undo while a delegated move is still uncommitted,
+        // or clear/delete the temporary marquee before its owner gets the release. The idle
+        // shortcuts keep their original behavior. A captured locked gesture can finish or Esc.
+        private bool LockedGestureActive => State.SelectionLocked && _overlays.Any(o => o.Canvas.IsToolDragActive);
 
         public void Undo()
         {
-            if (_closing)
+            if (_closing || LockedGestureActive)
                 return;
 
             // committing an open edit records it first, so this undo takes the text back
@@ -479,7 +520,7 @@ namespace Prisc.UI.DrawOnScreen
 
         public void ClearAll()
         {
-            if (_closing)
+            if (_closing || LockedGestureActive)
                 return;
 
             CommitTextEdits();
@@ -507,7 +548,7 @@ namespace Prisc.UI.DrawOnScreen
         /// in hand for the next pick. A selection only lives while that tool is (see <see cref="PushState"/>).</summary>
         public void DeleteSelection()
         {
-            if (_closing || !_overlays.Any(o => o.Canvas.SelectedCount > 0))
+            if (_closing || LockedGestureActive || !_overlays.Any(o => o.Canvas.SelectedCount > 0))
                 return;
 
             // a selection on several monitors is one undo, as for clear
@@ -662,10 +703,9 @@ namespace Prisc.UI.DrawOnScreen
         }
 
         /// <summary>Lands <see cref="State"/> on one window. Click-through first: turning it on
-        /// ends any gesture before the tool is (re)asserted. A selection only lives while the select
-        /// tool is in hand, and is dropped before the tool changes: with a selection up the canvas's
-        /// colour and size are bound to the selected graphics, and the colour and size writes that
-        /// follow a tool change must land in the tool's settings, not restyle the selection.</summary>
+        /// ends any gesture before the tool is (re)asserted. An explicit selection survives
+        /// palette edits and temporary Pointer gestures while the hybrid lock is on. Ordinary
+        /// drawing without that lock still clears the previous selection.</summary>
         private void PushState(Overlay overlay)
         {
             ApplyPickerInput(overlay);
@@ -673,6 +713,9 @@ namespace Prisc.UI.DrawOnScreen
                 overlay.Canvas.UnselectAll();
             overlay.Canvas.NewArrowHeadStyle = State.ArrowStyle;
             overlay.Canvas.NewBrushStyle = State.BrushStyle;
+            overlay.Canvas.OverlaySelectionLockActive = State.SelectionLocked;
+            overlay.Canvas.OverlayHybridGeometrySelection = State.HybridGeometry;
+            overlay.Canvas.OverlayControlSelectionGesture = State.ControlSelectionGesture;
             overlay.Canvas.Tool = State.EffectiveTool;
             overlay.Canvas.Opacity = State.Hidden ? 0 : 1;
         }
@@ -683,7 +726,8 @@ namespace Prisc.UI.DrawOnScreen
         private void ApplyPickerInput(Overlay overlay)
         {
             var pickerOpen = _colorDialog != null;
-            overlay.Window.SetClickThrough(State.ClickThrough || (pickerOpen && !State.Frozen));
+            overlay.Window.SetClickThrough(State.ClickThrough || (pickerOpen && !State.Frozen),
+                preserveSelection: pickerOpen);
             overlay.Window.IsEnabled = !pickerOpen;
             overlay.Canvas.IsHitTestVisible = !pickerOpen && !State.ClickThrough;
         }
@@ -1146,14 +1190,45 @@ namespace Prisc.UI.DrawOnScreen
         /// is input this process received, which is what lets it take the foreground. Windows only: a
         /// macOS canvas is made the key window by its own click, which already keeps the keyboard ours.
         /// </summary>
-        private void OnCanvasPressed()
+        private void OnCanvasPressed(Overlay origin, PointerPressedEventArgs e)
         {
-            if (_colorDialog != null)
+            if (_closing || _colorDialog != null)
                 return;
+            bool wasTextEditing = _overlays.Any(o => o.Canvas.IsTextEditing);
             KeepToolbarOnTop();
 
             if (OperatingSystem.IsWindows() && State.IsDrawing && !HasKeyboard)
                 TakeKeyboard();
+
+            if (wasTextEditing || !State.IsDrawing ||
+                e.GetCurrentPoint(origin.Canvas).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed ||
+                _overlays.Any(o => o.Canvas.IsToolDragActive || o.Canvas.IsTextEditing))
+                return;
+
+            // Capture loss schedules a Background cleanup; a new Input-priority press can
+            // beat it. Settle the prior finished pointer gesture before latching this one.
+            if (State.ControlSelectionGesture || _releaseSelectionAfterDrag)
+                FinishTemporarySelection();
+            if (!State.SelectionLocked)
+                return;
+
+            // This handler tunnels ahead of DrawingCanvas.OnPointerPressed. Ctrl at the
+            // actual left press is a gesture latch, not a keyboard-mode shortcut: Ctrl+Z/K
+            // etc. and pressing Ctrl midway through a drawing never switch the tool.
+            if ((e.KeyModifiers & KeyModifiers.Control) != 0)
+            {
+                Apply(State.BeginControlSelection());
+                return;
+            }
+
+            // An ordinary hybrid geometry click starts a local selection or a local drawing.
+            // Neither should leave an unrelated selected shape on a second monitor as a
+            // surprise palette target. Explicit S/Ctrl Pointer mode still supports multi-monitor
+            // selection. The pointer itself handles the same-window selected group.
+            if (State.EffectiveTool != ToolType.Pointer)
+                foreach (var other in _overlays)
+                    if (other != origin)
+                        other.Canvas.UnselectAll();
         }
 
         private void OnCanvasHotkeyDown(KeyEventArgs e)
@@ -1162,7 +1237,7 @@ namespace Prisc.UI.DrawOnScreen
                 _canvasHotkeys.KeyDown(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
         }
 
-        private void OnCanvasHotkeyUp(KeyEventArgs e) => _canvasHotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey));
+        private void OnCanvasHotkeyUp(KeyEventArgs e) => _canvasHotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
 
         /// <summary>A canvas window closed by something other than this session (App.CloseAllWindows
         /// at exit): the session cannot carry on with a hole in it.</summary>
@@ -1315,8 +1390,12 @@ namespace Prisc.UI.DrawOnScreen
             private void OnRightClicked(object sender, EventArgs e) => _session.OnRightClicked(this);
             private void OnClosed(object sender, EventArgs e) => _session.OnWindowClosed(this);
             private void OnOpened(object sender, EventArgs e) => _session.KeepToolbarOnTop();
-            private void OnPressed(object sender, PointerPressedEventArgs e) => _session.OnCanvasPressed();
-            private void OnReleased(object sender, PointerReleasedEventArgs e) => _session.FinishTemporarySelection();
+            private void OnPressed(object sender, PointerPressedEventArgs e) => _session.OnCanvasPressed(this, e);
+            private void OnReleased(object sender, PointerReleasedEventArgs e)
+            {
+                if (e.InitialPressMouseButton == MouseButton.Left)
+                    _session.FinishTemporarySelection();
+            }
             private void OnCaptureLost(object sender, PointerCaptureLostEventArgs e) =>
                 Dispatcher.UIThread.Post(_session.FinishTemporarySelection, DispatcherPriority.Background);
             private void OnHotkeyDown(object sender, KeyEventArgs e) => _session.OnCanvasHotkeyDown(e);

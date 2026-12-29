@@ -34,6 +34,9 @@ namespace Prisc.Drawing.Ink
         /// as a continuation of what it has; anything else needs a fresh outline.</summary>
         bool CanAppend(int sampleCount);
 
+        /// <summary>The last, still provisional sample was replaced, not appended.</summary>
+        void InvalidateTip();
+
         /// <summary>Folds the samples appended since the last call into the outline.</summary>
         void Update(ReadOnlySpan<GraphicBrush.Sample> samples);
 

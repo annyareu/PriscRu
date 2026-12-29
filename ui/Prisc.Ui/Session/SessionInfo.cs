@@ -183,6 +183,14 @@ namespace Prisc
             }
         }
 
+        /// <summary>The eventual recording area differs from the original capture poster.
+        /// Never use the latter as a fallback if the actual video has moved.</summary>
+        public bool IgnoreInitialCapturePoster
+        {
+            get => Get<bool>();
+            set => Set(value);
+        }
+
         public string DesktopImgPath
         {
             get => Get<string>();
@@ -797,6 +805,20 @@ namespace Prisc
                 _renderStatusText = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ShowRenderStatus));
+            }
+        }
+
+        // A date header is decoration, not a row that participates in a Shift range.
+        private string _recentGroupHeading;
+        [JsonIgnore]
+        public string RecentGroupHeading
+        {
+            get => _recentGroupHeading;
+            internal set
+            {
+                if (_recentGroupHeading == value) return;
+                _recentGroupHeading = value;
+                OnPropertyChanged();
             }
         }
 

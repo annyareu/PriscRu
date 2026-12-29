@@ -150,6 +150,8 @@ namespace Prisc.Drawing.Ink
             }
         }
 
+        public void InvalidateTip() => _tail = null;
+
         public bool CanAppend(int sampleCount) =>
             sampleCount >= _sampleCount && (!_compacted || sampleCount == _sampleCount);
 
@@ -190,7 +192,7 @@ namespace Prisc.Drawing.Ink
 
             // stage one over the samples that are no longer last
             for (int i = _consumed; i <= n - 2; i++)
-                if (StrokeStep(ref _strokeState, samples[i - 1], samples[i], false, _size, out var point))
+                if (StrokeStep(ref _strokeState, samples[i - 1], samples[i], samples[i].StraightEnd || samples[i + 1].StraightEnd, _size, out var point))
                     AddPoint(point.P);
 
             _consumed = Math.Max(_consumed, n - 1);

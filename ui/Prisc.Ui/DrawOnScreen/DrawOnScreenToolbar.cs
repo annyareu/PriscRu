@@ -347,7 +347,7 @@ namespace Prisc.UI.DrawOnScreen
 
         private void OnPreviewKeyUp(object sender, KeyEventArgs e)
         {
-            _hotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey));
+            _hotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
             e.Handled = !IsToolStyleMenuOpen;
         }
 
@@ -405,7 +405,7 @@ namespace Prisc.UI.DrawOnScreen
                 if (tool == ToolType.Arrow)
                     ToolTip.SetTip(button, Loc.T("Draw_ArrowStyle_Tip", DrawHotkeys.Label(DrawHotkeys.Tool(tool))));
                 if (tool == ToolType.Brush)
-                    ToolTip.SetTip(button, Loc.T("Brush_Style_Tip"));
+                    ToolTip.SetTip(button, Loc.T("Brush_Style_Tip") + "\n" + Loc.T("Ink_Straight_Tip"));
             }
 
             for (var i = 0; i < _swatches.Count; i++)

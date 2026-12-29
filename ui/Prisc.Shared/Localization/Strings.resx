@@ -189,7 +189,7 @@
     <value>Select — hold the key, right-click to lock</value>
   </data>
   <data name="Draw_SelectionLocked" xml:space="preserve">
-    <value>Selection locked — right-click to unlock</value>
+    <value>Draw and select — Ctrl: add a shape or area; right-click to unlock</value>
   </data>
   <data name="Draw_Tool_Rectangle" xml:space="preserve">
     <value>Rectangle</value>
@@ -624,10 +624,10 @@ Double-click — edit</value>
     <value>Click to drop the next numbered step. Drag before letting go to pull an arrow out of it.</value>
   </data>
   <data name="Ui_ClickToStickANoteThenTypeIntoItEnterCommitsAndSh_ffa6d699" xml:space="preserve">
-    <value>Click to stick a note, then type into it. Enter commits and Shift+Enter adds a line. Drag a corner to scale the note and its text.</value>
+    <value>Click to place a note and type. Enter commits; Shift+Enter adds a line. Side handles resize the paper without scaling its text; corners scale both.</value>
   </data>
   <data name="Ui_ClickWhereTheTextShouldGoThenTypeEnterCommitsAnd_c4657f78" xml:space="preserve">
-    <value>Click where the text should go, then type. Enter commits and Shift+Enter starts a new line. Drag a corner to scale the text and frame; side handles change wrapping width.</value>
+    <value>Click to center an auto-sized field at that point, or drag a wrapping frame. Enter commits; Shift+Enter adds a line. Corners scale the text and frame; side handles change width.</value>
   </data>
   <data name="Ui_Close_29b7344a" xml:space="preserve">
     <value>_Close</value>
@@ -5184,11 +5184,23 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
   <data name="Preset_CopyName" xml:space="preserve">
     <value>{0} copy</value>
   </data>
+  <data name="Brush_Style_Label" xml:space="preserve">
+    <value>Brush type</value>
+  </data>
+  <data name="Shape_Shadow_On" xml:space="preserve">
+    <value>With shadow</value>
+  </data>
+  <data name="Shape_Shadow_Off" xml:space="preserve">
+    <value>No shadow</value>
+  </data>
   <data name="Brush_Style_Solid" xml:space="preserve">
     <value>Solid brush</value>
   </data>
   <data name="Brush_Style_Artistic" xml:space="preserve">
     <value>Artistic brush</value>
+  </data>
+  <data name="Ink_Straight_Tip" xml:space="preserve">
+    <value>Hold Shift to draw a straight segment in 15° steps. Release Shift to draw freely again.</value>
   </data>
   <data name="Brush_Style_Tip" xml:space="preserve">
     <value>Right-click to choose a brush style.</value>

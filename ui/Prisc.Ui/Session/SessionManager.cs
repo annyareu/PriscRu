@@ -19,7 +19,9 @@ namespace Prisc
             set => Set(ref _sessions, value);
         }
 
-        public static SessionManager Current { get; }
+        private static readonly Lazy<SessionManager> Default = new(() => new SessionManager(PathConstants.SessionData, enableRetention: true));
+        public static SessionManager Current => Default.Value;
+        internal string SessionRoot { get; }
 
         /// <summary>The session this app instance created most recently, or null once it has been
         /// deleted. The Recent page selects it, so a capture, recording or upload that opens the page
@@ -34,20 +36,16 @@ namespace Prisc
 
         private static readonly object _lock = new object();
 
-        static SessionManager()
-        {
-            Current = new SessionManager();
-        }
-
         private FileSystemWatcher _fsw;
         private IDisposable _cleanupTimer;
         private TrulyObservableCollection<SessionInfo> _sessions;
         private SessionInfo _lastCreated;
 
-        private SessionManager()
+        internal SessionManager(string sessionRoot, bool enableRetention = false)
         {
+            SessionRoot = Path.GetFullPath(sessionRoot);
             Sessions = new TrulyObservableCollection<SessionInfo>();
-            foreach (var d in Directory.EnumerateDirectories(PathConstants.SessionData))
+            foreach (var d in Directory.EnumerateDirectories(SessionRoot))
             {
                 var jsonPath = Path.Combine(d, "session.json");
                 try
@@ -62,14 +60,17 @@ namespace Prisc
                 }
             }
 
-            _fsw = new FileSystemWatcher(PathConstants.SessionData);
+            _fsw = new FileSystemWatcher(SessionRoot);
             _fsw.NotifyFilter = NotifyFilters.DirectoryName | NotifyFilters.FileName;
             _fsw.EnableRaisingEvents = true;
             _fsw.Created += (s, e) => Dispatcher.UIThread.Post(() => OnCreated(s, e));
-            _fsw.Deleted += (s, e) => Dispatcher.UIThread.Post(() => OnDeleted(s, e));
+            _fsw.Deleted += (_, e) => Dispatcher.UIThread.Post(() => ForgetDeletedDirectory(e.FullPath));
 
-            OnCleanUpTimerTick();
-            _cleanupTimer = DisposableTimer.Start(TimeSpan.FromHours(1), OnCleanUpTimerTick);
+            if (enableRetention)
+            {
+                OnCleanUpTimerTick();
+                _cleanupTimer = DisposableTimer.Start(TimeSpan.FromHours(1), OnCleanUpTimerTick);
+            }
         }
 
         private void OnCleanUpTimerTick()
@@ -100,16 +101,19 @@ namespace Prisc
 
         ~SessionManager()
         {
-            _fsw.Dispose();
+            _fsw?.Dispose();
         }
 
-        private void OnDeleted(object sender, FileSystemEventArgs e)
+        internal void ForgetDeletedDirectory(string path)
         {
             lock (_lock)
             {
+                // A delete notification can arrive after a new capture has reused this
+                // directory name. Its new backing file makes that notification stale.
+                if (File.Exists(Path.Combine(path, "session.json"))) return;
                 foreach (var s in Sessions.ToArray())
                 {
-                    if (s.FilePath.StartsWith(e.FullPath, StringComparison.OrdinalIgnoreCase))
+                    if (PathEquals(Path.GetDirectoryName(s.FilePath), path))
                     {
                         Sessions.Remove(s);
                         s.Dispose();
@@ -118,6 +122,10 @@ namespace Prisc
             }
         }
 
+        internal static bool PathEquals(string a, string b) =>
+            !String.IsNullOrEmpty(a) && !String.IsNullOrEmpty(b) &&
+            String.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
         private void OnCreated(object sender, FileSystemEventArgs e)
         {
             GetSessionFromPath(e.FullPath); // will cause to be loaded if not already
@@ -125,7 +133,9 @@ namespace Prisc
 
         public void Dispose()
         {
+            _cleanupTimer?.Dispose();
             _fsw.Dispose();
+            GC.SuppressFinalize(this);
         }
 
         public SessionInfo GetSessionFromPath(string path)
@@ -185,33 +195,32 @@ namespace Prisc
             EditorWindow.ShowSession(session);
         }
 
-        public void DeleteSession(SessionInfo session)
+        public void DeleteSession(SessionInfo session) => TryDeleteSession(session);
+
+        // A delayed confirmation or retention pass must not act on a directory name that
+        // is now owned by a different session object. Check identity and the caller's
+        // eligibility predicate under the same lock as deletion.
+        internal bool TryDeleteSession(SessionInfo session, Predicate<SessionInfo> eligible = null)
         {
-            if (session.OpenEditor != null)
-                throw new InvalidOperationException("Can't delete session that is opened in an editor");
-
-            // read while the session is still alive — every other property throws once it is
-            // disposed, and the purge below needs the directory, which is the preview engine's
-            // identity for this session.
-            var sessionDir = Path.GetDirectoryName(session.FilePath);
-
-            // the engine's caches are UI-thread-affine and DeleteSession is reachable from a worker
-            // (UploadManager's failure paths, the hourly retention sweep), so the purge is posted
-            // rather than called. Ordering against Dispose does not matter: it is a pure in-memory
-            // forget of a directory name, and the disk cache is keyed on each source file's own
-            // path, mtime and length, so a recycled directory can never serve a stale picture.
-            if (Dispatcher.UIThread.CheckAccess())
-                SessionPreviewEngine.Current.PurgeSession(sessionDir);
-            else
-                Dispatcher.UIThread.Post(() => SessionPreviewEngine.Current.PurgeSession(sessionDir));
-
             lock (_lock)
             {
+                if (!Sessions.Contains(session) || (eligible != null && !eligible(session)))
+                    return false;
+                if (session.OpenEditor != null)
+                    throw new InvalidOperationException("Can't delete session that is opened in an editor");
+
+                var sessionDir = Path.GetDirectoryName(session.FilePath);
+                if (Dispatcher.UIThread.CheckAccess())
+                    SessionPreviewEngine.Current.PurgeSession(sessionDir);
+                else
+                    Dispatcher.UIThread.Post(() => SessionPreviewEngine.Current.PurgeSession(sessionDir));
+
                 Sessions.Remove(session);
                 if (ReferenceEquals(LastCreated, session))
                     LastCreated = null;
                 session.Dispose();
                 DeleteDirectoryWithRetry(sessionDir);
+                return true;
             }
         }
 
@@ -267,7 +276,7 @@ namespace Prisc
 
         public string GetNextSessionDirectory()
         {
-            return PathConstants.GetDatedFilePath("session", "0", PathConstants.SessionData);
+            return PathConstants.GetDatedFilePath("session", "0", SessionRoot);
         }
 
         public SessionInfo CreateNewSession()

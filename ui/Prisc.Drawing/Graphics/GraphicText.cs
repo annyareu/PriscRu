@@ -120,6 +120,19 @@ namespace Prisc.Drawing.Graphics
             }
         }
 
+        /// <summary>The minimum body height of a box drawn explicitly with the mouse.
+        /// Zero retains the automatic height of earlier annotations. Overflow grows the
+        /// box instead of clipping the text or altering the type size.</summary>
+        internal double MinimumBodyHeight
+        {
+            get => _minimumBodyHeight;
+            set
+            {
+                if (double.IsFinite(value))
+                    SetAndNormalize(ref _minimumBodyHeight, Math.Max(0, value));
+            }
+        }
+
         /// <summary>
         /// Requested line advance in font-size units (0 = the original automatic font metrics).
         /// Expressing this as an em ratio keeps corner transforms proportional. The effective
@@ -138,6 +151,7 @@ namespace Prisc.Drawing.Graphics
         [Transient] private TextSpacingMetrics _effectiveSpacing;
 
         private double _wrapWidth; // persisted by GraphicsSerializer; absent from old JSON -> 0
+        private double _minimumBodyHeight; // explicit mouse-drawn text box; absent from old JSON -> automatic
         private double _paddingScale = 1; // corner scaling also scales the inset; old JSON -> 1
         private string _body;
         private string _fontName = "Segoe UI";
@@ -200,6 +214,7 @@ namespace Prisc.Drawing.Graphics
             map[nameof(Body)] = text;
             map[nameof(FontName)] = text;
             map[nameof(WrapWidth)] = text;
+            map[nameof(MinimumBodyHeight)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry;
             map[nameof(LineHeightFactor)] = text;
             map[nameof(Padding)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry;
             map[nameof(FontSize)] = text;
@@ -211,11 +226,14 @@ namespace Prisc.Drawing.Graphics
 
         // Preserve the familiar right/left width and rotation trackers. The four corners
         // scale text, wrapping width and inset together, just like a proportional transform.
-        // Only free-form text gets the independent line-spacing trackers. A one-line label has
-        // no interval to change; the square sticky note and badge keep their previous handles.
+        // Free-form text gets independent spacing trackers; a one-line mouse-drawn box uses
+        // those trackers for its explicit height. Sticky notes supply their own paper-size
+        // trackers; badges retain their handles.
         internal const int TopSpacingHandle = 8;
         internal const int BottomSpacingHandle = 9;
-        internal override int HandleCount => HasMultipleTextLines ? 9 : 7;
+        internal override int HandleCount => HasVerticalHandles ? 9 : 7;
+
+        private bool HasVerticalHandles => HasMultipleTextLines || IsPlainText && MinimumBodyHeight > 0;
 
         private bool IsPlainText => GetType() == typeof(GraphicText);
         private static readonly char[] _lineBreaks = { '\r', '\n', '\v', '\f', '\u0085', '\u2028', '\u2029' };
@@ -269,7 +287,7 @@ namespace Prisc.Drawing.Graphics
         internal const double MaxCornerFontSize = 64;
 
         internal sealed record CornerResize(int Handle, Point Anchor, Vector Diagonal,
-            Vector PressOffset, double Font, double Wrap, double PaddingScale, double? NoteScale);
+            Vector PressOffset, double Font, double Wrap, double MinHeight, double PaddingScale, double? NoteScale);
 
         private Point OppositeCorner(int handle) => handle switch
         {
@@ -292,7 +310,7 @@ namespace Prisc.Drawing.Graphics
                 || (diagonal.X == 0 && diagonal.Y == 0))
                 return null;
             return new CornerResize(handle, anchor, diagonal, pressed - corner, FontSize,
-                WrapWidth, _paddingScale, (this as GraphicStickyNote)?.Scale);
+                WrapWidth, MinimumBodyHeight, _paddingScale, (this as GraphicStickyNote)?.Scale);
         }
 
         internal void MoveCornerTo(Point point, CornerResize drag)
@@ -324,6 +342,7 @@ namespace Prisc.Drawing.Graphics
 
                 Set(ref _fontSize, drag.Font * factor, nameof(FontSize));
                 Set(ref _wrapWidth, drag.Wrap * factor, nameof(WrapWidth));
+                Set(ref _minimumBodyHeight, drag.MinHeight * factor, nameof(MinimumBodyHeight));
                 Set(ref _paddingScale, drag.PaddingScale * factor, nameof(Padding));
                 Normalize();
             }
@@ -336,14 +355,15 @@ namespace Prisc.Drawing.Graphics
         }
 
         internal sealed record SpacingResize(int Handle, Point Anchor, Point Grab, Vector Axis,
-            Vector PressOffset, double InitialBodyHeight, double InitialFactor);
+            Vector PressOffset, double InitialBodyHeight, double InitialFactor,
+            double InitialMinHeight, bool AdjustLineSpacing);
 
         private Point OppositeSpacingEdge(int handle) => new Point((Left + Right) / 2,
             handle == TopSpacingHandle ? Bottom : Top);
 
         internal SpacingResize BeginSpacingResize(int handle, Point pressed, DpiScale dpi)
         {
-            if (handle is not (TopSpacingHandle or BottomSpacingHandle) || !HasMultipleTextLines)
+            if (handle is not (TopSpacingHandle or BottomSpacingHandle) || !HasVerticalHandles)
                 return null;
 
             var grab = ApplyRotation(GetHandle(handle, dpi));
@@ -353,7 +373,7 @@ namespace Prisc.Drawing.Graphics
             if (!double.IsFinite(length) || length <= 0)
                 return null;
             return new SpacingResize(handle, anchor, grab, delta / length, pressed - grab,
-                Bottom - Top - Padding * 2, LineHeightFactor);
+                MeasureBody().Height, LineHeightFactor, MinimumBodyHeight, HasMultipleTextLines);
         }
 
         internal void MoveSpacingTo(Point point, SpacingResize drag)
@@ -365,13 +385,22 @@ namespace Prisc.Drawing.Graphics
             if (!double.IsFinite(delta))
                 return;
 
-            if (Math.Abs(delta) < 1e-8)
-                LineHeightFactor = drag.InitialFactor;
-            else
+            // Keep the existing line-spacing gesture on multiline text. A mouse-drawn box's
+            // explicit floor follows the very same drag, so excess empty space cannot prevent
+            // shrinking the frame. Single-line drawn boxes use the handles for height only.
+            if (drag.InitialMinHeight > 0)
+                MinimumBodyHeight = Math.Max(Math.Min(1, drag.InitialMinHeight), drag.InitialMinHeight + delta);
+
+            if (drag.AdjustLineSpacing)
             {
-                var profile = GetSpacingProfile();
-                var height = profile.LineHeightForBodyHeight(drag.InitialBodyHeight + delta, FontSize);
-                LineHeightFactor = height / FontSize;
+                if (Math.Abs(delta) < 1e-8)
+                    LineHeightFactor = drag.InitialFactor;
+                else
+                {
+                    var profile = GetSpacingProfile();
+                    var height = profile.LineHeightForBodyHeight(drag.InitialBodyHeight + delta, FontSize);
+                    LineHeightFactor = height / FontSize;
+                }
             }
 
             var after = ApplyRotation(OppositeSpacingEdge(drag.Handle));
@@ -497,15 +526,22 @@ namespace Prisc.Drawing.Graphics
         /// <summary>The bounds size the current body needs.</summary>
         protected virtual Size MeasureBox()
         {
+            var body = MeasureBody();
+            return new Size(body.Width + Padding * 2,
+                Math.Max(body.Height, MinimumBodyHeight) + Padding * 2);
+        }
+
+        private Size MeasureBody()
+        {
             var spacing = EffectiveSpacing;
             if (spacing.LineHeight > 0)
             {
                 var layout = GetSpacedTextLayout(spacing);
-                return new Size((WrapWidth > 0 ? WrapWidth : layout.Width) + Padding * 2,
-                    layout.Height + spacing.TopExtra + spacing.BottomExtra + Padding * 2);
+                return new Size(WrapWidth > 0 ? WrapWidth : layout.Width,
+                    layout.Height + spacing.TopExtra + spacing.BottomExtra);
             }
             var form = CreateFormattedText();
-            return new Size((WrapWidth > 0 ? WrapWidth : form.Width) + Padding * 2, form.Height + Padding * 2);
+            return new Size(WrapWidth > 0 ? WrapWidth : form.Width, form.Height);
         }
 
         /// <summary>The body as laid out: never empty (so Ctrl+A, Bksp still measures a line), and

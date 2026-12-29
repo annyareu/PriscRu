@@ -37,6 +37,8 @@ namespace Prisc.UI.Controls
         BlurRadius,
         CornerRadius,
         DashStyle,
+        Shadow,
+        BrushStyle,
         ObscureMode,
     }
 
@@ -72,6 +74,8 @@ namespace Prisc.UI.Controls
             new(Skill.BlurRadius, "Blur", new[] { StyleValue.BlurRadius }),
             new(Skill.Radius, "Radius", new[] { StyleValue.CornerRadius }),
             new(Skill.DashStyle, "Dash", new[] { StyleValue.DashStyle }),
+            new(Skill.Shadow, "Shadow", new[] { StyleValue.Shadow }),
+            new(Skill.BrushStyle, "Brush type", new[] { StyleValue.BrushStyle }),
             new(Skill.ObscureMode, "Mode", new[] { StyleValue.ObscureMode }),
         };
 
@@ -92,6 +96,7 @@ namespace Prisc.UI.Controls
             [StyleValue.BlurRadius] = nameof(DrawingCanvas.BlurRadius),
             [StyleValue.CornerRadius] = nameof(DrawingCanvas.CornerRadius),
             [StyleValue.DashStyle] = nameof(DrawingCanvas.DashStyle),
+            [StyleValue.Shadow] = nameof(DrawingCanvas.ShapeShadow),
             [StyleValue.ObscureMode] = nameof(DrawingCanvas.ObscureMode),
         };
 
@@ -112,9 +117,11 @@ namespace Prisc.UI.Controls
             [StyleValue.BlurRadius] = nameof(SavedToolSettings.BlurRadius),
             [StyleValue.CornerRadius] = nameof(SavedToolSettings.CornerRadius),
             [StyleValue.DashStyle] = nameof(SavedToolSettings.DashStyle),
+            [StyleValue.Shadow] = nameof(SavedToolSettings.DropShadowEffect),
             [StyleValue.ObscureMode] = nameof(SavedToolSettings.ObscureMode),
         };
 
+        private readonly SettingsEditor _brushSettings;
         private readonly object _source;
         private readonly IReadOnlyDictionary<StyleValue, string> _paths;
         private readonly Func<Skill, BindingBase> _hasSkill;
@@ -126,21 +133,27 @@ namespace Prisc.UI.Controls
         /// field (the fill's Auto box) and, in the bar, for the field as a whole.</param>
         /// <param name="openColorPicker">Opens the host's mini color picker at a swatch, seeded
         /// with the current color, writing every change through the callback.</param>
-        public ToolStyleFields(object source, IReadOnlyDictionary<StyleValue, string> paths,
+        public ToolStyleFields(object source, SettingsEditor brushSettings, IReadOnlyDictionary<StyleValue, string> paths,
             Func<Skill, BindingBase> hasSkill, Action<Control, Color, Action<Color>> openColorPicker)
         {
             _source = source;
+            _brushSettings = brushSettings;
             _paths = paths;
             _hasSkill = hasSkill;
             _openColorPicker = openColorPicker;
         }
 
-        public object Get(StyleValue value) => _source.GetType().GetProperty(_paths[value])!.GetValue(_source);
+        // The brush type predates this field and is shared with the brush flyout and draw-on-screen.
+        // Never create a second per-tool preference or bind it to a finished stroke.
+        private object Source(StyleValue value) => value == StyleValue.BrushStyle ? _brushSettings : _source;
+        private string Path(StyleValue value) => value == StyleValue.BrushStyle ? nameof(SettingsEditor.BrushStyle) : _paths[value];
 
-        public void Set(StyleValue value, object v) => _source.GetType().GetProperty(_paths[value])!.SetValue(_source, v);
+        public object Get(StyleValue value) => Source(value).GetType().GetProperty(Path(value))!.GetValue(Source(value));
+
+        public void Set(StyleValue value, object v) => Source(value).GetType().GetProperty(Path(value))!.SetValue(Source(value), v);
 
         private Binding Bind(StyleValue value, BindingMode mode = BindingMode.TwoWay, IValueConverter converter = null)
-            => new(_paths[value]) { Source = _source, Mode = mode, Converter = converter };
+            => new(Path(value)) { Source = Source(value), Mode = mode, Converter = converter };
 
         /// <summary>A field as an item of the editor's property bar: label, control and (for the
         /// fields that have one) reset dot side by side, shown while its skill is.</summary>
@@ -148,8 +161,12 @@ namespace Prisc.UI.Controls
         {
             var item = new StackPanel();
             item.Bind(Visual.IsVisibleProperty, _hasSkill(field.Skill));
-            item.Children.Add(new TextBlock { Text = Loc.Translate(field.Label), VerticalAlignment = VerticalAlignment.Center });
-            item.Children.Add(BuildEditor(field));
+            var control = BuildEditor(field);
+            if (control is CheckBox check)
+                check.Content = Loc.Translate(field.Label); // the whole caption toggles the setting
+            else
+                item.Children.Add(new TextBlock { Text = Loc.Translate(field.Label), VerticalAlignment = VerticalAlignment.Center });
+            item.Children.Add(control);
 
             if (field.BarDefault != null)
             {
@@ -192,6 +209,13 @@ namespace Prisc.UI.Controls
                 }
                 case Skill.DashStyle:
                     return DropDown(StyleValue.DashStyle, DrawingCanvas.DashStyleValues, tip: null);
+                case Skill.Shadow:
+                    var check = new CheckBox { VerticalAlignment = VerticalAlignment.Center, MinWidth = 0, MinHeight = 0 };
+                    Avalonia.Automation.AutomationProperties.SetName(check, Loc.Translate(field.Label));
+                    check.Bind(ToggleButton.IsCheckedProperty, Bind(StyleValue.Shadow));
+                    return check;
+                case Skill.BrushStyle:
+                    return DropDown(StyleValue.BrushStyle, new[] { BrushInkStyle.Solid, BrushInkStyle.Artistic }, tip: null);
                 case Skill.ObscureMode:
                     return DropDown(StyleValue.ObscureMode, DrawingCanvas.ObscureModeValues, Loc.T("Ui_HowObscuredRegionsAreRendered_e6be7e14"));
                 default:

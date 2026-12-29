@@ -16,13 +16,24 @@ namespace Prisc.Drawing
 
         // Only ArtworkView draws this rect. It is not a graphic, not serialized, and never
         // changes the artwork bounds, current history node, or object selection.
-        internal Rect? ImageRegion { get; private set; }
+        internal ImageRegionMarquee ImageRegionOutline { get; private set; }
+        internal Rect? ImageRegion => ImageRegionOutline?.UnrotatedBounds;
 
         internal void SetImageRegion(Rect? rect, bool ready)
         {
-            ImageRegion = rect;
+            if (ImageRegion != rect)
+                ImageRegionOutline = rect is { } r ? new ImageRegionMarquee(r) : null;
             SetAndRaise(ImageRegionReadyProperty, ref _imageRegionReady, rect.HasValue && ready);
             InvalidateArtwork();
+        }
+
+        // Undo/Redo can discard this tool's draft while the physical button is still down.
+        // Release ownership before capture-loss is raised, and ignore the stale button-up.
+        internal void EndPendingImageRegionDrag()
+        {
+            _isToolMouseDown = false;
+            _skipCancelledRepeatRelease = true;
+            ReleaseMouseCapture();
         }
 
         /// <summary>Copy or cut visible pixels into a new independent editable image, in place.

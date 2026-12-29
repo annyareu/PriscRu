@@ -1028,9 +1028,9 @@ namespace Prisc.UI
             new ToolRegistryEntry { Tool = ToolType.Count, DisplayName = "Step Count", Shortcut = Key.C, IconKey = "IconToolNumericCount", DemoName = "count",
                 Description = "Click to drop the next numbered step. Drag before letting go to pull an arrow out of it." },
             new ToolRegistryEntry { Tool = ToolType.Text, DisplayName = "Text", Shortcut = Key.T, IconKey = "IconToolText", DemoName = "text",
-                Description = "Click where the text should go, then type. Enter commits and Shift+Enter starts a new line. Drag a corner to scale the text and frame; side handles change wrapping width." },
+                Description = "Click to center an auto-sized field at that point, or drag a wrapping frame. Enter commits; Shift+Enter adds a line. Corners scale the text and frame; side handles change width." },
             new ToolRegistryEntry { Tool = ToolType.StickyNote, DisplayName = "Sticky Note", Shortcut = Key.N, IconKey = "IconToolStickyNote", DemoName = "note",
-                Description = "Click to stick a note, then type into it. Enter commits and Shift+Enter adds a line. Drag a corner to scale the note and its text." },
+                Description = "Click to place a note and type. Enter commits; Shift+Enter adds a line. Side handles resize the paper without scaling its text; corners scale both." },
             new ToolRegistryEntry { Tool = ToolType.Pixelate, DisplayName = "Obscure", Shortcut = Key.O, IconKey = "IconToolPixelate", DemoName = "obscure",
                 Description = "Drag a box over the part of an image to hide. Hold Shift for a square. Only image objects under the box are obscured, not shapes or text." },
         };
@@ -1297,9 +1297,12 @@ namespace Prisc.UI
                     Header = entry.DisplayName,
                     Shortcut = ShortcutLabel(entry.Shortcut),
                     Description = entry.Description,
-                    Bullets = entry.Tool == ToolType.Brush
-                        ? (entry.Bullets ?? Array.Empty<string>()).Append(Loc.T("Brush_Style_Tip")).ToArray()
-                        : entry.Bullets,
+                    Bullets = entry.Tool switch
+                    {
+                        ToolType.Brush => new[] { Loc.T("Ink_Straight_Tip"), Loc.T("Brush_Style_Tip") },
+                        ToolType.Highlighter => new[] { Loc.T("Ink_Straight_Tip") },
+                        _ => entry.Bullets,
+                    },
                     ImageDemoName = entry.DemoName,
                 },
             });
@@ -2541,14 +2544,19 @@ namespace Prisc.UI
         /// canvas's subject has its skill.</summary>
         private void InitStyleFields()
         {
-            var fields = new ToolStyleFields(drawingCanvas, ToolStyleFields.CanvasPaths,
-                skill => CompiledBinding.Create<DrawingCanvas, Skill>(c => c.SubjectSkill, source: drawingCanvas,
-                    mode: BindingMode.OneWay, converter: new FuncValueConverter<Skill, bool>(s => s.HasFlag(skill))),
-                OpenColorPicker);
-
             var at = PropertiesBar.Children.IndexOf(canvasBackgroundItem) + 1;
-            foreach (var field in ToolStyleFields.All)
-                PropertiesBar.Children.Insert(at++, fields.BuildBarItem(field));
+            foreach (var item in BuildPropertyBarFields(drawingCanvas, _settings.Editor, OpenColorPicker))
+                PropertiesBar.Children.Insert(at++, item);
+        }
+
+        internal static IEnumerable<StackPanel> BuildPropertyBarFields(DrawingCanvas canvas, SettingsEditor editor,
+            Action<Control, Color, Action<Color>> openColorPicker)
+        {
+            var fields = new ToolStyleFields(canvas, editor, ToolStyleFields.CanvasPaths,
+                skill => CompiledBinding.Create<DrawingCanvas, Skill>(c => c.SubjectSkill, source: canvas,
+                    mode: BindingMode.OneWay, converter: new FuncValueConverter<Skill, bool>(s => s.HasFlag(skill))),
+                openColorPicker);
+            return ToolStyleFields.All.Select(fields.BuildBarItem);
         }
 
         private GraphicMeasure SelectedMeasure

@@ -174,7 +174,9 @@ namespace Prisc.UI.Services
 
         /// <summary>Overload for callers that only have the recording path (or, for a project with
         /// no recording behind it, its <see cref="SessionInfo.RenderSourceKey"/>).</summary>
-        public static SessionInfo FindExisting(string sourceVideoPath)
+        public static SessionInfo FindExisting(string sourceVideoPath) => FindExisting(sourceVideoPath, SessionManager.Current.Sessions);
+
+        internal static SessionInfo FindExisting(string sourceVideoPath, System.Collections.Generic.IEnumerable<SessionInfo> sessions)
         {
             if (String.IsNullOrEmpty(sourceVideoPath))
                 return null;
@@ -182,7 +184,7 @@ namespace Prisc.UI.Services
             // matched on EditSourceVideoPath alone: it is set on rendered entries and nothing else,
             // so it identifies them without tying the lookup to the display name (entries written
             // before that name last changed would otherwise never be found, and would pile up).
-            return SessionManager.Current.Sessions.FirstOrDefault(s =>
+            return sessions.FirstOrDefault(s =>
                 !String.IsNullOrEmpty(s.EditSourceVideoPath) &&
                 String.Equals(s.EditSourceVideoPath, sourceVideoPath, StringComparison.OrdinalIgnoreCase));
         }

@@ -8,7 +8,8 @@ namespace Prisc.Drawing.Tools
     /// <summary>A repeat-mode editor tool may draw on free space and delegate a gesture on an
     /// existing eligible annotation to the ordinary pointer. The toolbar tool never changes;
     /// the delegated press is latched through moves, Shift replay, release and cancellation.
-    /// The overlay and one-shot modes continue using their original drawing semantics.</summary>
+    /// The overlay's explicitly locked geometry mode opts in; one-shot and its other tools
+    /// keep the original drawing semantics.</summary>
     internal abstract class ToolDrawOrSelect : ToolBase
     {
         private bool _pointerGesture;
@@ -91,8 +92,10 @@ namespace Prisc.Drawing.Tools
             }
             if (_completedByCommit)
                 return;
+            // ToolBase replays the final release position while the mouse is still captured.
+            // In the hybrid overlay that is the last drawing sample, not a hover update.
             if (!s.LeftPressed && !s.RightPressed && !s.MiddlePressed && !canvas.IsTextEditing
-                && CanDelegate(canvas))
+                && (!canvas.IsOverlayMode || !canvas.IsMouseCaptured) && CanDelegate(canvas))
             {
                 RefreshHover(canvas, s.Position);
                 return;

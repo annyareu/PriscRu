@@ -32,6 +32,13 @@
             <Border Name="AccentBorder" BorderThickness="3" CornerRadius="4" />
         </Panel>
 
+        <!-- The recording page sets this only during preflight. Share and live recording
+             leave it collapsed; the existing blue frame itself is unchanged. -->
+        <Border Name="SizeBadge" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top"
+                Margin="6,12" Padding="6,2" CornerRadius="3" Background="#CD232323">
+            <TextBlock Name="SizeText" Foreground="White" FontSize="12" />
+        </Border>
+
         <!-- 48pt overlay text ("WAIT…"/"PRESS START"): white glyphs with a real vector accent
              outline. Stroke is set to the accent color in code-behind. The Viewbox is DownOnly:
              48pt is the cap, but a small capture region scales the text (outline and all) down

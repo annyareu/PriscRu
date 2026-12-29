@@ -71,9 +71,10 @@ namespace Prisc.UI.Helpers
             string trueTxt = "OK",
             string falseTxt = null,
             NiceDialogIcon footerIcon = NiceDialogIcon.None,
-            string footerTxt = null)
+            string footerTxt = null,
+            bool focusCancel = false)
         {
-            var dialog = new MessageDialog(icon, content, mainInstruction, trueTxt, falseTxt, footerIcon, footerTxt);
+            var dialog = new MessageDialog(icon, content, mainInstruction, trueTxt, falseTxt, footerIcon, footerTxt, focusCancel: focusCancel);
             var result = await ShowWindowAsync(dialog, TryGetWindowFromVisual(parent), () => dialog.Result);
             return result == true;
         }

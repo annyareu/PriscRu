@@ -135,7 +135,8 @@ namespace Prisc.UI.Preview
         string FirstUploadFileName,
         long DurationMs,
         int TargetWidth,
-        int TargetHeight);
+        int TargetHeight,
+        bool IgnoreInitialCapturePoster = false);
 
     /// <summary>
     /// What a worker resolved a <see cref="PreviewRequest"/> down to, together with the stat it

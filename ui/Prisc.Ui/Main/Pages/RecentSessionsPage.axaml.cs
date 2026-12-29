@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
@@ -11,6 +10,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Selection;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
 // Avalonia 12 moved SetTextAsync and friends off IClipboard into extension methods here.
@@ -30,17 +30,6 @@ using Prisc.UI.Services;
 
 namespace Prisc.UI
 {
-    public sealed class SessionGroupVm
-    {
-        public string Name { get; }
-        public List<SessionInfo> Items { get; } = new();
-
-        public SessionGroupVm(string name)
-        {
-            Name = name;
-        }
-    }
-
     /// <summary>What the Recent list can be narrowed to (issue #62). Not a partition of the list: a
     /// screenshot that has been uploaded is both an <see cref="Image"/> and an <see cref="Upload"/>,
     /// and a text or file upload is only ever the latter.</summary>
@@ -55,7 +44,9 @@ namespace Prisc.UI
 
     public partial class RecentSessionsPage : UserControl, IPageHeaderContent
     {
-        public ObservableCollection<SessionGroupVm> Groups { get; } = new();
+        private readonly SessionManager _manager;
+        private bool _deletePending;
+        private SessionInfo[] _visible = Array.Empty<SessionInfo>();
 
         /// <summary>Call-to-action shown while there are no sessions.</summary>
         public string EmptyHint
@@ -84,25 +75,19 @@ namespace Prisc.UI
         private readonly CollapsingSegmentedBar _filterBar;
         private RecentFilter _filter = RecentFilter.All;
 
-        // the row to re-select after a rebuild; see RebuildGroups.
-        private SessionInfo _focusedSession;
-
-        // guards the fan-out in SessionSelectionChanged, which clears every other group's ListBox
-        // and so re-enters this handler once per group.
-        private bool _syncingSelection;
-
         // the newest session already auto-selected, so that only happens once per created session
         // (static: the page is rebuilt whenever the Recent tab is re-created).
         private static SessionInfo _autoSelected;
 
-        // the row waiting for its attention pulse. Only ever set for a selection the app made on the
-        // user's behalf — a row the user clicked is not pulsed at them.
-        private SessionInfo _pulseSession;
+        public RecentSessionsPage() : this(SessionManager.Current) { }
 
-        public RecentSessionsPage()
+        internal RecentSessionsPage(SessionManager manager)
         {
+            _manager = manager;
             InitializeComponent();
             DataContext = this;
+            AddHandler(PointerPressedEvent, IgnoreDateHeading, RoutingStrategies.Tunnel);
+            AddHandler(PointerReleasedEvent, IgnoreDateHeading, RoutingStrategies.Tunnel);
 
             _filterBar = BuildFilterBar();
             _filterBar.SelectionChanged += FilterChanged;
@@ -220,8 +205,8 @@ namespace Prisc.UI
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
-            SessionManager.Current.Sessions.CollectionChanged += OnSessionsChanged;
-            SessionManager.Current.PropertyChanged += OnSessionManagerPropertyChanged;
+            _manager.Sessions.CollectionChanged += OnSessionsChanged;
+            _manager.PropertyChanged += OnSessionManagerPropertyChanged;
             SettingsRoot.Current.Recording.PropertyChanged += OnFeatureModeChanged;
             SettingsRoot.Current.Uploads.PropertyChanged += OnFeatureModeChanged;
             SessionScroller.ScrollChanged += OnSessionsScrolled;
@@ -237,8 +222,8 @@ namespace Prisc.UI
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);
-            SessionManager.Current.Sessions.CollectionChanged -= OnSessionsChanged;
-            SessionManager.Current.PropertyChanged -= OnSessionManagerPropertyChanged;
+            _manager.Sessions.CollectionChanged -= OnSessionsChanged;
+            _manager.PropertyChanged -= OnSessionManagerPropertyChanged;
             SettingsRoot.Current.Recording.PropertyChanged -= OnFeatureModeChanged;
             SettingsRoot.Current.Uploads.PropertyChanged -= OnFeatureModeChanged;
             SessionScroller.ScrollChanged -= OnSessionsScrolled;
@@ -254,7 +239,7 @@ namespace Prisc.UI
             if (!String.IsNullOrEmpty(e.PropertyName) && e.PropertyName != "Mode" && e.PropertyName != nameof(SettingsUpload.TelegramEnabled))
                 return;
 
-            foreach (var session in SessionManager.Current.Sessions)
+            foreach (var session in _manager.Sessions)
                 session.RaiseRowAffordances();
         }
 
@@ -293,20 +278,22 @@ namespace Prisc.UI
         /// deleted.</summary>
         private void SelectNewSession()
         {
-            var created = SessionManager.Current.LastCreated;
+            var created = _manager.LastCreated;
             if (created == null || ReferenceEquals(created, _autoSelected))
                 return;
 
-            if (!SessionManager.Current.Sessions.Contains(created))
+            if (!_manager.Sessions.Contains(created))
                 return;
 
             _autoSelected = created;
-            FocusSession(created);
+            // Do not replace a carefully assembled bulk selection with an incoming capture.
+            if (!_deletePending && SessionList.SelectedItems.Count < 2)
+                FocusSession(created);
         }
 
         private void RebuildGroups()
         {
-            var newestFirst = SessionManager.Current.Sessions
+            var newestFirst = _manager.Sessions
                                             .OrderByDescending(s => s.CreatedUtc)
                                             .ToArray();
 
@@ -321,29 +308,33 @@ namespace Prisc.UI
 
             var rows = OrderWithLinkedEntries(sessions);
 
-            Groups.Clear();
-            UpdateEmptyState(rows.Count);
-
-            SessionGroupVm current = null;
+            string previous = null;
             foreach (var row in rows)
             {
-                // the whole chain is grouped by the entry it grew from, not by its own timestamp —
-                // a render made this morning belongs with the recording it came from.
                 var key = GetTimeAgoGroupName(row.GroupTime);
-                if (current == null || current.Name != key)
-                {
-                    current = new SessionGroupVm(key);
-                    Groups.Add(current);
-                }
-
-                current.Items.Add(row.Session);
+                row.Session.RecentGroupHeading = previous == key ? null : key;
+                previous = key;
             }
+            UpdateEmptyState(rows.Count);
+            var next = rows.Select(r => r.Session).ToArray();
+            if (_visible.SequenceEqual(next))
+                return; // property refreshes need not recreate rows or disturb focus
 
-            // every group (and so every ListBox, and so every selection) is thrown away here, and
-            // TrulyObservableCollection raises Reset for any session property change — without this
-            // the selected row silently deselects itself moments after the user picked it.
-            if (_focusedSession != null)
-                Dispatcher.UIThread.Post(() => TrySelectSession(_focusedSession, scrollIntoView: false), DispatcherPriority.Loaded);
+            var selected = SessionList.SelectedItems.OfType<SessionInfo>().ToHashSet();
+            var oldAnchor = SessionList.Selection.AnchorIndex;
+            var anchor = oldAnchor >= 0 && oldAnchor < _visible.Length ? _visible[oldAnchor] : null;
+            _visible = next;
+            SessionList.ItemsSource = next;
+            using (SessionList.Selection.BatchUpdate())
+            {
+                SessionList.Selection.Clear();
+                for (int i = 0; i < next.Length; i++)
+                    if (selected.Contains(next[i]))
+                        SessionList.Selection.Select(i);
+            }
+            var restored = Array.IndexOf(next, anchor);
+            SessionList.Selection.AnchorIndex = restored >= 0 ? restored : SessionList.SelectedIndex;
+            RefreshSelectionButton();
         }
 
         /// <summary>One row of the list: the entry, and the timestamp its whole chain is grouped
@@ -358,7 +349,7 @@ namespace Prisc.UI
         /// last. Also refreshes the two row properties only this layout knows: the chain-link
         /// marker, and a project's render status line.
         /// </summary>
-        private static List<SessionRow> OrderWithLinkedEntries(IReadOnlyList<SessionInfo> newestFirst)
+        private List<SessionRow> OrderWithLinkedEntries(IReadOnlyList<SessionInfo> newestFirst)
         {
             var (parents, children) = SessionLinks.BuildGraph(newestFirst);
 
@@ -403,7 +394,7 @@ namespace Prisc.UI
         /// these properties announces a change, and an announced change is what schedules the next
         /// rebuild — a clear-then-set pass would toggle every linked row on every rebuild and never
         /// settle.</remarks>
-        private static void ApplyRowLinks(List<SessionRow> rows, Dictionary<SessionInfo, SessionInfo> parents)
+        private void ApplyRowLinks(List<SessionRow> rows, Dictionary<SessionInfo, SessionInfo> parents)
         {
             var marks = new Dictionary<SessionInfo, (bool Previous, bool Next, string RenderStatus)>();
 
@@ -424,7 +415,7 @@ namespace Prisc.UI
                 marks[lower] = (true, marks[lower].Next, marks[lower].RenderStatus);
             }
 
-            foreach (var session in SessionManager.Current.Sessions)
+            foreach (var session in _manager.Sessions)
             {
                 var mark = marks.GetValueOrDefault(session);
                 session.LinkedToPrevious = mark.Previous;
@@ -437,9 +428,9 @@ namespace Prisc.UI
         /// the output entry has actually landed — while the render is still running that entry,
         /// chained directly above, is the one showing the progress bar. The date is the output
         /// entry's own, so the two rows agree on when it was made.</summary>
-        private static string DescribeRender(SessionInfo project)
+        private string DescribeRender(SessionInfo project)
         {
-            var output = VideoRenderManager.FindExisting(project);
+            var output = VideoRenderManager.FindExisting(project.RenderSourceKey, _manager.Sessions);
             if (output == null || output.ActiveRender != null)
                 return Prisc.Localization.Loc.T("SettingsExtra_f0df9de17f8e");
 
@@ -450,11 +441,11 @@ namespace Prisc.UI
         /// (where the call to action belongs) or a filter that happens to match nothing.</summary>
         private void UpdateEmptyState(int matched)
         {
-            // the zero state is bound to Groups being empty, so there is nothing to say otherwise.
+            EmptyState.IsVisible = matched == 0;
             if (matched > 0)
                 return;
 
-            if (_filter == RecentFilter.All || SessionManager.Current.Sessions.Count == 0)
+            if (_filter == RecentFilter.All || _manager.Sessions.Count == 0)
             {
                 EmptyTitle.Text = NoCapturesTitle;
                 EmptyDetail.Text = EmptyHint;
@@ -486,91 +477,47 @@ namespace Prisc.UI
             if (session == null)
                 return;
 
-            _focusedSession = session;
-            _pulseSession = session;
-
             // the app is walking the user to this entry, so a filter that hides it has to give way —
             // otherwise a screenshot taken while the list shows Recordings lands on an empty page.
             if (!MatchesFilter(session))
                 SetFilter(RecentFilter.All);
 
             // a session created moments ago isn't grouped yet: the rebuild is throttled to 250 ms.
-            if (!Groups.Any(g => g.Items.Contains(session)))
+            if (!_visible.Contains(session))
             {
                 _regroupTimer.Stop();
                 RebuildGroups();
             }
 
             // containers for a freshly rebuilt group only exist after the next layout pass.
-            Dispatcher.UIThread.Post(() => TrySelectSession(session, scrollIntoView: true), DispatcherPriority.Loaded);
+            if (_visible.Contains(session))
+            {
+                using (SessionList.Selection.BatchUpdate())
+                {
+                    SessionList.Selection.Clear();
+                    SessionList.Selection.Select(Array.IndexOf(_visible, session));
+                }
+                Dispatcher.UIThread.Post(() => ScrollAndPulseIfSelected(session), DispatcherPriority.Loaded);
+            }
         }
 
-        /// <summary>Selects <paramref name="session"/> in whichever group's ListBox holds it. Returns
-        /// false when it is on no list (deleted, or not grouped yet).</summary>
-        private bool TrySelectSession(SessionInfo session, bool scrollIntoView)
+        // A posted focus request must not override a more recent click or resurrect a filtered row.
+        private void ScrollAndPulseIfSelected(SessionInfo session)
         {
-            if (session == null)
-                return false;
-
-            try
+            if (SessionList.SelectedItems.Count != 1 || !ReferenceEquals(SessionList.SelectedItem, session))
+                return;
+            SessionList.ScrollIntoView(session);
+            Dispatcher.UIThread.Post(() =>
             {
-                foreach (var listBox in this.GetVisualDescendants().OfType<ListBox>())
-                {
-                    if (listBox.ItemsSource?.OfType<SessionInfo>().Any(s => ReferenceEquals(s, session)) != true)
-                        continue;
-
-                    listBox.SelectedItem = session;
-
-                    // a rebuild is pending: it throws these containers away, and with them any
-                    // animation running on one. Its own re-select lands here again once it is done.
-                    if (ReferenceEquals(_pulseSession, session) && !_regroupTimer.IsEnabled)
-                    {
-                        _pulseSession = null;
-                        PulseSelection(listBox, session);
-                    }
-
-                    if (scrollIntoView)
-                    {
-                        listBox.ScrollIntoView(session);
-                        // the container only exists once the scroll has realized it; bringing it into
-                        // view a second time is what scrolls the *outer* viewer down to its group.
-                        Dispatcher.UIThread.Post(
-                            () =>
-                            {
-                                if (listBox.ContainerFromItem(session) is not Control container)
-                                    return;
-
-                                var scroller = container.FindAncestorOfType<FadeEdgeScrollViewer>();
-
-                                // the newest row sits just under the group header — scrolling the
-                                // page all the way up shows it with its context instead of leaving
-                                // the header cut off above the row.
-                                if (ReferenceEquals(Groups.FirstOrDefault()?.Items.FirstOrDefault(), session)
-                                    && scroller != null)
-                                {
-                                    scroller.Offset = scroller.Offset.WithY(0);
-                                    return;
-                                }
-
-                                // ask for the row plus the fade band: a minimal scroll parks the row
-                                // at the viewport edge, exactly under the scroller's dissolve mask.
-                                var fade = scroller?.FadeSize ?? 0;
-                                container.BringIntoView(
-                                    new Rect(container.Bounds.Size).Inflate(new Thickness(0, fade + 4)));
-                            },
-                            DispatcherPriority.Loaded);
-                    }
-
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                // purely cosmetic — never let a torn-down list take the page down with it.
-                System.Diagnostics.Debug.WriteLine("Focus session failed: " + ex);
-            }
-
-            return false;
+                if (SessionList.SelectedItems.Count != 1 || !ReferenceEquals(SessionList.SelectedItem, session)
+                    || SessionList.ContainerFromItem(session) is not Control container)
+                    return;
+                PulseSelection(SessionList, session);
+                if (ReferenceEquals(_visible.FirstOrDefault(), session))
+                    SessionScroller.Offset = SessionScroller.Offset.WithY(0);
+                else
+                    container.BringIntoView(new Rect(container.Bounds.Size).Inflate(new Thickness(0, SessionScroller.FadeSize + 4)));
+            }, DispatcherPriority.Loaded);
         }
 
         /// <summary>Washes the row's overlay orange and back twice, to point out a selection the user
@@ -616,31 +563,22 @@ namespace Prisc.UI
             }, DispatcherPriority.Loaded);
         }
 
-        private void SessionSelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void IgnoreDateHeading(object sender, PointerEventArgs e)
         {
-            if (sender is not ListBox list || list.SelectedItem is not SessionInfo session)
-                return;
+            // Gate the native selection gesture before it reaches ListBoxItem. The date
+            // stays a page heading even though it travels with the first session in its group.
+            if (e.Source is Visual v && (v is Border b && b.Classes.Contains("recentDateHeading")
+                || v.GetVisualAncestors().OfType<Border>().Any(p => p.Classes.Contains("recentDateHeading"))))
+                e.Handled = true;
+        }
 
-            _focusedSession = session;
+        private void SessionSelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshSelectionButton();
 
-            // each date group is its own ListBox, so "SelectionMode=Single" is only single *within* a
-            // group — the page has to clear the others itself to keep one selected row overall.
-            if (_syncingSelection)
-                return;
-
-            _syncingSelection = true;
-            try
-            {
-                foreach (var other in this.GetVisualDescendants().OfType<ListBox>())
-                {
-                    if (!ReferenceEquals(other, list))
-                        other.SelectedItem = null;
-                }
-            }
-            finally
-            {
-                _syncingSelection = false;
-            }
+        private void RefreshSelectionButton()
+        {
+            var count = SessionList?.SelectedItems?.Count ?? 0;
+            DeleteSelectionButton.IsVisible = count > 1;
+            DeleteSelectionButton.Content = Prisc.Localization.UiCorrectionText.T("RecentDeleteSelected", count);
         }
 
         // group keys ported from the WPF TimeAgoConverter (PrettyTime approximated locally).
@@ -694,7 +632,7 @@ namespace Prisc.UI
         {
             var session = GetSessionFromEvent(sender);
             if (session != null)
-                SessionManager.Current.OpenSession(session);
+                _manager.OpenSession(session);
         }
 
         private void RenameItemClicked(object sender, RoutedEventArgs e)
@@ -728,7 +666,7 @@ namespace Prisc.UI
         {
             var session = GetSessionFromEvent(sender);
             if (session != null)
-                SessionManager.Current.CopySession(session);
+                _manager.CopySession(session);
         }
 
         private async void TelegramItemClicked(object sender, RoutedEventArgs e)
@@ -766,9 +704,105 @@ namespace Prisc.UI
 
         private async void DeleteItemClicked(object sender, RoutedEventArgs e)
         {
-            var session = GetSessionFromEvent(sender);
-            if (session != null)
-                await DeleteWithConfirmation(session);
+            var clicked = GetSessionFromEvent(sender);
+            if (clicked != null)
+                await DeleteSelectionOrEntry(clicked);
+        }
+
+        private async void DeleteSelectionClicked(object sender, RoutedEventArgs e) =>
+            await DeleteSelectionOrEntry(null);
+
+        // A trash button on an unselected row still refers to *that row*, never to
+        // some highlighted rows elsewhere. Capture identity before opening a modal.
+        private async System.Threading.Tasks.Task DeleteSelectionOrEntry(SessionInfo clicked)
+        {
+            if (_deletePending) return;
+            var selected = SessionList.SelectedItems.OfType<SessionInfo>().ToHashSet();
+            var targets = clicked != null && !selected.Contains(clicked)
+                ? new[] { clicked }
+                : _visible.Where(selected.Contains).ToArray();
+            if (targets.Length == 0) return;
+
+            _deletePending = true;
+            try
+            {
+                if (targets.Length == 1)
+                {
+                    if (_manager.Sessions.Contains(targets[0]))
+                        await DeleteWithConfirmation(targets[0]); // preserve single-entry choices
+                    return;
+                }
+
+                // Never promote an initially ineligible entry, even if it becomes idle
+                // while the prompt is open. The count shown is the maximum authorized set.
+                var eligible = targets.Where(CanDeleteFolder).ToArray();
+                var skipped = targets.Length - eligible.Length;
+                if (eligible.Length == 0)
+                {
+                    await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Information,
+                        Prisc.Localization.UiCorrectionText.T("RecentDeleteNone", targets.Length),
+                        Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"));
+                    return;
+                }
+                var answer = await NiceDialog.ShowDialogAsync(this, NiceDialogIcon.Warning,
+                    Prisc.Localization.UiCorrectionText.T("RecentDeleteConfirm", targets.Length, eligible.Length, skipped),
+                    Prisc.Localization.UiCorrectionText.T("RecentDeleteTitle", eligible.Length),
+                    Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"),
+                    focusCancel: true);
+                if (!answer) return;
+
+                int removed = 0, failed = 0;
+                foreach (var target in eligible)
+                {
+                    try
+                    {
+                        // Same directory-only operation as the single entry's "remove".
+                        // No traversal of linked rows; external media/exports are untouched.
+                        if (_manager.TryDeleteSession(target, CanDeleteFolder)) removed++;
+                        else skipped++;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                                               or InvalidOperationException)
+                    {
+                        failed++;
+                        System.Diagnostics.Debug.WriteLine("Unable to remove selected session folder: " + ex);
+                        SentryConfig.CaptureHandled(ex, "recents.delete-selected");
+                    }
+                }
+                _regroupTimer.Stop();
+                RebuildGroups();
+                if (skipped + failed > 0)
+                    await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
+                        Prisc.Localization.UiCorrectionText.T("RecentDeleteResult", removed, skipped, failed),
+                        Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"));
+            }
+            finally { _deletePending = false; }
+        }
+
+        private bool CanDeleteFolder(SessionInfo s)
+        {
+            if (!_manager.Sessions.Contains(s) || s.OpenEditor != null || !s.IsIdle || s.ActiveUpload != null
+                || EditorWindow.FindWindowForSession(s) != null || VideoEditor.VideoEditorWindow.IsOpenFor(s))
+                return false;
+            // Do not remove the source directory of a running render/conversion either.
+            if (_manager.Sessions.Any(other =>
+                (other.ActiveRender != null && !String.IsNullOrEmpty(other.EditSourceVideoPath)
+                    && String.Equals(other.EditSourceVideoPath, s.RenderSourceKey, StringComparison.OrdinalIgnoreCase))
+                || (other.ActiveGifConversion != null && !String.IsNullOrEmpty(other.SourceVideoPath)
+                    && String.Equals(other.SourceVideoPath, s.VideoPath, StringComparison.OrdinalIgnoreCase))))
+                return false;
+            try
+            {
+                var file = Path.GetFullPath(s.FilePath);
+                var dir = new DirectoryInfo(Path.GetDirectoryName(file));
+                return SessionManager.PathEquals(Path.GetFileName(file), "session.json")
+                       && SessionManager.PathEquals(dir.Parent?.FullName, _manager.SessionRoot)
+                       && dir.Exists && (dir.Attributes & FileAttributes.ReparsePoint) == 0;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                return false; // unknown ownership is never authorization for recursive removal
+            }
         }
 
         private async System.Threading.Tasks.Task DeleteWithConfirmation(SessionInfo session)
@@ -811,7 +845,7 @@ namespace Prisc.UI
                         Prisc.Localization.Loc.T("SettingsExtra_001fd23e5727", DescribeExternalFile(session, userFile), userFile),
                         Prisc.Localization.Loc.T("SettingsExtra_7d5d87bf96d0", noun), Prisc.Localization.Loc.T("SettingsExtra_f9545056a57f"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b")))
                 {
-                    SessionManager.Current.DeleteSession(session);
+                    _manager.DeleteSession(session);
                 }
 
                 return;
@@ -840,7 +874,7 @@ namespace Prisc.UI
                 if (await NiceDialog.ShowDialogAsync(this, NiceDialogIcon.Warning, content,
                         Prisc.Localization.Loc.T("SettingsExtra_5fd1ec85c8fb", noun), Prisc.Localization.Loc.T("SettingsExtra_5b64e0a7dc58"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b")))
                 {
-                    SessionManager.Current.DeleteSession(session);
+                    _manager.DeleteSession(session);
                 }
 
                 return;
@@ -858,7 +892,7 @@ namespace Prisc.UI
             if (choice == MessageDialogChoice.Alternate)
                 await TryDeleteExternalFileAsync(external);
 
-            SessionManager.Current.DeleteSession(session);
+            _manager.DeleteSession(session);
         }
 
         /// <summary>What the confirmation calls this entry: the same word the Recent list has
@@ -899,7 +933,7 @@ namespace Prisc.UI
         /// a render over a file already there, or a file a session was opened from) is returned
         /// in <paramref name="userFile"/> instead, never offered for deletion.
         /// </summary>
-        private static string GetExternalContentPath(SessionInfo session, out string userFile)
+        private string GetExternalContentPath(SessionInfo session, out string userFile)
         {
             userFile = null;
             if (session.IsProject)
@@ -920,7 +954,7 @@ namespace Prisc.UI
                         continue;
 
                     var replaced = i == 0 && session.VideoReplacedUserFile;
-                    var opened = SessionManager.Current.Sessions.ToArray().Select(s => s.InitialFilePath);
+                    var opened = _manager.Sessions.ToArray().Select(s => s.InitialFilePath);
                     if (SaveDestinations.IsUserFile(path, replaced, opened))
                     {
                         userFile ??= path;
@@ -990,7 +1024,9 @@ namespace Prisc.UI
         private void ViewDoubleClick(object sender, TappedEventArgs e)
         {
             var session = GetSessionFromEvent(sender);
-            if (session == null || !session.IsIdle)
+            if (session == null || !session.IsIdle || SessionList.SelectedItems.Count != 1
+                || !ReferenceEquals(SessionList.SelectedItem, session)
+                || (e.KeyModifiers & (KeyModifiers.Shift | KeyModifiers.Control | KeyModifiers.Meta)) != 0)
                 return;
 
             DefaultAction(session);
@@ -1000,14 +1036,14 @@ namespace Prisc.UI
         /// the video editor for a recording, the image editor for a capture. A video with no editor
         /// behind it (a GIF, a single-track capture, or any recording on a platform the video editor
         /// does not ship on) plays instead, which is what those rows have always done.</summary>
-        private static void DefaultAction(SessionInfo session)
+        private void DefaultAction(SessionInfo session)
         {
             if (session.CanEditVideo)
                 Prisc.UI.VideoEditor.VideoEditorWindow.ShowSession(session);
             else if (session.IsVideo)
                 PlayVideo(session);
             else if (!session.IsUploadOnly)
-                SessionManager.Current.OpenSession(session);
+                _manager.OpenSession(session);
         }
 
         private void PlayItemClicked(object sender, RoutedEventArgs e)
@@ -1046,21 +1082,21 @@ namespace Prisc.UI
 
         private async void SessionListKeyDown(object sender, KeyEventArgs e)
         {
-            if ((sender as ListBox)?.SelectedItem is not SessionInfo session)
+            if ((sender as ListBox)?.SelectedItem is not SessionInfo session || e.Source is TextBox)
                 return;
 
             if (e.Key == Key.Enter)
             {
                 e.Handled = true;
-                if (!session.IsIdle)
-                    return; // still being written — there is nothing to open yet
+                if (SessionList.SelectedItems.Count != 1 || !session.IsIdle)
+                    return; // ambiguous selection or still being written — there is nothing to open yet
 
                 DefaultAction(session);
             }
             else if (e.Key == Key.Delete)
             {
                 e.Handled = true;
-                await DeleteWithConfirmation(session);
+                await DeleteSelectionOrEntry(null);
             }
         }
 

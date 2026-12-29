@@ -21,7 +21,7 @@ namespace Prisc.Drawing.Graphics
     /// when the arrow is too short to have one). Both clear with the Geometry aspect.
     /// RenderCache.Geometry stays reserved for the inherited full-line Contains corridor.
     /// </summary>
-    [GraphicDesc("Arrow", Skills = Skill.Stroke | Skill.Color | Skill.DashStyle)]
+    [GraphicDesc("Arrow", Skills = Skill.Stroke | Skill.Color | Skill.DashStyle | Skill.Shadow)]
     public class GraphicArrow : GraphicLine
     {
         private ArrowHeadStyle _headStyle;

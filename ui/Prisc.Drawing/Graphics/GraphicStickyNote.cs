@@ -12,11 +12,9 @@ using Prisc.Interop;
 namespace Prisc.Drawing.Graphics
 {
     /// <summary>
-    /// A square sticky note that lays itself out: the body is centered and wrapped, drawn as large
-    /// as fits (up to a cap), and only once it has shrunk to the smallest comfortable size does the
-    /// note grow to make room. The note is never smaller than its default square and never
-    /// anything but square; side and corner resize handles change <see cref="Scale"/>, which multiplies
-    /// every layout constant (the default square, the inset and font size limits) at once.
+    /// A sticky note that starts square and fits its text automatically. Side trackers allow
+    /// independent paper width and height, retaining the current fitted font. Corner trackers
+    /// still scale the entire note, including the paper dimensions, inset and letters.
     ///
     /// The paper color cycles per note, and the text is a deep shade of the paper's own hue. Each
     /// note picks one of <see cref="LiftStyleCount"/> corner looks at random (never the previous
@@ -115,14 +113,36 @@ namespace Prisc.Drawing.Graphics
 
         // the dog-ear's shadow on the card: a band parallel to the crease, clear until a little
         // short of the flap and darkening into the folded corner (relative to the paper's bounds)
-        private static readonly IBrush FoldShadow = new ImmutableLinearGradientBrush(
-            new[]
+        private static readonly IBrush FoldShadow = CreateFoldShadow(1, 1);
+
+        private static IBrush CreateFoldShadow(double width, double height)
+        {
+            double reach = 0.22 * Math.Min(width, height);
+            return new ImmutableLinearGradientBrush(
+                new[]
+                {
+                    new ImmutableGradientStop(0, Color.FromArgb(0x00, 0, 0, 0)),
+                    new ImmutableGradientStop(1, Color.FromArgb(0x48, 0, 0, 0)),
+                },
+                startPoint: new RelativePoint(1 - reach / width, 1 - reach / height, RelativeUnit.Relative),
+                endPoint: new RelativePoint(1, 1, RelativeUnit.Relative));
+        }
+
+        [Transient] private Size _foldShadeSize;
+        [Transient] private IBrush _foldShade;
+
+        private IBrush GetFoldShadow()
+        {
+            var size = new Size(Right - Left, Bottom - Top);
+            if (Math.Abs(size.Width - size.Height) < 1e-8)
+                return FoldShadow; // identical legacy square shade
+            if (size != _foldShadeSize || _foldShade == null)
             {
-                new ImmutableGradientStop(0, Color.FromArgb(0x00, 0, 0, 0)),
-                new ImmutableGradientStop(1, Color.FromArgb(0x48, 0, 0, 0)),
-            },
-            startPoint: new RelativePoint(0.78, 0.78, RelativeUnit.Relative),
-            endPoint: new RelativePoint(1, 1, RelativeUnit.Relative));
+                _foldShade = CreateFoldShadow(Math.Max(1, size.Width), Math.Max(1, size.Height));
+                _foldShadeSize = size;
+            }
+            return _foldShade;
+        }
 
         public double Scale
         {
@@ -142,11 +162,17 @@ namespace Prisc.Drawing.Graphics
 
         private double _scale = 1;
         private int _liftStyle;
+        // A zero-size legacy/default note stays in the original automatic square mode.
+        // Store paper dimensions and the pinned font in Scale=1 units so corner gestures
+        // and the existing Scale property continue to act as one proportional operation.
+        private double _manualWidth, _manualHeight, _manualFont;
 
         // the last fit, keyed by everything it depends on (rebuilt on demand after a load)
         [Transient] private object _fitKey;
         [Transient] private double _fitFontSize;
-        [Transient] private double _fitSide;
+        [Transient] private Size _fitSize;
+        [Transient] private object _minWidthKey;
+        [Transient] private double _minWidth;
 
         protected GraphicStickyNote()
         { }
@@ -193,6 +219,7 @@ namespace Prisc.Drawing.Graphics
             base.DeclarePropertyEffects(map);
             map[nameof(Scale)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry | InvalidationAspects.Text;
             map[nameof(LiftStyle)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry | InvalidationAspects.Text;
+            map[nameof(PaperSize)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry | InvalidationAspects.Text;
         }
 
         internal override Color TextColor
@@ -237,32 +264,149 @@ namespace Prisc.Drawing.Graphics
             {
                 var form = CreateFormattedText();
                 var inset = Inset * _scale;
-                var side = Right - Left;
-                var area = side - inset - BottomInset(side);
-                return new Rect(Left + inset, Top + inset + (area - form.Height) / 2, side - inset * 2, form.Height);
+                var width = Right - Left;
+                var height = Bottom - Top;
+                var area = height - inset - BottomInset(Math.Min(width, height));
+                return new Rect(Left + inset, Top + inset + (area - form.Height) / 2, width - inset * 2, form.Height);
             }
         }
 
-        protected override void ResizeWidth(double width)
+        internal override int HandleCount => 9;
+
+        internal sealed record PaperResize(int Handle, Point Anchor, Point Grab, Vector Axis,
+            Vector PressOffset, Size InitialSize, double Font, double Scale,
+            double OldWidth, double OldHeight, double OldFont)
         {
-            // Resize the overall note proportionally, retaining its square shape and font fit.
-            // Scale handles rounding and clamps the existing supported range.
-            var side = Right - Left;
-            if (side > 0)
-                Scale = Scale * Math.Max(0, width) / side;
+            // Once constrained by the text, remember the narrowest accepted width for this
+            // gesture. The body and the fixed height don't change in a handle drag.
+            public double LowerWidthLimit { get; set; }
         }
 
-        protected override Size MeasureBox()
+        private Point OppositePaperEdge(int handle) => handle switch
         {
-            var side = Fit().Side;
-            return new Size(side, side);
+            2 => new Point(Left, (Top + Bottom) / 2),
+            3 => new Point(Right, (Top + Bottom) / 2),
+            8 => new Point((Left + Right) / 2, Bottom),
+            9 => new Point((Left + Right) / 2, Top),
+            _ => throw new ArgumentOutOfRangeException(nameof(handle)),
+        };
+
+        internal PaperResize BeginPaperResize(int handle, Point pressed, DpiScale dpi)
+        {
+            if (handle is not (2 or 3 or 8 or 9))
+                return null;
+            var grab = ApplyRotation(GetHandle(handle, dpi));
+            var anchor = ApplyRotation(OppositePaperEdge(handle));
+            var axis = new Vector(grab.X - anchor.X, grab.Y - anchor.Y);
+            double length = axis.Length;
+            if (!(length > 0) || !double.IsFinite(length))
+                return null;
+            return new PaperResize(handle, anchor, grab, axis / length, pressed - grab,
+                new Size(Right - Left, Bottom - Top), FittedFontSize, Scale,
+                _manualWidth, _manualHeight, _manualFont)
+            {
+                LowerWidthLimit = handle is 2 or 3 ? MinPaperWidth(LayoutText, FittedFontSize) : 0,
+            };
         }
+
+        internal void MovePaperTo(Point point, PaperResize drag)
+        {
+            // Fixed opposite edge and original axis, even on a tilted note. Derive every
+            // update from the starting geometry rather than accumulating rounding or clipping.
+            var movement = point - drag.PressOffset - drag.Grab;
+            double delta = Vector.Dot(movement, drag.Axis);
+            if (!double.IsFinite(delta))
+                return;
+
+            if (Math.Abs(delta) < 1e-8)
+            {
+                SetPaper(drag.OldWidth, drag.OldHeight, drag.OldFont);
+            }
+            else
+            {
+                ResizePaper(drag, delta);
+            }
+
+            var after = ApplyRotation(OppositePaperEdge(drag.Handle));
+            Move(drag.Anchor.X - after.X, drag.Anchor.Y - after.Y);
+            RenderCache.Clear(InvalidationAspects.Bounds);
+        }
+
+        private void ResizePaper(PaperResize drag, double delta)
+        {
+            var size = drag.InitialSize;
+            var font = drag.Font;
+            bool horizontal = drag.Handle is 2 or 3;
+            var txt = LayoutText;
+            if (horizontal)
+            {
+                double width = Math.Max(drag.LowerWidthLimit, size.Width + delta);
+                // Don't shrink the font or change the height as the user drags horizontally.
+                // If wrapping would place text outside the existing paper, clamp that edge.
+                if (MinimumHeight(txt, font, width) > size.Height + 1e-8)
+                {
+                    double bad = width, good = size.Width;
+                    for (int i = 0; i < 24; i++)
+                    {
+                        double mid = (bad + good) / 2;
+                        if (MinimumHeight(txt, font, mid) <= size.Height + 1e-8)
+                            good = mid;
+                        else
+                            bad = mid;
+                    }
+                    if (width < size.Width)
+                        drag.LowerWidthLimit = good;
+                    width = good;
+                }
+                size = new Size(width, size.Height);
+            }
+            else
+                size = new Size(size.Width, Math.Max(MinimumHeight(txt, font, size.Width), size.Height + delta));
+
+            // A click without movement, a clamped edit or a return to the original geometry
+            // must not silently switch a legacy automatic note into manual layout.
+            if (Math.Abs(size.Width - drag.InitialSize.Width) < 1e-7 &&
+                Math.Abs(size.Height - drag.InitialSize.Height) < 1e-7)
+                SetPaper(drag.OldWidth, drag.OldHeight, drag.OldFont);
+            else
+                SetPaper(size.Width / drag.Scale, size.Height / drag.Scale, font / drag.Scale);
+        }
+
+        // Composite notification: the three stored values jointly determine the layout.
+        // No intermediate normalization can see a partially manual note.
+        internal Size PaperSize => MeasureBox();
+
+        private void SetPaper(double width, double height, double font)
+        {
+            if (_manualWidth == width && _manualHeight == height && _manualFont == font)
+                return;
+            _manualWidth = width;
+            _manualHeight = height;
+            _manualFont = font;
+            OnPropertyChanged(nameof(PaperSize));
+            Normalize();
+        }
+
+        internal override void MoveHandleTo(Point point, int handleNumber)
+        {
+            if (handleNumber is 2 or 3 or 8 or 9)
+            {
+                var dpi = new DpiScale(1, 1);
+                var drag = BeginPaperResize(handleNumber, ApplyRotation(GetHandle(handleNumber, dpi)), dpi);
+                if (drag != null)
+                    MovePaperTo(point, drag);
+                return;
+            }
+            base.MoveHandleTo(point, handleNumber);
+        }
+
+        protected override Size MeasureBox() => Fit().Size;
 
         protected override FormattedText CreateFormattedText()
         {
-            var (fontSize, side) = Fit();
+            var (fontSize, size) = Fit();
             var txt = LayoutText;
-            var width = side - Inset * _scale * 2;
+            var width = size.Width - Inset * _scale * 2;
             var color = TextColor;
 
             // keyed like GraphicText's, plus the fitted size and wrap width
@@ -306,12 +450,27 @@ namespace Prisc.Drawing.Graphics
         /// Height and word widths only grow with the font size, so the largest fit is found by
         /// bisection.
         /// </summary>
-        private (double FontSize, double Side) Fit()
+        private (double FontSize, Size Size) Fit()
         {
             var txt = LayoutText;
-            var key = (txt, FontName, FontStyle, FontWeight, FontStretch, _scale, _liftStyle);
+            var key = (txt, FontName, FontStyle, FontWeight, FontStretch, _scale, _liftStyle,
+                _manualWidth, _manualHeight, _manualFont);
             if (key.Equals(_fitKey))
-                return (_fitFontSize, _fitSide);
+                return (_fitFontSize, _fitSize);
+
+            if (_manualWidth > 0 && _manualHeight > 0 && _manualFont > 0 &&
+                double.IsFinite(_manualWidth) && double.IsFinite(_manualHeight) && double.IsFinite(_manualFont))
+            {
+                var font = _manualFont * _scale;
+                var width = Math.Max(_manualWidth * _scale, MinPaperWidth(txt, font));
+                // Editing may add more text later. Grow only as much as necessary to keep it
+                // visible, and return to the user's chosen size when the extra text is deleted.
+                var height = Math.Max(_manualHeight * _scale, MinimumHeight(txt, font, width));
+                _fitKey = key;
+                _fitFontSize = font;
+                _fitSize = new Size(width, height);
+                return (font, _fitSize);
+            }
 
             var inset = Inset * _scale;
             var minFont = MinFontSize * _scale;
@@ -359,8 +518,45 @@ namespace Prisc.Drawing.Graphics
 
             _fitKey = key;
             _fitFontSize = Math.Min(minFont + lo * FontSizeStep, maxFont);
-            _fitSide = side;
-            return (_fitFontSize, _fitSide);
+            _fitSize = new Size(side, side);
+            return (_fitFontSize, _fitSize);
+        }
+
+        // A single grapheme cluster must fit in the text column. Long words can wrap
+        // exactly as before; unlike shrinking the font, this is a geometric lower bound.
+        private double MinPaperWidth(string txt, double font)
+        {
+            var key = (txt, FontName, FontStyle, FontWeight, FontStretch, font, _scale);
+            if (key.Equals(_minWidthKey))
+                return _minWidth;
+            var clusters = new HashSet<string>();
+            var it = StringInfo.GetTextElementEnumerator(txt);
+            while (it.MoveNext())
+            {
+                var element = it.GetTextElement();
+                if (!String.IsNullOrWhiteSpace(element))
+                    clusters.Add(element);
+            }
+            double glyphWidth = clusters.Count == 0 ? 1 :
+                Layout(String.Join('\n', clusters), font, double.PositiveInfinity, null).Width;
+            _minWidthKey = key;
+            return _minWidth = 2 * Inset * _scale + Math.Max(1, glyphWidth + 1);
+        }
+
+        private double MinimumHeight(string txt, double font, double paperWidth)
+        {
+            double inset = Inset * _scale;
+            double textHeight = Layout(txt, font, Math.Max(1, paperWidth - 2 * inset), null).Height;
+            double baseHeight = textHeight + inset;
+            // Solve height >= body + top inset + bottom inset. On a folded note the
+            // bottom inset follows min(width,height), so the height-driven branch can be
+            // solved algebraically and capped by the width-driven branch.
+            double height = baseHeight + inset;
+            if (_looks[_liftStyle].DogEar)
+                height = Math.Max(height,
+                    Math.Min((baseHeight + inset * 0.3) / (1 - DogEarSize),
+                        baseHeight + inset * 0.3 + paperWidth * DogEarSize));
+            return height;
         }
 
         protected override void DrawObjectImpl(DrawingContext context, bool showText)
@@ -404,12 +600,14 @@ namespace Prisc.Drawing.Graphics
             if (look.LiftLeft == 0 && look.LiftRight == 0)
                 return Matrix.Identity;
 
-            var side = Right - Left;
+            var side = Math.Min(Right - Left, Bottom - Top);
             Vector Lean(int lift, double inward)
             {
                 if (lift == 0)
                     return default;
                 var rise = _liftLevels[lift - 1].Rise * side;
+                if (_manualFont > 0) // guard the projective lean when a manual note is very thin
+                    rise = Math.Min(rise, Math.Min(text.Height / 2, text.Width));
                 return new Vector(inward * rise * 0.3, -rise * 0.6);
             }
 
@@ -445,7 +643,7 @@ namespace Prisc.Drawing.Graphics
         private void DrawDogEar(DrawingContext ctx, Geometry outline, IBrush paperBrush)
         {
             var flap = GetFlapGeometry();
-            ctx.DrawGeometry(FoldShadow, null, outline);
+            ctx.DrawGeometry(GetFoldShadow(), null, outline);
             ctx.DrawGeometry(paperBrush, null, flap);
             ctx.DrawGeometry(PaperTexture, null, flap);
             ctx.DrawGeometry(FlapShade, null, flap);
@@ -468,7 +666,7 @@ namespace Prisc.Drawing.Graphics
         }
 
         /// <summary>
-        /// The paper outline: square, except that a lifted bottom corner sits a little higher and
+        /// The paper outline: rectangular, except that a lifted bottom corner sits a little higher and
         /// further in (it is curling toward the viewer), the bottom edge easing back down to full
         /// height between the corners — and a dog-eared corner is cut off along the crease.
         /// </summary>
@@ -479,7 +677,7 @@ namespace Prisc.Drawing.Graphics
 
             var look = _looks[_liftStyle];
             double l = Left, t = Top, r = Right, b = Bottom;
-            var side = r - l;
+            var side = Math.Min(r - l, b - t);
             var riseLeft = look.LiftLeft > 0 ? _liftLevels[look.LiftLeft - 1].Rise * side : 0;
             var riseRight = look.LiftRight > 0 ? _liftLevels[look.LiftRight - 1].Rise * side : 0;
 
@@ -498,7 +696,7 @@ namespace Prisc.Drawing.Graphics
                 else
                 {
                     ctx.LineTo(new Point(r - riseRight * 0.5, b - riseRight));
-                    ctx.CubicBezierTo(new Point(r - side * 0.35, b), new Point(l + side * 0.35, b), new Point(l + riseLeft * 0.5, b - riseLeft));
+                    ctx.CubicBezierTo(new Point(r - (r - l) * 0.35, b), new Point(l + (r - l) * 0.35, b), new Point(l + riseLeft * 0.5, b - riseLeft));
                 }
 
                 ctx.EndFigure(true);
@@ -518,7 +716,7 @@ namespace Prisc.Drawing.Graphics
                 return cached;
 
             double r = Right, b = Bottom;
-            var fold = (r - Left) * DogEarSize;
+            var fold = Math.Min(r - Left, b - Top) * DogEarSize;
             var start = new Point(r, b - fold);
             var end = new Point(r - fold, b);
             var crease = new Point(r - fold / 2, b - fold / 2);
@@ -553,7 +751,7 @@ namespace Prisc.Drawing.Graphics
             if (lift == 0)
                 return;
 
-            var side = paper.Width;
+            var side = Math.Min(paper.Width, paper.Height);
             var level = _liftLevels[lift - 1];
 
             // the blur follows the note up to a point, so a big note's corner does not look
@@ -596,11 +794,12 @@ namespace Prisc.Drawing.Graphics
         /// </summary>
         private void DrawAmbientShadow(DrawingContext ctx, Rect paper)
         {
-            var side = paper.Width;
+            var side = Math.Min(paper.Width, paper.Height);
             var reach = Math.Min(side, MinSide * _scale * 1.5);
 
             // inside the paper everywhere, even under a lifted corner or the dog-ear's cut
-            var caster = new Rect(paper.Left + side * 0.08, paper.Top + side * 0.25, side * 0.84, side * 0.67);
+            var caster = new Rect(paper.Left + paper.Width * 0.08, paper.Top + paper.Height * 0.25,
+                paper.Width * 0.84, paper.Height * 0.67);
             var shadow = new BoxShadow
             {
                 Spread = side * 0.06,

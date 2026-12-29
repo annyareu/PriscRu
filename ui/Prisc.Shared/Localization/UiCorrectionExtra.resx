@@ -211,4 +211,59 @@
   <data name="Clipboard_GlobalUploadDisabled" xml:space="preserve">
     <value>Upload Clipboard is available from the tray menu only, not as a global shortcut.</value>
   </data>
+  <data name="RecentDeleteSelected" xml:space="preserve">
+    <value>Delete selected ({0})</value>
+  </data>
+  <data name="RecentDeleteNone" xml:space="preserve">
+    <value>Selected: {0}. All entries are open, busy or unavailable. No folders were deleted.</value>
+  </data>
+  <data name="RecentDeleteConfirm" xml:space="preserve">
+    <value>Selected: {0}. Folders to delete: {1}. Skipped: {2}. The project files, original recordings and screenshots stored in these folders will be permanently deleted. Files saved outside these folders will be kept.</value>
+  </data>
+  <data name="RecentDeleteTitle" xml:space="preserve">
+    <value>Delete project folders ({0})?</value>
+  </data>
+  <data name="RecentDeleteResult" xml:space="preserve">
+    <value>Folders deleted: {0}. Skipped (busy or unavailable): {1}. Could not fully delete: {2}.</value>
+  </data>
+  <data name="RecordingFrame_PressStart" xml:space="preserve">
+    <value>PRESS
+START</value>
+  </data>
+  <data name="RecordingFrame_SizeMenu" xml:space="preserve">
+    <value>Size and resolution</value>
+  </data>
+  <data name="RecordingFrame_Area" xml:space="preserve">
+    <value>Capture area: {0} × {1}</value>
+  </data>
+  <data name="RecordingFrame_Result" xml:space="preserve">
+    <value>Video: {0} × {1}</value>
+  </data>
+  <data name="RecordingFrame_Ratio" xml:space="preserve">
+    <value>Aspect ratio: {0}   ›</value>
+  </data>
+  <data name="RecordingFrame_Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="RecordingFrame_Limit" xml:space="preserve">
+    <value>Video size: {0}   ›</value>
+  </data>
+  <data name="RecordingFrame_Original" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="RecordingFrame_Capped" xml:space="preserve">
+    <value>Up to {0} × {1}</value>
+  </data>
+  <data name="RecordingFrame_Custom" xml:space="preserve">
+    <value>Custom: {0} × {1}</value>
+  </data>
+  <data name="RecordingFrame_NoUpscale" xml:space="preserve">
+    <value>Smaller areas are not enlarged</value>
+  </data>
+  <data name="RecordingFrame_SavedLimit" xml:space="preserve">
+    <value>Saved: {0}</value>
+  </data>
+  <data name="RecordingFrame_MonitorUnknown" xml:space="preserve">
+    <value>Monitor size unknown</value>
+  </data>
 </root>

@@ -301,6 +301,7 @@ namespace Prisc.Drawing.History
                     var itemPrefix = prefix + "/item." + i;
                     if (!PointEquals(b[i].P, a[i].P)) changes.Add(itemPrefix + "/P");
                     if (!DoubleEquals(b[i].T, a[i].T)) changes.Add(itemPrefix + "/T");
+                    if (b[i].StraightEnd != a[i].StraightEnd) changes.Add(itemPrefix + "/StraightEnd");
                 }
 
                 for (int i = min; i < max; i++)
@@ -308,7 +309,7 @@ namespace Prisc.Drawing.History
             }
 
             private static bool SampleEquals(in GraphicBrush.Sample x, in GraphicBrush.Sample y) =>
-                PointEquals(x.P, y.P) && DoubleEquals(x.T, y.T);
+                PointEquals(x.P, y.P) && DoubleEquals(x.T, y.T) && x.StraightEnd == y.StraightEnd;
         }
     }
 }

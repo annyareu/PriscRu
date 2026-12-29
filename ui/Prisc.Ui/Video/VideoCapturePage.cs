@@ -78,6 +78,12 @@ namespace Prisc.UI
         // replacement spawns (both write into the same session directory).
         private Task _pendingShutdown;
         private BorderWindow _border;
+        private RecordingFrameEditor _frameEditor;
+        private ScreenRect _appliedRegion, _originalRegion;
+        // Only a preset explicitly chosen here follows orientation. Never swap custom caps.
+        private (int Long, int Short)? _chosenOutputLimit;
+        private bool _settingLimit;
+        private double _originalRadius;
         private RecordingFloatingButtons _toolbar;
         private SettingsRecording _settings;
         private ScreenRect _region;
@@ -114,8 +120,8 @@ namespace Prisc.UI
                 }
 
                 ActiveInstance = this;
-                _region = region;
-                _cornerRadius = cornerRadius;
+                _originalRegion = _region = region;
+                _originalRadius = _cornerRadius = cornerRadius;
                 _settings = SettingsRoot.Current.Recording;
                 _sessionDir = sessionDir;
                 NormalizeResolutionCaps();
@@ -163,6 +169,23 @@ namespace Prisc.UI
                 _toolbar.MicToggled += (s, enabled) => OnAudioToggled(RecorderAudioKind.Microphone, enabled);
                 _toolbar.SpeakerToggled += (s, enabled) => OnAudioToggled(RecorderAudioKind.Speaker, enabled);
                 _toolbar.WebcamToggled += (s, enabled) => OnWebcamToggled(enabled);
+                try
+                {
+                    _frameEditor = new RecordingFrameEditor(_border, region, CommitRegion);
+                    _frameEditor.Show();
+                }
+                catch (Exception ex)
+                {
+                    // A desktop backend without interactive overlays can still record the
+                    // original region through its ordinary non-interactive border.
+                    Debug.WriteLine("Could not display pre-start recording handles: " + ex);
+                    RetireFrameEditor();
+                }
+                _toolbar.SelectFrameRatio = ratio => !_closing && !_starting && !IsRecording
+                    && _frameEditor?.SelectRatio(ratio) == true;
+                _toolbar.SelectOutputLimit = SelectOutputLimit;
+                _toolbar.GetOutputLimit = () => (_settings.MaxResolutionWidth, _settings.MaxResolutionHeight);
+                _toolbar.SetFrameSize(region.Width, region.Height);
                 _toolbar.SetWaiting(true);
                 _toolbar.ShowNear(region);
 
@@ -225,9 +248,7 @@ namespace Prisc.UI
                 _recorder.StatusReceived += OnStatusReceived;
                 _recorder.LevelsReceived += OnLevelsReceived;
 
-                await _recorder.InitializeAsync(
-                    RecorderArguments.Build(_region, _outputFile, _settingsPath, _settings),
-                    _binaryPath);
+                await _recorder.InitializeAsync(BuildSpawnArguments(), _binaryPath);
             }
             finally
             {
@@ -239,7 +260,7 @@ namespace Prisc.UI
 
             _initialized = true;
             // the button says Start; the border has room for the instruction that goes with it.
-            SetPrimaryState(waiting: false, "PRESS\nSTART");
+            SetPrimaryState(waiting: false, Prisc.Localization.UiCorrectionText.T("RecordingFrame_PressStart"));
 
             // Instant carries configured sources regardless of their live mutes.
             // Studio already excluded disabled devices when it wrote its settings file.
@@ -261,7 +282,8 @@ namespace Prisc.UI
             // Starting while configure still owns the recorder can apply the preceding output
             // cap rather than the visible setting. Wait for the settled configuration in both
             // modes (Studio additionally fixes its audio stream layout here).
-            if (_configuring || _configurePending || _resolutionNoticeOpen)
+            if (_configuring || _configurePending || _resolutionNoticeOpen
+                || _frameEditor?.IsDragging == true || !HasMatchingRecorderRegion)
                 return;
 
             NormalizeResolutionCaps();
@@ -296,14 +318,31 @@ namespace Prisc.UI
 
                 // clear the overlay BEFORE writing "start": started_recording means frames are
                 // already flowing — text cleared after would be captured in the first frames.
-                _border.SetOverlayText(null);
-
+                RetireFrameEditor(requireHidden: true);
+                // Closing the old native surface (rather than only clearing XAML properties)
+                // prevents its previous badge/PRESS START bitmap leaking into frame zero even
+                // when the user explicitly told Windows not to exclude Prisc windows.
+                _border.Close();
+                _border = null;
+                _toolbar.HideFrameControls();
                 await _recorder.StartAsync();
 
                 if (_closing)
                     return;
 
                 IsRecording = true;
+                try
+                {
+                    _border = new BorderWindow(_region);
+                    _border.Show(); // new passive frame, with all ink outside the actual video
+                }
+                catch (Exception ex)
+                {
+                    // Recording is already running. A cosmetic overlay must not tear it down.
+                    Debug.WriteLine("Could not display passive recording frame: " + ex);
+                    try { _border?.Close(); } catch { }
+                    _border = null;
+                }
                 // StartAsync has published the actual stream metadata before returning. Use that,
                 // not current settings, to decide which audio sources still have a live mute.
                 _toolbar.SetRecordingState(true,
@@ -576,6 +615,7 @@ namespace Prisc.UI
             if (_settings != null)
                 _settings.PropertyChanged -= OnRecordingSettingChanged;
 
+            RetireFrameEditor();
             try { _border?.Close(); }
             catch { }
             try { _toolbar?.Close(); }
@@ -596,8 +636,11 @@ namespace Prisc.UI
         {
             // A normalization just records an effective cap already used by the writer; no
             // configure is needed for those assignments. Once frames flow, changes are for next time.
-            if (_closing || IsRecording || _starting || _normalizingResolutionCaps)
+            if (_closing || IsRecording || _starting || _normalizingResolutionCaps || _settingLimit)
                 return;
+
+            if (e.PropertyName is nameof(SettingsRecording.MaxResolutionWidth) or nameof(SettingsRecording.MaxResolutionHeight))
+                _chosenOutputLimit = null; // manual settings edit is authoritative, even if it matches a preset
 
             if (e.PropertyName is nameof(SettingsRecording.CaptureMicrophone) or nameof(SettingsRecording.CaptureSpeaker))
             {
@@ -696,7 +739,8 @@ namespace Prisc.UI
                     // Replace the process instead, which rewrites the settings file anyway.
                     if (RecorderArguments.UsesMultiTrack(_settings) != _appliedMultiTrack
                         || WantedCaptureMethod() != _appliedCaptureMethod
-                        || WantedContainer() != _appliedContainer)
+                        || WantedContainer() != _appliedContainer
+                        || !HasMatchingRecorderRegion)
                     {
                         await RespawnCapturerAsync();
                         return;
@@ -885,6 +929,65 @@ namespace Prisc.UI
             }
 
             _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning, message, Prisc.Localization.Loc.T("SettingsExtra_3cec0513e28e"));
+        }
+
+        internal bool HasMatchingRecorderRegion => _appliedRegion != null && _region == _appliedRegion;
+
+        // Snapshot synchronously, not after READY: a drag may finish during initialization.
+        internal System.Collections.Generic.IReadOnlyList<string> BuildSpawnArguments()
+        {
+            _appliedRegion = _region;
+            return RecorderArguments.Build(_appliedRegion, _outputFile, _settingsPath, _settings);
+        }
+
+        private void RetireFrameEditor(bool requireHidden = false)
+        {
+            var editor = _frameEditor;
+            _frameEditor = null;
+            try { editor?.Dispose(); }
+            catch (Exception ex) when (!requireHidden)
+            {
+                Debug.WriteLine("Could not finish disposing preflight handles: " + ex);
+            }
+        }
+
+        internal void CommitRegion(ScreenRect next)
+        {
+            if (_closing || _starting || IsRecording || _region == next) return;
+            _region = next;
+            _cornerRadius = next == _originalRegion ? _originalRadius : 0;
+            _toolbar?.UpdateRegion(next);
+            if (_toolbar != null) WindowNativeExtensions.RaiseTopmostNoActivate(_toolbar);
+            _toolbar?.SetFrameSize(next.Width, next.Height);
+            if (_chosenOutputLimit is { } limit) SetLimitPair(limit);
+            // The helper has no live region command. This reuses the same single-flight
+            // shutdown/spawn path as changing capture method, and is NEVER called while dragging.
+            ApplySettingsChange();
+        }
+
+        private void SelectOutputLimit((int Long, int Short) limit)
+        {
+            if (_closing || _starting || IsRecording || _frameEditor?.IsDragging == true) return;
+            _chosenOutputLimit = limit;
+            if (SetLimitPair(limit)) ApplySettingsChange();
+        }
+
+        private bool SetLimitPair((int Long, int Short) limit)
+        {
+            var (width, height) = _region.Width >= _region.Height
+                ? (limit.Long, limit.Short) : (limit.Short, limit.Long);
+            if (width == _settings.MaxResolutionWidth && height == _settings.MaxResolutionHeight)
+                return false;
+            _settingLimit = true;
+            try
+            {
+                _settings.MaxResolutionWidth = width;
+                _settings.MaxResolutionHeight = height;
+            }
+            finally { _settingLimit = false; }
+            try { SettingsService.Save(SettingsRoot.Current); }
+            catch (Exception ex) { Debug.WriteLine("Could not save recording size limit: " + ex.Message); }
+            return true;
         }
 
         private void NormalizeResolutionCaps()
@@ -1084,7 +1187,8 @@ namespace Prisc.UI
             // theirs. A composition recording stays put; see MoveToOutputFolderAsync.
             session.VideoPath = _savedPath;
             session.DurationMs = (long)_lastStatusElapsed.TotalMilliseconds;
-            session.PreviewImgPath = Path.Combine(_sessionDir, "cropped.png");
+            if (_region != _originalRegion) session.IgnoreInitialCapturePoster = true;
+            session.PreviewImgPath = _region == _originalRegion ? Path.Combine(_sessionDir, "cropped.png") : null;
             session.OriginalBounds = _region;
             session.CornerRadius = _cornerRadius;
             session.WebcamTrack = ResolveWebcamTrack();
@@ -1306,6 +1410,7 @@ namespace Prisc.UI
 
         private void HideWindows()
         {
+            RetireFrameEditor();
             try { _border?.Hide(); }
             catch { }
             try { _toolbar?.Hide(); }

@@ -8,7 +8,7 @@ using Prisc.Geometry2D;
 
 namespace Prisc.Drawing.Graphics
 {
-    [GraphicDesc("Line", Skills = Skill.Stroke | Skill.Color | Skill.DashStyle)]
+    [GraphicDesc("Line", Skills = Skill.Stroke | Skill.Color | Skill.DashStyle | Skill.Shadow)]
     public class GraphicLine : GraphicBase
     {
         public Point LineStart

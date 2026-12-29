@@ -15,7 +15,7 @@ namespace Prisc.Drawing.Graphics
     /// every draw/hit-test path) — and changes NOTHING else: fields, JSON names, handle
     /// numbering, Normalize and the Move/MoveHandleTo raise pattern are contracts.
     /// </summary>
-    [GraphicDesc("Rectangle", Skills = Skill.Angle | Skill.Color | Skill.Stroke | Skill.Radius | Skill.DashStyle)]
+    [GraphicDesc("Rectangle", Skills = Skill.Angle | Skill.Color | Skill.Stroke | Skill.Radius | Skill.DashStyle | Skill.Shadow)]
     public class GraphicRectangle : GraphicBase
     {
         public double Left

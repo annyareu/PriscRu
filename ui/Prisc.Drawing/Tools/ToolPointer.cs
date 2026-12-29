@@ -19,7 +19,8 @@ namespace Prisc.Drawing.Tools
             None,
             Move, // object(s) are moved
             HandleDrag, // object is edited via dragging a handle (e.g. resize, rotate)
-            GroupSelection
+            GroupSelection,
+            OverlayAdditiveClick // Ctrl+object in locked overlay adds, never drags a handle
         }
 
         private SelectionMode _selectMode = SelectionMode.None;
@@ -30,6 +31,7 @@ namespace Prisc.Drawing.Tools
         private double _handleRatio;
         private GraphicText.CornerResize _textCornerResize;
         private GraphicText.SpacingResize _textSpacingResize;
+        private GraphicStickyNote.PaperResize _notePaperResize;
 
         // Keep state about last and current point (used to edit objects via dragging, e.g. move and resize).
         // Drag bookkeeping is root-window space in DOUBLE precision. The previous screen-space scheme
@@ -136,8 +138,23 @@ namespace Prisc.Drawing.Tools
             var wpfPt = s.Position;
             _textCornerResize = null;
             _textSpacingResize = null;
+            _notePaperResize = null;
             _lastPointRoot = CanvasToRoot(drawingCanvas, s.Position);
             drawingCanvas.SetHoveredGraphic(null); // the hover cue is for the mouse-up state only
+
+            bool additiveOverlay = drawingCanvas.IsOverlayMode && drawingCanvas.OverlayControlSelectionGesture;
+            if (additiveOverlay && graphic != null)
+            {
+                // Ctrl+object is a selection action, including a press on a selected tracker.
+                // Don't collapse a group or accidentally move/resize it on a jittery click.
+                _lockedPress = null;
+                _wasEdit = false;
+                _handleGrabbedObject = null;
+                drawingCanvas.CaptureMouse(s.Pointer);
+                _selectMode = SelectionMode.OverlayAdditiveClick;
+                graphic.IsSelected = true;
+                return;
+            }
 
             // a locked graphic cannot be dragged, so its body acts as background (a press there
             // starts a marquee, as it did when locked graphics were transparent) and only a click
@@ -150,14 +167,19 @@ namespace Prisc.Drawing.Tools
             // Capture mouse until MouseUp event is received
             drawingCanvas.CaptureMouse(s.Pointer);
 
+            // In locked hybrid geometry, Ctrl selects/adds; Shift keeps its drawing/resize
+            // constraint role. Ordinary Pointer (including S-held) retains its historical
+            // Ctrl/Shift additive selection. The Ctrl latch survives releasing the key.
+            bool additive = additiveOverlay || (!(drawingCanvas.IsOverlayMode && drawingCanvas.OverlayHybridGeometrySelection) &&
+                (s.Modifiers == KeyModifiers.Control || s.Modifiers == KeyModifiers.Shift));
             // Unselect all other objects if:
             if (
                 // ... dragging a handle, OR
                 handleNumber > 0 ||
                 // ... dragging an unselected object or creating a selection rectangle,
                 ((graphic == null || !graphic.IsSelected) &&
-                 // ... and the user didn’t press Ctrl or Shift. (exact-equality modifier check, as in WPF)
-                 s.Modifiers != KeyModifiers.Control && s.Modifiers != KeyModifiers.Shift))
+                 // ... and this is not an additive selection.
+                 !additive))
             {
                 drawingCanvas.UnselectAllExcept(graphic);
             }
@@ -192,6 +214,8 @@ namespace Prisc.Drawing.Tools
                     {
                         _textCornerResize = text.BeginCornerResize(handleNumber, wpfPt, drawingCanvas.CanvasUiElementScale);
                         _textSpacingResize = text.BeginSpacingResize(handleNumber, wpfPt, drawingCanvas.CanvasUiElementScale);
+                        if (text is GraphicStickyNote note)
+                            _notePaperResize = note.BeginPaperResize(handleNumber, wpfPt, drawingCanvas.CanvasUiElementScale);
                     }
 
                     // initial aspect ratio
@@ -267,7 +291,7 @@ namespace Prisc.Drawing.Tools
                 return;
             }
 
-            if (!drawingCanvas.IsMouseCaptured)
+            if (!drawingCanvas.IsMouseCaptured || _selectMode == SelectionMode.OverlayAdditiveClick)
                 return;
 
             _wasEdit = true;
@@ -298,6 +322,10 @@ namespace Prisc.Drawing.Tools
                         if (_textCornerResize != null && _handleGrabbedObject is GraphicText text)
                         {
                             text.MoveCornerTo(wpfPt, _textCornerResize);
+                        }
+                        else if (_notePaperResize != null && _handleGrabbedObject is GraphicStickyNote note)
+                        {
+                            note.MovePaperTo(wpfPt, _notePaperResize);
                         }
                         else if (_textSpacingResize != null && _handleGrabbedObject is GraphicText spacingText)
                         {
@@ -366,8 +394,17 @@ namespace Prisc.Drawing.Tools
         /// </summary>
         public override void OnMouseUp(DrawingCanvas drawingCanvas, PointerState s)
         {
+            // The final physical release may arrive before another move event. Use its
+            // coordinates while the paper-side snapshot is still live.
+            if (_notePaperResize != null && _handleGrabbedObject is GraphicStickyNote note &&
+                drawingCanvas.IsMouseCaptured && GraphicLine.Distance(s.Position, RootToCanvas(drawingCanvas, _lastPointRoot)) > 1e-8)
+            {
+                note.MovePaperTo(s.Position, _notePaperResize);
+                _wasEdit = true;
+            }
             _textCornerResize = null;
             _textSpacingResize = null;
+            _notePaperResize = null;
             if (!drawingCanvas.IsMouseCaptured)
             {
                 drawingCanvas.Cursor = HelperFunctions.DefaultCursor;
@@ -385,6 +422,11 @@ namespace Prisc.Drawing.Tools
             if (_selectMode == SelectionMode.GroupSelection)
             {
                 GraphicSelectionRectangle r = (GraphicSelectionRectangle)(drawingCanvas[drawingCanvas.Count - 1]);
+                // A captured Ctrl marquee remains a marquee even if Ctrl came up first.
+                // Its last physical release point, rather than a stale last move, is its corner.
+                if (drawingCanvas.IsOverlayMode && drawingCanvas.OverlayControlSelectionGesture &&
+                    GraphicLine.Distance(s.Position, RootToCanvas(drawingCanvas, _lastPointRoot)) > 1e-8)
+                    r.MoveHandleTo(s.Position, 5);
                 r.Normalize();
                 Rect rect = r.Bounds;
 
@@ -455,6 +497,7 @@ namespace Prisc.Drawing.Tools
             }
             _textCornerResize = null;
             _textSpacingResize = null;
+            _notePaperResize = null;
             _lockedPress = null;
             _selectMode = SelectionMode.None;
             canvas.GraphicsList.RequestValidation();

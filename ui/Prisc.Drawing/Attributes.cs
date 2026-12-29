@@ -31,6 +31,8 @@ namespace Prisc.Drawing
 
         /// <summary>A background fill color, separate from the (foreground) color.</summary>
         Fill = 1 << 15,
+        Shadow = 1 << 16,
+        BrushStyle = 1 << 17, // new strokes only; not a skill of an existing GraphicBrush
     }
 
     /// <summary>

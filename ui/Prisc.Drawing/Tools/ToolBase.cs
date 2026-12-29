@@ -44,6 +44,10 @@ namespace Prisc.Drawing.Tools
 
     internal abstract class ToolBase
     {
+        // Most active tools always edit their defaults. A repeat-mode geometry tool can also
+        // select an existing shape without switching to the pointer.
+        internal virtual bool EditsExistingStyle(Graphics.GraphicBase graphic) => false;
+
         protected Point LastMouseDownPt;
         protected Point LastMouseMovePt;
 

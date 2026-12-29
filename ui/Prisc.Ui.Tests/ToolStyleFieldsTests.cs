@@ -42,6 +42,11 @@ namespace Prisc.Ui.Tests
             {
                 foreach (var value in field.Values)
                 {
+                    if (value == StyleValue.BrushStyle)
+                    {
+                        Assert.NotNull(typeof(SettingsEditor).GetProperty(nameof(SettingsEditor.BrushStyle)));
+                        continue;
+                    }
                     Assert.True(ToolStyleFields.SettingsPaths.TryGetValue(value, out var path), $"{value} has no settings path");
                     Assert.NotNull(typeof(SavedToolSettings).GetProperty(path));
                 }
@@ -53,6 +58,7 @@ namespace Prisc.Ui.Tests
         {
             foreach (var value in ToolStyleFields.All.SelectMany(f => f.Values))
             {
+                if (value == StyleValue.BrushStyle) continue; // editor preference, not an existing stroke
                 Assert.True(ToolStyleFields.CanvasPaths.TryGetValue(value, out var path), $"{value} has no canvas path");
                 Assert.NotNull(typeof(DrawingCanvas).GetProperty(path));
             }

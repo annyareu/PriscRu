@@ -16,7 +16,7 @@ namespace Prisc.Drawing.Graphics
     /// <see cref="Scale"/>, the label size multiplier, beyond the line — the endpoints are the rest
     /// of the state, everything drawn is derived from them.
     /// </summary>
-    [GraphicDesc("Measure", Skills = Skill.Stroke | Skill.Color | Skill.Scale)]
+    [GraphicDesc("Measure", Skills = Skill.Stroke | Skill.Color | Skill.Scale | Skill.Shadow)]
     public class GraphicMeasure : GraphicLine
     {
         public const double MinScale = 0.5;

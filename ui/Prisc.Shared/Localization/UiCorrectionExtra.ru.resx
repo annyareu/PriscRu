@@ -211,4 +211,59 @@
   <data name="Clipboard_GlobalUploadDisabled" xml:space="preserve">
     <value>Загрузка из буфера обмена доступна только через меню в трее, без глобальной горячей клавиши.</value>
   </data>
+  <data name="RecentDeleteSelected" xml:space="preserve">
+    <value>Удалить выбранные ({0})</value>
+  </data>
+  <data name="RecentDeleteNone" xml:space="preserve">
+    <value>Выбрано: {0}. Все записи открыты, заняты или недоступны. Папки не удалены.</value>
+  </data>
+  <data name="RecentDeleteConfirm" xml:space="preserve">
+    <value>Выбрано: {0}. Папок к удалению: {1}. Будет пропущено: {2}. Файлы проектов, исходные записи и снимки внутри этих папок будут удалены безвозвратно. Файлы, сохранённые вне этих папок, останутся.</value>
+  </data>
+  <data name="RecentDeleteTitle" xml:space="preserve">
+    <value>Удалить папки проектов ({0})?</value>
+  </data>
+  <data name="RecentDeleteResult" xml:space="preserve">
+    <value>Папок удалено: {0}. Пропущено (заняты или недоступны): {1}. Не удалось удалить полностью: {2}.</value>
+  </data>
+  <data name="RecordingFrame_PressStart" xml:space="preserve">
+    <value>НАЖМИТЕ
+СТАРТ</value>
+  </data>
+  <data name="RecordingFrame_SizeMenu" xml:space="preserve">
+    <value>Размер и разрешение</value>
+  </data>
+  <data name="RecordingFrame_Area" xml:space="preserve">
+    <value>Область записи: {0} × {1}</value>
+  </data>
+  <data name="RecordingFrame_Result" xml:space="preserve">
+    <value>Видео: {0} × {1}</value>
+  </data>
+  <data name="RecordingFrame_Ratio" xml:space="preserve">
+    <value>Пропорции рамки: {0}   ›</value>
+  </data>
+  <data name="RecordingFrame_Free" xml:space="preserve">
+    <value>Свободные</value>
+  </data>
+  <data name="RecordingFrame_Limit" xml:space="preserve">
+    <value>Разрешение: {0}   ›</value>
+  </data>
+  <data name="RecordingFrame_Original" xml:space="preserve">
+    <value>Исходное</value>
+  </data>
+  <data name="RecordingFrame_Capped" xml:space="preserve">
+    <value>До {0} × {1}</value>
+  </data>
+  <data name="RecordingFrame_Custom" xml:space="preserve">
+    <value>Свой: {0} × {1}</value>
+  </data>
+  <data name="RecordingFrame_NoUpscale" xml:space="preserve">
+    <value>Маленькая область не увеличивается</value>
+  </data>
+  <data name="RecordingFrame_SavedLimit" xml:space="preserve">
+    <value>Сохранено: {0}</value>
+  </data>
+  <data name="RecordingFrame_MonitorUnknown" xml:space="preserve">
+    <value>Разрешение монитора не определено</value>
+  </data>
 </root>

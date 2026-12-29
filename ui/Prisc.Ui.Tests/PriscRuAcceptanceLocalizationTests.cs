@@ -45,7 +45,7 @@ namespace Prisc.Ui.Tests
             finally { CultureInfo.CurrentUICulture = previous; }
         }
 
-        private static void IncludeApplicationResources()
+        internal static void IncludeApplicationResources()
         {
             // HeadlessApp supplies Semi only. The color chooser also consumes these exact
             // production resources (including the bundled MonoFontFamily).

@@ -27,6 +27,8 @@ namespace Prisc.Drawing.Tools
         internal const double TEXTBOX_ALIGN_X = 0;
 
         private GraphicText _newText;
+        private bool _drewRectangle;
+        private Point? _clickCenter;
         private GraphicText _editText;
         private TextBox _txtBox;
         private string _oldText;
@@ -41,11 +43,7 @@ namespace Prisc.Drawing.Tools
 
         /// <summary>The graphic a press creates.</summary>
         protected virtual GraphicText CreateGraphic(DrawingCanvas canvas, Point pt)
-        {
-            var graphic = new GraphicText(canvas, pt) { Body = String.Empty };
-            graphic.WrapWidth = Math.Max(24, graphic.FontSize * 9);
-            return graphic;
-        }
+            => new GraphicText(canvas, pt) { Body = String.Empty };
 
         /// <summary>Places the new graphic at the pointer while the press drags it around.</summary>
         protected virtual void PlaceGraphic(GraphicText graphic, Point pt)
@@ -78,6 +76,7 @@ namespace Prisc.Drawing.Tools
 
         protected override void OnMouseDownImpl(DrawingCanvas canvas, Point pt)
         {
+            _drewRectangle = false;
             _newText = CreateGraphic(canvas, pt);
             _newText.IsSelected = true;
             canvas.GraphicsList.Add(_newText);
@@ -86,24 +85,76 @@ namespace Prisc.Drawing.Tools
 
         protected override void OnMouseMoveImpl(DrawingCanvas canvas, Point pt)
         {
-            if (_newText != null)
+            if (_newText?.GetType() == typeof(GraphicText))
+                PlacePlainDraft(canvas, pt);
+            else if (_newText != null)
                 PlaceGraphic(_newText, pt);
+        }
+
+        // A click places the starter at its center. Once the pointer passes the same small
+        // drag threshold used by the eraser, the two corners define a wrapping rectangle.
+        private void PlacePlainDraft(DrawingCanvas canvas, Point pt)
+        {
+            var delta = pt - LastMouseDownPt;
+            var scale = canvas.CanvasUiElementScale;
+            if (!_drewRectangle && Math.Sqrt(Math.Pow(delta.X / scale.DpiScaleX, 2)
+                + Math.Pow(delta.Y / scale.DpiScaleY, 2)) > 3)
+                _drewRectangle = true;
+
+            if (!_drewRectangle)
+            {
+                CenterOn(_newText, LastMouseDownPt);
+                return;
+            }
+
+            // The chosen rectangle is axis aligned regardless of AutoFill's random click tilt.
+            // Normalize from either direction. Honor the existing 24-unit body width floor;
+            // a large type size also needs at least one em to allow a narrow vertical block.
+            _newText.Angle = 0;
+            _newText.WrapWidth = Math.Max(Math.Max(24, _newText.FontSize),
+                Math.Abs(delta.X) - _newText.Padding * 2);
+            _newText.MinimumBodyHeight = Math.Max(1, Math.Abs(delta.Y) - _newText.Padding * 2);
+            _newText.Normalize();
+            // The original pressed corner remains fixed even for a clamped, very narrow/short
+            // rectangle dragged left or up: grow towards the pointer, not behind its anchor.
+            var width = _newText.Right - _newText.Left;
+            var height = _newText.Bottom - _newText.Top;
+            var left = LastMouseDownPt.X - (delta.X < 0 ? width : 0);
+            var top = LastMouseDownPt.Y - (delta.Y < 0 ? height : 0);
+            _newText.Move(left - _newText.Left, top - _newText.Top);
+        }
+
+        public override void OnMouseUp(DrawingCanvas canvas, PointerState s)
+        {
+            // In repeat mode the inherited mouse-move handler interprets a released button as
+            // hover, so explicitly apply the final corner even when no final move event arrived.
+            if (_newText?.GetType() == typeof(GraphicText) && canvas.IsMouseCaptured)
+                PlacePlainDraft(canvas, s.Position);
+            base.OnMouseUp(canvas, s);
         }
 
         protected override void OnMouseUpImpl(DrawingCanvas canvas)
         {
             if (_newText != null)
             {
-                CreateTextBox(_newText, canvas, true);
+                var graphic = _newText;
                 _newText = null;
+                Point? center = graphic.GetType() == typeof(GraphicText) && !_drewRectangle
+                    ? LastMouseDownPt : null;
+                CreateTextBox(graphic, canvas, true, center);
             }
         }
 
-        public void CreateTextBox(GraphicText graphicsText, DrawingCanvas drawingCanvas, bool newGraphic = false)
+        private static void CenterOn(GraphicText text, Point center)
+            => text.Move(center.X - text.CenterOfRotation.X, center.Y - text.CenterOfRotation.Y);
+
+        public void CreateTextBox(GraphicText graphicsText, DrawingCanvas drawingCanvas, bool newGraphic = false,
+            Point? clickCenter = null)
         {
             if (_txtBox != null || _editText != null)
                 AbortOperation(drawingCanvas);
 
+            _clickCenter = clickCenter;
             graphicsText.Editing = true;
             _editText = graphicsText;
 
@@ -152,23 +203,28 @@ namespace Prisc.Drawing.Tools
             }
             else
             {
-                // Empty plain-text drafts get usable caret space, never persisted sample text.
-                // Keep old annotations auto-sized unless the user has dragged a wrap-width handle.
-                _txtBox.MinWidth = newGraphic ? graphicsText.FontSize * 9 : 0;
-                _txtBox.MinHeight = newGraphic ? graphicsText.FontSize * 2.3 : 0;
+                // The starter frame is a view-only minimum. Only an explicit width stored
+                // in the annotation (e.g. from a side handle) enables soft wrapping.
+                _txtBox.TextWrapping = TextWrapping.NoWrap;
                 if (graphicsText.WrapWidth > 0) {
                     _txtBox.Width = graphicsText.WrapWidth;
-                    _txtBox.MinWidth = Math.Min(_txtBox.MinWidth, graphicsText.WrapWidth);
                     _txtBox.TextWrapping = TextWrapping.Wrap;
                 }
                 _txtBox.BorderBrush = new SolidColorBrush(drawingCanvas.HandleColor);
                 _txtBox.BorderThickness = new Thickness(1);
                 _txtBox.AcceptsTab = true;
 
-                PlaceOverPlainText(graphicsText);
-                ApplyLineSpacing(graphicsText);
-                if (String.IsNullOrEmpty(graphicsText.Body))
-                    ShowDraftHint(graphicsText, drawingCanvas);
+                UpdatePlainTextFrame(graphicsText, drawingCanvas, true);
+                // The presenter binding may update just after TextChanged was delivered.
+                // Reconcile against the arranged size, not merely a possibly stale Measure.
+                _txtBox.SizeChanged += (sender, e) =>
+                {
+                    if (!ReferenceEquals(sender, _txtBox))
+                        return;
+                    CenterLiveField(e.NewSize);
+                    if (_draftHint is { IsVisible: true })
+                        PositionDraftHint(graphicsText, e.NewSize);
+                };
             }
 
             var editBox = _txtBox;
@@ -211,21 +267,18 @@ namespace Prisc.Drawing.Tools
 
             _txtBox.TextChanged += (sender, e) =>
             {
-                graphicsText.Body = ((TextBox)sender).Text ?? "";
                 if (!ReferenceEquals(sender, _txtBox))
-                    return;
+                    return; // a queued change from a cancelled editor must not overwrite the rollback
+                graphicsText.Body = _txtBox.Text ?? "";
                 if (_draftHint != null)
                     _draftHint.IsVisible = String.IsNullOrEmpty(_txtBox.Text);
                 if (graphicsText is GraphicCount badge)
                     PlaceOverBadge(badge);
                 else if (graphicsText is GraphicStickyNote stickyNote)
                     PlaceOverNote(stickyNote);
-                else if (graphicsText.LineHeightFactor > 0)
+                else
                 {
-                    // Recompute the minimum safe advance after edits introduce taller glyphs or
-                    // change the wrap. Keep the caret/selection and exported layout in agreement.
-                    PlaceOverPlainText(graphicsText);
-                    ApplyLineSpacing(graphicsText);
+                    UpdatePlainTextFrame(graphicsText, drawingCanvas);
                 }
             };
 
@@ -242,6 +295,45 @@ namespace Prisc.Drawing.Tools
             // showing context menu.
             _txtBox.ContextFlyout = null;
             _txtBox.ContextMenu = null;
+        }
+
+        private void UpdatePlainTextFrame(GraphicText text, DrawingCanvas canvas, bool opening = false)
+        {
+            ApplyLineSpacing(text);
+            bool empty = String.IsNullOrEmpty(text.Body);
+            if (text.WrapWidth > 0)
+            {
+                // A mouse-drawn rectangle uses a durable floor, not a ceiling; keep the
+                // manually chosen width and allow the presenter to grow down as needed.
+                if (text.MinimumBodyHeight > 0 || text.LineHeightFactor <= 0)
+                    _txtBox.MinHeight = Math.Max(text.MinimumBodyHeight,
+                        text.LineHeightFactor > 0 ? _txtBox.MinHeight : 0);
+                if (empty && (opening || text.MinimumBodyHeight > 0))
+                {
+                    RemoveDraftHint(canvas);
+                    ShowDraftHint(text, canvas);
+                }
+            }
+            else
+            {
+                // The spacious starter frame exists only for blank auto-width text.
+                // Natural presenter dimensions take over as soon as the user types.
+                _txtBox.MinWidth = empty ? text.FontSize * 9 : 0;
+                if (text.LineHeightFactor <= 0)
+                    _txtBox.MinHeight = 0;
+                if (empty)
+                {
+                    _txtBox.MinHeight = Math.Max(_txtBox.MinHeight, text.FontSize * 2.3);
+                    RemoveDraftHint(canvas);
+                    ShowDraftHint(text, canvas);
+                }
+            }
+
+            if (_clickCenter is Point center)
+                CenterOn(text, center);
+            PlaceOverPlainText(text);
+            if (_draftHint is { IsVisible: true })
+                PositionDraftHint(text, _txtBox.DesiredSize);
         }
 
         // A non-interactive canvas child, not a popup: a focus-taking popup commits the edit.
@@ -276,21 +368,28 @@ namespace Prisc.Drawing.Tools
             _draftHint.Measure(unconstrained);
             if (placement == TextDraftHintPlacement.Inside)
             {
-                var width = Math.Max(_draftHint.DesiredSize.Width,
-                    _txtBox.Width > 0 ? _txtBox.Width : _txtBox.MinWidth);
-                text.WrapWidth = width;
-                _txtBox.Width = width;
-                _txtBox.MinHeight = Math.Max(_txtBox.MinHeight, text.FontSize * 1.15 + _draftHint.DesiredSize.Height);
+                if (double.IsNaN(_txtBox.Width))
+                    _txtBox.MinWidth = Math.Max(_txtBox.MinWidth, _draftHint.DesiredSize.Width);
+                // An explicitly drawn narrow rectangle must not be enlarged just to fit
+                // instructions. Position an out-of-room Inside hint above it instead.
+                if (text.MinimumBodyHeight <= 0)
+                    _txtBox.MinHeight = Math.Max(_txtBox.MinHeight,
+                        text.FontSize * 1.15 + _draftHint.DesiredSize.Height);
             }
-            // Center the card on the actual field, not on the longest line's left edge.
-            // A wider Above hint may extend on both sides; do not widen the annotation for it.
-            _txtBox.Measure(unconstrained);
-            var center = _txtBox.RenderTransform.Value.Transform(
-                new Point(_txtBox.DesiredSize.Width / 2, _txtBox.DesiredSize.Height / 2));
+        }
+
+        private void PositionDraftHint(GraphicText text, Size size)
+        {
+            var placement = SettingsRoot.Current?.Editor.TextDraftHintPlacement ?? TextDraftHintPlacement.Above;
+            var transform = _txtBox.RenderTransform.Value;
+            var center = transform.Transform(new Point(size.Width / 2, size.Height / 2));
+            var topCenter = transform.Transform(new Point(size.Width / 2, 0));
+            var inside = placement == TextDraftHintPlacement.Inside &&
+                (text.MinimumBodyHeight <= 0 || (_draftHint.DesiredSize.Width <= size.Width &&
+                 text.FontSize * 1.15 + _draftHint.DesiredSize.Height <= size.Height));
             Canvas.SetLeft(_draftHint, Canvas.GetLeft(_txtBox) + center.X - _draftHint.DesiredSize.Width / 2);
-            Canvas.SetTop(_draftHint, placement == TextDraftHintPlacement.Inside
-                ? text.Top + text.Padding + text.FontSize * 1.15
-                : text.Top + text.Padding - _draftHint.DesiredSize.Height - 3);
+            Canvas.SetTop(_draftHint, Canvas.GetTop(_txtBox) + topCenter.Y +
+                (inside ? text.FontSize * 1.15 : -_draftHint.DesiredSize.Height - 3));
         }
 
         private void RemoveDraftHint(DrawingCanvas canvas)
@@ -312,6 +411,20 @@ namespace Prisc.Drawing.Tools
             _txtBox.RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Relative);
             Canvas.SetLeft(_txtBox, text.Left);
             Canvas.SetTop(_txtBox, text.Top);
+            _txtBox.Measure(new Size(Double.PositiveInfinity, Double.PositiveInfinity));
+            CenterLiveField(_txtBox.DesiredSize);
+        }
+
+        private void CenterLiveField(Size size)
+        {
+            if (_clickCenter is Point anchor)
+            {
+                // The empty starter may be wider than the underlying text (especially with
+                // an Inside hint). The whole live field, not its top-left, belongs on the click.
+                var mid = _txtBox.RenderTransform.Value.Transform(new Point(size.Width / 2, size.Height / 2));
+                Canvas.SetLeft(_txtBox, anchor.X - mid.X);
+                Canvas.SetTop(_txtBox, anchor.Y - mid.Y);
+            }
         }
 
         private void ApplyLineSpacing(GraphicText text)
@@ -358,6 +471,8 @@ namespace Prisc.Drawing.Tools
         public override void AbortOperation(DrawingCanvas canvas)
         {
             base.AbortOperation(canvas);
+            _clickCenter = null;
+            _drewRectangle = false;
             if (_newText != null)
             {
                 canvas.GraphicsList.Remove(_newText);
@@ -419,6 +534,12 @@ namespace Prisc.Drawing.Tools
 
             var newText = _editText.GetType() == typeof(GraphicText) ? _txtBox.Text : _txtBox.Text.Trim();
             _editText.Body = newText;
+            if (_clickCenter is Point anchor)
+            {
+                _editText.Editing = false;
+                _editText.Normalize();
+                CenterOn(_editText, anchor);
+            }
 
             if (newText != _oldText)
             {
@@ -433,6 +554,8 @@ namespace Prisc.Drawing.Tools
             var txtBox = _txtBox;
             _txtBox = null;
             _editText = null;
+            _clickCenter = null;
+            _drewRectangle = false;
             DetachDeactivated();
             RemoveDraftHint(drawingCanvas);
             drawingCanvas.Children.Remove(txtBox);

@@ -155,6 +155,12 @@
                  reaches outside the row: the pulse overlay's -4 margin only cancels this padding. -->
             <Setter Property="ClipToBounds" Value="False" />
         </Style>
+        <Style Selector="Border.selectionMark">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="ListBoxItem:selected Border.selectionMark">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
         <!-- row actions appear on hover / selection; hidden but layout-stable otherwise. Applies to
              both the card's own action bar and the per-upload buttons on the link rows. -->
         <Style Selector="ListBox.sessions ListBoxItem StackPanel.rowActions">
@@ -258,28 +264,24 @@
     </UserControl.Styles>
 
     <Panel>
-    <controls:FadeEdgeScrollViewer x:Name="SessionScroller">
+    <Grid RowDefinitions="Auto,*">
+    <Button x:Name="DeleteSelectionButton" Grid.Row="0" HorizontalAlignment="Left"
+            Margin="12,0,0,6" IsVisible="False" Click="DeleteSelectionClicked" />
+    <controls:FadeEdgeScrollViewer x:Name="SessionScroller" Grid.Row="1">
         <StackPanel Margin="0,0,16,16">
 
             <!-- zero state: shown until the first capture exists, and again whenever the header's
                  filter matches nothing. Its wording is set by UpdateEmptyState, which knows which of
                  the two it is. -->
-            <StackPanel IsVisible="{Binding !Groups.Count}" Margin="0,24,0,0" Spacing="6">
+            <StackPanel x:Name="EmptyState" Margin="0,24,0,0" Spacing="6">
                 <TextBlock x:Name="EmptyTitle" Classes="Base" />
                 <TextBlock x:Name="EmptyDetail" Opacity="0.7" TextWrapping="Wrap" />
             </StackPanel>
 
-            <!-- VM-side grouping replaces the WPF CollectionViewSource (decision table #52). -->
-            <ItemsControl ItemsSource="{Binding Groups}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="local:SessionGroupVm">
-                        <StackPanel>
-                            <TextBlock Margin="12,8,0,8" Classes="H6" Text="{Binding Name}" />
-                            <ListBox Classes="sessions"
-                                     SelectionMode="Single"
-                                     KeyDown="SessionListKeyDown"
-                                     SelectionChanged="SessionSelectionChanged"
-                                     ItemsSource="{Binding Items}">
+            <!-- One native selection model spans all dates. Date labels decorate real rows,
+                 so a Shift range never includes a selectable "header" or crosses a hidden row. -->
+            <ListBox x:Name="SessionList" Classes="sessions" SelectionMode="Multiple"
+                     KeyDown="SessionListKeyDown" SelectionChanged="SessionSelectionChanged">
                                 <!-- stated explicitly for CacheLength: it defaults to 0, so the
                                      realized set would be exactly the visible rows with no
                                      look-ahead at all and every preview would pop in as it
@@ -293,7 +295,12 @@
                                 </ListBox.ItemsPanel>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate DataType="prisc:SessionInfo">
-                                        <Grid Background="Transparent"
+                                        <StackPanel>
+                                        <Border Classes="recentDateHeading" Background="Transparent" Padding="0,6,0,8"
+                                                IsVisible="{Binding RecentGroupHeading, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Classes="H6" Text="{Binding RecentGroupHeading}" />
+                                        </Border>
+                                        <Grid x:Name="SessionCard" Background="Transparent"
                                               DoubleTapped="ViewDoubleClick"
                                               ColumnDefinitions="Auto,12,*">
                                             <Grid.ContextMenu>
@@ -325,6 +332,9 @@
                                                     <MenuItem Header="{loc:T Ui_Delete_e2d0a549}" Click="DeleteItemClicked" />
                                                 </ContextMenu>
                                             </Grid.ContextMenu>
+                                            <Border Classes="selectionMark" Grid.ColumnSpan="3" Margin="-3"
+                                                    CornerRadius="5" IsHitTestVisible="False"
+                                                    BorderThickness="2,0,0,0" BorderBrush="{DynamicResource SemiColorPrimary}" />
                                             <!-- what PulseSelection animates to point out a row the app selected on the
                                                  user's behalf. First child, so it washes over the selection color but
                                                  stays behind the row's own content; -4 cancels the ListBoxItem padding so
@@ -675,15 +685,13 @@
                                                                 IsVisible="{Binding ActiveRender, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                             </StackPanel>
                                         </Grid>
+                                        </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
-                            </ListBox>
-                        </StackPanel>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            </ListBox>
         </StackPanel>
     </controls:FadeEdgeScrollViewer>
+    </Grid>
 
     <!-- the rows' rename flyout (Controls/RenameSessionPopup), shared with both editors; one for
          the page rather than one per row, since only one can be open at a time. -->
