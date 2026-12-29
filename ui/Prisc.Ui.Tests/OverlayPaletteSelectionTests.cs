@@ -33,6 +33,10 @@ public class OverlayPaletteSelectionTests
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private readonly SettingsRoot _oldSettings;
+        // A headless window has no native HWND foreground ownership. Simulate only
+        // whether this drawing session owns the keyboard; actual controls still
+        // receive focus and key events through Avalonia's headless input.
+        private bool _hasSessionForeground = true;
         public readonly DrawOnScreenSession Session;
         public readonly DrawOnScreenToolbar Toolbar;
         public readonly DrawOnScreenWindow[] Windows;
@@ -50,8 +54,7 @@ public class OverlayPaletteSelectionTests
                 Application.Current!.Resources.MergedDictionaries.Add(
                     new Avalonia.Markup.Xaml.Styling.ResourceInclude(uri) { Source = uri });
             }
-            Session = (DrawOnScreenSession)Activator.CreateInstance(typeof(DrawOnScreenSession),
-                Private, null, new object[] { false }, null);
+            Session = new DrawOnScreenSession(false, () => _hasSessionForeground, _ => { });
             var sharedKeys = Field<DrawHotkeys>(Session, "_canvasHotkeys");
             Toolbar = new DrawOnScreenToolbar(Session, sharedKeys);
             typeof(DrawOnScreenSession).GetField("_toolbar", Private)!.SetValue(Session, Toolbar);
@@ -89,7 +92,12 @@ public class OverlayPaletteSelectionTests
         public TrayButton Tile(ToolType tool) => Field<List<(ToolType Tool, TrayButton Button)>>(Toolbar, "_tools")
             .Single(x => x.Tool == tool).Button;
         public void PickTool(ToolType tool) => Click(Tile(tool));
-        public void LoseKeyboard() => typeof(DrawOnScreenSession).GetMethod("OnFocusSettled", Private)!.Invoke(Session, null);
+        public void SettleFocus() => typeof(DrawOnScreenSession).GetMethod("OnFocusSettled", Private)!.Invoke(Session, null);
+        public void LoseKeyboard()
+        {
+            _hasSessionForeground = false;
+            SettleFocus();
+        }
         public void RightClickSelectionTile()
         {
             var button = Tile(ToolType.Pointer);
@@ -783,8 +791,21 @@ public class OverlayPaletteSelectionTests
         Assert.True(r.IsSelected);
         Assert.True(f.Session.State.SelectionLocked);
         f.PickTool(ToolType.Text);
-        f.Draw(0, new Point(270, 180), new Point(270, 180));
+        Assert.Equal(ToolType.Text, f.Session.State.EffectiveTool);
+        Assert.True(f.Session.State.IsDrawing);
+        Assert.False(f.Windows[0].ClickThrough);
+        var point = new Point(270, 180);
+        var press = f.Press(0, point);
+        f.Move(0, press, point);
+        f.Release(0, press, point, pump: false);
+        Assert.True(f.Canvas().IsTextEditing);
         var editor = Assert.Single(f.Canvas().Children.OfType<TextBox>());
+        // Settle a pending focus notification deterministically, even when the
+        // native runner took longer than the 150ms focus-loss interval.
+        f.SettleFocus();
+        Fixture.Pump();
+        Assert.True(f.Canvas().IsTextEditing);
+        Assert.Same(editor, Assert.Single(f.Canvas().Children.OfType<TextBox>()));
         editor.Focus();
         editor.Text = "replace this";
         await f.Windows[0].Clipboard!.SetTextAsync("Привет Ctrl");
@@ -800,6 +821,24 @@ public class OverlayPaletteSelectionTests
         Assert.False(f.Session.State.ControlSelectionGesture);
         f.Canvas().CommitTextEdit();
         Assert.Equal("Привет Ctrl", Assert.IsType<GraphicText>(f.Canvas().GraphicsList.Last()).Body);
+    }
+
+    [AvaloniaFact]
+    public void SettledForegroundLossStillClosesEmptyTextDraftAndStopsDrawing()
+    {
+        using var f = new Fixture();
+        f.PickTool(ToolType.Text);
+        f.RightClickSelectionTile();
+        f.Draw(0, new Point(220, 180), new Point(220, 180));
+        Assert.True(f.Canvas().IsTextEditing);
+        Assert.Single(f.Canvas().Children.OfType<TextBox>());
+        f.LoseKeyboard();
+        Fixture.Pump();
+        Assert.False(f.Canvas().IsTextEditing);
+        Assert.Empty(f.Canvas().Children.OfType<TextBox>());
+        Assert.Empty(f.Canvas().GraphicsList);
+        Assert.True(f.Session.State.ClickThrough);
+        Assert.False(f.Session.State.SelectionLocked);
     }
 
     [AvaloniaFact]

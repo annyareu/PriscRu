@@ -98,9 +98,22 @@ namespace Prisc.UI.DrawOnScreen
         // over a screenshot taken as the session opened (see ToggleOnScreenshot)
         private readonly bool _frozen;
 
+        private readonly Func<bool> _hasSessionForeground;
+        private readonly Action<Window> _forceForeground;
+
         private DrawOnScreenSession(bool frozen)
+            : this(frozen, null, window => WindowNativeExtensions.ForceForeground(window))
+        {
+        }
+
+        // Headless tests supply a simulated session foreground. The real application
+        // keeps the native foreground check and native activation (not IsActive).
+        internal DrawOnScreenSession(bool frozen, Func<bool> hasSessionForeground,
+            Action<Window> forceForeground)
         {
             _frozen = frozen;
+            _hasSessionForeground = hasSessionForeground;
+            _forceForeground = forceForeground;
             _canvasHotkeys = new DrawHotkeys(this, down =>
             {
                 foreach (var overlay in _overlays)
@@ -1080,7 +1093,10 @@ namespace Prisc.UI.DrawOnScreen
         /// SetForegroundWindow still sets; the key window of the active app on macOS (see
         /// <see cref="WindowNativeExtensions.IsForeground"/>).</summary>
         private bool HasKeyboard =>
-            _colorDialog != null || _toolbar?.IsToolStyleMenuOpen == true || WindowNativeExtensions.IsForeground(_toolbar) || _overlays.Any(o => WindowNativeExtensions.IsForeground(o.Window));
+            _colorDialog != null || _toolbar?.IsToolStyleMenuOpen == true ||
+            (_hasSessionForeground?.Invoke() ??
+                (WindowNativeExtensions.IsForeground(_toolbar) ||
+                 _overlays.Any(o => WindowNativeExtensions.IsForeground(o.Window))));
 
         /// <summary>
         /// Puts the keyboard on the toolbar: past the foreground lock on Windows
@@ -1092,7 +1108,7 @@ namespace Prisc.UI.DrawOnScreen
         {
             if (_colorDialog is { } dialog)
             {
-                WindowNativeExtensions.ForceForeground(dialog);
+                _forceForeground(dialog);
                 dialog.Activate();
                 OnFocusMoved();
                 return;
@@ -1100,7 +1116,7 @@ namespace Prisc.UI.DrawOnScreen
             if (_toolbar == null)
                 return;
 
-            WindowNativeExtensions.ForceForeground(_toolbar);
+            _forceForeground(_toolbar);
             _toolbar.Activate();
             OnFocusMoved();
         }
