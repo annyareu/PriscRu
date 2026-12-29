@@ -1,6 +1,6 @@
 # Synthetic test scene for an isolated Windows CI runner only, never on a user's desktop.
-param([Parameter(Mandatory=$true)][string]$WavePath,
-      [Parameter(Mandatory=$true)][string]$ReadyPath)
+param([Parameter(Mandatory=$true)][string]$ReadyPath,
+      [string]$WavePath)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -24,8 +24,11 @@ $label.Font = [System.Drawing.Font]::new('Segoe UI', 24)
 $label.Text = 'PriscRu synthetic recording acceptance'
 $label.Location = [System.Drawing.Point]::new(16, 16)
 $form.Controls.Add($label)
-$player = [System.Media.SoundPlayer]::new($WavePath)
-$player.Load()
+$player = $null
+if ($WavePath) {
+    $player = [System.Media.SoundPlayer]::new($WavePath)
+    $player.Load()
+}
 $timer = [System.Windows.Forms.Timer]::new()
 $timer.Interval = 250
 $timer.Add_Tick({
@@ -36,7 +39,7 @@ $timer.Add_Tick({
     }
 })
 $form.Add_Shown({
-    $player.PlayLooping()
+    if ($null -ne $player) { $player.PlayLooping() }
     $timer.Start()
     # The source window fills the exact region. Write only once it has been shown.
     $b = $form.Bounds
@@ -47,7 +50,6 @@ try {
 } finally {
     $timer.Stop()
     $timer.Dispose()
-    $player.Stop()
-    $player.Dispose()
+    if ($null -ne $player) { $player.Stop(); $player.Dispose() }
     $form.Dispose()
 }

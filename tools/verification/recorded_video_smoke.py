@@ -63,14 +63,14 @@ def wait_ready(process, ready_path):
     raise RuntimeError('No interactive Windows fixture screen; recording acceptance not verified')
 
 
-def record(exe, region, workdir, studio):
+def record(exe, region, workdir, studio, mode):
     workdir.mkdir()
     output = workdir / 'video.mp4'
     settings = workdir / 'obs-settings.json'
     settings.write_text(json.dumps({
         'fps': 15, 'crf': 24, 'hw_accel': False, 'low_cpu': False,
         'cursor': False, 'tracker': False,
-        'speakers': ['default'], 'microphones': [],
+        'speakers': [] if mode == 'video-only' else ['default'], 'microphones': [],
     }), encoding='utf-8')
     args = [str(exe), '--region', region, '--output', str(output), '--settings', str(settings),
             '--pause', '--capture-method', 'auto']
@@ -142,7 +142,8 @@ def record(exe, region, workdir, studio):
     if tracks.get('screen', {}).get('index') != 0:
         raise RuntimeError(f'Expected the screen track at index 0: {tracks}')
     audio = tracks.get('audio') or []
-    expected_kind = 'speaker' if studio else 'mixed'
+    # libobs needs an audio encoder even without any attached audio source (tracks.rs).
+    expected_kind = 'speaker' if studio and mode == 'av' else 'mixed'
     if len(audio) != 1 or audio[0].get('kind') != expected_kind or audio[0].get('index') != 0:
         raise RuntimeError(f'Unexpected audio track report: {audio}')
     if studio:
@@ -158,9 +159,14 @@ def record(exe, region, workdir, studio):
     return output, None
 
 
-def validate(path, workdir, ffmpeg, ffprobe, expected_size=None):
-    report = verify(path, ffmpeg, ffprobe, min_frames=15, min_audio_streams=1,
-                    active_audio_streams=(0,), min_duration=2.0, max_duration=30.0)
+def validate(path, workdir, ffmpeg, ffprobe, expected_size=None, mode='av', audio_counts=None):
+    report = verify(path, ffmpeg, ffprobe, min_frames=15, min_audio_streams=1 if mode == 'av' else 0,
+                    active_audio_streams=(0,) if mode == 'av' else (), min_duration=2.0, max_duration=30.0)
+    if mode == 'video-only':
+        audio = report['audio']
+        if audio_counts is None or len(audio) not in audio_counts or any(track['rms'] > .00001 for track in audio):
+            raise RuntimeError(f'Unexpected sound or track count in video-only run: {audio}; expected {audio_counts} silent tracks')
+    report['acceptance_scope'] = mode
     if expected_size is not None:
         actual = (report['video'][0]['width'], report['video'][0]['height'])
         if actual != expected_size:
@@ -189,7 +195,7 @@ def validate(path, workdir, ffmpeg, ffprobe, expected_size=None):
     return report
 
 
-def editor_render(app, source, session, workdir, ffmpeg, ffprobe, expected_size):
+def editor_render(app, source, session, workdir, ffmpeg, ffprobe, expected_size, mode, audio_counts):
     output = workdir / 'export.mp4'
     before = digest(source)
     env = dict(os.environ, PRISC_VIDEO_SMOKE='1')
@@ -207,7 +213,7 @@ def editor_render(app, source, session, workdir, ffmpeg, ffprobe, expected_size)
         raise RuntimeError(f'Incomplete real editor evidence: {proof}')
     if digest(source) != before:
         raise RuntimeError('Editor/render modified the input recording')
-    validate(output, workdir, ffmpeg, ffprobe, expected_size)
+    validate(output, workdir, ffmpeg, ffprobe, expected_size, mode, audio_counts)
 
 
 def create_tiny_regression_fixture(results, wav, ffmpeg):
@@ -221,8 +227,9 @@ def create_tiny_regression_fixture(results, wav, ffmpeg):
             f.write(rgb * (8 * 4))
     video = workdir / 'video.mp4'
     subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                    '-video_size', '8x4', '-framerate', '30', '-i', str(raw), '-stream_loop', '-1', '-i', str(wav),
-                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', '3', str(video)],
+                    '-video_size', '8x4', '-framerate', '30', '-i', str(raw),
+                    *(['-stream_loop', '-1', '-i', str(wav), '-c:a', 'aac'] if wav else ['-an']),
+                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-t', '3', str(video)],
                    check=True, timeout=60)
     session = workdir / 'session.json'
     session.write_text(json.dumps({'Name':'Synthetic 8x4 regression', 'ContentKind':'video',
@@ -234,6 +241,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--package', required=True, type=Path)
     p.add_argument('--results', required=True, type=Path)
+    p.add_argument('--mode', choices=['av', 'video-only'], default='av')
     p.add_argument('--ffmpeg', default='ffmpeg')
     p.add_argument('--ffprobe', default='ffprobe')
     a = p.parse_args()
@@ -244,13 +252,17 @@ def main():
     results.mkdir(parents=True, exist_ok=False)
     exe = (package / 'recorder' / 'prisc_recorder.exe').resolve(strict=True)
     app = (package / 'Prisc.Ui.exe').resolve(strict=True)
-    wav = results / 'speaker-test.wav'
-    write_signal(wav)
+    mode = a.mode
+    print(f'Recording acceptance scope: {mode}', flush=True)
+    wav = results / 'speaker-test.wav' if mode == 'av' else None
+    if wav:
+        write_signal(wav)
     ready = results / 'fixture-ready.json'
     fixture_script = Path(__file__).with_name('recording-fixture.ps1').resolve(strict=True)
     with (results / 'fixture.log').open('wb') as log:
         fixture = subprocess.Popen(['powershell.exe', '-NoProfile', '-NonInteractive', '-STA',
-                                    '-File', str(fixture_script), '-WavePath', str(wav), '-ReadyPath', str(ready)],
+                                    '-File', str(fixture_script), '-ReadyPath', str(ready),
+                                    *(['-WavePath', str(wav)] if wav else [])],
                                    stdout=log, stderr=subprocess.STDOUT)
         try:
             region = wait_ready(fixture, ready)
@@ -259,15 +271,21 @@ def main():
             for name, studio in [('instant', False), ('studio', True)]:
                 workdir = results / name
                 print(f'Recording actual {name} mode', flush=True)
-                source, session = record(exe, region, workdir, studio)
-                validate(source, workdir, a.ffmpeg, a.ffprobe, capture_size)
+                source, session = record(exe, region, workdir, studio, mode)
+                validate(source, workdir, a.ffmpeg, a.ffprobe, capture_size, mode, (1,))
         finally:
             terminate(fixture)
     # Close the synthetic always-on-top source before opening the actual editor window.
-    editor_render(app, source, session, workdir, a.ffmpeg, a.ffprobe, capture_size)
+    editor_render(app, source, session, workdir, a.ffmpeg, a.ffprobe, capture_size, mode, (0, 1))
     source, session, workdir = create_tiny_regression_fixture(results, wav, a.ffmpeg)
-    validate(source, workdir, a.ffmpeg, a.ffprobe, (8, 4))
-    editor_render(app, source, session, workdir, a.ffmpeg, a.ffprobe, (8, 4))
+    validate(source, workdir, a.ffmpeg, a.ffprobe, (8, 4), mode, (0,))
+    editor_render(app, source, session, workdir, a.ffmpeg, a.ffprobe, (8, 4), mode, (0,))
+    if mode == 'video-only':
+        (results / 'VIDEO_ONLY_PASS.txt').write_text(
+            'VIDEO ONLY. Actual Instant/Studio recordings, decoded moving pixels and Studio editor playback/export verified. '
+            'The native capture had no speaker or microphone sources; its mandatory mixed track was silent. '
+            'The additional 8x4 editor fixture had no audio track. Audible recording was NOT tested.\n', encoding='utf-8')
+        return 0
     (results / 'PASS.txt').write_text('Actual Instant+Studio recording and Studio editor/playback/export decoded successfully; synthetic 8x4 editor/playback/export passed.\n', encoding='utf-8')
     return 0
 

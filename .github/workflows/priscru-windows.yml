@@ -7,6 +7,12 @@ on:
     branches:
       - 'prisc-ru/**'
   workflow_dispatch:
+    inputs:
+      recording_mode:
+        description: Actual recording acceptance scope (video-only does not test audible recording)
+        type: choice
+        options: [av, video-only]
+        default: av
 
 permissions:
   contents: read
@@ -17,6 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # Full A/V remains the default. Only an explicit dispatch choice or a tagged push can run video-only.
+  RECORDING_MODE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.recording_mode == 'video-only') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[video-only]'))) && 'video-only' || 'av' }}
   CARGO_TERM_COLOR: always
   PRISC_DISABLE_TELEMETRY: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -322,9 +330,12 @@ jobs:
         shell: pwsh
         timeout-minutes: 15
         run: |
-          python tools/verification/recorded_video_smoke.py --package publish --results recording-acceptance --ffmpeg ffmpeg.exe --ffprobe ffprobe.exe
+          python tools/verification/recorded_video_smoke.py --package publish --results recording-acceptance --mode $env:RECORDING_MODE --ffmpeg ffmpeg.exe --ffprobe ffprobe.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (-not (Test-Path recording-acceptance/PASS.txt -PathType Leaf)) { throw "Recording acceptance proof missing" }
+          $marker = if ($env:RECORDING_MODE -eq 'video-only') { 'VIDEO_ONLY_PASS.txt' } else { 'PASS.txt' }
+          if (-not (Test-Path "recording-acceptance/$marker" -PathType Leaf)) { throw "Recording acceptance proof missing: $marker" }
+          Copy-Item "recording-acceptance/$marker" publish/
+          Add-Content -Path publish/BUILD-PROVENANCE.txt -Value "Recording acceptance: $env:RECORDING_MODE"
 
       - name: Upload video acceptance evidence
         if: always()
@@ -336,7 +347,8 @@ jobs:
             recording-acceptance/**/recorder.events.jsonl
             recording-acceptance/**/*.log
             recording-acceptance/**/*.editor-error.txt
-            recording-acceptance/PASS.txt
+            recording-acceptance/**/obs-settings.json
+            recording-acceptance/*PASS.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -378,11 +390,14 @@ jobs:
           Происхождение нативных файлов: NATIVE-PROVENANCE.txt
           Лицензия: LICENSE.txt / NOTICE.txt
           '@ | Set-Content -Path publish/README-PriscRu.txt -Encoding utf8
+          if ($env:RECORDING_MODE -eq 'video-only') {
+            Add-Content -Path publish/README-PriscRu.txt -Encoding utf8 -Value "`nЭта тестовая сборка проверена только по видео. Проверка записи со слышимым звуком не выполнялась."
+          }
 
       - name: Upload complete portable package
         uses: actions/upload-artifact@v7
         with:
-          name: PriscRu-win-x64-${{ github.run_number }}
+          name: PriscRu-win-x64-${{ github.run_number }}${{ env.RECORDING_MODE == 'video-only' && '-VIDEO_ONLY' || '' }}
           path: publish/
           if-no-files-found: error
           retention-days: 30
