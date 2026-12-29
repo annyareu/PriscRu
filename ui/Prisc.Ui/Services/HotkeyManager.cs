@@ -419,12 +419,15 @@ namespace Prisc.UI
 
             entry.Setter(_settings, gestures);
 
+            // Drop old OS registrations immediately, before the blocking disk save. A sharing
+            // violation or other persistence error must not leave the removed hotkey active in
+            // this running process. The save error is still surfaced by the UI's error handling.
+            entry.SyncShortcuts(gestures);
+            Rebind(entry);
+
             // explicit-save policy: persisting the gesture is a UI-layer responsibility.
             if (SettingsRoot.Current != null)
                 SettingsService.Save(SettingsRoot.Current);
-
-            entry.SyncShortcuts(gestures);
-            Rebind(entry);
         }
 
         private void Rebind(HotkeyEntry entry)

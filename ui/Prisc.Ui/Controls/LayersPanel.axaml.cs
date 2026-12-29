@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Input;
 using Avalonia;
@@ -227,7 +228,8 @@ namespace Prisc.UI.Controls
             rowsHost.Children.Clear();
             _rowGraphics.Clear();
 
-            var graphics = _canvas?.GraphicsList?.GetGraphicList(false);
+            var graphics = _canvas?.GraphicsList?.GetGraphicList(false)
+                .Where(g => g is not GraphicFilledRectangle { IsRegionCover: true }).ToArray();
             bool empty = graphics == null || graphics.Length == 0;
             emptyText.IsVisible = empty;
             if (empty)
@@ -425,7 +427,9 @@ namespace Prisc.UI.Controls
             if (target == fromRow)
                 return;
 
-            _canvas?.MoveGraphicToIndex(_rowGraphics[fromRow], _rowGraphics.Count - 1 - target);
+            var canvas = _canvas;
+            if (canvas != null)
+                canvas.MoveGraphicToIndex(_rowGraphics[fromRow], canvas.GraphicsList.IndexOf(_rowGraphics[target]));
         }
 
         // The Compact chrome is the hand-picked dark palette these rows have always used; the

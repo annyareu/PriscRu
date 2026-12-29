@@ -233,8 +233,10 @@ namespace Prisc.UI
                 // Studio records at a fixed CRF; Instant at the user's preset (the VideoQuality
                 // enum members are the CRF values).
                 Crf = settings.Crf,
-                MaxWidth = settings.MaxResolutionWidth,
-                MaxHeight = settings.MaxResolutionHeight,
+                // Never let an accidental near-zero cap reach OBS, even in a WAIT reconfigure.
+                // The page persists the normalization on capture/start, not during typing.
+                MaxWidth = RecordingResolutionGuard.NormalizeCap(settings.MaxResolutionWidth),
+                MaxHeight = RecordingResolutionGuard.NormalizeCap(settings.MaxResolutionHeight),
                 HwAccel = settings.HardwareAccelerated,
                 LowCpu = settings.LowCpuUsage,
                 Cursor = !inputCapture && settings.ShowMouseCursor,

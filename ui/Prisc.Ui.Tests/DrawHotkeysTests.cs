@@ -177,6 +177,7 @@ namespace Prisc.Ui.Tests
             public void PickTool(ToolType tool) => Calls.Add("PickTool " + tool);
             public void ClickTool(ToolType tool) => Calls.Add("ClickTool " + tool);
             public void PickArrowStyle(Prisc.Drawing.Graphics.ArrowHeadStyle style) => Calls.Add("PickArrowStyle " + style);
+            public void PickBrushStyle(Prisc.Config.BrushInkStyle style) => Calls.Add("PickBrushStyle " + style);
             public void BeginTemporarySelection() => Calls.Add("BeginTemporarySelection");
             public void EndTemporarySelection() => Calls.Add("EndTemporarySelection");
             public void ToggleSelectionLock() => Calls.Add("ToggleSelectionLock");

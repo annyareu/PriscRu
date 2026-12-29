@@ -161,6 +161,7 @@ namespace Prisc.UI
             drawingCanvas.ArtworkBackground = _settings.Editor.CanvasBackground;
             drawingCanvas.ZoomSampling = _settings.Editor.ZoomSampling;
             drawingCanvas.KeepDrawingToolSelected = _settings.Editor.KeepDrawingToolSelected;
+            drawingCanvas.NewBrushStyle = _settings.Editor.BrushStyle;
             drawingCanvas.HandleColor = AppStyles.AccentColor;
             drawingCanvas.StateUpdated += drawingCanvas_StateUpdated;
             LoadSessionState();
@@ -779,6 +780,8 @@ namespace Prisc.UI
             // deselect it, Space pan).
             if (saveMenu.HandleKey(e))
                 return;
+            if (_brushStyleMenu != null)
+                return; // the popup owns its navigation and Escape
 
             // An open mini color picker owns Escape and Enter, and neither may reach the canvas
             // underneath (Escape cancels the in-progress drawing operation). Checked ahead of the
@@ -1141,6 +1144,8 @@ namespace Prisc.UI
                 drawingCanvas.ZoomSampling = _settings.Editor.ZoomSampling;
             if (e.PropertyName is null or nameof(SettingsEditor.KeepDrawingToolSelected))
                 drawingCanvas.KeepDrawingToolSelected = _settings.Editor.KeepDrawingToolSelected;
+            if (e.PropertyName is null or nameof(SettingsEditor.BrushStyle))
+                drawingCanvas.NewBrushStyle = _settings.Editor.BrushStyle;
             if (e.PropertyName is null or nameof(SettingsEditor.CustomImageSavePresets) or nameof(SettingsEditor.DefaultCopyPresetId)
                 or nameof(SettingsEditor.LastSavePresetId))
             {
@@ -1292,7 +1297,9 @@ namespace Prisc.UI
                     Header = entry.DisplayName,
                     Shortcut = ShortcutLabel(entry.Shortcut),
                     Description = entry.Description,
-                    Bullets = entry.Bullets,
+                    Bullets = entry.Tool == ToolType.Brush
+                        ? (entry.Bullets ?? Array.Empty<string>()).Append(Loc.T("Brush_Style_Tip")).ToArray()
+                        : entry.Bullets,
                     ImageDemoName = entry.DemoName,
                 },
             });
@@ -1302,7 +1309,38 @@ namespace Prisc.UI
             button.Bind(ToggleButton.IsCheckedProperty, CompiledBinding.Create<DrawingCanvas, ToolType>(c => c.Tool,
                 source: drawingCanvas, mode: BindingMode.OneWay, converter: new ToolTypeConverter(), converterParameter: name));
 
+            if (entry.Tool == ToolType.Brush)
+                button.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
+                {
+                    if (e.GetCurrentPoint(button).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed)
+                        return;
+                    e.Handled = true;
+                    OpenBrushStyleMenu(button);
+                }, RoutingStrategies.Tunnel);
             return button;
+        }
+
+        private MenuFlyout _brushStyleMenu;
+        private void OpenBrushStyleMenu(Control anchor)
+        {
+            _brushStyleMenu?.Hide();
+            var menu = BrushStyleMenu.Create(_settings.Editor.BrushStyle, style =>
+            {
+                if (drawingCanvas.IsToolDragActive)
+                    return;
+                _settings.Editor.BrushStyle = style;
+                SelectTool(ToolType.Brush, toggleIfActive: false);
+                TrySaveSettings();
+            });
+            menu.Placement = PlacementMode.RightEdgeAlignedTop;
+            _brushStyleMenu = menu;
+            menu.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_brushStyleMenu, menu))
+                    _brushStyleMenu = null;
+            };
+            try { menu.ShowAt(anchor); }
+            catch { _brushStyleMenu = null; throw; }
         }
 
         private Geometry FindIconGeometry(string key)

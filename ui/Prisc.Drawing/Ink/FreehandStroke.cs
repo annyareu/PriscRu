@@ -386,7 +386,7 @@ namespace Prisc.Drawing.Ink
         /// without a fitting pass. NonZero is mandatory: EvenOdd would punch a hole wherever the
         /// stroke crosses itself. Depends on nothing but its arguments.
         /// </summary>
-        internal static StreamGeometry BuildGeometry(ReadOnlySpan<GraphicBrush.Sample> samples, double size)
+        internal static StreamGeometry BuildGeometry(ReadOnlySpan<GraphicBrush.Sample> samples, double size, bool uniform = false)
         {
             var points = _strokePoints ??= new List<StrokePoint>();
             var left = _left ??= new List<Point>();
@@ -394,6 +394,13 @@ namespace Prisc.Drawing.Ink
             var outline = _outline ??= new List<Point>();
 
             GetStrokePoints(samples, size, points);
+            if (uniform)
+                for (int i = 0; i < points.Count; i++)
+                {
+                    var point = points[i];
+                    point.Pressure = 0.5;
+                    points[i] = point;
+                }
             GetStrokeOutlinePoints(points, size, left, right, outline);
             return ToGeometry(outline);
         }

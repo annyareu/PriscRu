@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Prisc.Config;
 using Prisc.Drawing.Ink;
 using Prisc.Drawing.Rendering;
 
@@ -56,6 +57,26 @@ namespace Prisc.Drawing.Graphics
             }
         }
 
+        // Artistic is zero: old session, history and clipboard payloads without this field
+        // rebuild exactly as before. The mode belongs to each stroke, not to the current tool.
+        private BrushInkStyle _inkStyle;
+        public BrushInkStyle InkStyle => _inkStyle;
+        public override bool DropShadowEffect
+        {
+            get => _inkStyle != BrushInkStyle.Solid && base.DropShadowEffect;
+            set => base.DropShadowEffect = value;
+        }
+
+        public override Color ObjectColor
+        {
+            get
+            {
+                var color = base.ObjectColor;
+                return _inkStyle == BrushInkStyle.Solid ? Color.FromRgb(color.R, color.G, color.B) : color;
+            }
+            set => base.ObjectColor = value;
+        }
+
         private Point _origin;
         private Sample[] _samples = Array.Empty<Sample>();
 
@@ -79,12 +100,13 @@ namespace Prisc.Drawing.Graphics
         { }
 
         public GraphicBrush(DrawingCanvas canvas, Point origin)
-            : this(canvas.ObjectColor, canvas.LineWidth, origin)
+            : this(canvas.ObjectColor, canvas.LineWidth, origin, canvas.NewBrushStyle)
         { }
 
-        public GraphicBrush(Color objectColor, double lineWidth, Point origin)
-            : base(objectColor, lineWidth)
+        public GraphicBrush(Color objectColor, double lineWidth, Point origin, BrushInkStyle style = BrushInkStyle.Artistic)
+            : base(objectColor, lineWidth, style != BrushInkStyle.Solid)
         {
+            _inkStyle = style;
             _origin = origin;
             _samples = new[] { new Sample(default, 0) };
         }
@@ -102,7 +124,7 @@ namespace Prisc.Drawing.Graphics
         internal virtual double Size => Math.Max(1, SizePerLineWidth * LineWidth);
 
         /// <summary>A fresh, empty outline for the current <see cref="Size"/>: the ink's shape.</summary>
-        internal virtual IInkOutline CreateOutline() => new FreehandStrokeBuilder(Size);
+        internal virtual IInkOutline CreateOutline() => new FreehandStrokeBuilder(Size, _inkStyle == BrushInkStyle.Solid);
 
         internal int SampleCount => _building?.Count ?? _samples.Length;
 

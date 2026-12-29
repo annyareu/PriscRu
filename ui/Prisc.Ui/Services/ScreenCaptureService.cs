@@ -253,7 +253,16 @@ namespace Prisc.UI
                     // is already gone by now, and ReverseImageSearch deletes the file when it is
                     // done with it (the OcrUpload arm below is the precedent for an action whose
                     // directory is gone by the time it is dispatched).
-                    await ReverseImageSearch.SearchAsync(result.ImagePath);
+                    if (SettingsRoot.Current.Capture.ImageSearchYandex != result.ImageSearchYandex)
+                    {
+                        SettingsRoot.Current.Capture.ImageSearchYandex = result.ImageSearchYandex;
+                        try { SettingsService.Save(SettingsRoot.Current); }
+                        catch (Exception ex) { Debug.WriteLine("Failed to save image-search provider: " + ex.Message); }
+                    }
+                    if (result.ImageSearchYandex)
+                        await YandexImageSearch.SearchAsync(result.ImagePath);
+                    else
+                        await ReverseImageSearch.SearchAsync(result.ImagePath);
                     break;
                 case CaptureAction.OcrUpload:
                     // the recognized text travels in the result, not in a session — the
@@ -466,6 +475,8 @@ namespace Prisc.UI
             // there is no mode and no tray item behind it, so this switch is the whole feature.
             if (!settings.ImageSearchEnabled)
                 args.Add("--no-image-search");
+            if (settings.ImageSearchYandex)
+                args.Add("--yandex-image-search");
 
             // The SAVE button writes the file inside the capturer, so the naming the editor's
             // save dialog does — the user's filename pattern, rendered and uniquified against
@@ -553,6 +564,7 @@ namespace Prisc.UI
         /// directory before that directory was deleted — so it is the caller's to delete once the
         /// search has been posted.</summary>
         public string ImagePath { get; init; }
+        public bool ImageSearchYandex { get; init; }
         public Color? Color { get; init; }
         public ScreenRect Region { get; init; }
         public string SessionDir { get; init; }
@@ -801,8 +813,9 @@ namespace Prisc.UI
             // the caller owns and the directory goes the way OcrUpload's does. This branch must
             // stay above the fall-through DeleteSessionDir below — the PNG has to be rescued
             // before the directory goes away.
-            const string searchImagePrefix = "search-image";
-            if (action != null && action.StartsWith(searchImagePrefix, StringComparison.OrdinalIgnoreCase))
+            bool searchGoogle = String.Equals(action, "search-image", StringComparison.OrdinalIgnoreCase);
+            bool searchYandex = String.Equals(action, "search-image yandex", StringComparison.OrdinalIgnoreCase);
+            if (searchGoogle || searchYandex)
             {
                 string imagePath = null;
                 try
@@ -824,7 +837,7 @@ namespace Prisc.UI
                 DeleteSessionDir(sessionDir);
 
                 if (!String.IsNullOrEmpty(imagePath))
-                    return new CaptureResult { Action = CaptureAction.SearchImage, ImagePath = imagePath };
+                    return new CaptureResult { Action = CaptureAction.SearchImage, ImagePath = imagePath, ImageSearchYandex = searchYandex };
 
                 Debug.WriteLine("search-image marker with no readable image");
                 return null;

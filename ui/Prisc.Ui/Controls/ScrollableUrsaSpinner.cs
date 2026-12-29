@@ -16,7 +16,8 @@ namespace Prisc.UI.Controls
     /// to have comes from the <c>PART_Spinner</c> ButtonSpinner underneath, which spins only while
     /// keyboard focus is already inside the control. That is no use in a properties bar, where the
     /// point of the wheel is to adjust a field you are merely pointing at. This subclass handles the
-    /// wheel on the tunnel, before the spinner sees it, and spins regardless of focus.
+    /// wheel on the tunnel, before the spinner sees it, and by default spins regardless of focus.
+    /// A settings field whose accidental change is destructive can opt in to focus-only wheel.
     /// </para>
     /// The event is swallowed whether or not it paid out a notch, exactly as
     /// <see cref="CompactSpinner"/> does: the bar it sits in scrolls, and a wheel that both spun the
@@ -41,12 +42,23 @@ namespace Prisc.UI.Controls
         /// stream of ~0.05 fractions where a mouse reports one ±1 per detent.</summary>
         private WheelNotchAccumulator _wheelNotches;
 
+        /// <summary>For high-impact settings on a scrolling page, pass the unfocused wheel
+        /// event through to the page rather than silently changing the value under the mouse.
+        /// The other spinner users (notably drawing properties) keep their existing behavior.</summary>
+        public bool RequiresFocusForWheel { get; set; }
+
+        /// <summary>For recording resolution caps only. A downward notch from visible zero
+        /// clears the field; the next upward notch restores the first positive step. The
+        /// binding maps the blank presentation to the same unrestricted cap as zero.</summary>
+        public bool AllowsBlankAtMinimum { get; set; }
+
         // Ursa ships ONE theme for the whole numeric family, keyed on the abstract NumericUpDown
         // (every concrete NumericXxxUpDown points its own style key at it). Without this a subclass
         // looks itself up, finds nothing, and lays out as a 0px-high blank.
         protected override Type StyleKeyOverride => typeof(UrsaNumericUpDown);
 
         private ButtonSpinner _buttonSpinner;
+        private TextBox _blankCapTextBox;
 
         public ScrollableUrsaSpinner()
         {
@@ -64,7 +76,21 @@ namespace Prisc.UI.Controls
         /// </summary>
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
         {
+            if (_blankCapTextBox != null)
+                _blankCapTextBox.TextChanged -= OnBlankCapTextChanged;
+            _blankCapTextBox = null;
             base.OnApplyTemplate(e);
+
+            // Ursa defers typed input until commit/focus loss. Clearing an output cap has
+            // safety meaning immediately: a global recording hotkey must not start with the
+            // stale 720px (or other previous) cap while the field already looks empty. Hook
+            // only these opted-in controls, and only the focused, empty text transition.
+            if (AllowsBlankAtMinimum)
+            {
+                _blankCapTextBox = e.NameScope.Find<TextBox>("PART_TextBox");
+                if (_blankCapTextBox != null)
+                    _blankCapTextBox.TextChanged += OnBlankCapTextChanged;
+            }
 
             IsTabStop = false;
 
@@ -83,6 +109,12 @@ namespace Prisc.UI.Controls
             }
         }
 
+        private void OnBlankCapTextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (sender is TextBox edit && edit.IsKeyboardFocusWithin && String.IsNullOrEmpty(edit.Text) && Value != null)
+                SetCurrentValue(ValueProperty, (double?)null);
+        }
+
         private static void OnSpinnerTemplateApplied(object sender, TemplateAppliedEventArgs e)
         {
             if (e.NameScope.Find<Control>("PART_IncreaseButton") is InputElement increase)
@@ -94,6 +126,11 @@ namespace Prisc.UI.Controls
 
         private void OnTunnelPointerWheelChanged(object sender, PointerWheelEventArgs e)
         {
+            if (RequiresFocusForWheel && !IsKeyboardFocusWithin)
+            {
+                _wheelNotches = default;
+                return; // the underlying ButtonSpinner is itself focus-gated
+            }
             e.Handled = true;
 
             // Vertical only: a two-finger scroll sideways across the properties bar must not
@@ -107,7 +144,11 @@ namespace Prisc.UI.Controls
 
             for (var i = Math.Abs(notches); i > 0; i--)
             {
-                if (notches > 0)
+                if (AllowsBlankAtMinimum && notches < 0 && (Value == null || Value <= Minimum))
+                    SetCurrentValue(ValueProperty, (double?)null);
+                else if (AllowsBlankAtMinimum && notches > 0 && Value == null)
+                    SetCurrentValue(ValueProperty, (double?)Math.Min(Minimum + Step, Maximum));
+                else if (notches > 0)
                     Increase();
                 else
                     Decrease();

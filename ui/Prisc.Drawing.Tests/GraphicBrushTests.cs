@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
+using Prisc.Config;
 using Prisc.Drawing.Graphics;
 using Prisc.Drawing.Ink;
 using Prisc.Drawing.Rendering;
@@ -54,6 +55,46 @@ namespace Prisc.Drawing.Tests
             }
 
             return raw;
+        }
+
+        [AvaloniaFact]
+        public void SolidBrushIsOpaqueShadowlessAndConstantWidthAcrossSpeeds()
+        {
+            var color = Color.FromArgb(80, 217, 220, 223);
+            var g = new GraphicBrush(color, 4, default, BrushInkStyle.Solid);
+            // Fast then slow across a straight line. Width must not depend on sample speed.
+            for (int i = 1; i <= 60; i++)
+                g.AddSample(new Point(i * 3, 0), i <= 30 ? i * 2 : 60 + (i - 30) * 40, 0.1);
+            g.EndStroke();
+
+            Assert.Equal(255, (int)g.ObjectColor.A);
+            Assert.Equal(Color.FromRgb(217, 220, 223), g.ObjectColor);
+            Assert.False(g.DropShadowEffect);
+            g.DropShadowEffect = true;
+            Assert.False(g.DropShadowEffect);
+            Assert.InRange(g.Bounds.Height, 11.5, 12.1);
+            foreach (var x in new[] { 40d, 120d })
+            {
+                Assert.True(g.Contains(new Point(x, 5)));
+                Assert.False(g.Contains(new Point(x, 7)));
+            }
+
+            var bytes = GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[] { g });
+            var roundTrip = Assert.IsType<GraphicBrush>(Assert.Single(GraphicsSerializer.DeserializeFromUtf8Bytes(bytes)));
+            Assert.Equal(BrushInkStyle.Solid, roundTrip.InkStyle);
+            Assert.Equal(g.ObjectColor, roundTrip.ObjectColor);
+            Assert.False(roundTrip.DropShadowEffect);
+            Assert.Equal(g.Bounds, roundTrip.Bounds);
+
+            // Missing mode in a legacy payload must retain the previous artistic ink.
+            var legacy = new GraphicBrush(color, 4, default);
+            var json = System.Text.Json.Nodes.JsonNode.Parse(GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[] { legacy }));
+            Assert.True(json[0].AsObject().Remove("inkStyle"));
+            var old = Assert.IsType<GraphicBrush>(Assert.Single(GraphicsSerializer.DeserializeFromUtf8Bytes(
+                System.Text.Encoding.UTF8.GetBytes(json.ToJsonString()))));
+            Assert.Equal(BrushInkStyle.Artistic, old.InkStyle);
+            Assert.Equal(color, old.ObjectColor);
+            Assert.True(old.DropShadowEffect);
         }
 
         [AvaloniaFact]

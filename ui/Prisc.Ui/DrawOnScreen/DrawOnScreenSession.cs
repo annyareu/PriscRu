@@ -174,7 +174,8 @@ namespace Prisc.UI.DrawOnScreen
             var general = SettingsRoot.Current?.General;
             _keySettings = SettingsRoot.Current?.DrawOnScreen;
             State = DrawOnScreenState.Restored(general?.DrawOnScreenColorIndex, general?.DrawOnScreenSizeIndex,
-                _keySettings?.ShowKeystrokes ?? false, general?.DrawOnScreenCustomColor);
+                _keySettings?.ShowKeystrokes ?? false, general?.DrawOnScreenCustomColor)
+                with { BrushStyle = SettingsRoot.Current?.Editor?.BrushStyle ?? BrushInkStyle.Solid };
             if (_frozen)
                 State = State.Freeze(general?.DrawOnScreenshotTool);
 
@@ -191,7 +192,7 @@ namespace Prisc.UI.DrawOnScreen
                 // it below anyway.
                 _toolbar = new DrawOnScreenToolbar(this, _canvasHotkeys);
                 _toolbar.Closed += OnToolbarClosed;
-                _toolbar.ArrowStyleMenuStateChanged += OnArrowStyleMenuStateChanged;
+                _toolbar.ToolStyleMenuStateChanged += OnToolStyleMenuStateChanged;
                 _toolbar.Opened += (s, e) => KeepToolbarOnTop();
                 _toolbar.PropertyChanged += OnToolbarPropertyChanged;
                 _toolbar.Screens.Changed += OnScreensChanged;
@@ -290,6 +291,21 @@ namespace Prisc.UI.DrawOnScreen
         {
             CommitTextEdits();
             Apply(State.PickArrowStyle(style));
+            Dispatcher.UIThread.Post(() => { if (!_closing) TakeKeyboard(); }, DispatcherPriority.Background);
+        }
+
+        public void PickBrushStyle(BrushInkStyle style)
+        {
+            if (_closing || _overlays.Any(o => o.Canvas.IsToolDragActive))
+                return;
+            CommitTextEdits();
+            Apply(State.PickBrushStyle(style));
+            if (SettingsRoot.Current?.Editor is { } editor)
+            {
+                editor.BrushStyle = style;
+                try { SettingsService.Save(SettingsRoot.Current); }
+                catch { }
+            }
             Dispatcher.UIThread.Post(() => { if (!_closing) TakeKeyboard(); }, DispatcherPriority.Background);
         }
 
@@ -547,7 +563,7 @@ namespace Prisc.UI.DrawOnScreen
             if (_toolbar != null)
             {
                 _toolbar.Closed -= OnToolbarClosed;
-                _toolbar.ArrowStyleMenuStateChanged -= OnArrowStyleMenuStateChanged;
+                _toolbar.ToolStyleMenuStateChanged -= OnToolStyleMenuStateChanged;
                 _toolbar.PropertyChanged -= OnToolbarPropertyChanged;
                 _toolbar.Screens.Changed -= OnScreensChanged;
                 try { _toolbar.Close(); }
@@ -656,6 +672,7 @@ namespace Prisc.UI.DrawOnScreen
             if (!State.IsToolLit(ToolType.Pointer))
                 overlay.Canvas.UnselectAll();
             overlay.Canvas.NewArrowHeadStyle = State.ArrowStyle;
+            overlay.Canvas.NewBrushStyle = State.BrushStyle;
             overlay.Canvas.Tool = State.EffectiveTool;
             overlay.Canvas.Opacity = State.Hidden ? 0 : 1;
         }
@@ -1019,7 +1036,7 @@ namespace Prisc.UI.DrawOnScreen
         /// SetForegroundWindow still sets; the key window of the active app on macOS (see
         /// <see cref="WindowNativeExtensions.IsForeground"/>).</summary>
         private bool HasKeyboard =>
-            _colorDialog != null || _toolbar?.IsArrowStyleMenuOpen == true || WindowNativeExtensions.IsForeground(_toolbar) || _overlays.Any(o => WindowNativeExtensions.IsForeground(o.Window));
+            _colorDialog != null || _toolbar?.IsToolStyleMenuOpen == true || WindowNativeExtensions.IsForeground(_toolbar) || _overlays.Any(o => WindowNativeExtensions.IsForeground(o.Window));
 
         /// <summary>
         /// Puts the keyboard on the toolbar: past the foreground lock on Windows
@@ -1044,7 +1061,7 @@ namespace Prisc.UI.DrawOnScreen
             OnFocusMoved();
         }
 
-        private void OnArrowStyleMenuStateChanged(object sender, EventArgs e) => OnFocusMoved();
+        private void OnToolStyleMenuStateChanged(object sender, EventArgs e) => OnFocusMoved();
 
         private void OnToolbarPropertyChanged(object sender, AvaloniaPropertyChangedEventArgs e)
         {

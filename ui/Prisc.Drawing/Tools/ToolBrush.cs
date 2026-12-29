@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Input;
+using Prisc.Config;
 using Prisc.Drawing.Graphics;
 
 namespace Prisc.Drawing.Tools
@@ -41,7 +42,7 @@ namespace Prisc.Drawing.Tools
         public override void SetCursor(DrawingCanvas canvas)
         {
             double size = Math.Max(1, GraphicBrush.SizePerLineWidth * canvas.LineWidth);
-            canvas.Cursor = BrushCursor.Get(2 * Ink.FreehandStroke.Radius(size, CursorPressure) * BrushCursor.PixelsPerUnit(canvas));
+            canvas.Cursor = BrushCursor.Get(2 * Ink.FreehandStroke.Radius(size, canvas.NewBrushStyle == BrushInkStyle.Solid ? 0.5 : CursorPressure) * BrushCursor.PixelsPerUnit(canvas));
         }
 
         /// <summary>The stroke a press starts, at <paramref name="origin"/>.</summary>

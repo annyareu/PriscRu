@@ -36,6 +36,7 @@ namespace Prisc.Drawing.Ink
         internal const int OverlapVertices = 3;
 
         private readonly double _size;
+        private readonly bool _uniform;
         private int _sampleCount;
         private bool _compacted;
 
@@ -69,9 +70,17 @@ namespace Prisc.Drawing.Ink
 
         private List<Point> _outline = new List<Point>(); // figure scratch
 
-        public FreehandStrokeBuilder(double size)
+        public FreehandStrokeBuilder(double size, bool uniform = false)
         {
             _size = size;
+            _uniform = uniform;
+        }
+
+        private StrokePoint InkPoint(StrokePoint point)
+        {
+            if (_uniform)
+                point.Pressure = 0.5; // radius always size/2; speed changes neither width nor opacity
+            return point;
         }
 
         public double Size => _size;
@@ -137,7 +146,7 @@ namespace Prisc.Drawing.Ink
             // a click or a flick has its own rules (the dot, the dash); batch them
             if (n <= 2)
             {
-                _tail = BuildGeometry(samples, _size);
+                _tail = BuildGeometry(samples, _size, _uniform);
                 _bounds = _tail.Bounds;
                 return;
             }
@@ -145,7 +154,7 @@ namespace Prisc.Drawing.Ink
             // stage one over the samples that are no longer last
             if (_consumed == 0)
             {
-                _points.Add(FirstPoint(samples[0].P));
+                _points.Add(InkPoint(FirstPoint(samples[0].P)));
                 _strokeState = StrokeState.Start(samples[0].P);
                 _consumed = 1;
             }
@@ -154,7 +163,7 @@ namespace Prisc.Drawing.Ink
             {
                 if (StrokeStep(ref _strokeState, samples[i - 1], samples[i], false, _size, out var point))
                 {
-                    _points.Add(point);
+                    _points.Add(InkPoint(point));
                     if (_points.Count == 2)
                         _points[0] = WithV(_points[0], point.V);
                 }
@@ -180,7 +189,7 @@ namespace Prisc.Drawing.Ink
             // the tip, on a copy of the carry (it is redone next time, smoothed)
             var tipState = _strokeState;
             bool hasTip = StrokeStep(ref tipState, samples[n - 2], samples[n - 1], true, _size, out var tip);
-            BuildTailVertices(hasTip, tip);
+            BuildTailVertices(hasTip, InkPoint(tip));
 
             _tail = _tailIsDot ? DotGeometry(_tailTip) : BuildTail(_openStart);
             _bounds = _settled != null ? _settledBounds.Union(_tail.Bounds) : _tail.Bounds;

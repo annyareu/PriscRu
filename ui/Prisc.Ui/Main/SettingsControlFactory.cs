@@ -586,7 +586,18 @@ namespace Prisc.UI.Config
                 // decision table #53: WPFUI NumberBox -> ScrollableUrsaSpinner (double?) bridged to
                 // the int/double settings property by NumericTypeConverter. [Range] bounds the
                 // spinner so it cannot walk the value out of the valid domain.
-                var numeric = new ScrollableUrsaSpinner { Step = 1, FormatString = "0.##" };
+                bool resolutionCap = _obj is SettingsRecording && pd.Name is
+                    nameof(SettingsRecording.MaxResolutionWidth) or nameof(SettingsRecording.MaxResolutionHeight);
+                var numeric = new ScrollableUrsaSpinner
+                {
+                    Step = 1,
+                    FormatString = "0.##",
+                    // A wheel over an unfocused output cap can turn 0 (unlimited) into 9 px,
+                    // then OBS dutifully writes an unusable 8×4 recording. The page should
+                    // scroll instead, without changing these fields or unrelated spinners.
+                    RequiresFocusForWheel = resolutionCap,
+                    AllowsBlankAtMinimum = resolutionCap,
+                };
                 if (range != null)
                 {
                     numeric.Minimum = Convert.ToDouble(range.Minimum, CultureInfo.InvariantCulture);
@@ -598,7 +609,8 @@ namespace Prisc.UI.Config
                 if (GetFirstAttributeOrDefault<SpinnerStepAttribute>(pd) is { } step)
                     numeric.Step = step.Step;
 
-                return new PreferredWidthBox(160, SimpleControlBinding(numeric, pd, ScrollableUrsaSpinner.ValueProperty, new NumericTypeConverter()));
+                return new PreferredWidthBox(160, SimpleControlBinding(numeric, pd, ScrollableUrsaSpinner.ValueProperty,
+                    new NumericTypeConverter(nullMeansZero: resolutionCap)));
             }
 
             if (Is(pd, typeof(Color)))

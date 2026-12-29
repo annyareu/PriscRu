@@ -18,7 +18,7 @@ license.workspace = true
 # - ONNX Runtime is a large native library; a crash in native inference kills
 #   a per-job child, not the editor or the capture overlay;
 # - the embedded model weights (~15 MB RobustVideoMatting fp32 + ~10.6 MB
-#   DPDFNet2 48 kHz + ~35.5 MB PP-OCRv6 det/rec, all fp32) stay out of every
+#   DPDFNet2 48 kHz + ~35.5 MB PP-OCRv6 det/rec + ~8.1 MB Cyrillic PP-OCRv5 rec, all fp32) stay out of every
 #   process that never runs a model — the overlay in particular is spawned
 #   fresh for every capture and pays for its own size in start-up latency.
 #   Canceling a job is killing a process.

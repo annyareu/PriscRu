@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Avalonia.Media;
+using Prisc.Config;
 using Prisc.Drawing.Graphics;
 
 namespace Prisc.UI.DrawOnScreen
@@ -46,6 +47,10 @@ namespace Prisc.UI.DrawOnScreen
 
         public DrawOnScreenState PickArrowStyle(ArrowHeadStyle style) =>
             PickTool(ToolType.Arrow) with { ArrowStyle = style };
+        public BrushInkStyle BrushStyle { get; init; } = BrushInkStyle.Solid;
+        public DrawOnScreenState PickBrushStyle(BrushInkStyle style) =>
+            PickTool(ToolType.Brush) with { BrushStyle = style };
+
         public bool SelectionLocked { get; init; }
         public ToolType EffectiveTool => SelectionHeld || SelectionLocked ? ToolType.Pointer : Tool;
         public DrawOnScreenState BeginSelection() => !IsDrawing ? PickTool(ToolType.Pointer)

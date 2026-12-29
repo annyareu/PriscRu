@@ -17,7 +17,7 @@ using Prisc.Localization;
 
 namespace Prisc.Drawing.Tools
 {
-    internal class ToolText : ToolBase
+    internal class ToolText : ToolDrawOrSelect
     {
         // Alignment fudge so the TextBox text lines up with the rendered GraphicText body (re-tuned in
         // WP15). WPF needed -2 because its TextBox kept a 2px internal inset even with Style=null;
@@ -53,6 +53,27 @@ namespace Prisc.Drawing.Tools
             graphic.Left = pt.X;
             graphic.Top = pt.Y;
             graphic.Normalize();
+        }
+
+        // Text/note share the geometric tools' delegation machinery, but are their own family:
+        // placing text ON a screenshot/shape remains a normal creation gesture. Count and the
+        // overlay preserve their existing behavior.
+        protected override bool CanDelegate(DrawingCanvas canvas) => base.CanDelegate(canvas)
+            && canvas.Tool is ToolType.Text or ToolType.StickyNote;
+
+        protected override bool AcceptsGraphic(GraphicBase graphic) =>
+            graphic is GraphicText and not GraphicCount;
+
+        protected override bool TryActivateExisting(DrawingCanvas canvas, GraphicBase graphic)
+        {
+            if (graphic is not GraphicText text)
+                return false;
+            canvas.UnselectAllExcept(text);
+            text.IsSelected = true;
+            // Open in THIS persistent instance; generic activation always uses ToolText even
+            // for a note, which would leave the note tool unaware of the editor it must finish.
+            CreateTextBox(text, canvas);
+            return true;
         }
 
         protected override void OnMouseDownImpl(DrawingCanvas canvas, Point pt)
@@ -234,7 +255,8 @@ namespace Prisc.Drawing.Tools
                 Text = Loc.T("TextDraft_Hint"),
                 FontSize = Math.Clamp(text.FontSize * 0.65, 10, 15),
                 Foreground = Brushes.Black,
-                TextWrapping = TextWrapping.Wrap,
+                TextWrapping = TextWrapping.NoWrap,
+                TextAlignment = TextAlignment.Center,
                 IsHitTestVisible = false,
             };
             _draftHint = new Border {
@@ -246,18 +268,29 @@ namespace Prisc.Drawing.Tools
                 IsHitTestVisible = false,
                 Focusable = false,
             };
-            var width = placement == TextDraftHintPlacement.Inside
-                ? Math.Max(1, _txtBox.Width > 0 ? _txtBox.Width : _txtBox.MinWidth)
-                : Math.Max(200, _txtBox.MinWidth);
-            _draftHint.MaxWidth = width;
-            _draftHint.Measure(new Size(width, Double.PositiveInfinity));
+            // The localized hint has exactly three explicit lines, so measure it naturally
+            // rather than wrapping a narrow hard-coded width into more lines. Only Inside mode
+            // needs the draft itself to grow to hold the hint; Above and Off keep the compact size.
+            canvas.Children.Add(_draftHint); // measure with the same inherited font as the visible hint
+            var unconstrained = new Size(Double.PositiveInfinity, Double.PositiveInfinity);
+            _draftHint.Measure(unconstrained);
             if (placement == TextDraftHintPlacement.Inside)
+            {
+                var width = Math.Max(_draftHint.DesiredSize.Width,
+                    _txtBox.Width > 0 ? _txtBox.Width : _txtBox.MinWidth);
+                text.WrapWidth = width;
+                _txtBox.Width = width;
                 _txtBox.MinHeight = Math.Max(_txtBox.MinHeight, text.FontSize * 1.15 + _draftHint.DesiredSize.Height);
-            Canvas.SetLeft(_draftHint, text.Left + text.Padding);
+            }
+            // Center the card on the actual field, not on the longest line's left edge.
+            // A wider Above hint may extend on both sides; do not widen the annotation for it.
+            _txtBox.Measure(unconstrained);
+            var center = _txtBox.RenderTransform.Value.Transform(
+                new Point(_txtBox.DesiredSize.Width / 2, _txtBox.DesiredSize.Height / 2));
+            Canvas.SetLeft(_draftHint, Canvas.GetLeft(_txtBox) + center.X - _draftHint.DesiredSize.Width / 2);
             Canvas.SetTop(_draftHint, placement == TextDraftHintPlacement.Inside
                 ? text.Top + text.Padding + text.FontSize * 1.15
                 : text.Top + text.Padding - _draftHint.DesiredSize.Height - 3);
-            canvas.Children.Add(_draftHint);
         }
 
         private void RemoveDraftHint(DrawingCanvas canvas)
@@ -324,6 +357,7 @@ namespace Prisc.Drawing.Tools
 
         public override void AbortOperation(DrawingCanvas canvas)
         {
+            base.AbortOperation(canvas);
             if (_newText != null)
             {
                 canvas.GraphicsList.Remove(_newText);
@@ -370,6 +404,7 @@ namespace Prisc.Drawing.Tools
         /// subsequent press. An empty draft follows the normal abort path.</summary>
         public override void CommitPending(DrawingCanvas canvas)
         {
+            base.CommitPending(canvas);
             if (_txtBox != null && _editText != null)
                 FinishEdit(canvas, false);
         }

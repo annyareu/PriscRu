@@ -488,8 +488,9 @@ pub fn write_image_search_action(
     buffer: &CapturedDesktop,
     peek: Option<&WindowPeekImage>,
     cursor_visible: bool,
+    yandex: bool,
 ) -> ActionResult {
-    match write_image_search_action_inner(session_dir, selection, corner_radius, buffer, peek, cursor_visible) {
+    match write_image_search_action_inner(session_dir, selection, corner_radius, buffer, peek, cursor_visible, yandex) {
         Ok(action_path) => {
             log::info!("search-image action written to {:?}", action_path);
             ActionResult::Success
@@ -508,6 +509,7 @@ fn write_image_search_action_inner(
     buffer: &CapturedDesktop,
     peek: Option<&WindowPeekImage>,
     cursor_visible: bool,
+    yandex: bool,
 ) -> anyhow::Result<PathBuf> {
     std::fs::create_dir_all(session_dir)?;
     let session_dir = absolute_path(session_dir);
@@ -540,7 +542,7 @@ fn write_image_search_action_inner(
     // action.txt last: until it appears the shell sees a directory it
     // simply ignores, so a failure above loses nothing but the capture.
     let action_path = session_dir.join(ACTION_FILE);
-    std::fs::write(&action_path, "search-image\n")?;
+    std::fs::write(&action_path, if yandex { "search-image yandex\n" } else { "search-image\n" })?;
     Ok(action_path)
 }
 
@@ -1081,6 +1083,31 @@ mod tests {
         assert_eq!(std::fs::read_to_string(dir.join(ACTION_FILE)).unwrap(), "share 0,0,640,480\n");
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn image_search_writes_actual_cropped_png_for_either_provider() {
+        let bounds = ScreenRect::from_xy_size(0, 0, 4, 4);
+        let source = CapturedDesktop {
+            bgra: [220u8, 100, 20, 255].repeat(16),
+            width: 4,
+            height: 4,
+            bounds,
+            monitors: vec![],
+            cursor: None,
+        };
+        for (yandex, marker) in [(false, "search-image\n"), (true, "search-image yandex\n")] {
+            let dir = temp_session_dir();
+            let selection = ScreenRect::from_xy_size(1, 1, 2, 3);
+            let result = write_image_search_action(&dir, selection, 0.0, &source, None, false, yandex);
+            assert!(matches!(result, ActionResult::Success));
+            assert_eq!(std::fs::read_to_string(dir.join(ACTION_FILE)).unwrap(), marker);
+            let image = image::open(dir.join("cropped.png")).unwrap().to_rgba8();
+            assert_eq!(image.dimensions(), (2, 3));
+            assert_eq!(image.get_pixel(0, 0).0, [20, 100, 220, 255]);
+            assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
+            let _ = std::fs::remove_dir_all(&dir);
+        }
     }
 
     /// The `ocr-upload` marker is a wire contract with

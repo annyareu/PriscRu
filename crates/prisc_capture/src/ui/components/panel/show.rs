@@ -33,6 +33,7 @@ use super::place::{self, Axis, Fit, Footprint, Near};
 use super::theme::{self, tokens};
 use super::widgets;
 use crate::ui::egui_host::{PanelInputs, PanelOutcome};
+use crate::ui::command::Command;
 use crate::ui::shared::UiMonitor;
 use prisc_shared::geometry::RectExt;
 
@@ -794,7 +795,40 @@ fn button(
     if r.contains_pointer() && skin.kind.wants_tip() {
         *hovered = Some((id, r.rect, def));
     }
-    if r.clicked() {
+    if def.command == Command::SearchImage {
+        // Keep the search glyph and physical A; a small corner badge shows the chosen service.
+        let (badge, color) = if p.image_search_yandex {
+            ("Я", egui::Color32::from_rgb(240, 105, 75))
+        } else {
+            ("G", egui::Color32::from_rgb(112, 181, 250))
+        };
+        ui.painter().text(r.rect.right_top() + vec2(-2.0, 1.0), egui::Align2::RIGHT_TOP,
+            badge, egui::FontId::proportional(9.0), color);
+        let was_open = r.context_menu_opened();
+        if let Some(menu) = r.context_menu(|ui| {
+            if ui.selectable_label(!p.image_search_yandex, "Google Lens").clicked() {
+                out.clicked = Some(Command::ChooseImageSearchGoogle);
+                ui.close();
+            }
+            if ui.selectable_label(p.image_search_yandex, crate::language::text("Yandex Images", "Яндекс Картинки")).clicked() {
+                out.clicked = Some(Command::ChooseImageSearchYandex);
+                ui.close();
+            }
+        }) {
+            // The context menu and tray both use Foreground Areas. Keep the menu above
+            // its parent even when reopened after clicking the tray; otherwise its upper
+            // row can be covered and hit-tested as an underlying tray button.
+            if r.context_menu_opened() {
+                ui.ctx().move_to_top(menu.response.layer_id);
+            }
+        }
+        // A click dismissing the open menu must not start a search or a selection drag,
+        // including where the popup extends beyond the tray's own rectangle.
+        out.over_tray |= was_open || r.context_menu_opened();
+        if r.clicked() && !was_open && out.clicked.is_none() {
+            out.clicked = Some(def.command);
+        }
+    } else if r.clicked() {
         out.clicked = Some(def.command);
     }
     r.rect
@@ -1050,6 +1084,12 @@ pub fn show(ctx: &egui::Context, p: &PanelInputs, monitor: UiMonitor, visible: b
         (rect_px.top() - monitor.bounds.top()) as f32 / ppp,
     );
 
+    // Search is the only context menu in this tray. Its outside-click dismissal
+    // is modal for that press; another underlying action must not run too.
+    if !visible || p.set != PanelButtonSet::Normal || !p.features.image_search {
+        egui::Popup::close_all(ctx);
+    }
+    let popup_was_open = egui::Popup::is_any_open(ctx);
     let mut out = PanelOutcome::default();
     let mut hovered: Option<(egui::Id, Rect, &'static ButtonDef)> = None;
     let area = egui::Area::new(egui::Id::unique(PANEL_ID))
@@ -1075,7 +1115,16 @@ pub fn show(ctx: &egui::Context, p: &PanelInputs, monitor: UiMonitor, visible: b
         });
     });
     // The whole tray: emblem, readout, padding and gaps included.
-    out.over_tray = inner.response.contains_pointer();
+    out.over_tray |= inner.response.contains_pointer();
+    if popup_was_open {
+        out.over_tray = true;
+        if !matches!(out.clicked, Some(Command::ChooseImageSearchGoogle | Command::ChooseImageSearchYandex)) {
+            out.clicked = None;
+        }
+    }
+    if popup_was_open || egui::Popup::is_any_open(ctx) {
+        hovered = None;
+    }
     // Only a presentation that wants a chip registers a hovered button,
     // so a `below` strip never raises one.
     show_tip(ctx, axis, inner.response.rect, hovered, visible);
@@ -1120,6 +1169,7 @@ mod tests {
             set,
             features,
             style,
+            image_search_yandex: false,
             accent: ACCENT,
             readout,
             selection,
@@ -1195,12 +1245,17 @@ mod tests {
         }
 
         fn tick(&mut self, p: &PanelInputs, pointer: Option<Pos2>, press: bool) -> PanelOutcome {
-            let press_events: Vec<egui::Event> = match pointer.filter(|_| press) {
-                Some(pos) => [true, false]
+            self.tick_button(p, pointer, press.then_some(egui::PointerButton::Primary))
+        }
+
+        fn tick_button(&mut self, p: &PanelInputs, pointer: Option<Pos2>, button: Option<egui::PointerButton>) -> PanelOutcome {
+            let press = button.is_some();
+            let press_events: Vec<egui::Event> = match pointer.zip(button) {
+                Some((pos, button)) => [true, false]
                     .into_iter()
                     .map(|pressed| egui::Event::PointerButton {
                         pos,
-                        button: egui::PointerButton::Primary,
+                        button,
                         pressed,
                         modifiers: egui::Modifiers::NONE,
                     })
@@ -2200,6 +2255,50 @@ mod tests {
         );
         let out = h.press(&p, top[2].center());
         assert_eq!(out.clicked, Some(Command::Copy), "{out:?}");
+    }
+
+    #[test]
+    fn image_search_menu_chooses_provider_without_upload_and_preserves_a() {
+        use crate::language::{with_test_language, UiLanguage};
+        for language in [UiLanguage::English, UiLanguage::Russian] {
+            with_test_language(language, || {
+                let mon = hd(1.0);
+                let mut h = Harness::new(mon);
+                let mut p = inputs(PanelButtonSet::Normal, PanelFeatures::ALL, ButtonStyle::KeyHint, row_selection(), mon);
+                h.run(&p, None);
+                let (index, _) = p.set.visible_defs(p.features).find(|(_, def)| def.command == Command::SearchImage).unwrap();
+                let id = egui::Id::unique(("panel", p.set as u8, index));
+                let search = h.ctx.read_response(id).expect("search button");
+                let popup = egui::Popup::default_response_id(&search);
+                let out = h.tick_button(&p, Some(search.rect.center()), Some(egui::PointerButton::Secondary));
+                assert_eq!(out.clicked, None, "opening menu must not start a search");
+                assert!(egui::Popup::is_id_open(&h.ctx, popup));
+                // The menu has two full-width rows, with Yandex under Google. Use the actual popup
+                // geometry, not an absolute position, to trigger the same path as a real mouse press.
+                h.run(&p, None);
+                let menu = h.ctx.memory(|m| m.area_rect(popup)).expect("visible provider menu");
+                let yandex_row = egui::pos2(menu.center().x, menu.top() + menu.height() * 0.75);
+                let chosen = h.press(&p, yandex_row);
+                assert_eq!(chosen.clicked, Some(Command::ChooseImageSearchYandex));
+                assert!(!egui::Popup::is_id_open(&h.ctx, popup));
+                p.image_search_yandex = true;
+                h.run(&p, None);
+                assert_eq!(h.press(&p, search.rect.center()).clicked, Some(Command::SearchImage));
+                assert_eq!(super::super::model::lookup_command_by_key(p.set, p.features, 'a'), Some(Command::SearchImage));
+                // Reopening the same button's menu can choose Google again, not just Yandex.
+                assert_eq!(h.tick_button(&p, Some(search.rect.center()), Some(egui::PointerButton::Secondary)).clicked, None);
+                h.run(&p, None);
+                let menu = h.ctx.memory(|m| m.area_rect(popup)).expect("visible provider menu");
+                let google_row = egui::pos2(menu.center().x, menu.top() + menu.height() * 0.25);
+                assert_eq!(h.press(&p, google_row).clicked, Some(Command::ChooseImageSearchGoogle));
+                assert!(!egui::Popup::is_id_open(&h.ctx, popup));
+                p.image_search_yandex = false;
+                p.features.image_search = false;
+                h.run(&p, None);
+                assert_ne!(super::super::model::lookup_command_by_key(p.set, p.features, 'a'), Some(Command::SearchImage));
+                assert!(!egui::Popup::is_id_open(&h.ctx, popup));
+            });
+        }
     }
 
     #[test]

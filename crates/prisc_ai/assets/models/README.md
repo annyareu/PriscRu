@@ -13,6 +13,8 @@ byte, and re-syncing a model means re-downloading it.
 | `pp-ocrv6_tiny_rec.onnx`    | `ocr`      | same                                                                    | Apache-2.0   |
 | `ppocrv6_dict.txt`          | `ocr`      | same (character dictionary of the small/medium recognizers, 18708 lines) | Apache-2.0  |
 | `ppocrv6_tiny_dict.txt`     | `ocr`      | same (character dictionary of the tiny recognizer, 6904 lines)          | Apache-2.0   |
+| `cyrillic_ppocrv5_mobile_rec.onnx` | `ocr` | `PaddlePaddle/cyrillic_PP-OCRv5_mobile_rec_onnx` — official ONNX export | Apache-2.0 |
+| `cyrillic_ppocrv5_dict.txt` | `ocr` | character_dict in the same model's `inference.yml`, in original order | Apache-2.0 |
 
 RobustVideoMatting is the MobileNetV3 fp32 tier (15.0 MB) rather than resnet50 (~102 MB): webcam
 mattes at the ≤540p analysis resolution look indistinguishable between the two, and the weights
@@ -46,9 +48,39 @@ together); the MNN models they replace were about half the size, so converting t
 fp16 is a possible future size cut if the executable's ~85 MB becomes a problem — it has not
 been measured for accuracy or CPU speed.
 
+## Russian + English text recognition in PriscRu
+
+The existing two PP-OCRv6 recognition dictionaries do not include Cyrillic.
+The Russian interface therefore selects the official `cyrillic_PP-OCRv5_mobile_rec`
+recognizer, with a dictionary covering both the full Russian and English alphabets.
+It reuses the existing PP-OCRv6 detector and the same ONNX Runtime; no extra runtime,
+network inference or OS language pack is necessary. The English interface keeps the
+original PP-OCRv6 small/tiny choices and their original script coverage.
+The Cyrillic recognizer remains selected on text-dense Russian-interface captures
+because falling back to the original tiny recognizer would lose Cyrillic again.
+
+PaddlePaddle's [official ONNX repository](https://huggingface.co/PaddlePaddle/cyrillic_PP-OCRv5_mobile_rec_onnx/tree/2cef88145434beb8afa9dd82d77d799eb1ad7b29)
+is pinned to `2cef88145434beb8afa9dd82d77d799eb1ad7b29` (2026-05-26,
+Apache-2.0). `inference.onnx` is included unchanged under the descriptive name
+`cyrillic_ppocrv5_mobile_rec.onnx`; `cyrillic_ppocrv5_dict.txt` is extracted from
+`PostProcess.character_dict` in `inference.yml`, one UTF-8 entry per line in
+original order with LF separators and a trailing LF, no BOM. Do not insert or
+reorder entries: the CTC model's 852 classes are blank + 850 glyphs + space.
+
+| File | SHA-256 | Bytes |
+| --- | --- | ---: |
+| `cyrillic_ppocrv5_mobile_rec.onnx` | `5371ee1ddaa7983cc62d0818d99e982b6804638c85e4f960d59a574094e172e5` | 8,048,799 |
+| original `inference.yml` | `5c76cc91fa98410178a09f498db10050d0ec1634a660053d3005ab7be581f501` | 6,991 |
+| `cyrillic_ppocrv5_dict.txt` | `db40aa52ceb112055be80c694afdf655d5d2c4f7873704524cc16a447ca913ba` | 2,781 |
+
+Total additional embedded data: 8,051,580 bytes; the actual published ZIP size
+must be measured after building. The mandatory test
+`russian_interface_recognizes_real_bilingual_screenshot` runs the production
+OCR pipeline on a generated dark-interface bilingual screenshot.
+
 ## What was changed on the way in
 
-Nothing — every file is a verbatim upstream release asset.
+The model weights are verbatim upstream release assets; the Cyrillic dictionary is extracted verbatim in class order from its pinned official YAML as described above.
 
 ## Re-syncing a model
 

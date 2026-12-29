@@ -71,6 +71,10 @@ namespace Prisc.UI.VideoEditor
         /// <see cref="TryHandleArgs"/>).</summary>
         public const string SessionArgName = "--video-edit-session";
 
+        // CI-only extension of the existing direct editor harness. No effect on normal launches.
+        internal const string SmokeOutputArgName = "--video-smoke-output";
+        private string _smokeOutputPath;
+
         // Also the width a panel that has never been dragged opens at, so raising it widens
         // the panel for everyone rather than only for new configurations.
         private const double SidebarMinWidth = 300;
@@ -689,6 +693,23 @@ namespace Prisc.UI.VideoEditor
                 return false;
             }
 
+            if (EditorHarnessArgs.Has(args, SmokeOutputArgName))
+            {
+                if (Environment.GetEnvironmentVariable("PRISC_VIDEO_SMOKE") != "1")
+                    ExitHarness($"{SmokeOutputArgName}: this test-only flag requires PRISC_VIDEO_SMOKE=1");
+                var output = EditorHarnessArgs.ValueOf(args, SmokeOutputArgName);
+                if (String.IsNullOrEmpty(output))
+                    ExitHarness($"{SmokeOutputArgName}: no output was named");
+                try
+                {
+                    window._smokeOutputPath = Path.GetFullPath(output);
+                    // A smoke test must never overwrite a file or run against a blank project.
+                    if (window._videoPath == null || File.Exists(window._smokeOutputPath) ||
+                        !String.Equals(Path.GetExtension(window._smokeOutputPath), ".mp4", StringComparison.OrdinalIgnoreCase))
+                        ExitHarness($"{SmokeOutputArgName}: provide a new MP4 output and a recording input");
+                }
+                catch (Exception ex) { ExitHarness(ex.ToString()); }
+            }
 #if DEBUG
             window._stateDumpPath = EditorHarnessArgs.ValueOf(args, EditorStateDump.ArgName);
 #endif
@@ -760,6 +781,65 @@ namespace Prisc.UI.VideoEditor
             }
 
             await StartPlaybackAsync();
+            if (_smokeOutputPath != null)
+                await RunPlaybackAndRenderSmokeAsync();
+        }
+
+        // This is the real editor, its real player/preview and the same JobRunner the editor
+        // uses for ordinary dev-harness exports. The driver separately decodes both MP4s.
+        private async Task RunPlaybackAndRenderSmokeAsync()
+        {
+            try
+            {
+                if (_closing || _player?.State != PlayerState.Paused || !_player.FrameSource.HasVideoStreams)
+                    throw new InvalidOperationException("Video smoke: editor did not open a playable video");
+
+                int frames = 0;
+                void OnFrame() => Interlocked.Increment(ref frames);
+                var player = _player;
+                var clock = Stopwatch.StartNew();
+                var start = player.Position;
+                player.FrameSource.FrameArrived += OnFrame;
+                try
+                {
+                    player.Play();
+                    while (Volatile.Read(ref frames) < 3 || player.Position - start < TimeSpan.FromMilliseconds(300))
+                    {
+                        if (_closing || player.State is PlayerState.Failed or PlayerState.Ended || clock.Elapsed > TimeSpan.FromSeconds(15))
+                            throw new InvalidOperationException($"Video smoke: playback did not advance ({player.State}, {frames} decoded frames, {player.Position})");
+                        await Task.Delay(50);
+                    }
+                }
+                finally
+                {
+                    player.FrameSource.FrameArrived -= OnFrame;
+                    player.Pause();
+                }
+
+                // Render a fresh output rather than trusting a previous file. No clipboard,
+                // Telegram, shell reveal, deletion, or other user-facing after-action.
+                await StartRenderAsync(new RenderRequest { OutputPath = _smokeOutputPath, HardwareEncoder = false });
+                if (!File.Exists(_smokeOutputPath) || new FileInfo(_smokeOutputPath).Length <= 0)
+                    throw new IOException("Video smoke: render did not produce the requested output");
+
+                // WinExe stdout can be absent, so use a separate evidence file. The driver also
+                // checks that this process closes cleanly and the source is unmodified.
+                File.WriteAllText(_smokeOutputPath + ".editor-proof.json", System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    source = _videoPath,
+                    output = _smokeOutputPath,
+                    played = true,
+                    presentedFrames = Volatile.Read(ref frames),
+                    rendered = true,
+                }));
+                Close();
+            }
+            catch (Exception ex)
+            {
+                try { File.WriteAllText(_smokeOutputPath + ".editor-error.txt", ex.ToString()); }
+                catch { }
+                ExitHarness(ex.ToString());
+            }
         }
 
         private async Task<T> ReadMediaAsync<T>(Func<CancellationToken, T> work)

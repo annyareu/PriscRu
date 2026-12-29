@@ -56,6 +56,13 @@ namespace Prisc.Config
         Off,
     }
 
+    /// <summary>Artistic is zero so strokes saved before this option retain their old ink.</summary>
+    public enum BrushInkStyle
+    {
+        Artistic,
+        Solid,
+    }
+
     public class SavedToolSettings : SimpleNotifyObject
     {
         public Color ObjectColor
@@ -335,6 +342,14 @@ namespace Prisc.Config
             set => Set(ref _keepDrawingToolSelected, value);
         }
 
+        // A single brush tool remembers its last selected mode from the brush flyout.
+        [Browsable(false)]
+        public BrushInkStyle BrushStyle
+        {
+            get => _brushStyle;
+            set => Set(ref _brushStyle, Enum.IsDefined(value) ? value : BrushInkStyle.Solid);
+        }
+
         [Category("Image Editor")]
         [DisplayName("Text draft hint")]
         [Description("Where the hint appears in an empty text annotation.")]
@@ -535,6 +550,7 @@ namespace Prisc.Config
         private ToolbarOverflow _editorToolbarOverflow = ToolbarOverflow.Wrap;
         private bool _captureMediaKeys;
         private bool _keepDrawingToolSelected = true;
+        private BrushInkStyle _brushStyle = BrushInkStyle.Solid;
         private TextDraftHintPlacement _textDraftHintPlacement = TextDraftHintPlacement.Above;
         private List<ImageSavePreset> _customImageSavePresets = new List<ImageSavePreset>();
         private Guid _lastSavePresetId = ImageSavePreset.MaximumQualityId;

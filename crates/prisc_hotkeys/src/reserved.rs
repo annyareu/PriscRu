@@ -65,11 +65,18 @@ pub fn is_editing_reserved_on(gesture: Gesture, os: Os) -> bool {
     }
 }
 
+/// Win+PrintScreen belongs to Windows or a second screenshot program, including when
+/// a stale binding exists or the shortcut editor is listening. Extra modifiers remain distinct.
+pub fn is_passthrough_reserved_on(gesture: Gesture, os: Os) -> bool {
+    is_editing_reserved_on(gesture, os)
+        || (os == Os::Windows && (gesture.key, gesture.modifiers.bits()) == (Key::PrintScreen, CMD))
+}
+
 /// Whether `os` needs `gesture` for itself. The modifiers must match exactly: Ctrl+Alt+Tab is not
 /// Alt+Tab.
 ///
 /// - Windows: task switching (Alt+Tab, Alt+Shift+Tab, Alt+Esc, Ctrl+Esc) and Task Manager
-///   (Ctrl+Shift+Esc).
+///   (Ctrl+Shift+Esc), plus Win+PrintScreen.
 /// - macOS: app and window switching (Cmd+Tab, Cmd+Shift+Tab, Cmd+`, Cmd+Shift+`; window cycling
 ///   sits beside left Shift on an ISO keyboard, so `OemBackslash` too), Spotlight (Cmd+Space),
 ///   leaving the window (Cmd+Q, Cmd+W, Cmd+H, Cmd+M) and the ways out of a hung app (Force Quit,
@@ -77,7 +84,7 @@ pub fn is_editing_reserved_on(gesture: Gesture, os: Os) -> bool {
 ///   screenshot keys is a screenshot tool's business.
 /// - Linux: common editing chords only (no native hook backend).
 pub fn is_system_reserved_on(gesture: Gesture, os: Os) -> bool {
-    if is_editing_reserved_on(gesture, os) {
+    if is_passthrough_reserved_on(gesture, os) {
         return true;
     }
     let combination = (gesture.key, gesture.modifiers.bits());
@@ -126,8 +133,8 @@ mod tests {
 
     /// The Windows task-switching cases of the C# table this replaced (HotkeyGestureTests).
     #[test]
-    fn windows_reserves_task_switching_and_task_manager_only() {
-        for text in ["Alt+Tab", "Alt+Shift+Tab", "Alt+Escape", "Control+Escape", "Control+Shift+Escape"] {
+    fn windows_reserves_task_switching_task_manager_and_win_printscreen() {
+        for text in ["Alt+Tab", "Alt+Shift+Tab", "Alt+Escape", "Control+Escape", "Control+Shift+Escape", "Meta+PrintScreen"] {
             assert!(is_system_reserved_on(g(text), Os::Windows), "{text}");
             assert!(!is_system_reserved_on(g(text), Os::MacOS), "{text}");
             assert!(!is_system_reserved_on(g(text), Os::Linux), "{text}");
@@ -142,6 +149,21 @@ mod tests {
             "Control+Shift+A",
         ] {
             assert!(!is_system_reserved_on(g(text), Os::Windows), "{text}");
+        }
+    }
+
+    #[test]
+    fn win_printscreen_reserves_only_the_exact_windows_gesture() {
+        let gesture = g("Win+PrintScreen");
+        assert!(is_system_reserved_on(gesture, Os::Windows));
+        assert!(is_passthrough_reserved_on(gesture, Os::Windows));
+        assert!(!is_system_reserved_on(gesture, Os::Linux));
+        assert!(!is_system_reserved_on(gesture, Os::MacOS));
+        for text in ["PrintScreen", "Control+PrintScreen", "Alt+PrintScreen", "Shift+PrintScreen",
+                     "Control+Shift+PrintScreen", "Meta+Control+PrintScreen", "Meta+Shift+PrintScreen",
+                     "Meta+Alt+PrintScreen"] {
+            assert!(!is_system_reserved_on(g(text), Os::Windows), "{text}");
+            assert!(!is_passthrough_reserved_on(g(text), Os::Windows), "{text}");
         }
     }
 

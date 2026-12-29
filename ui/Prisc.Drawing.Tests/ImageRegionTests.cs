@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Prisc.Drawing.Graphics;
 using Prisc.Drawing.Tools;
 using SkiaSharp;
@@ -128,6 +129,62 @@ namespace Prisc.Drawing.Tests
                 Assert.Equal(DesktopColor, Assert.IsType<GraphicFilledRectangle>(reopened.GraphicsList.Last()).ObjectColor);
                 reopened.Undo();
                 EqualDocs(cut, UndoManager.SerializeDocument(reopened));
+            }
+            finally { File.Delete(path); }
+        }
+
+        [AvaloniaFact]
+        public void CutPaintIsNotInteractiveAndRenderedPixelsSurviveMoveUndoRedoAndReopen()
+        {
+            var c = MakeCanvas();
+            var path = NewPath();
+            try
+            {
+                Pick(c);
+                Assert.True(c.ApplyImageRegion(path, true));
+                var cover = Assert.IsType<GraphicFilledRectangle>(c.GraphicsList[3]);
+                var image = Assert.IsType<GraphicImage>(c.GraphicsList[4]);
+                Assert.True(cover.IsRegionCover);
+                Assert.NotEqual(cover.Id, image.Id);
+                var pointer = new Pointer(1, PointerType.Mouse, true);
+                static PointerState State(Point p, IPointer m, bool down) =>
+                    new(p, KeyModifiers.None, down, false, false, m, 0, null);
+                var origin = new Point(30, 25);
+                var destination = new Point(60, 25);
+                c.ToolPointer.OnMouseDown(c, State(origin, pointer, true), 1);
+                c.ToolPointer.OnMouseMove(c, State(destination, pointer, true));
+                c.ToolPointer.OnMouseUp(c, State(destination, pointer, false));
+                Assert.Equal(new Rect(50, 15, 20, 20), image.UnrotatedBounds);
+                Assert.Equal(Region, cover.UnrotatedBounds);
+                Assert.Null(c.ToolPointer.MakeHitTest(c, origin, out _, includeLocked: true));
+                Assert.Same(image, c.ToolPointer.MakeHitTest(c, destination, out _));
+                c.SelectAll();
+                Assert.DoesNotContain(cover, c.GraphicsList.SelectedItems);
+                Assert.DoesNotContain(cover, ToolPointer.GraphicsInMarquee(c.GraphicsList, new Rect(0, 0, 80, 60)));
+                c.UnselectAll();
+
+                using var rendered = c.GraphicsList.DrawGraphicsToBitmap(null);
+                using var encoded = new MemoryStream();
+                rendered.Save(encoded, PngBitmapEncoderOptions.Default);
+                using var pixels = SKBitmap.Decode(encoded.ToArray());
+                Assert.Equal(new SKColor(32, 32, 32), pixels.GetPixel(30, 25));
+                Assert.Equal(SKColors.Red, pixels.GetPixel(60, 25));
+                var moved = UndoManager.SerializeDocument(c);
+                var history = (JsonObject)JsonNode.Parse(c.SerializeHistory().ToJsonString());
+                var reopened = new DrawingCanvas();
+                reopened.RestoreState(moved);
+                Assert.True(reopened.TryRestoreHistory(history, moved));
+                Assert.True(Assert.IsType<GraphicFilledRectangle>(reopened.GraphicsList[3]).IsRegionCover);
+                Assert.Null(reopened.ToolPointer.MakeHitTest(reopened, origin, out _, includeLocked: true));
+                reopened.Undo(); // undo the move, keeping cut fragment and cover in place
+                Assert.Equal(Region, Assert.IsType<GraphicImage>(reopened.GraphicsList[4]).UnrotatedBounds);
+                reopened.Undo(); // undo the cut as a single operation
+                Assert.Equal(3, reopened.Count);
+                Assert.DoesNotContain(reopened.GraphicsList.OfType<GraphicFilledRectangle>(), x => x.IsRegionCover);
+                reopened.Redo();
+                reopened.Redo();
+                EqualDocs(moved, UndoManager.SerializeDocument(reopened));
+                Assert.Null(reopened.ToolPointer.MakeHitTest(reopened, origin, out _, includeLocked: true));
             }
             finally { File.Delete(path); }
         }

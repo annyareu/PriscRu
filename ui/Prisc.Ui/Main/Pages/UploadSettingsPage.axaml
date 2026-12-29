@@ -110,8 +110,17 @@
                     <TextBlock Classes="Caption" Text="{loc:T Telegram_EnableCaption}" />
                 </StackPanel>
             </HeaderedContentControl>
-            <!-- Cloud On/Off mode banner; its Body alone is hidden while uploads are off. -->
-            <ContentControl x:Name="ModeHost" />
+            <!-- Compact activation row; this controls the existing cloud Mode, not Telegram. -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="8,4,8,4">
+                <StackPanel Spacing="2">
+                    <TextBlock FontWeight="SemiBold" Text="{loc:T CloudUploads_Enable}" TextWrapping="Wrap" />
+                    <TextBlock Classes="Caption" Text="{loc:T CloudUploads_Caption}" />
+                </StackPanel>
+                <ToggleSwitch x:Name="CloudUploadsToggle" Grid.Column="1" VerticalAlignment="Center"
+                              IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                              OnContent="{loc:T Ui_On_13001175}" OffContent="{loc:T Ui_Off_ca7981b4}"
+                              AutomationProperties.Name="{loc:T CloudUploads_Enable}" />
+            </Grid>
 
             <StackPanel x:Name="Body" Spacing="4">
                 <!-- The page's own options, framed like the groups on the System page
@@ -190,7 +199,10 @@
                                         <TextBlock Grid.Column="2"
                                                    Grid.Row="1"
                                                    Opacity="0.8"
+                                                   TextWrapping="Wrap"
+                                                   MaxLines="2"
                                                    TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding Provider.Description}"
                                                    Text="{Binding Provider.Description}" />
 
                                         <StackPanel Grid.Column="2"

@@ -47,6 +47,18 @@ namespace Prisc.Ui.Tests
         }
 
         [Fact]
+        public void PickBrushStyleResumesDrawingAndKeepsModeAcrossToolChoices()
+        {
+            var style = Prisc.Config.BrushInkStyle.Artistic;
+            var state = Hidden.PickBrushStyle(style);
+            Assert.Equal(ToolType.Brush, state.Tool);
+            Assert.False(state.Hidden);
+            Assert.False(state.ClickThrough);
+            Assert.Equal(style, state.PickTool(ToolType.Arrow).PickTool(ToolType.Brush).BrushStyle);
+            Assert.Equal(Prisc.Config.BrushInkStyle.Solid, DrawOnScreenState.Initial.BrushStyle);
+        }
+
+        [Fact]
         public void PickArrowStyle_resumes_drawing_and_survives_other_tool_choices()
         {
             var style = Prisc.Drawing.Graphics.ArrowHeadStyle.DoubleEnded;

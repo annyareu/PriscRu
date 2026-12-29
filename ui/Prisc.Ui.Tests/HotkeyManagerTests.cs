@@ -59,6 +59,26 @@ namespace Prisc.Ui.Tests
         }
 
         [Fact]
+        public void Removing_the_area_hotkey_immediately_releases_only_plain_printscreen()
+        {
+            var (manager, host, settings) = Create();
+            using var owned = manager;
+            var region = manager.GetEntry(HotkeyId.CaptureRegion);
+            Assert.Single(host.Live, r => Equals(r.Gesture, PrintScreen));
+            region.RemoveGestureAt(0);
+            Assert.Empty(settings.CaptureRegionShortcut);
+            Assert.Empty(region.Shortcuts);
+            Assert.DoesNotContain(host.Live, r => Equals(r.Gesture, PrintScreen));
+            // Neither refresh nor switching the capture action off/on restores a cleared gesture.
+            manager.Refresh();
+            manager.SetEnabled(HotkeyId.CaptureRegion, false);
+            manager.SetEnabled(HotkeyId.CaptureRegion, true);
+            Assert.DoesNotContain(host.Live, r => Equals(r.Gesture, PrintScreen));
+            foreach (var mods in new[] { HotkeyModifiers.Control, HotkeyModifiers.Alt, HotkeyModifiers.Shift })
+                Assert.Single(host.Live, r => Equals(r.Gesture, new HotkeyGesture(HotkeyKey.PrintScreen, mods)));
+        }
+
+        [Fact]
         public void The_other_hotkey_keeps_the_rest_of_its_gestures()
         {
             var (manager, host, _) = Create();
@@ -263,6 +283,7 @@ namespace Prisc.Ui.Tests
         [InlineData("OSX", HotkeyKey.M, HotkeyModifiers.Meta)]
         [InlineData("OSX", HotkeyKey.Tab, HotkeyModifiers.Meta)]
         [InlineData("WINDOWS", HotkeyKey.Tab, HotkeyModifiers.Alt)]
+        [InlineData("WINDOWS", HotkeyKey.PrintScreen, HotkeyModifiers.Meta)]
         [InlineData("WINDOWS", HotkeyKey.V, HotkeyModifiers.Control)]
         [InlineData("WINDOWS", HotkeyKey.C, HotkeyModifiers.Control)]
         [InlineData("WINDOWS", HotkeyKey.V, HotkeyModifiers.Control | HotkeyModifiers.Shift)]

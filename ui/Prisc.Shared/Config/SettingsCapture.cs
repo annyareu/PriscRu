@@ -112,6 +112,14 @@ namespace Prisc.Config
             set => Set(ref _imageSearchEnabled, value);
         }
 
+        /// <summary>The provider last used for image search. Set by the capture panel's menu.</summary>
+        [Browsable(false)]
+        public bool ImageSearchYandex
+        {
+            get => _imageSearchYandex;
+            set => Set(ref _imageSearchYandex, value);
+        }
+
         /// <summary>
         /// Whether the shell keeps a capturer process waiting in the background
         /// (standby mode, CAPTURE_PROTOCOL.md) so the overlay opens without paying
@@ -336,6 +344,7 @@ namespace Prisc.Config
         private bool _scrollCaptureRewindToTop = true;
         private bool _ocrEnabled = true;
         private bool _imageSearchEnabled = true;
+        private bool _imageSearchYandex;
         private double _obscuredWindowDetectionThreshold = 0.80;
     }
 }

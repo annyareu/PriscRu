@@ -24,6 +24,13 @@ It embeds the following model weights:
     (the official ONNX inference exports, obtained as flat files from the
     GreatV/oar-ocr v0.7.0 release)
 
+  * PaddleOCR Cyrillic PP-OCRv5 mobile text recognition model
+    (cyrillic_ppocrv5_mobile_rec.onnx and cyrillic_ppocrv5_dict.txt)
+    Copyright (c) PaddlePaddle Authors — Apache-2.0
+    https://huggingface.co/PaddlePaddle/cyrillic_PP-OCRv5_mobile_rec_onnx
+    (official inference.onnx from revision
+    2cef88145434beb8afa9dd82d77d799eb1ad7b29; dictionary extracted from inference.yml)
+
 It statically links ONNX Runtime (MIT, https://github.com/microsoft/onnxruntime)
 via the ort crate (Apache-2.0/MIT, https://github.com/pykeio/ort); both licenses
 are GPL-compatible. On Windows the DirectML execution-provider helper library

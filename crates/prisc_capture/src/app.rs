@@ -1610,7 +1610,16 @@ impl App {
                     }
                 }
             }
+            Command::ChooseImageSearchGoogle | Command::ChooseImageSearchYandex => {
+                if cycle.settings.panel_features.image_search {
+                    Arc::make_mut(&mut cycle.settings).image_search_yandex = command == Command::ChooseImageSearchYandex;
+                    broadcast_ui_state(&self.windows, &self.monitors, &self.ui_monitors, cycle);
+                }
+            }
             Command::SearchImage => {
+                if !cycle.settings.panel_features.image_search {
+                    return;
+                }
                 // The image has to leave the machine for a reverse image
                 // search, and the shell is the half that speaks HTTP — so
                 // this writes the cropped image plus a `search-image`
@@ -1630,6 +1639,7 @@ impl App {
                         buf,
                         active_peek_image,
                         cursor_visible,
+                        cycle.settings.image_search_yandex,
                     ),
                     _ => ActionResult::Failed(crate::language::text("No selection or buffer", "Нет выделения или буфера снимка").into()),
                 };
@@ -2579,6 +2589,18 @@ impl ApplicationHandler for App {
                     set_cursor_if_changed(&self.windows, &mut cycle.last_cursor, id, cursor);
                 }
                 broadcast_mouse_state(&self.windows, &cycle.input);
+            }
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Right,
+                ..
+            } => {
+                if cycle.input.captured && cycle.input.overlays_visible {
+                    // The capture toolbar's search button is the only one with a secondary
+                    // click menu. Feed it through the same egui host as primary presses.
+                    cycle.egui.panel_secondary_press(&cycle.input, &cycle.settings, &self.ui_monitors);
+                    broadcast_ui_state(&self.windows, &self.monitors, &self.ui_monitors, cycle);
+                }
             }
             WindowEvent::MouseInput {
                 state,

@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Prisc.Drawing.Graphics;
+using Prisc.UI.Controls;
 using Prisc.Localization;
 using Prisc.UI.Controls.Tray;
 using Prisc.UI.Helpers;
@@ -55,9 +56,9 @@ namespace Prisc.UI.DrawOnScreen
         private readonly IDrawOnScreenController _controller;
         private readonly DrawHotkeys _hotkeys;
         private readonly bool _ownsHotkeys;
-        private MenuFlyout _arrowStyleMenu;
-        internal bool IsArrowStyleMenuOpen => _arrowStyleMenu != null;
-        internal event EventHandler ArrowStyleMenuStateChanged;
+        private MenuFlyout _toolStyleMenu;
+        internal bool IsToolStyleMenuOpen => _toolStyleMenu != null;
+        internal event EventHandler ToolStyleMenuStateChanged;
 
         private readonly TrayEmblem _emblem;
         private readonly TrayButton _clickThrough;
@@ -148,6 +149,14 @@ namespace Prisc.UI.DrawOnScreen
                             return;
                         e.Handled = true;
                         OpenArrowStyleMenu(button);
+                    }, RoutingStrategies.Tunnel);
+                if (tool == ToolType.Brush)
+                    button.AddHandler(PointerPressedEvent, (_, e) =>
+                    {
+                        if (e.GetCurrentPoint(button).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed)
+                            return;
+                        e.Handled = true;
+                        OpenToolStyleMenu(button, BrushStyleMenu.Create(_controller.State.BrushStyle, _controller.PickBrushStyle));
                     }, RoutingStrategies.Tunnel);
                 Hint(button, DrawHotkeys.Tool(tool));
 
@@ -271,7 +280,7 @@ namespace Prisc.UI.DrawOnScreen
 
         protected override void OnClosed(EventArgs e)
         {
-            _arrowStyleMenu?.Hide();
+            _toolStyleMenu?.Hide();
             _controller.Changed -= OnControllerChanged;
             Loc.CultureChanged -= OnCultureChanged;
             base.OnClosed(e);
@@ -279,7 +288,6 @@ namespace Prisc.UI.DrawOnScreen
 
         private void OpenArrowStyleMenu(Control anchor)
         {
-            _arrowStyleMenu?.Hide();
             var menu = new MenuFlyout();
             foreach (var (style, key) in new[]
             {
@@ -298,15 +306,21 @@ namespace Prisc.UI.DrawOnScreen
                 item.Click += (_, _) => _controller.PickArrowStyle(style);
                 menu.Items.Add(item);
             }
+            OpenToolStyleMenu(anchor, menu);
+        }
+
+        private void OpenToolStyleMenu(Control anchor, MenuFlyout menu)
+        {
+            _toolStyleMenu?.Hide();
             // Native menu popup focus is part of the overlay session too. In particular a frozen
             // session must not close just because opening its own style menu moved keyboard focus.
-            _arrowStyleMenu = menu;
+            _toolStyleMenu = menu;
             menu.Closed += (_, _) =>
             {
-                if (ReferenceEquals(_arrowStyleMenu, menu))
+                if (ReferenceEquals(_toolStyleMenu, menu))
                 {
-                    _arrowStyleMenu = null;
-                    ArrowStyleMenuStateChanged?.Invoke(this, EventArgs.Empty);
+                    _toolStyleMenu = null;
+                    ToolStyleMenuStateChanged?.Invoke(this, EventArgs.Empty);
                 }
             };
             try
@@ -315,8 +329,8 @@ namespace Prisc.UI.DrawOnScreen
             }
             catch
             {
-                _arrowStyleMenu = null;
-                ArrowStyleMenuStateChanged?.Invoke(this, EventArgs.Empty);
+                _toolStyleMenu = null;
+                ToolStyleMenuStateChanged?.Invoke(this, EventArgs.Empty);
                 throw;
             }
         }
@@ -325,7 +339,7 @@ namespace Prisc.UI.DrawOnScreen
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (IsArrowStyleMenuOpen)
+            if (IsToolStyleMenuOpen)
                 return;
             _hotkeys.KeyDown(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
             e.Handled = true;
@@ -334,7 +348,7 @@ namespace Prisc.UI.DrawOnScreen
         private void OnPreviewKeyUp(object sender, KeyEventArgs e)
         {
             _hotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey));
-            e.Handled = !IsArrowStyleMenuOpen;
+            e.Handled = !IsToolStyleMenuOpen;
         }
 
         /// <summary>Engaged while the session has the keyboard or a tool is in hand: the times its hotkeys
@@ -390,6 +404,8 @@ namespace Prisc.UI.DrawOnScreen
                     SetLabel(button, DrawPalette.ToolKey(tool), DrawHotkeys.Tool(tool));
                 if (tool == ToolType.Arrow)
                     ToolTip.SetTip(button, Loc.T("Draw_ArrowStyle_Tip", DrawHotkeys.Label(DrawHotkeys.Tool(tool))));
+                if (tool == ToolType.Brush)
+                    ToolTip.SetTip(button, Loc.T("Brush_Style_Tip"));
             }
 
             for (var i = 0; i < _swatches.Count; i++)

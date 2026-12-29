@@ -153,12 +153,24 @@ impl WinState {
         } else if matches!(self.last_down, Some((last, _)) if last == code) {
             self.last_down = None;
         }
-        if down && !repeat {
+        let held = if down && !repeat {
             // Clear-only reconcile: recovers modifier key-ups lost to the secure desktop, lock or sleep.
-            self.set_mods(self.mods & (async_mods() | self.fake_up));
-        }
+            let held = async_mods() | self.fake_up;
+            self.set_mods(self.mods & held);
+            held
+        } else {
+            self.mods
+        };
+        // If the hook was installed/restarted while Win was already down, its tracked mods
+        // may omit Win. Never mistake the OS's Win+PrintScreen for our bare PrintScreen.
+        // Use the physical snapshot only for this exact exception; do not broaden other chords.
+        let mods = if key == Key::PrintScreen && collapse(held) == Modifiers::META {
+            Modifiers::META
+        } else {
+            collapse(self.mods)
+        };
         let ch = if core.observing() && down { ch() } else { None };
-        let verdict = core.key(code, Some(ev.vk), ch, key, down, repeat, collapse(self.mods));
+        let verdict = core.key_on(code, Some(ev.vk), ch, key, down, repeat, mods, crate::Os::Windows);
         let inject = verdict == Verdict::Swallow && down && self.mods & (LWIN | RWIN | LALT | RALT) != 0 && !self.mask_sent;
         if inject {
             self.mask_sent = true;
@@ -440,6 +452,89 @@ mod tests {
                 })
                 .collect();
             assert_eq!(shift, [(true, true, Modifiers::SHIFT), (false, false, Modifiers::NONE)]);
+        }
+    }
+
+    // Default screenshot shortcuts are exact, not modifier subsets. A different app or Windows
+    // must receive Win+PrintScreen when Prisc has no registration for that combination.
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn default_capture_shortcuts_do_not_consume_win_printscreen() {
+        let mut rig = Rig::new();
+        let plain = rig.shared.register(Gesture::new(Key::PrintScreen, Modifiers::NONE)).unwrap();
+        for mods in [Modifiers::CONTROL, Modifiers::ALT, Modifiers::SHIFT] {
+            rig.register(Key::PrintScreen, mods);
+        }
+        for (vk, win) in [(0x5B, LWIN), (0x5C, RWIN)] {
+            assert_eq!(rig.down(vk, vk, 0), PASS);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, win), PASS);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, win), PASS);
+            assert_eq!(rig.up(vk, vk), PASS);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, 0), PASS);
+        }
+        assert!(drain(&rig.rx).is_empty());
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, 0), SWALLOW);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, 0), SWALLOW);
+        assert_eq!(drain(&rig.rx).len(), 1);
+        // Live unregister, without restarting the hook; new bare presses must now pass.
+        assert!(rig.shared.unregister(plain));
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, 0), PASS);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, 0), PASS);
+        assert!(drain(&rig.rx).is_empty());
+        for (vk, scan, side, expected) in [
+            (0xA2, 0x1D, LCTRL, SWALLOW), (0xA0, 0x2A, LSHIFT, SWALLOW),
+            (0xA4, 0x38, LALT, SWALLOW_INJECT),
+        ] {
+            assert_eq!(rig.down(vk, scan, 0), PASS);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, side), expected);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, side), SWALLOW);
+            assert_eq!(rig.up(vk, scan), PASS);
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn win_printscreen_passes_stale_binding_and_listening_without_masking() {
+        let mut rig = Rig::new();
+        rig.register(Key::PrintScreen, Modifiers::META); // stale low-level binding
+        rig.register(Key::PrintScreen, Modifiers::NONE);
+        assert_eq!(rig.down(0x5B, 0x5B, 0), PASS);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, LWIN), PASS);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, LWIN), PASS);
+        assert_eq!(rig.up(0x5B, 0x5B), PASS);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, 0), PASS);
+        assert!(drain(&rig.rx).is_empty());
+        let session = rig.shared.start_recording();
+        assert_eq!(rig.down(0x5C, 0x5C, 0), PASS);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, RWIN), PASS);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, RWIN), PASS);
+        assert_eq!(rig.up(0x5C, 0x5C), PASS);
+        let gesture = Gesture::new(Key::PrintScreen, Modifiers::META);
+        assert_eq!(drain(&rig.rx).last(), Some(&Event::Recorded { session, gesture }));
+        // Hook attached while Win was held: a fresh physical Win+PrintScreen still passes.
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, LWIN), PASS);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, LWIN), PASS);
+        assert!(drain(&rig.rx).is_empty());
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, 0), SWALLOW);
+        assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, 0), SWALLOW);
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn ctrl_shift_and_extra_win_modifier_printscreen_keep_their_bindings() {
+        for (vk, scan, side, mods) in [
+            (0xA2, 0x1D, LCTRL, Modifiers::CONTROL),
+            (0xA0, 0x2A, LSHIFT, Modifiers::SHIFT),
+        ] {
+            let mut rig = Rig::new();
+            rig.register(Key::PrintScreen, mods);
+            rig.register(Key::PrintScreen, mods | Modifiers::META);
+            assert_eq!(rig.down(vk, scan, 0), PASS);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, side), SWALLOW);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, side), SWALLOW);
+            assert_eq!(rig.down(0x5B, 0x5B, side), PASS);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED, 1, side | LWIN), SWALLOW_INJECT);
+            assert_eq!(rig.send(VK_SNAPSHOT, 0x37, LLKHF_EXTENDED | LLKHF_UP, 1, side | LWIN), SWALLOW);
         }
     }
 

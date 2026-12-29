@@ -136,6 +136,9 @@ pub fn compose(ctx: &egui::Context, inputs: &HostInputs, monitor: UiMonitor) -> 
     let mut out = PanelOutcome::default();
     if let Some(p) = &inputs.panel {
         out = panel::show::show(ctx, p, monitor, o.overlays_visible);
+    } else {
+        // A reset or OCR transition removes the tray and its transient context menu.
+        egui::Popup::close_all(ctx);
     }
     if let Some(x) = &o.ocr {
         ocr::show::show(ctx, &painter, x, &monitor);
@@ -231,6 +234,7 @@ mod tests {
             set: PanelButtonSet::Normal,
             features: PanelFeatures::ALL,
             style: ButtonStyle::KeyHint,
+            image_search_yandex: false,
             accent: Color32::from_rgb(0x2F, 0x7C, 0xAE),
             readout: panel::model::Readout::Size {
                 width: selection.width(),

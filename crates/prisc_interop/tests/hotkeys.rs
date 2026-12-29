@@ -109,6 +109,10 @@ fn a_real_hook_reports_its_state_refuses_bad_gestures_and_closes_after_stop() {
         assert_eq!(gesture(key as i32, editing_mods.bits() as u32),
                    (S::InvalidArg as i32, 0, R::Reserved as i32));
     }
+    // Win+PrintScreen belongs to Windows or another screenshot application, never Prisc.
+    #[cfg(windows)]
+    assert_eq!(gesture(Key::PrintScreen as i32, Modifiers::META.bits() as u32),
+               (S::InvalidArg as i32, 0, R::Reserved as i32));
     // held while down, live while running: either way an id, stable and never reused
     assert_eq!(gesture(Key::F19 as i32, mods), (S::Ok as i32, 1, R::None as i32));
     assert_eq!(gesture(Key::F19 as i32, mods), (S::InvalidArg as i32, 0, R::Duplicate as i32));

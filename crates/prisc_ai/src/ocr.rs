@@ -1,4 +1,4 @@
-//! Text recognition — PaddleOCR (PP-OCRv6) on ONNX Runtime, the `ocr`
+//! Text recognition — PaddleOCR (PP-OCRv6 detection/recognition, plus the Cyrillic PP-OCRv5 recognizer) on ONNX Runtime, the `ocr`
 //! subcommand.
 //!
 //! By the time this runs the overlay (`prisc_capture`) has already done
@@ -13,8 +13,10 @@
 //! cancellation.
 //!
 //! Fully self-contained and platform-independent: the models are embedded,
-//! inference runs on the CPU, and recognition covers Chinese/Japanese/Latin
-//! scripts without any OS engine or language pack.
+//! inference runs on the CPU, with no OS engine or language pack. The Russian
+//! interface defaults to the dedicated Cyrillic + Latin recognizer for mixed
+//! Russian/English screenshots. The English interface retains the original
+//! Chinese/Japanese/Latin recognizers; their dictionaries lack Cyrillic.
 //!
 //! # Pipeline
 //!
@@ -27,7 +29,10 @@
 //!   width of the crops (tensor width = aspect × 48), so a text-dense terminal
 //!   window can run to seconds and read as hung. Running det ourselves lets us
 //!   PREDICT that cost from the box geometry and drop to the tiny recognition
-//!   model when it blows the budget (see [`SMALL_TIER_BUDGET_MS`]).
+//!   model when it blows the budget (see [`SMALL_TIER_BUDGET_MS`]). That
+//!   switching applies to the original non-Cyrillic models; the Cyrillic
+//!   recognizer stays Cyrillic even on dense pages, so it never silently
+//!   falls back to a model which cannot decode the requested script.
 //!   Recognition additionally runs in width-sorted BATCHES (see
 //!   [`REC_BATCH`]), which amortizes the fixed per-call cost.
 //! * **The line cap belongs BEFORE recognition.** A degenerate selection (a
@@ -189,6 +194,39 @@ static REC_MODEL: &[u8] = include_bytes!("../assets/models/pp-ocrv6_small_rec.on
 static CHARSET: &str = include_str!("../assets/models/ppocrv6_dict.txt");
 static TINY_REC_MODEL: &[u8] = include_bytes!("../assets/models/pp-ocrv6_tiny_rec.onnx");
 static TINY_CHARSET: &str = include_str!("../assets/models/ppocrv6_tiny_dict.txt");
+// Official PaddlePaddle Cyrillic PP-OCRv5 ONNX export; see model README for
+// pinned source and dictionary extraction. 850 glyphs + blank + space,
+// including both entire Russian and English alphabets. Same 48px BGR input
+// and CTC output as the two PP-OCRv6 models; no new runtime/dependencies.
+static CYRILLIC_REC_MODEL: &[u8] = include_bytes!("../assets/models/cyrillic_ppocrv5_mobile_rec.onnx");
+static CYRILLIC_CHARSET: &str = include_str!("../assets/models/cyrillic_ppocrv5_dict.txt");
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RecModel {
+    Small,
+    Tiny,
+    Cyrillic,
+}
+
+impl RecModel {
+    fn select(russian_interface: bool, use_tiny: bool) -> Self {
+        if russian_interface {
+            Self::Cyrillic
+        } else if use_tiny {
+            Self::Tiny
+        } else {
+            Self::Small
+        }
+    }
+
+    fn assets(self) -> (&'static [u8], &'static str, &'static str) {
+        match self {
+            Self::Small => (REC_MODEL, CHARSET, "small"),
+            Self::Tiny => (TINY_REC_MODEL, TINY_CHARSET, "tiny"),
+            Self::Cyrillic => (CYRILLIC_REC_MODEL, CYRILLIC_CHARSET, "cyrillic-v5"),
+        }
+    }
+}
 
 /// Where a panic should leave its explanation. Set once, from [`run`].
 static OUT_PATH: OnceLock<PathBuf> = OnceLock::new();
@@ -334,12 +372,13 @@ impl Recognizer {
     /// a model that is never used. The tier is not known until det has
     /// produced its boxes, so this cannot be hoisted; it can only be made to
     /// load one model instead of two.
+    #[cfg(test)]
     fn load(use_tiny: bool) -> Option<Self> {
-        let (model, dict, name) = if use_tiny {
-            (TINY_REC_MODEL, TINY_CHARSET, "tiny")
-        } else {
-            (REC_MODEL, CHARSET, "small")
-        };
+        Self::load_model(RecModel::select(false, use_tiny))
+    }
+
+    fn load_model(choice: RecModel) -> Option<Self> {
+        let (model, dict, name) = choice.assets();
         let t = Instant::now();
         match cpu_session(model) {
             Ok(session) => {
@@ -448,6 +487,10 @@ fn predict_small_rec_ms(dims: impl Iterator<Item = (u32, u32)>) -> f32 {
 /// process does; a request the user abandons is canceled by the capturer
 /// killing us mid-call (see the module docs).
 pub fn recognize(req: &OcrRequest) -> Result<OcrOutcome, OcrError> {
+    recognize_for_language(req, prisc_ipc::language::current().is_russian())
+}
+
+fn recognize_for_language(req: &OcrRequest, russian_interface: bool) -> Result<OcrOutcome, OcrError> {
     let Some(det) = detector() else {
         return Err(OcrError::Unavailable);
     };
@@ -490,15 +533,15 @@ pub fn recognize(req: &OcrRequest) -> Result<OcrOutcome, OcrError> {
     // Tier choice — see the cost model constants. Logged with the numbers
     // so a slow-feeling capture can be diagnosed from the log alone.
     let predicted_ms = predict_small_rec_ms(boxes.iter().map(|b| (b.width, b.height)));
-    let use_tiny = predicted_ms > SMALL_TIER_BUDGET_MS;
+    let choice = RecModel::select(russian_interface, predicted_ms > SMALL_TIER_BUDGET_MS);
     log::info!(
-        "OCR det {:?} ({} boxes), predicted small-rec {:.0} ms -> {} tier",
+        "OCR det {:?} ({} boxes), predicted small-rec {:.0} ms -> {} recognizer",
         det_elapsed,
         boxes.len(),
         predicted_ms,
-        if use_tiny { "tiny" } else { "small" },
+        choice.assets().2,
     );
-    let Some(mut rec) = Recognizer::load(use_tiny) else {
+    let Some(mut rec) = Recognizer::load_model(choice) else {
         return Err(OcrError::Unavailable);
     };
 
@@ -1277,6 +1320,44 @@ mod tests {
         assert_eq!(small[1], "!");
         assert_eq!(*small.last().unwrap(), " ");
         assert!(small.iter().skip(1).all(|s| !s.is_empty()), "empty dictionary entry");
+    }
+
+    /// All Russian and English letters, including Ёё, are decoder classes.
+    /// A large Russian capture must NOT silently switch to the incompatible
+    /// tiny recognizer merely because its estimated recognition cost is high.
+    #[test]
+    fn cyrillic_charset_and_language_routing() {
+        let charset = charset_from_dict(CYRILLIC_CHARSET);
+        assert_eq!(charset.len(), 852);
+        assert_eq!(charset[0], "\0");
+        assert_eq!(*charset.last().unwrap(), " ");
+        for letter in "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".chars() {
+            let mut utf8 = [0; 4];
+            let letter: &str = letter.encode_utf8(&mut utf8);
+            assert!(charset.contains(&letter), "missing class {letter}");
+        }
+        assert_eq!(RecModel::select(true, false), RecModel::Cyrillic);
+        assert_eq!(RecModel::select(true, true), RecModel::Cyrillic);
+        assert_eq!(RecModel::select(false, false), RecModel::Small);
+        assert_eq!(RecModel::select(false, true), RecModel::Tiny);
+    }
+
+    /// A real dark-interface PNG containing mixed Russian and English UI text
+    /// goes through the production detector, cropper, recognizer, CTC decoder
+    /// and reading-order join. This is mandatory (not an env-gated mock).
+    #[test]
+    fn russian_interface_recognizes_real_bilingual_screenshot() {
+        let png = include_bytes!("../tests/fixtures/ocr-ru-en-dark.png");
+        let img = image::load_from_memory(png).expect("fixture PNG").to_rgba8();
+        let (w, h) = img.dimensions();
+        let mut bgra = img.into_raw();
+        for px in bgra.as_chunks_mut::<4>().0.iter_mut() {
+            px.swap(0, 2);
+        }
+        let outcome = recognize_for_language(&request(bgra, w, h), true).expect("RU+EN recognition");
+        for expected in ["поиск по картинке", "Съешь ещё этих мягких французских булок", "Google Lens", "Ctrl+V", "The quick brown fox jumps over the lazy dog.", "Windows 10"] {
+            assert!(outcome.full_text.contains(expected), "missing {expected:?} in {:?}", outcome.full_text);
+        }
     }
 
     /// Opt-in diagnostic for detection-resolution and tier-quality

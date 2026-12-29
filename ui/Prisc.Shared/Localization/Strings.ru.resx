@@ -252,7 +252,9 @@
     <comment>Navigation item: upload destinations and credentials.</comment>
   </data>
   <data name="TextDraft_Hint" xml:space="preserve">
-    <value>Введите или вставьте текст. Shift+Enter — новая строка. Двойной щелчок — повторное редактирование.</value>
+    <value>Ввод или вставка текста
+Shift+Enter — перенос строки
+Двойной щелчок — редактировать</value>
   </data>
   <data name="TextDraft_HintAbove" xml:space="preserve">
     <value>Над полем</value>
@@ -2202,6 +2204,15 @@
   <data name="Ui_UploadRightClickToChooseUploadDestination_f28501ab" xml:space="preserve">
     <value>Загрузить
 Правая кнопка — выбрать сервис.</value>
+  </data>
+  <data name="Yandex_ImageSearchFailed" xml:space="preserve">
+    <value>Не удалось передать снимок в Яндекс Картинки.</value>
+  </data>
+  <data name="CloudUploads_Enable" xml:space="preserve">
+    <value>Подключить облачные загрузки</value>
+  </data>
+  <data name="CloudUploads_Caption" xml:space="preserve">
+    <value>Загружать файлы на сервисы вроде Imgur, Amazon S3 и Azure.</value>
   </data>
   <data name="Telegram_LocalSharing" xml:space="preserve">
     <value>Отправка через приложения</value>
@@ -5172,5 +5183,23 @@
   </data>
   <data name="Preset_CopyName" xml:space="preserve">
     <value>{0} — копия</value>
+  </data>
+  <data name="Brush_Style_Solid" xml:space="preserve">
+    <value>Обычная кисть</value>
+  </data>
+  <data name="Brush_Style_Artistic" xml:space="preserve">
+    <value>Художественная кисть</value>
+  </data>
+  <data name="Brush_Style_Tip" xml:space="preserve">
+    <value>Правая кнопка мыши — выбрать тип кисти.</value>
+  </data>
+  <data name="Recording_UnsafeResolutionTitle" xml:space="preserve">
+    <value>Слишком маленькое разрешение записи</value>
+  </data>
+  <data name="Recording_ResolutionCapReset" xml:space="preserve">
+    <value>Некорректные ограничения размера записи (в том числе менее {0} пикселей) сброшены на 0 — без ограничения.</value>
+  </data>
+  <data name="Recording_UnsafeOutputResolution" xml:space="preserve">
+    <value>Запись не началась. Выбранная область и ограничения разрешения дают менее {0} пикселей по одной из сторон. Выберите область побольше или увеличьте ограничения размера.</value>
   </data>
 </root>

@@ -1071,6 +1071,7 @@ namespace Prisc.UI
             public void PickTool(ToolType tool) => Set(State.PickTool(tool));
             public void ClickTool(ToolType tool) => Set(State.ClickTool(tool));
             public void PickArrowStyle(Prisc.Drawing.Graphics.ArrowHeadStyle style) => Set(State.PickArrowStyle(style));
+            public void PickBrushStyle(Prisc.Config.BrushInkStyle style) => Set(State.PickBrushStyle(style));
             public void BeginTemporarySelection() => Set(State.BeginSelection());
             public void EndTemporarySelection() => Set(State.EndSelection());
             public void ToggleSelectionLock() => Set(State.ToggleSelectionLock());

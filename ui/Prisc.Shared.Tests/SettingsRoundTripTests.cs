@@ -52,6 +52,16 @@ namespace Prisc.Shared.Tests
         }
 
         [Fact]
+        public void BrushStyleDefaultsToSolidAndRemembersArtistic()
+        {
+            var settings = SettingsService.Load(_path);
+            Assert.Equal(BrushInkStyle.Solid, settings.Editor.BrushStyle);
+            settings.Editor.BrushStyle = BrushInkStyle.Artistic;
+            SettingsService.Save(settings, _path);
+            Assert.Equal(BrushInkStyle.Artistic, SettingsService.Load(_path).Editor.BrushStyle);
+        }
+
+        [Fact]
         public void DrawOnScreenCustomColor_RoundTripsAndNullRestoresPreset()
         {
             var settings = SettingsService.Load(_path);
@@ -532,6 +542,28 @@ namespace Prisc.Shared.Tests
 
             Assert.Equal(UploadsMode.Off, loaded.Uploads.Mode);
             Assert.False(loaded.Uploads.IsEnabled);
+        }
+
+        [Fact]
+        public void CompactCloudSwitchChangesPersistedModeWithoutChangingTelegram()
+        {
+            var root = SettingsService.Load(_path);
+            root.Uploads.TelegramEnabled = true;
+            root.Uploads.IsEnabled = false;
+            Assert.Equal(UploadsMode.Off, root.Uploads.Mode);
+            Assert.True(root.Uploads.TelegramEnabled);
+            SettingsService.Save(root, _path);
+
+            root = SettingsService.Load(_path);
+            Assert.False(root.Uploads.IsEnabled);
+            Assert.True(root.Uploads.TelegramEnabled);
+            root.Uploads.IsEnabled = true;
+            Assert.Equal(UploadsMode.On, root.Uploads.Mode);
+            SettingsService.Save(root, _path);
+
+            root = SettingsService.Load(_path);
+            Assert.True(root.Uploads.IsEnabled);
+            Assert.True(root.Uploads.TelegramEnabled);
         }
 
         [Fact]

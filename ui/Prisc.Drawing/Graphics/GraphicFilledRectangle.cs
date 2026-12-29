@@ -9,6 +9,24 @@ namespace Prisc.Drawing.Graphics
     [GraphicDesc("Filled Rectangle", Skills = Skill.Color | Skill.Angle | Skill.Radius)]
     public class GraphicFilledRectangle : GraphicRectangle
     {
+        // The coverage painted when cutting a raster region is document content, not an
+        // annotation. Retain it in the serialized rectangle for history/export and compatibility
+        // with earlier builds, while never offering handles or a selectable layer row.
+        private bool _regionCover;
+        public bool IsRegionCover => _regionCover;
+
+        public override bool IsSelected
+        {
+            get => !_regionCover && base.IsSelected;
+            set => base.IsSelected = !_regionCover && value;
+        }
+
+        internal static GraphicFilledRectangle CreateRegionCover(Color color, Rect bounds) =>
+            new GraphicFilledRectangle(color, bounds) { _regionCover = true };
+
+        internal override int MakeHitTest(Point point, DpiScale uiscale) =>
+            _regionCover ? -1 : base.MakeHitTest(point, uiscale);
+
         protected GraphicFilledRectangle()
         { }
 

@@ -37,9 +37,7 @@ namespace Prisc.UI.Pages
             DataContext = SettingsRoot.Current.Uploads;
             _transferBar = BuildTransferBar();
 
-            ModeHost.Content = SettingsControlFactory.CreateModeSelector(SettingsRoot.Current.Uploads, nameof(SettingsUpload.Mode));
-
-            // Uploads Off leaves the page with just the selector: the provider list, the zip option
+            // Uploads Off leaves the compact selector and local sharing: the provider list, the zip option
             // and the header's import/export strip all describe uploads that cannot happen. Bindings
             // rather than a PropertyChanged subscription: the settings object outlives every
             // settings window, and a binding to it is held weakly.

@@ -62,6 +62,7 @@ flags that differ (`CaptureArguments.Build`).
 | `--no-video` | flag | VIDEO shown | Hide the VIDEO button and drop its `V` accelerator. Sent when the shell has recording switched off entirely (there is no per-button switch for VIDEO). Like `--no-share`, it hides the button only: `--video` is a mode that never shows the strip and is unaffected. |
 | `--no-ocr` | flag | OCR shown | Hide the OCR button and drop its `O` accelerator. The button is the only way into OCR mode, so this also removes the OCR strip. |
 | `--no-image-search` | flag | SEARCH shown | Hide the SEARCH (reverse image search) button and drop its `A` accelerator. Unlike `--no-share` and `--no-video` this removes the action as well as the button: nothing else reaches it. |
+| `--yandex-image-search` | flag | Google Lens | Initial image-search provider is Yandex Images; right-click SEARCH can change it. |
 | `--capture-mode` | `region` \| `screen` \| `window` | `region` | `region` = free crosshair; `screen`/`window` pre-select the active monitor / foreground window and show the action panel. |
 | `--video` | flag | off | Video-region picker: first confirmed selection dispatches the VIDEO action immediately. Requires `--session-dir`. |
 | `--share` | flag | off | Share-region picker: first confirmed selection dispatches the SHARE action immediately, skipping the panel. Requires `--session-dir`. The same auto-dispatch shape as `--video`, and mutually exclusive with it: passing both is rejected by clap as a malformed command line, like any other bad flag, because the first confirmed selection cannot be both a recording region and a mirror region. Without the flag the SHARE action is still reachable — from its button on the capture strip. |
@@ -133,7 +134,7 @@ dropped settings cannot be lost.
 | VIDEO | `cropped.png` (poster frame), `action.txt` | `video X,Y,W,H [R]` |
 | SCROLL | `action.txt` only | `scroll X,Y,W,H PX,PY HWND` |
 | SHARE | `action.txt` only | `share X,Y,W,H` |
-| SEARCH-IMAGE | `cropped.png`, `action.txt` | `search-image` |
+| SEARCH-IMAGE | `cropped.png`, `action.txt` | `search-image` or `search-image yandex` |
 | OCR-UPLOAD | `ocr.txt`, `action.txt` | `ocr-upload` |
 | COPY / SAVE | same as EDIT + `action.txt`, written after the clipboard / save dialog (named per `--filename-pattern`) has succeeded — the shell only records the capture in Recents. A failure writing it is logged, not shown: the copy or save itself already worked | `copy` / `save` |
 | OCR-COPY / OCR-SEARCH | none — handled inside the capturer (clipboard / browser launch) | — |
@@ -209,8 +210,8 @@ capture strip (accelerator `H`), and by `--share`, which auto-dispatches the
 same action the moment a selection is confirmed — the twin of the VIDEO
 button and `--video`.
 
-The SEARCH-IMAGE marker carries nothing at all — the payload is
-`cropped.png` beside it. The shell writes the image into a one-shot local
+The SEARCH-IMAGE marker is `search-image` (Google Lens) or `search-image yandex`
+(Yandex Images); the payload is `cropped.png` beside it. For Google, the shell writes the image into a one-shot local
 HTML page and opens that in the default browser, which posts it to Google
 Lens and is redirected to the results. The upload is the *browser's*
 because Lens binds an upload to the session that made it: a POST from the
@@ -218,7 +219,10 @@ shell yields a link that reads "Expired upload" in the browser that opens
 it. The capture is transient and no session is registered for it, which is
 why the directory is deleted as soon as the file has been read. The action
 is reachable only from the SEARCH button on the capture strip (accelerator
-`A`), and `--no-image-search` removes both.
+`A`), and `--no-image-search` removes both. Right-click on SEARCH chooses the provider
+without dispatching the action; `--yandex-image-search` restores the shell’s last-used choice.
+For Yandex, the shell uploads a JPEG to the public frontend’s image-download endpoint and
+opens the results using the returned CBIR image id. It never falls back to Google.
 
 The OCR markers come from a second action panel the overlay shows once it has
 recognized text inside the selection (Windows only — like SCROLL, the button

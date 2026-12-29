@@ -111,6 +111,7 @@ pub struct PanelInputs {
     pub set: PanelButtonSet,
     pub features: PanelFeatures,
     pub style: ButtonStyle,
+    pub image_search_yandex: bool,
     /// The user's capture accent: the primary group's fill.
     pub accent: Color32,
     /// What the readout slot shows: the selection's size on the capture
@@ -191,6 +192,7 @@ fn panel_inputs(ui_monitors: &[UiMonitor], input: &InteractionState, settings: &
             set,
             features: settings.panel_features,
             style: settings.panel_buttons,
+            image_search_yandex: settings.image_search_yandex,
             accent: accent_color32(settings.accent_color),
             readout,
             selection,
@@ -460,6 +462,14 @@ impl EguiHosts {
     /// the same host through [`Self::sync`] and returns the same outcome,
     /// with this move's debug rows instead of the previous tick's.
     pub fn panel_press(&mut self, input: &InteractionState, settings: &CapturerSettings, ui_monitors: &[UiMonitor]) -> PanelOutcome {
+        self.panel_press_button(input, settings, ui_monitors, egui::PointerButton::Primary)
+    }
+
+    pub fn panel_secondary_press(&mut self, input: &InteractionState, settings: &CapturerSettings, ui_monitors: &[UiMonitor]) -> PanelOutcome {
+        self.panel_press_button(input, settings, ui_monitors, egui::PointerButton::Secondary)
+    }
+
+    fn panel_press_button(&mut self, input: &InteractionState, settings: &CapturerSettings, ui_monitors: &[UiMonitor], button: egui::PointerButton) -> PanelOutcome {
         let Some((index, panel)) = panel_inputs(ui_monitors, input, settings) else {
             return PanelOutcome::default();
         };
@@ -484,7 +494,7 @@ impl EguiHosts {
                 .map(|i| i.overlays.clone())
                 .unwrap_or_default(),
         };
-        let outcome = host.run(&inputs, true);
+        let outcome = host.run_with_button(&inputs, Some(button));
         self.frames = None;
         outcome
     }
@@ -664,15 +674,19 @@ impl MonitorHost {
     /// click in exactly one of them — while the `over_*` flags come from
     /// the last pass, which is the one that saw the settled pointer.
     fn run(&mut self, inputs: &HostInputs, press: bool) -> PanelOutcome {
+        self.run_with_button(inputs, press.then_some(egui::PointerButton::Primary))
+    }
+
+    fn run_with_button(&mut self, inputs: &HostInputs, press: Option<egui::PointerButton>) -> PanelOutcome {
         // A press with no pointer on this monitor has nowhere to land, so
         // it is simply not fed; the plan's `expect` would panic the app
         // thread for a cursor resting in a gap between monitors.
-        let press_events: Vec<egui::Event> = match inputs.pointer.filter(|_| press) {
-            Some(pos) => [true, false]
+        let press_events: Vec<egui::Event> = match inputs.pointer.zip(press) {
+            Some((pos, button)) => [true, false]
                 .into_iter()
                 .map(|pressed| egui::Event::PointerButton {
                     pos,
-                    button: egui::PointerButton::Primary,
+                    button,
                     pressed,
                     modifiers: egui::Modifiers::NONE,
                 })
@@ -680,6 +694,12 @@ impl MonitorHost {
             None => Vec::new(),
         };
         let mut pending_press = !press_events.is_empty();
+        let modal_press = press.is_some() && egui::Popup::is_any_open(&self.ctx);
+        if modal_press && inputs.pointer.is_none() {
+            // A press on another monitor cannot be fed to this egui context. Dismiss its
+            // popup explicitly, but still swallow this first outside press.
+            egui::Popup::close_all(&self.ctx);
+        }
         let mut acc = PanelOutcome::default();
         let mut passes = 0u32;
         loop {
@@ -708,7 +728,7 @@ impl MonitorHost {
             acc = PanelOutcome {
                 clicked: acc.clicked.or(pass.clicked),
                 over_button: pass.over_button,
-                over_tray: pass.over_tray,
+                over_tray: pass.over_tray || modal_press,
             };
             passes += 1;
             let delay = full
@@ -945,6 +965,39 @@ mod tests {
         assert!(hosts.fonts_settled(), "a second install is a no-op");
     }
 
+    #[test]
+    fn search_menu_dismisses_on_press_outside_its_monitor_without_firing_command() {
+        let monitor = monitor(0, 1.0);
+        let selection = ScreenRect::from_xy_size(500, 300, 600, 400);
+        let panel = PanelInputs {
+            set: PanelButtonSet::Normal,
+            features: PanelFeatures::ALL,
+            style: ButtonStyle::KeyHint,
+            image_search_yandex: false,
+            accent: Color32::from_rgb(0x2F, 0x7C, 0xAE),
+            readout: Readout::Size { width: selection.width(), height: selection.height() },
+            selection,
+            anchor: selection,
+        };
+        let inputs = |pointer| HostInputs {
+            panel: Some(panel), debug: None, pointer,
+            overlays: OverlayInputs { overlays_visible: true, ..Default::default() },
+        };
+        let mut host = MonitorHost::new(monitor);
+        host.run(&inputs(None), false);
+        host.run(&inputs(None), false);
+        let (index, _) = panel.set.visible_defs(panel.features).find(|(_, def)| def.command == Command::SearchImage).unwrap();
+        let id = egui::Id::unique(("panel", panel.set as u8, index));
+        let point = host.ctx.read_response(id).expect("search button").rect.center();
+        let opened = host.run_with_button(&inputs(Some(point)), Some(egui::PointerButton::Secondary));
+        assert_eq!(opened.clicked, None);
+        assert!(egui::Popup::is_any_open(&host.ctx));
+        let dismissed = host.run_with_button(&inputs(None), Some(egui::PointerButton::Primary));
+        assert_eq!(dismissed.clicked, None);
+        assert!(dismissed.over_tray, "the outside click belongs to the popup");
+        assert!(!egui::Popup::is_any_open(&host.ctx));
+    }
+
     /// Q hides the tray by painting it at opacity 0, not by skipping it:
     /// the strip still runs, so the pointer still finds its buttons and a
     /// press still routes, while nothing of it reaches the frame. Skipping
@@ -957,6 +1010,7 @@ mod tests {
             set: PanelButtonSet::Normal,
             features: PanelFeatures::ALL,
             style: ButtonStyle::KeyHint,
+            image_search_yandex: false,
             accent: Color32::from_rgb(0x2F, 0x7C, 0xAE),
             readout: Readout::Size {
                 width: selection.width(),

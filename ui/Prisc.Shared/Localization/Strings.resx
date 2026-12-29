@@ -252,7 +252,9 @@
     <comment>Navigation item: upload destinations and credentials.</comment>
   </data>
   <data name="TextDraft_Hint" xml:space="preserve">
-    <value>Type or paste text. Shift+Enter for a new line. Double-click to edit again.</value>
+    <value>Enter or paste text
+Shift+Enter — new line
+Double-click — edit</value>
   </data>
   <data name="TextDraft_HintAbove" xml:space="preserve">
     <value>Above</value>
@@ -2202,6 +2204,15 @@
   <data name="Ui_UploadRightClickToChooseUploadDestination_f28501ab" xml:space="preserve">
     <value>Upload
 Right-click to choose upload destination.</value>
+  </data>
+  <data name="Yandex_ImageSearchFailed" xml:space="preserve">
+    <value>The capture could not be handed to Yandex Images.</value>
+  </data>
+  <data name="CloudUploads_Enable" xml:space="preserve">
+    <value>Enable cloud uploads</value>
+  </data>
+  <data name="CloudUploads_Caption" xml:space="preserve">
+    <value>Send files to services such as Imgur, Amazon S3 and Azure.</value>
   </data>
   <data name="Telegram_LocalSharing" xml:space="preserve">
     <value>Local sharing</value>
@@ -5172,5 +5183,23 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
   </data>
   <data name="Preset_CopyName" xml:space="preserve">
     <value>{0} copy</value>
+  </data>
+  <data name="Brush_Style_Solid" xml:space="preserve">
+    <value>Solid brush</value>
+  </data>
+  <data name="Brush_Style_Artistic" xml:space="preserve">
+    <value>Artistic brush</value>
+  </data>
+  <data name="Brush_Style_Tip" xml:space="preserve">
+    <value>Right-click to choose a brush style.</value>
+  </data>
+  <data name="Recording_UnsafeResolutionTitle" xml:space="preserve">
+    <value>Recording resolution is too small</value>
+  </data>
+  <data name="Recording_ResolutionCapReset" xml:space="preserve">
+    <value>Maximum recording sizes below {0} pixels or outside the valid range have been reset to 0 (no limit).</value>
+  </data>
+  <data name="Recording_UnsafeOutputResolution" xml:space="preserve">
+    <value>Recording has not started. The selected area and output limits would produce fewer than {0} pixels on one side. Select a larger area or increase the output size limits.</value>
   </data>
 </root>

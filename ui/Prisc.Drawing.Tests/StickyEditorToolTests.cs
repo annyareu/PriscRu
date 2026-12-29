@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.IO;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -11,6 +13,7 @@ using Avalonia.Threading;
 using Prisc.Config;
 using Prisc.Drawing.Graphics;
 using Prisc.Drawing.Tools;
+using SkiaSharp;
 using Xunit;
 
 namespace Prisc.Drawing.Tests
@@ -30,13 +33,14 @@ namespace Prisc.Drawing.Tests
 
         private static IPointer Pointer() => new Pointer(42, PointerType.Mouse, true);
 
-        private static void Press(DrawingCanvas canvas, Window window, IPointer pointer, Point point, int clicks = 1)
+        private static void Press(DrawingCanvas canvas, Window window, IPointer pointer, Point point, int clicks = 1,
+            KeyModifiers modifiers = KeyModifiers.None)
         {
             var source = canvas.Children[0];
             Point rootPoint = canvas.TranslatePoint(point, window) ?? point;
             source.RaiseEvent(new PointerPressedEventArgs(source, pointer, window, rootPoint, 0,
                 new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
-                KeyModifiers.None, clicks));
+                modifiers, clicks));
         }
 
         private static void Release(DrawingCanvas canvas, Window window, IPointer pointer, Point point)
@@ -48,11 +52,374 @@ namespace Prisc.Drawing.Tests
                 KeyModifiers.None, MouseButton.Left));
         }
 
+        private static void Move(DrawingCanvas canvas, Window window, IPointer pointer, Point point, bool down = true,
+            KeyModifiers modifiers = KeyModifiers.None)
+        {
+            var source = canvas.Children[0];
+            Point rootPoint = canvas.TranslatePoint(point, window) ?? point;
+            source.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, source, pointer, window, rootPoint, 0,
+                new PointerPointProperties(down ? RawInputModifiers.LeftMouseButton : RawInputModifiers.None, PointerUpdateKind.Other), modifiers));
+        }
+
+        private static void KeyStroke(Window window, Key key, RawInputModifiers modifiers, PhysicalKey physicalKey, string text)
+        {
+            window.KeyPress(key, modifiers, physicalKey, text);
+            window.KeyRelease(key, modifiers, physicalKey, text);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static async Task PasteAndCommit(Window window, string text)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await window.Clipboard.SetTextAsync(text).ConfigureAwait(true);
+            KeyStroke(window, Key.V, RawInputModifiers.Control, PhysicalKey.V, "v");
+            await Task.Yield();
+            Dispatcher.UIThread.RunJobs();
+            KeyStroke(window, Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
+        }
+
         private static void Draw(DrawingCanvas canvas, Window window, Point from, Point to, int clicks = 1)
         {
             var pointer = Pointer();
             Press(canvas, window, pointer, from, clicks);
             Release(canvas, window, pointer, to);
+        }
+
+        private static Point BodyPoint(GraphicBase graphic) => graphic switch
+        {
+            GraphicLine line => line.LineStart + (line.LineEnd - line.LineStart) * 0.25,
+            GraphicRectangle rect => rect.UnrotatedBounds.Center,
+            _ => throw new ArgumentException("not a geometric annotation", nameof(graphic)),
+        };
+
+        private static void RealDrag(DrawingCanvas canvas, Window window, Point from, Point to,
+            KeyModifiers modifiers = KeyModifiers.None)
+        {
+            var pointer = Pointer();
+            Press(canvas, window, pointer, from, modifiers: modifiers);
+            Move(canvas, window, pointer, to, modifiers: modifiers);
+            Release(canvas, window, pointer, to);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ToolType.Rectangle, ToolType.FilledRectangle, typeof(GraphicRectangle), typeof(GraphicFilledRectangle))]
+        [InlineData(ToolType.FilledRectangle, ToolType.Ellipse, typeof(GraphicFilledRectangle), typeof(GraphicEllipse))]
+        [InlineData(ToolType.Ellipse, ToolType.Line, typeof(GraphicEllipse), typeof(GraphicLine))]
+        [InlineData(ToolType.Line, ToolType.Arrow, typeof(GraphicLine), typeof(GraphicArrow))]
+        [InlineData(ToolType.Arrow, ToolType.Measure, typeof(GraphicArrow), typeof(GraphicMeasure))]
+        [InlineData(ToolType.Measure, ToolType.Rectangle, typeof(GraphicMeasure), typeof(GraphicRectangle))]
+        public void Geometry_tool_creates_moves_and_resizes_existing_other_kind_with_undo_redo(
+            ToolType existingTool, ToolType activeTool, Type existingType, Type activeType)
+        {
+            var canvas = new DrawingCanvas { KeepDrawingToolSelected = true, Tool = existingTool };
+            var window = Host(canvas);
+            window.KeyBindings.Add(canvas.CommandUndo.CreateKeyBinding());
+            window.KeyBindings.Add(canvas.CommandRedo.CreateKeyBinding());
+            try
+            {
+                RealDrag(canvas, window, new Point(90, 90), new Point(210, 170));
+                var graphic = Assert.Single(canvas.GraphicsList);
+                Assert.IsType(existingType, graphic);
+                Assert.False(graphic.IsSelected);
+                var id = graphic.Id;
+                canvas.Tool = activeTool;
+                var original = UndoManager.SerializeDocument(canvas);
+                var bounds = graphic.Bounds;
+                var body = BodyPoint(graphic);
+                Move(canvas, window, Pointer(), body, down: false);
+                Assert.Same(graphic, canvas.HoveredGraphic);
+                Assert.Same(CursorResources.Move, canvas.Cursor);
+
+                // A click selects but never creates a second object or writes a history step.
+                Draw(canvas, window, body, body);
+                Assert.Same(graphic, Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.Single(canvas.GraphicsList);
+                Assert.Empty(UndoManager.GetChangedNodes(original, UndoManager.SerializeDocument(canvas)));
+                Assert.Equal(activeTool, canvas.Tool);
+
+                var delta = new Vector(35, 40);
+                RealDrag(canvas, window, body, body + delta);
+                var moved = UndoManager.SerializeDocument(canvas);
+                Assert.Equal(bounds.X + delta.X, graphic.Bounds.X, 5);
+                Assert.Equal(bounds.Y + delta.Y, graphic.Bounds.Y, 5);
+                Assert.Equal(id, graphic.Id);
+                Assert.True(graphic.IsSelected);
+                Assert.Single(canvas.GraphicsList);
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Assert.Empty(UndoManager.GetChangedNodes(original, UndoManager.SerializeDocument(canvas)));
+                KeyStroke(window, Key.Y, RawInputModifiers.Control, PhysicalKey.Y, "y");
+                Assert.Empty(UndoManager.GetChangedNodes(moved, UndoManager.SerializeDocument(canvas)));
+                graphic = Assert.Single(canvas.GraphicsList);
+                Assert.Equal(id, graphic.Id);
+                canvas.Tool = activeTool;
+                var movedBody = BodyPoint(graphic);
+                Draw(canvas, window, movedBody, movedBody);
+                var dpi = canvas.CanvasUiElementScale;
+                var handleNumber = graphic is GraphicLine ? 2 : 5;
+                var handle = graphic.GetHandle(handleNumber, dpi);
+                if (graphic is GraphicRectangle rectangle)
+                    handle = rectangle.ApplyRotation(handle);
+                Move(canvas, window, Pointer(), handle, down: false);
+                Assert.Same(graphic, canvas.HoveredGraphic);
+                Assert.Same(graphic.GetHandleCursor(handleNumber), canvas.Cursor);
+                RealDrag(canvas, window, handle, handle + new Vector(45, 30));
+                Assert.NotEqual(bounds.Width, graphic.Bounds.Width);
+                var resized = UndoManager.SerializeDocument(canvas);
+                Assert.Single(canvas.GraphicsList);
+                Assert.Equal(activeTool, canvas.Tool);
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Assert.Empty(UndoManager.GetChangedNodes(moved, UndoManager.SerializeDocument(canvas)));
+                KeyStroke(window, Key.Y, RawInputModifiers.Control, PhysicalKey.Y, "y");
+                Assert.Empty(UndoManager.GetChangedNodes(resized, UndoManager.SerializeDocument(canvas)));
+
+                // The selected toolbar tool remains the creation tool in free space and uses its
+                // own shape type, not the type that the pointer just moved/resized.
+                Move(canvas, window, Pointer(), new Point(480, 330), down: false);
+                Assert.Null(canvas.HoveredGraphic);
+                Assert.NotSame(CursorResources.Move, canvas.Cursor);
+                RealDrag(canvas, window, new Point(480, 330), new Point(590, 420));
+                Assert.Equal(2, canvas.Count);
+                Assert.IsType(activeType, canvas.GraphicsList[1]);
+                Assert.Equal(activeTool, canvas.Tool);
+                Assert.False(canvas.GraphicsList[1].IsSelected);
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Assert.Empty(UndoManager.GetChangedNodes(resized, UndoManager.SerializeDocument(canvas)));
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Assert.Empty(UndoManager.GetChangedNodes(moved, UndoManager.SerializeDocument(canvas)));
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Assert.Empty(UndoManager.GetChangedNodes(original, UndoManager.SerializeDocument(canvas)));
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Assert.Empty(canvas.GraphicsList); // click selections introduced no undo step
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaFact]
+        public void Geometry_delegation_never_moves_bitmap_text_and_locked_or_covered_shapes()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".png");
+            using (var pixels = new SKBitmap(8, 8))
+            {
+                pixels.Erase(SKColors.White);
+                using var image = SKImage.FromBitmap(pixels);
+                using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+                using var stream = File.Create(path);
+                encoded.SaveTo(stream);
+            }
+            var canvas = new DrawingCanvas { KeepDrawingToolSelected = true, Tool = ToolType.Arrow };
+            var window = Host(canvas);
+            try
+            {
+                var background = new GraphicImage(path, new Rect(0, 0, 600, 450), new PixelRect()) { IsSelected = true };
+                var rect = new GraphicRectangle(Colors.Red, 2, new Rect(60, 60, 100, 80)) { IsSelected = true };
+                var text = new GraphicText(canvas, new Point(250, 50)) { Body = "A" , IsSelected = true };
+                var locked = new GraphicRectangle(Colors.Blue, 2, new Rect(250, 170, 80, 60)) { Locked = true, IsSelected = true };
+                var underCover = new GraphicRectangle(Colors.Red, 2, new Rect(80, 300, 90, 70));
+                var cover = GraphicFilledRectangle.CreateRegionCover(Colors.White, underCover.UnrotatedBounds);
+                canvas.GraphicsList.Add(background);
+                canvas.GraphicsList.Add(rect);
+                canvas.GraphicsList.Add(text);
+                canvas.GraphicsList.Add(locked);
+                canvas.GraphicsList.Add(underCover);
+                canvas.GraphicsList.Add(cover);
+                canvas.AddCommandToHistory(false);
+                var imageBefore = background.UnrotatedBounds;
+                var textBefore = text.UnrotatedBounds;
+                var lockedBefore = locked.UnrotatedBounds;
+                var coveredBefore = underCover.UnrotatedBounds;
+                var rectBefore = rect.UnrotatedBounds;
+                RealDrag(canvas, window, BodyPoint(rect), BodyPoint(rect) + new Vector(25, 30), KeyModifiers.Control);
+                Assert.Equal(rectBefore.X + 25, rect.Left, 5);
+                Assert.Equal(rectBefore.Y + 30, rect.Top, 5);
+                Assert.Equal(imageBefore, background.UnrotatedBounds);
+                Assert.Equal(textBefore, text.UnrotatedBounds);
+                Assert.Equal(lockedBefore, locked.UnrotatedBounds);
+                Assert.Same(rect, Assert.Single(canvas.GraphicsList.SelectedItems));
+
+                // The opaque cut cover hides the original object beneath it. Neither the cover
+                // nor that hidden object is a hit/drawing-selection target.
+                var point = BodyPoint(underCover);
+                Move(canvas, window, Pointer(), point, down: false);
+                Assert.Null(canvas.HoveredGraphic);
+                RealDrag(canvas, window, point, point + new Vector(30, 20));
+                Assert.IsType<GraphicArrow>(canvas.GraphicsList.Last());
+                Assert.Equal(coveredBefore, underCover.UnrotatedBounds);
+                Assert.Equal(coveredBefore, cover.UnrotatedBounds);
+                Assert.False(cover.IsSelected);
+                var count = canvas.Count;
+                var lockedPoint = BodyPoint(locked);
+                Move(canvas, window, Pointer(), lockedPoint, down: false);
+                Assert.Null(canvas.HoveredGraphic);
+                RealDrag(canvas, window, lockedPoint, lockedPoint + new Vector(30, 20));
+                Assert.Equal(count + 1, canvas.Count);
+                Assert.Equal(lockedBefore, locked.UnrotatedBounds);
+                Assert.True(locked.Locked);
+                var imagePoint = new Point(430, 300);
+                Move(canvas, window, Pointer(), imagePoint, down: false);
+                Assert.Null(canvas.HoveredGraphic);
+                RealDrag(canvas, window, imagePoint, imagePoint + new Vector(50, 25));
+                Assert.IsType<GraphicArrow>(canvas.GraphicsList.Last());
+                Assert.Equal(imageBefore, background.UnrotatedBounds);
+            }
+            finally { window.Close(); File.Delete(path); }
+        }
+
+        [AvaloniaTheory]
+        [InlineData(false, false)]
+        [InlineData(true, true)]
+        public void One_shot_and_overlay_keep_original_drawing_behavior(bool overlay, bool persistent)
+        {
+            var canvas = new DrawingCanvas { IsOverlayMode = overlay, KeepDrawingToolSelected = persistent, Tool = ToolType.Rectangle };
+            var window = Host(canvas);
+            try
+            {
+                RealDrag(canvas, window, new Point(80, 80), new Point(200, 190));
+                var first = Assert.Single(canvas.GraphicsList);
+                var before = first.Bounds;
+                canvas.Tool = ToolType.Arrow;
+                var point = BodyPoint(first);
+                RealDrag(canvas, window, point, point + new Vector(40, 30));
+                Assert.Equal(2, canvas.Count);
+                Assert.Equal(before, first.Bounds);
+                Assert.IsType<GraphicArrow>(canvas.GraphicsList[1]);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ToolType.Brush)]
+        [InlineData(ToolType.Highlighter)]
+        public void Freehand_drawing_on_geometry_does_not_select_or_move_it(ToolType tool)
+        {
+            var canvas = new DrawingCanvas { KeepDrawingToolSelected = true, Tool = ToolType.Rectangle };
+            var window = Host(canvas);
+            try
+            {
+                RealDrag(canvas, window, new Point(80, 80), new Point(200, 190));
+                var first = Assert.Single(canvas.GraphicsList);
+                var before = first.Bounds;
+                canvas.Tool = tool;
+                RealDrag(canvas, window, BodyPoint(first), BodyPoint(first) + new Vector(40, 20));
+                Assert.Equal(2, canvas.Count);
+                Assert.Equal(before, first.Bounds);
+                Assert.IsAssignableFrom<GraphicBrush>(canvas.GraphicsList[1]);
+                Assert.Equal(tool, canvas.Tool);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaFact]
+        public void Delegated_geometry_move_can_escape_undo_mid_drag_and_switch_tool_without_a_stale_gesture()
+        {
+            var canvas = new DrawingCanvas { KeepDrawingToolSelected = true, Tool = ToolType.Rectangle };
+            var window = Host(canvas);
+            window.KeyBindings.Add(canvas.CommandUndo.CreateKeyBinding());
+            window.KeyBindings.Add(canvas.CommandRedo.CreateKeyBinding());
+            try
+            {
+                RealDrag(canvas, window, new Point(100, 100), new Point(200, 180));
+                var graphic = Assert.Single(canvas.GraphicsList);
+                canvas.Tool = ToolType.Line;
+                var initial = UndoManager.SerializeDocument(canvas);
+                var point = BodyPoint(graphic);
+                var pointer = Pointer();
+                Press(canvas, window, pointer, point);
+                Move(canvas, window, pointer, point + new Vector(40, 35));
+                canvas.CancelCurrentOperation(); // pointer semantics: finish/record current move
+                Assert.False(canvas.IsToolDragActive);
+                Assert.False(canvas.IsMouseCaptured);
+                Assert.Equal(ToolType.Line, canvas.Tool);
+                Release(canvas, window, pointer, point + new Vector(60, 40));
+                Assert.Single(canvas.GraphicsList);
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Assert.Empty(UndoManager.GetChangedNodes(initial, UndoManager.SerializeDocument(canvas)));
+
+                // The pending delegated movement is committed before Undo, then the remaining
+                // physical drag/release is consumed, so it cannot change the restored object.
+                graphic = Assert.Single(canvas.GraphicsList);
+                point = BodyPoint(graphic);
+                pointer = Pointer();
+                Press(canvas, window, pointer, point);
+                Move(canvas, window, pointer, point + new Vector(40, 35));
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Move(canvas, window, pointer, point + new Vector(90, 80));
+                Release(canvas, window, pointer, point + new Vector(90, 80));
+                Assert.False(canvas.IsMouseCaptured);
+                Assert.Empty(UndoManager.GetChangedNodes(initial, UndoManager.SerializeDocument(canvas)));
+                KeyStroke(window, Key.Y, RawInputModifiers.Control, PhysicalKey.Y, "y");
+                Assert.NotEmpty(UndoManager.GetChangedNodes(initial, UndoManager.SerializeDocument(canvas)));
+
+                graphic = Assert.Single(canvas.GraphicsList);
+                point = BodyPoint(graphic);
+                pointer = Pointer();
+                Press(canvas, window, pointer, point);
+                Move(canvas, window, pointer, point + new Vector(25, 25));
+                canvas.Tool = ToolType.Ellipse;
+                Assert.False(canvas.IsToolDragActive);
+                Assert.False(canvas.IsMouseCaptured);
+                Release(canvas, window, pointer, point + new Vector(25, 25));
+                Assert.Equal(ToolType.Ellipse, canvas.Tool);
+                Assert.Single(canvas.GraphicsList);
+                RealDrag(canvas, window, new Point(420, 320), new Point(500, 400));
+                Assert.Equal(2, canvas.Count);
+                Assert.IsType<GraphicEllipse>(canvas.GraphicsList[1]);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaFact]
+        public void Geometry_delegation_capture_loss_and_right_click_consume_the_stale_left_release()
+        {
+            var canvas = new DrawingCanvas { KeepDrawingToolSelected = true, Tool = ToolType.Rectangle };
+            var window = Host(canvas);
+            try
+            {
+                RealDrag(canvas, window, new Point(90, 90), new Point(210, 170));
+                var graphic = Assert.Single(canvas.GraphicsList);
+                var initial = UndoManager.SerializeDocument(canvas);
+                canvas.Tool = ToolType.Line;
+                var point = BodyPoint(graphic);
+                var pointer = Pointer();
+                Press(canvas, window, pointer, point);
+                Move(canvas, window, pointer, point + new Vector(25, 30));
+                // The actual pointer relinquishes capture (e.g. another control takes it).
+                pointer.Capture(null);
+                Dispatcher.UIThread.RunJobs();
+                Assert.False(canvas.IsToolDragActive);
+                Assert.False(canvas.IsMouseCaptured);
+                var moved = UndoManager.SerializeDocument(canvas);
+                Assert.NotEmpty(UndoManager.GetChangedNodes(initial, moved));
+                Release(canvas, window, pointer, point + new Vector(70, 60));
+                Assert.Empty(UndoManager.GetChangedNodes(moved, UndoManager.SerializeDocument(canvas)));
+                Assert.Equal(ToolType.Line, canvas.Tool);
+                canvas.Undo();
+                Assert.Empty(UndoManager.GetChangedNodes(initial, UndoManager.SerializeDocument(canvas)));
+
+                graphic = Assert.Single(canvas.GraphicsList);
+                point = BodyPoint(graphic);
+                pointer = Pointer();
+                Press(canvas, window, pointer, point);
+                var destination = point + new Vector(30, 25);
+                Move(canvas, window, pointer, destination);
+                // Open the right-click selection/menu while the physical left press is held.
+                var surface = canvas.Children[0];
+                Point root = canvas.TranslatePoint(destination, window) ?? destination;
+                surface.RaiseEvent(new PointerPressedEventArgs(surface, pointer, window, root, 0,
+                    new PointerPointProperties(RawInputModifiers.LeftMouseButton | RawInputModifiers.RightMouseButton,
+                        PointerUpdateKind.RightButtonPressed), KeyModifiers.None, 1));
+                Assert.False(canvas.IsToolDragActive);
+                Assert.False(canvas.IsMouseCaptured);
+                Assert.True(graphic.IsSelected);
+                var rightClickMove = UndoManager.SerializeDocument(canvas);
+                Release(canvas, window, pointer, destination);
+                Assert.True(graphic.IsSelected); // stale release cannot clear the context-menu subject
+                Assert.Empty(UndoManager.GetChangedNodes(rightClickMove, UndoManager.SerializeDocument(canvas)));
+                Assert.Equal(ToolType.Line, canvas.Tool);
+                Assert.Single(canvas.GraphicsList);
+                canvas.Undo();
+                Assert.Empty(UndoManager.GetChangedNodes(initial, UndoManager.SerializeDocument(canvas)));
+            }
+            finally { window.Close(); }
         }
 
         [InlineData(ToolType.Arrow)]
@@ -151,6 +518,80 @@ namespace Prisc.Drawing.Tests
                 Assert.Single(canvas.GraphicsList);
                 Assert.Equal("12", ((GraphicText)canvas.GraphicsList[0]).Body);
                 Assert.Equal(tool, canvas.Tool);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ToolType.Text)]
+        [InlineData(ToolType.StickyNote)]
+        public async Task Persistent_text_tool_selects_moves_and_reedits_annotation_then_creates_another(ToolType tool)
+        {
+            var canvas = new DrawingCanvas { KeepDrawingToolSelected = true, Tool = tool };
+            var window = Host(canvas);
+            // Same canvas commands and gestures the EditorWindow binds (with its separate
+            // edit-focus gate). The test invokes Ctrl+Z/Ctrl+Y through routed input after edits.
+            window.KeyBindings.Add(canvas.CommandUndo.CreateKeyBinding());
+            window.KeyBindings.Add(canvas.CommandRedo.CreateKeyBinding());
+            try
+            {
+                // A background graphic mimics the screenshot: text creation over it must
+                // still work rather than selecting that graphic.
+                var background = new GraphicFilledRectangle(Colors.Gray, new Rect(0, 0, 700, 500));
+                canvas.GraphicsList.Add(background);
+                canvas.AddCommandToHistory(false);
+                Draw(canvas, window, new Point(100, 100), new Point(100, 100));
+                Assert.True(canvas.IsTextEditing);
+                await PasteAndCommit(window, "Первый текст").ConfigureAwait(true);
+                Assert.False(canvas.IsTextEditing);
+                var text = Assert.IsAssignableFrom<GraphicText>(canvas.GraphicsList[1]);
+                Assert.Equal("Первый текст", text.Body);
+                Assert.Equal(2, canvas.Count);
+                var before = text.UnrotatedBounds;
+                var point = before.Center;
+                var target = point + new Vector(60, 40);
+                var pointer = Pointer();
+                Press(canvas, window, pointer, point);
+                Assert.True(text.IsSelected);
+                Assert.False(canvas.IsTextEditing);
+                Move(canvas, window, pointer, target);
+                Release(canvas, window, pointer, target);
+                Assert.Equal(2, canvas.Count);
+                Assert.Equal(tool, canvas.Tool);
+                Assert.Equal(before.X + 60, text.Left, 5);
+                Assert.Equal(before.Y + 40, text.Top, 5);
+                Assert.True(text.IsSelected);
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                var undone = Assert.IsAssignableFrom<GraphicText>(canvas.GraphicsList[1]);
+                Assert.Equal(before, undone.UnrotatedBounds);
+                KeyStroke(window, Key.Y, RawInputModifiers.Control, PhysicalKey.Y, "y");
+                var redone = Assert.IsAssignableFrom<GraphicText>(canvas.GraphicsList[1]);
+                Assert.Equal(before.X + 60, redone.Left, 5);
+                Assert.Equal(before.Y + 40, redone.Top, 5);
+                Assert.Equal(tool, canvas.Tool);
+
+                // A double-click at the existing body is editing rather than producing a fresh
+                // annotation. Retype by the actual clipboard and keyboard, then create another.
+                Draw(canvas, window, redone.UnrotatedBounds.Center, redone.UnrotatedBounds.Center, clicks: 2);
+                Dispatcher.UIThread.RunJobs();
+                Assert.True(canvas.IsTextEditing);
+                Assert.Equal("Первый текст", Assert.Single(canvas.Children.OfType<TextBox>()).Text);
+                await PasteAndCommit(window, "Изменённый текст").ConfigureAwait(true);
+                Assert.Equal(2, canvas.Count);
+                Assert.Equal("Изменённый текст", ((GraphicText)canvas.GraphicsList[1]).Body);
+                Draw(canvas, window, new Point(500, 300), new Point(500, 300));
+                Assert.True(canvas.IsTextEditing);
+                await PasteAndCommit(window, "Второй текст").ConfigureAwait(true);
+                Assert.Equal(3, canvas.Count);
+                Assert.Equal(tool, canvas.Tool);
+                Assert.Equal("Второй текст", ((GraphicText)canvas.GraphicsList[2]).Body);
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                Assert.Equal(2, canvas.Count);
+                Assert.Equal("Изменённый текст", ((GraphicText)canvas.GraphicsList[1]).Body);
+                Assert.Equal(tool, canvas.Tool);
+                using var result = canvas.GraphicsList.DrawGraphicsToBitmap(null);
+                Assert.NotNull(result);
+                Assert.True(result.PixelSize.Width > 0);
             }
             finally { window.Close(); }
         }

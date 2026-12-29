@@ -60,7 +60,8 @@ namespace Prisc.Drawing.Tools
         /// <summary>The top-most graphic under <paramref name="point"/>, or a selected graphic's
         /// handle there. Locked graphics are skipped unless <paramref name="includeLocked"/>, in
         /// which case only their body can hit (<see cref="GraphicBase.ShowsHandles"/> is false).</summary>
-        public GraphicBase MakeHitTest(DrawingCanvas drawingCanvas, Point point, out int handleNumber, bool includeLocked = false)
+        public GraphicBase MakeHitTest(DrawingCanvas drawingCanvas, Point point, out int handleNumber,
+            bool includeLocked = false, Func<GraphicBase, bool> handleFilter = null)
         {
             // runs on every hover pointer-move, so it is a plain top-most-first loop (no LINQ).
             // a selected graphic's handle wins over any object body, even a body above it in
@@ -75,20 +76,33 @@ namespace Prisc.Drawing.Tools
 
                 // hidden graphics are invisible to hit-testing; locked graphics only for the callers
                 // that select (the pointer tool, the right-click menu), never for the eraser.
-                if (g.Hidden || (g.Locked && !includeLocked))
+                if (g.Hidden)
+                    continue;
+
+                // A region cut leaves painted pixels, not another selectable rectangle. The
+                // opaque fill also masks bodies underneath it at that point, just as a cut
+                // into a flat screenshot would. Keep any already-found foreground body.
+                if (g is GraphicFilledRectangle { IsRegionCover: true } cover)
+                {
+                    if (cover.Contains(point))
+                        break;
+                    continue;
+                }
+                if (g.Locked && !includeLocked)
                     continue;
 
                 var hit = g.MakeHitTest(point, dpi);
 
                 // Test if we start dragging a handle (e.g. resize, rotate, etc.; only if control is selected and cursor is on the handle)
-                if (g.IsSelected && hit > 0)
+                if (g.IsSelected && hit > 0 && (handleFilter == null || handleFilter(g)))
                 {
                     handleNumber = hit;
                     return g;
                 }
 
-                // Test if we start dragging an object
-                if (hit == 0 && hitBody == null)
+                // A handle which a delegated tool ignores may still be on that graphic's real
+                // body. Keep visual z-order/occlusion rather than selecting through it.
+                if (hitBody == null && (hit == 0 || (hit > 0 && handleFilter != null && g.Contains(point))))
                 {
                     hitBody = g;
                 }
@@ -110,13 +124,19 @@ namespace Prisc.Drawing.Tools
         /// </summary>
         public override void OnMouseDown(DrawingCanvas drawingCanvas, PointerState s, int clickCount)
         {
+            var graphic = MakeHitTest(drawingCanvas, s.Position, out var handleNumber, includeLocked: true);
+            BeginExistingGesture(drawingCanvas, s, graphic, handleNumber);
+        }
+
+        /// <summary>Start the ordinary pointer gesture using one already-resolved hit. Used by
+        /// drawing tools which restrict selectable annotation families; the ordinary pointer
+        /// itself uses the unrestricted hit. No tool switch or duplicate movement logic.</summary>
+        internal void BeginExistingGesture(DrawingCanvas drawingCanvas, PointerState s, GraphicBase graphic, int handleNumber)
+        {
             var wpfPt = s.Position;
             _textCornerResize = null;
             _textSpacingResize = null;
             _lastPointRoot = CanvasToRoot(drawingCanvas, s.Position);
-
-            int handleNumber;
-            var graphic = MakeHitTest(drawingCanvas, wpfPt, out handleNumber, includeLocked: true);
             drawingCanvas.SetHoveredGraphic(null); // the hover cue is for the mouse-up state only
 
             // a locked graphic cannot be dragged, so its body acts as background (a press there
@@ -208,9 +228,14 @@ namespace Prisc.Drawing.Tools
         {
             int handleNumber;
             var graphic = MakeHitTest(drawingCanvas, point, out handleNumber, includeLocked: true);
+            SetHitCursor(drawingCanvas, graphic, handleNumber);
+        }
+
+        internal void SetHitCursor(DrawingCanvas drawingCanvas, GraphicBase graphic, int handleNumber)
+        {
             drawingCanvas.SetHoveredGraphic(graphic);
 
-            if (handleNumber < 0 || graphic.Locked) // hit no objects, or one that cannot move
+            if (handleNumber < 0 || graphic == null || graphic.Locked) // hit no objects, or one that cannot move
                 drawingCanvas.Cursor = HelperFunctions.DefaultCursor;
             else if (handleNumber == 0) // hit body of object
                 drawingCanvas.Cursor = CursorResources.Move;
@@ -408,6 +433,36 @@ namespace Prisc.Drawing.Tools
                 drawingCanvas.AddCommandToHistory(false);
         }
 
+        /// <summary>A drawing tool may temporarily delegate a real move/resize to this pointer.
+        /// On Escape, capture loss or tool switch, finish the existing edit as the normal
+        /// pointer does rather than leaving a changed graphic outside the undo history.</summary>
+        internal void EndDelegatedGesture(DrawingCanvas canvas)
+        {
+            if (_handleGrabbedObject != null)
+            {
+                _handleGrabbedObject.Normalize();
+                _handleGrabbedObject = null;
+            }
+            if (_selectMode == SelectionMode.Move && _wasEdit)
+            {
+                foreach (var graphic in canvas.GraphicsList.SelectedItems)
+                {
+                    if (graphic.Locked)
+                        continue;
+                    graphic.RenderCache.Clear(InvalidationAspects.Bounds);
+                    graphic.OnGestureCompleted();
+                }
+            }
+            _textCornerResize = null;
+            _textSpacingResize = null;
+            _lockedPress = null;
+            _selectMode = SelectionMode.None;
+            canvas.GraphicsList.RequestValidation();
+            if (_wasEdit)
+                canvas.AddCommandToHistory(false);
+            _wasEdit = false;
+        }
+
         public override void SetCursor(DrawingCanvas drawingCanvas)
         {
             drawingCanvas.Cursor = HelperFunctions.DefaultCursor;
@@ -423,7 +478,7 @@ namespace Prisc.Drawing.Tools
             var result = new List<GraphicBase>();
             foreach (var g in list)
             {
-                if (g is GraphicSelectionRectangle)
+                if (g is GraphicSelectionRectangle or GraphicFilledRectangle { IsRegionCover: true })
                     continue;
 
                 // hidden and locked graphics are excluded from marquee selection

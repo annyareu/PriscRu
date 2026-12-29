@@ -90,7 +90,7 @@ impl PanelFeatures {
             Command::ScrollCapture => self.scroll_capture,
             Command::Video => self.video,
             Command::Ocr => self.ocr,
-            Command::SearchImage => self.image_search,
+            Command::SearchImage | Command::ChooseImageSearchGoogle | Command::ChooseImageSearchYandex => self.image_search,
             _ => true,
         }
     }
@@ -440,8 +440,8 @@ const NORMAL_DEFS: &[ButtonDef] = &[
         label_ru: "Поиск",
         accel: 'a',
         icon: &crate::ui::components::panel::assets::IMAGE_SEARCH,
-        tip: "Reverse image search on the web",
-        tip_ru: "Поиск по изображению в интернете",
+        tip: "Image search (right-click for engine)",
+        tip_ru: "Поиск по изображению (ПКМ: сервис)",
     },
     ButtonDef {
         command: Command::Reset,

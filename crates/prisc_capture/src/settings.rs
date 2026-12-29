@@ -131,6 +131,8 @@ pub struct CapturerSettings {
     /// the user has left switched on — see [`PanelFeatures`]. Everything on
     /// by default, so a standalone run shows the full strip.
     pub panel_features: PanelFeatures,
+    /// Preferred image search service from the shell; false is Google Lens.
+    pub image_search_yandex: bool,
     /// How the panel draws its buttons: the square icon-plus-letter tile
     /// (`key`, the default) or the icon over a full underlined label
     /// (`below`). A design knob for iterating on the strip; the shell does
@@ -172,6 +174,7 @@ impl Default for CapturerSettings {
             video_mode: false,
             share_mode: false,
             panel_features: PanelFeatures::ALL,
+            image_search_yandex: false,
             panel_buttons: ButtonStyle::KeyHint,
             bench_startup: false,
             filename_pattern: DEFAULT_FILENAME_PATTERN.to_string(),
@@ -316,6 +319,10 @@ pub struct CliArgs {
     #[arg(long)]
     pub no_image_search: bool,
 
+    /// Select Yandex Images instead of Google Lens for the SEARCH button.
+    #[arg(long)]
+    pub yandex_image_search: bool,
+
     /// How the panel draws its buttons: `key` is a square holding the icon
     /// and the accelerator letter, `below` the icon over a full label with
     /// the accelerator underlined.
@@ -384,6 +391,7 @@ impl CliArgs {
                 ocr: !self.no_ocr,
                 image_search: !self.no_image_search,
             },
+            image_search_yandex: self.yandex_image_search,
             panel_buttons: self.panel_buttons,
             bench_startup: self.bench_startup,
             filename_pattern: self.filename_pattern,
@@ -453,6 +461,8 @@ mod tests {
         assert_eq!(from_cli.video_mode, default.video_mode);
         assert_eq!(from_cli.share_mode, default.share_mode);
         assert_eq!(from_cli.panel_features, default.panel_features);
+        assert!(!from_cli.image_search_yandex);
+        assert!(CliArgs::parse_from(["prisc_capture", "--yandex-image-search"]).into_settings().image_search_yandex);
         assert_eq!(from_cli.panel_buttons, default.panel_buttons);
         assert_eq!(from_cli.bench_startup, default.bench_startup);
         assert_eq!(from_cli.filename_pattern, default.filename_pattern);

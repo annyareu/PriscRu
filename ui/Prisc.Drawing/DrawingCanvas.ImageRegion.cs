@@ -48,7 +48,7 @@ namespace Prisc.Drawing
             // history; cover and fragment are added in one history step, without recentering.
             Tool = ToolType.Pointer;
             if (cut)
-                GraphicsList.Add(new GraphicFilledRectangle(fill, bounds));
+                GraphicsList.Add(GraphicFilledRectangle.CreateRegionCover(fill, bounds));
             GraphicsList.Add(image);
             AddCommandToHistory(false);
             return true;

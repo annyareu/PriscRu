@@ -1,4 +1,5 @@
 using System;
+using Prisc.Config;
 using Prisc.Drawing.Graphics;
 
 namespace Prisc.UI.DrawOnScreen
@@ -24,6 +25,7 @@ namespace Prisc.UI.DrawOnScreen
         void PickTool(ToolType tool);
         void ClickTool(ToolType tool);
         void PickArrowStyle(ArrowHeadStyle style);
+        void PickBrushStyle(BrushInkStyle style);
         void BeginTemporarySelection();
         void EndTemporarySelection();
         void ToggleSelectionLock();

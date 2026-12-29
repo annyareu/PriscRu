@@ -13,7 +13,7 @@ namespace Prisc.UI
     /// <summary>
     /// The floating recording strip: grip · FPS (target to cycle before, measured readout after) ·
     /// primary (Start / timer) · microphone · system audio · camera (Studio mode only) · draw ·
-    /// options (Instant mode only) ·
+    /// options (both modes) ·
     /// end (Cancel before recording; two explicit save destinations and discard after).
     /// A thin composition over the generic tray chassis: every window, placement, drag, rotate and
     /// tooltip behaviour is <see cref="FloatingTrayWindow"/>'s, the settings mirror and device audit
@@ -434,22 +434,23 @@ namespace Prisc.UI
             return true;
         }
 
-        /// <summary>The camera slot exists only in Studio mode: an Instant recording is one flattened
-        /// track with nowhere for a camera to go, and the settings page hides the webcam rows for
-        /// the same reason. Options is the reverse — Instant only: a Studio recording's look is
-        /// decided afterwards in the editor, so the settings worth a detour are Instant's. Collapsed
-        /// rather than disabled — neither is "unavailable right now", it is not part of this mode at
-        /// all. The strip's width changes with them, so a change re-centres the strip on the region
-        /// once the new layout has settled.</summary>
+        /// <summary>Camera only in Studio: Instant has no separate camera track. Options is
+        /// available in both recording modes, including Studio's shared output and capture
+        /// settings. Reposition only when the visible layout actually changed.</summary>
         private void ApplyMode()
         {
-            var studio = _sources.Mode == RecordingMode.Studio;
-            if (_cam.IsVisible == studio && _options.IsVisible == !studio)
-                return;
+            if (ApplyModeVisibility(_sources.Mode, _cam, _options))
+                QueueReposition();
+        }
 
-            _cam.IsVisible = studio;
-            _options.IsVisible = !studio;
-            QueueReposition();
+        internal static bool ApplyModeVisibility(RecordingMode mode, Control camera, Control options)
+        {
+            var studio = mode == RecordingMode.Studio;
+            if (camera.IsVisible == studio && options.IsVisible)
+                return false;
+            camera.IsVisible = studio;
+            options.IsVisible = true;
+            return true;
         }
 
         /// <summary>The single writer of the three slots' on/off state, straight from the settings

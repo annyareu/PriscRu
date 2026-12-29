@@ -109,6 +109,7 @@ impl HookCore {
     // The flat argument list is the backends' shared contract (spec §4.3); a struct would only
     // be built and torn apart again on every key event.
     #[allow(clippy::too_many_arguments)]
+    #[cfg_attr(not(any(test, target_os = "macos")), allow(dead_code))]
     pub fn key(
         &mut self,
         code: u16,
@@ -118,6 +119,22 @@ impl HookCore {
         down: bool,
         repeat: bool,
         mods: Modifiers,
+    ) -> Verdict {
+        self.key_on(code, raw_code, ch, key, down, repeat, mods, crate::Os::current())
+    }
+
+    // Explicit OS lets the Windows event-state machine exercise its real policy on any host.
+    #[allow(clippy::too_many_arguments)]
+    pub fn key_on(
+        &mut self,
+        code: u16,
+        raw_code: Option<u32>,
+        ch: Option<char>,
+        key: Key,
+        down: bool,
+        repeat: bool,
+        mods: Modifiers,
+        os: crate::Os,
     ) -> Verdict {
         if let (true, Some(raw_code)) = (self.observing(), raw_code) {
             self.send(Event::Key(KeyEvent {
@@ -159,7 +176,7 @@ impl HookCore {
         // A fresh down: a set bit here is stale, from a lost key-up.
         self.set_suppressed(code, false);
         let gesture = Gesture::new(key, mods);
-        if crate::reserved::is_editing_reserved_on(gesture, crate::Os::current()) {
+        if crate::reserved::is_passthrough_reserved_on(gesture, os) {
             // Complete a listening field with this refused gesture so its cancellation runs,
             // but pass the actual key-down (and its subsequent up) to the foreground app.
             let session = self.shared.recording.swap(0, Ordering::AcqRel);

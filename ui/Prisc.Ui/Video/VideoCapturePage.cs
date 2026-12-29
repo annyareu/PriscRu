@@ -45,6 +45,8 @@ namespace Prisc.UI
         private bool _finishing;
         private bool _pausing;
         private bool _closing;
+        private bool _resolutionNoticeOpen;
+        private bool _normalizingResolutionCaps;
         private bool _closedRaised;
 
         // a configure is in flight (only one at a time), and a settings change that arrived while
@@ -116,6 +118,7 @@ namespace Prisc.UI
                 _cornerRadius = cornerRadius;
                 _settings = SettingsRoot.Current.Recording;
                 _sessionDir = sessionDir;
+                NormalizeResolutionCaps();
                 // provisional: InitializeCapturerAsync settles the container from the settings it
                 // spawns with, but the crash/cancel paths read these before then.
                 SetOutputFile(VideoContainer.Mp4);
@@ -255,10 +258,32 @@ namespace Prisc.UI
             // during an in-flight Start must not clear the first call's reentrancy gate.
             if (IsRecording || _starting || _initializing || _closing || !_initialized)
                 return;
-            // Studio must finish reconfiguring its fixed audio streams before Start.
-            // A quick click/hotkey during the visible WAIT cannot start the stale layout.
-            if (HasOrWantsStudioLayout && (_configuring || _configurePending))
+            // Starting while configure still owns the recorder can apply the preceding output
+            // cap rather than the visible setting. Wait for the settled configuration in both
+            // modes (Studio additionally fixes its audio stream layout here).
+            if (_configuring || _configurePending || _resolutionNoticeOpen)
                 return;
+
+            NormalizeResolutionCaps();
+            var resolutionProblem = RecordingResolutionGuard.Check(_region.Width, _region.Height,
+                RecordingResolutionGuard.NormalizeCap(_settings.MaxResolutionWidth),
+                RecordingResolutionGuard.NormalizeCap(_settings.MaxResolutionHeight), OperatingSystem.IsWindows());
+            if (resolutionProblem != RecordingResolutionProblem.None)
+            {
+                _resolutionNoticeOpen = true;
+                try
+                {
+                    var message = Prisc.Localization.Loc.T("Recording_UnsafeOutputResolution", RecordingResolutionGuard.MinimumOutputDimension);
+                    await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning, message,
+                        Prisc.Localization.Loc.T("Recording_UnsafeResolutionTitle"));
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("Failed to show recording resolution warning: " + ex);
+                }
+                finally { _resolutionNoticeOpen = false; }
+                return; // leave WAIT open so the user can correct settings; no file recorded
+            }
             _starting = true;
             try
             {
@@ -569,9 +594,9 @@ namespace Prisc.UI
         /// </summary>
         private void OnRecordingSettingChanged(object sender, PropertyChangedEventArgs e)
         {
-            // once frames are flowing the recorder ignores these — the change applies to the next
-            // recording (the settings page says as much).
-            if (_closing || IsRecording || _starting)
+            // A normalization just records an effective cap already used by the writer; no
+            // configure is needed for those assignments. Once frames flow, changes are for next time.
+            if (_closing || IsRecording || _starting || _normalizingResolutionCaps)
                 return;
 
             if (e.PropertyName is nameof(SettingsRecording.CaptureMicrophone) or nameof(SettingsRecording.CaptureSpeaker))
@@ -653,14 +678,12 @@ namespace Prisc.UI
             if (_configuring || _initializing || !_initialized)
             {
                 _configurePending = true;
-                if (HasOrWantsStudioLayout)
-                    _toolbar?.SetWaiting(true);
+                _toolbar?.SetWaiting(true);
                 return;
             }
 
             _configuring = true;
-            if (HasOrWantsStudioLayout)
-                _toolbar?.SetWaiting(true);
+            _toolbar?.SetWaiting(true);
             try
             {
                 while (!_closing && !IsRecording && !_starting && _initialized && _recorder != null)
@@ -700,9 +723,9 @@ namespace Prisc.UI
                     if (_closing || !ReferenceEquals(_recorder, recorder))
                         return;
 
-                    // Instant can still start while a configure is in flight. Its start queues
-                    // behind that command, so frames may already be flowing here. Never respawn
-                    // and truncate that recording. Studio waits for its settled track layout.
+                    // Defensive against any recording that starts through a future entry point
+                    // while configure is in flight: never respawn and truncate flowing frames.
+                    // Both current modes wait for settled settings before Start.
                     if (IsRecording || _starting)
                     {
                         if (result == null || !result.Applied)
@@ -864,9 +887,33 @@ namespace Prisc.UI
             _ = NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Warning, message, Prisc.Localization.Loc.T("SettingsExtra_3cec0513e28e"));
         }
 
-        /// <summary>Either the current or requested pipeline has a fixed Studio track layout.
-        /// In-flight configuration must settle before a recording can start in/from that mode.</summary>
-        private bool HasOrWantsStudioLayout => _appliedMultiTrack || RecorderArguments.UsesMultiTrack(_settings);
+        private void NormalizeResolutionCaps()
+        {
+            _normalizingResolutionCaps = true;
+            try
+            {
+                if (!RecordingResolutionGuard.NormalizeSettings(_settings))
+                    return;
+                try { SettingsService.Save(SettingsRoot.Current); }
+                catch (Exception ex) { Debug.WriteLine("Could not persist corrected recording resolution: " + ex); }
+
+                // Not a modal dialog: the actual pipeline already uses safe caps, so recording
+                // can proceed without making the user open settings. Inform if a normal window
+                // can host the toast, and record the reason in the diagnostic log regardless.
+                string notice = Prisc.Localization.Loc.T("Recording_ResolutionCapReset", RecordingResolutionGuard.MinimumCap);
+                Prisc.AppLog.Info(notice);
+                var host = Toast.GetActiveOrMainWindow();
+                if (host != null && !ReferenceEquals(host, _toolbar) && !ReferenceEquals(host, _border))
+                    Toast.Show(host, notice);
+            }
+            catch (Exception ex)
+            {
+                // The recorder writer independently enforces the same normalization, even if a
+                // settings notification/save/toast failed. Do not lose the capture over a notice.
+                Debug.WriteLine("Could not apply recording resolution normalization: " + ex);
+            }
+            finally { _normalizingResolutionCaps = false; }
+        }
 
         /// <summary>In Studio a source omitted at Start has no track for the duration of this MP4.
         /// Instant still has its shared mixed audio track and retains the original device toggles.</summary>

@@ -72,7 +72,11 @@ namespace Prisc.Config
         /// <summary>Whether uploading is offered anywhere: the one question every upload entry
         /// point asks (<see cref="Mode"/> is On).</summary>
         [Browsable(false), JsonIgnore]
-        public bool IsEnabled => Mode == UploadsMode.On;
+        public bool IsEnabled
+        {
+            get => Mode == UploadsMode.On;
+            set => Mode = value ? UploadsMode.On : UploadsMode.Off;
+        }
 
         // runtime-discovered state — populated by DiscoverProviders(), not persisted directly.
         [Browsable(false), JsonIgnore]

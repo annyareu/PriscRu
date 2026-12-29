@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -464,16 +465,26 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData(TextDraftHintPlacement.Above)]
-        [InlineData(TextDraftHintPlacement.Inside)]
-        [InlineData(TextDraftHintPlacement.Off)]
-        public void NewText_StartsBlankAndFocused_HintIsTransient(TextDraftHintPlacement placement)
+        [InlineData(TextDraftHintPlacement.Above, 8, "ru-RU")]
+        [InlineData(TextDraftHintPlacement.Above, 64, "ru-RU")]
+        [InlineData(TextDraftHintPlacement.Inside, 8, "ru-RU")]
+        [InlineData(TextDraftHintPlacement.Inside, 64, "ru-RU")]
+        [InlineData(TextDraftHintPlacement.Above, 8, "en-US")]
+        [InlineData(TextDraftHintPlacement.Above, 64, "en-US")]
+        [InlineData(TextDraftHintPlacement.Inside, 8, "en-US")]
+        [InlineData(TextDraftHintPlacement.Inside, 64, "en-US")]
+        [InlineData(TextDraftHintPlacement.Off, 20, "ru-RU")]
+        public void NewText_StartsBlankAndFocused_HintIsTransient(
+            TextDraftHintPlacement placement, int fontSize, string uiCulture)
         {
+            var priorCulture = CultureInfo.CurrentUICulture;
             var prior = SettingsRoot.Current.Editor.TextDraftHintPlacement;
             SettingsRoot.Current.Editor.TextDraftHintPlacement = placement;
-            var canvas = new DrawingCanvas { Tool = ToolType.Text };
+            var toolSettings = new SavedToolSettings { FontSize = fontSize };
+            var canvas = new DrawingCanvas { ToolSettingsResolver = _ => toolSettings, Tool = ToolType.Text };
             var window = Host(canvas);
             try {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(uiCulture);
                 var pointer = MakePointer();
                 Press(canvas, pointer, new Point(100, 100), MouseButton.Left);
                 Release(canvas, pointer, new Point(100, 100));
@@ -481,6 +492,7 @@ namespace Prisc.Drawing.Tests
                 var text = Assert.IsType<GraphicText>(Assert.Single(canvas.GraphicsList));
                 var box = Assert.Single(canvas.Children.OfType<TextBox>());
                 var hint = canvas.Children.OfType<Border>().SingleOrDefault(x => x.Name == "TextDraftHint");
+                Assert.Equal((double)fontSize, text.FontSize);
                 Assert.Equal("", text.Body);
                 Assert.Equal("", box.Text);
                 Assert.True(box.MinWidth > text.FontSize * 8);
@@ -493,6 +505,31 @@ namespace Prisc.Drawing.Tests
                     Assert.True(hint.IsVisible);
                     Assert.False(hint.IsHitTestVisible);
                     Assert.False(hint.Focusable);
+                    var copy = Assert.IsType<TextBlock>(hint.Child);
+                    Assert.Equal(3, copy.Text.Split('\n').Length);
+                    Assert.Equal(TextWrapping.NoWrap, copy.TextWrapping);
+                    Assert.Equal(TextAlignment.Center, copy.TextAlignment);
+                    Assert.NotEqual(TextAlignment.Center, box.TextAlignment);
+                    window.UpdateLayout();
+                    // Compare the rendered midpoints, including the text field's padding transform.
+                    // The single-DIP tolerance allows layout rounding at fractional positions.
+                    var fieldMid = ToRoot(box, new Point(box.Bounds.Width / 2, box.Bounds.Height / 2));
+                    var hintMid = ToRoot(hint, new Point(hint.Bounds.Width / 2, 0));
+                    Assert.True(box.Bounds.Width > 0 && hint.Bounds.Width > 0);
+                    Assert.InRange(Math.Abs(fieldMid.X - hintMid.X), 0, 1);
+                    var lines = copy.TextLayout.TextLines;
+                    Assert.Equal(3, lines.Count);
+                    foreach (var line in lines)
+                    {
+                        var lineMid = ToRoot(copy, new Point(line.Start + line.Width / 2, 0));
+                        Assert.InRange(Math.Abs(lineMid.X - hintMid.X), 0, 1);
+                    }
+                    if (placement == TextDraftHintPlacement.Above)
+                        Assert.True(ToRoot(hint, new Point(0, hint.Bounds.Height)).Y < fieldMid.Y);
+                    else
+                        Assert.True(hintMid.Y >= ToRoot(box, default).Y);
+                    if (placement == TextDraftHintPlacement.Inside)
+                        Assert.True(box.Width >= hint.DesiredSize.Width);
                 }
                 box.Text = "  Первая строка\nВторая строка  ";
                 Avalonia.Threading.Dispatcher.UIThread.RunJobs();
@@ -501,6 +538,32 @@ namespace Prisc.Drawing.Tests
                 Assert.Equal("  Первая строка\nВторая строка  ", text.Body);
                 Assert.Empty(canvas.Children.OfType<TextBox>());
                 Assert.DoesNotContain(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint");
+            } finally {
+                CultureInfo.CurrentUICulture = priorCulture;
+                window.Close();
+                SettingsRoot.Current.Editor.TextDraftHintPlacement = prior;
+            }
+        }
+
+        [AvaloniaFact]
+        public void AboveHint_CentersOnTransformedPlainTextField()
+        {
+            var prior = SettingsRoot.Current.Editor.TextDraftHintPlacement;
+            SettingsRoot.Current.Editor.TextDraftHintPlacement = TextDraftHintPlacement.Above;
+            var canvas = new DrawingCanvas();
+            var window = Host(canvas);
+            try {
+                var text = new GraphicText(Colors.Transparent, 1, new Point(175, 125), angle: 35, body: "")
+                    { WrapWidth = 250 };
+                canvas.GraphicsList.Add(text);
+                canvas.ToolText.CreateTextBox(text, canvas, true);
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                var box = Assert.Single(canvas.Children.OfType<TextBox>());
+                var hint = Assert.Single(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint");
+                var fieldCenter = ToRoot(box, new Point(box.Bounds.Width / 2, box.Bounds.Height / 2));
+                var hintCenter = ToRoot(hint, new Point(hint.Bounds.Width / 2, hint.Bounds.Height / 2));
+                Assert.InRange(Math.Abs(fieldCenter.X - hintCenter.X), 0, 1);
             } finally {
                 window.Close();
                 SettingsRoot.Current.Editor.TextDraftHintPlacement = prior;

@@ -34,6 +34,9 @@ pub enum Command {
     /// shell posts the cropped image to the search engine and opens the
     /// results page in the browser.
     SearchImage,
+    /// Change the search button choice without taking or uploading a screenshot.
+    ChooseImageSearchGoogle,
+    ChooseImageSearchYandex,
     /// Copy the recognized text to the clipboard.
     OcrCopy,
     /// Open a web search for the recognized text.

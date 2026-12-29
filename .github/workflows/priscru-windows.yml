@@ -134,8 +134,11 @@ jobs:
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_ipc
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_capture
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_scroll_driver
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_ai
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_desktop --lib
           PRISC_UI_LANGUAGE=ru cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_desktop --lib ui_language
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_hotkeys
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_interop --test hotkeys
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_interop --lib
           cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_shell_ext
           PRISC_UI_LANGUAGE=ru cargo test --locked --release --target x86_64-pc-windows-msvc -p prisc_ipc language::tests
@@ -297,6 +300,54 @@ jobs:
           name: priscru-interop-probe-win-x64
           path: probe-out/probe.json
           if-no-files-found: warn
+          retention-days: 14
+
+      # This exercises the actual packaged native recorder, the ordinary editor opening/playback
+      # path and the actual external render job. It is intentionally not an ignored unit test.
+      # An unavailable Windows display/audio endpoint is a blocked acceptance, not a pass.
+      - name: Install independent video verification tools
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          if (-not (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe.exe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --version=9.1.0 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ffmpeg.exe -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ffprobe.exe -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Record, play, edit, export and decode actual Windows videos
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          python tools/verification/recorded_video_smoke.py --package publish --results recording-acceptance --ffmpeg ffmpeg.exe --ffprobe ffprobe.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path recording-acceptance/PASS.txt -PathType Leaf)) { throw "Recording acceptance proof missing" }
+
+      - name: Upload video acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: priscru-video-acceptance-win-x64
+          path: |
+            recording-acceptance/**/*proof.json
+            recording-acceptance/**/recorder.events.jsonl
+            recording-acceptance/**/*.log
+            recording-acceptance/**/*.editor-error.txt
+            recording-acceptance/PASS.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Upload clips only after the checker proves the controlled red/blue screen
+      # is in them. A failed/mis-targeted capture is not published as test footage.
+      - name: Upload successful synthetic recording clips
+        uses: actions/upload-artifact@v7
+        with:
+          name: priscru-video-acceptance-clips-win-x64
+          path: recording-acceptance/**/*.mp4
+          if-no-files-found: error
           retention-days: 14
 
       - name: Add portable launcher and instructions

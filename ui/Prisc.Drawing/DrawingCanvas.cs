@@ -35,6 +35,20 @@ namespace Prisc.Drawing
         /// editor setting: ordinary image-editor arrows keep the historical default.</summary>
         public ArrowHeadStyle NewArrowHeadStyle { get; set; } = ArrowHeadStyle.Tapered;
 
+        private BrushInkStyle _newBrushStyle = BrushInkStyle.Solid;
+        public BrushInkStyle NewBrushStyle
+        {
+            get => _newBrushStyle;
+            set
+            {
+                if (_newBrushStyle == value)
+                    return;
+                _newBrushStyle = value;
+                if (Tool == ToolType.Brush)
+                    ToolBrush?.SetCursor(this);
+            }
+        }
+
         public static readonly StyledProperty<ToolType> ToolProperty =
             AvaloniaProperty.Register<DrawingCanvas, ToolType>(nameof(Tool));
 
@@ -913,9 +927,18 @@ namespace Prisc.Drawing
 
             if (_isToolMouseDown)
             {
+                var wasDelegated = !IsOverlayMode && KeepDrawingToolSelected
+                    && CurrentTool.Instance is ToolDrawOrSelect { HasDelegatedPress: true };
                 // if there is an operation in progress while the tool changes, try to abort it
                 CurrentTool.Instance.AbortOperation(this);
                 _isToolMouseDown = false;
+                // Finish delegated editor gestures on an explicit tool switch as well as Escape;
+                // clear the press first so releasing capture cannot trigger another cancellation.
+                if (wasDelegated)
+                {
+                    _skipCancelledRepeatRelease = true;
+                    ReleaseMouseCapture();
+                }
                 // drag over: the drag may have cleared Bounds caches without a raise
                 GraphicsList?.RequestValidation();
             }
@@ -1792,8 +1815,8 @@ namespace Prisc.Drawing
 
         /// <summary>
         /// A drawing gesture is over (ToolBase.OnMouseUp or a finished pen path). In
-        /// repeat mode keep the tool ready for another drawing; the pointer remains the
-        /// explicit way to select and resize the finished object. A text editor stays open.
+        /// repeat mode keep the tool ready for another drawing. Geometry and text tools may
+        /// delegate a later press on an eligible finished graphic to the pointer. A text editor stays open.
         /// Without repeat mode hand the selected object back to the pointer as before.
         /// </summary>
         internal void OnToolGestureEnded()
@@ -2173,6 +2196,10 @@ namespace Prisc.Drawing
                 // explicit tool change in repeat mode; the right-click selection still works.
                 var wasDragging = _isToolMouseDown;
                 _isToolMouseDown = false;
+                // The right-click finishes a delegated left press before opening its menu.
+                // A later physical left release must not run a fresh drawing-tool mouse-up.
+                if (wasDragging && KeepDrawingToolSelected && CurrentTool.Instance is ToolDrawOrSelect { HasDelegatedPress: true })
+                    _skipCancelledRepeatRelease = true;
                 if (wasDragging || !KeepDrawingToolSelected)
                     CurrentTool.Instance.OnMouseUp(this, s with { LeftPressed = false });
                 if (KeepDrawingToolSelected && CurrentTool.Instance is global::Prisc.Drawing.Tools.ToolPen)
@@ -2248,6 +2275,8 @@ namespace Prisc.Drawing
             _capturedPointer = null;
             if (_isToolMouseDown)
             {
+                if (!IsOverlayMode && KeepDrawingToolSelected && CurrentTool.Instance is ToolDrawOrSelect { HasDelegatedPress: true })
+                    _skipCancelledRepeatRelease = true;
                 CancelCurrentOperation(KeepDrawingToolSelected);
             }
         }
