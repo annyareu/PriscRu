@@ -48,6 +48,10 @@ impl HotkeysHost {
     /// Registers `key` + `modifiers` under a stable id, held while the hook is down.
     pub(crate) fn register(&self, key: i32, modifiers: u32) -> std::result::Result<u32, Refused> {
         let gesture = gesture_from_raw(key, modifiers).map_err(|(refusal, text)| Refused::Gesture(refusal, text))?;
+        if prisc_hotkeys::reserved::is_system_reserved_on(gesture, prisc_hotkeys::Os::current()) {
+            return Err(Refused::Gesture(PriscGestureRefusal::Reserved,
+                "This combination is reserved for the foreground application or the system".into()));
+        }
         self.supervised
             .register(gesture)
             .map_err(|error| match refusal_of(&error) {

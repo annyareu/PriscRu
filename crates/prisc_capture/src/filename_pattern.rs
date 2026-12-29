@@ -65,10 +65,22 @@ fn suggested_file_name_at(now: LocalTime, directory: Option<&Path>, pattern: &st
     // an extension typed into the pattern ("yyyy-MM-dd.png") would otherwise be baked into
     // the name and doubled by the one the dialog appends — the shell strips it too.
     let pattern = match Path::new(pattern.trim())
-        .file_stem()
+        .file_name()
         .and_then(|s| s.to_str())
     {
-        Some(stem) if !stem.trim().is_empty() => stem,
+        Some(name) if !name.trim().is_empty() => {
+            // A dotted .NET date pattern (dd.MM.yyyy HH-mm-ss) has no literal extension.
+            // Keep a trailing date-token suffix; remove ordinary extensions such as .png.
+            // Matches LocalizedFilenamePatterns.StripExtension in the shell.
+            const DATE_TOKENS: &str = "dMyHhmsfFtgzK";
+            match name.rsplit_once('.') {
+                Some((stem, suffix)) if !stem.is_empty()
+                    && !(suffix.chars().any(|c| DATE_TOKENS.contains(c))
+                         && suffix.chars().all(|c| DATE_TOKENS.contains(c)
+                            || c.is_whitespace() || matches!(c, '-' | '_' | ':' | '%'))) => stem,
+                _ => name,
+            }
+        }
         _ => DEFAULT_FILENAME_PATTERN,
     };
 
@@ -425,6 +437,10 @@ mod tests {
     #[test]
     fn extension_in_the_pattern_is_dropped() {
         assert_eq!(suggested_file_name_at(sample(), None, "yyyy-MM-dd.png"), "2025-03-05");
+        assert_eq!(suggested_file_name_at(sample(), None, "dd.MM.yyyy HH-mm-ss"), "05.03.2025 09-07-03");
+        assert_eq!(suggested_file_name_at(sample(), None, "dd.MM.yyyy HH-mm-ss.png"), "05.03.2025 09-07-03");
+        assert_eq!(suggested_file_name_at(sample(), None, "dd.MM.yyyy"), "05.03.2025");
+        assert_eq!(suggested_file_name_at(sample(), None, "yyyy.MM.dd"), "2025.03.05");
     }
 
     /// A pattern that renders to nothing, or to something the OS will not spell,

@@ -1,4 +1,5 @@
 using System;
+using Prisc.Drawing.Graphics;
 
 namespace Prisc.UI.DrawOnScreen
 {
@@ -21,6 +22,12 @@ namespace Prisc.UI.DrawOnScreen
         bool CanClear { get; }
         event EventHandler Changed;
         void PickTool(ToolType tool);
+        void ClickTool(ToolType tool);
+        void PickArrowStyle(ArrowHeadStyle style);
+        void BeginTemporarySelection();
+        void EndTemporarySelection();
+        void ToggleSelectionLock();
+        bool TryHandleEscapeLayer();
         void ToggleClickThrough();
 
         /// <summary>Into click-through (<see cref="DrawOnScreenState.StopDrawing"/>), never out of it.</summary>
@@ -29,6 +36,7 @@ namespace Prisc.UI.DrawOnScreen
         void ToggleHide();
         void ToggleKeys();
         void SelectColor(int index);
+        void OpenColorPicker();
         void SelectSize(int index);
         void Undo();
         void ClearAll();

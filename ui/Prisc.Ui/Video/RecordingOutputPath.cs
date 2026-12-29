@@ -51,10 +51,8 @@ namespace Prisc.UI
 
             // an extension typed into the pattern ("yyyy-MM-dd.mp4") would otherwise be baked into
             // the name and doubled by the extension appended below — the WPF version stripped it too.
-            var pattern = settings?.FilenamePattern;
-            if (String.IsNullOrWhiteSpace(pattern))
-                pattern = SharedDefaults.DefaultFilenamePattern;
-            pattern = Path.GetFileNameWithoutExtension(pattern);
+            var pattern = settings?.ResolveFilenamePattern() ?? LocalizedFilenamePatterns.GetDefault();
+            pattern = LocalizedFilenamePatterns.StripExtension(pattern);
 
             string name;
             try

@@ -208,4 +208,7 @@
   <data name="KeyTheme_teal" xml:space="preserve">
     <value>Teal</value>
   </data>
+  <data name="Clipboard_GlobalUploadDisabled" xml:space="preserve">
+    <value>Upload Clipboard is available from the tray menu only, not as a global shortcut.</value>
+  </data>
 </root>

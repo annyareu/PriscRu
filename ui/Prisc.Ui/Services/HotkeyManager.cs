@@ -435,6 +435,15 @@ namespace Prisc.UI
             if (_disposed)
                 return;
 
+            // Upload Clipboard may be invoked deliberately from the app's tray, never by a
+            // system-wide hotkey. Old settings are retained but no registration can be made.
+            if (entry.Id == HotkeyId.ClipboardUpload)
+            {
+                foreach (var shortcut in entry.Shortcuts)
+                    shortcut.SetStatus(false, Prisc.Localization.UiCorrectionText.T("Clipboard_GlobalUploadDisabled"));
+                return;
+            }
+
             // a combination the OS needs for itself (Cmd+Q, Alt+Tab) is never bound, whoever owns
             // the action — not even one saved before the recorder refused it: it would be
             // swallowed in every app. It stays in the list, so the row shows it and can remove it.

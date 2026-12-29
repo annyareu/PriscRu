@@ -41,8 +41,6 @@ namespace Prisc.UI.Controls.Presets
         private IPresetMenuSource _source;
         private Control _anchor;
         private int _focusIndex = -1;
-        private int _builtInCount;
-        private int _customCount;
 
         public PresetMenu()
         {
@@ -206,15 +204,19 @@ namespace Prisc.UI.Controls.Presets
             if (_source == null)
                 return;
 
-            var deletedIndex = _rowIds.Skip(_builtInCount).Take(_customCount).ToList()
-                .FindIndex(r => String.Equals(r, id, StringComparison.OrdinalIgnoreCase));
+            var deletedIndex = (_source.GetItems() ?? Array.Empty<PresetMenuItem>()).Where(i => !i.IsBuiltIn).ToList()
+                .FindIndex(i => String.Equals(i.Id, id, StringComparison.OrdinalIgnoreCase));
 
             _source.Delete(id);
             if (!popup.IsOpen)
                 return;
 
             Rebuild();
-            _focusIndex = PresetMenuNavigation.FocusAfterDelete(_builtInCount, Math.Max(0, deletedIndex), _customCount);
+            var remainingCustom = (_source.GetItems() ?? Array.Empty<PresetMenuItem>()).Where(i => !i.IsBuiltIn).ToList();
+            var focusId = remainingCustom.Count == 0 ? null
+                : remainingCustom[Math.Clamp(deletedIndex, 0, remainingCustom.Count - 1)].Id;
+            _focusIndex = focusId == null ? 0
+                : _rowIds.FindIndex(r => String.Equals(r, focusId, StringComparison.OrdinalIgnoreCase));
             FocusRowPosted(_focusIndex);
             StateChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -248,19 +250,18 @@ namespace Prisc.UI.Controls.Presets
 
             var items = _source.GetItems() ?? Array.Empty<PresetMenuItem>();
             var checkedId = _source.CheckedId;
-            var builtIns = items.Where(i => i.IsBuiltIn).ToList();
-            var custom = items.Where(i => !i.IsBuiltIn).ToList();
-            _builtInCount = builtIns.Count;
-            _customCount = custom.Count;
-
-            foreach (var item in builtIns)
-                AddRow(item.Id, item.Title, item.Caption, IsChecked(item), deletable: false);
-
-            if (custom.Count > 0)
-                AddSeparator();
-
-            foreach (var item in custom)
-                AddRow(item.Id, item.Title, item.Caption, IsChecked(item), deletable: true);
+            // Preserve the saved presentation order, including a custom preset between built-ins.
+            // Keep the familiar single separator only if the rows still form the original two groups.
+            var builtInCount = items.Count(i => i.IsBuiltIn);
+            var grouped = builtInCount > 0 && builtInCount < items.Count
+                && items.Take(builtInCount).All(i => i.IsBuiltIn);
+            for (var index = 0; index < items.Count; index++)
+            {
+                if (grouped && index == builtInCount)
+                    AddSeparator();
+                var item = items[index];
+                AddRow(item.Id, item.Title, item.Caption, IsChecked(item), deletable: !item.IsBuiltIn);
+            }
 
             if (_source.ShowMore)
             {

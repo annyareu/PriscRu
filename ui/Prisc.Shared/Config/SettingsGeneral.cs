@@ -56,6 +56,8 @@ namespace Prisc.Config
     /// update scheduler converts them straight to a <see cref="System.TimeSpan"/>.</summary>
     public enum UpdateInterval
     {
+        // Retired values remain parseable for settings files from earlier builds. The property
+        // normalizes them to Weekly, and the About page offers only AvailableUpdateIntervals.
         [Description("Every 30 minutes")]
         HalfHourly = 30,
 
@@ -73,6 +75,12 @@ namespace Prisc.Config
 
         [Description("Once a day")]
         Daily = 1440,
+
+        [Description("Once a week")]
+        Weekly = 10080,
+
+        [Description("Once a month (30 days)")]
+        Monthly = 43200,
     }
 
     public class SettingsGeneral : SimpleNotifyObject
@@ -99,6 +107,14 @@ namespace Prisc.Config
         {
             get => _drawOnScreenColorIndex;
             set => Set(ref _drawOnScreenColorIndex, value);
+        }
+
+        /// <summary>A custom palette colour, or null when one of the preset swatches is active.</summary>
+        [Browsable(false)]
+        public Color? DrawOnScreenCustomColor
+        {
+            get => _drawOnScreenCustomColor;
+            set => Set(ref _drawOnScreenCustomColor, value);
         }
 
         [Browsable(false)]
@@ -188,7 +204,26 @@ namespace Prisc.Config
         public UpdateInterval UpdateCheckInterval
         {
             get => _updateCheckInterval;
-            set => Set(ref _updateCheckInterval, value);
+            set => Set(ref _updateCheckInterval, value is UpdateInterval.SixHourly or UpdateInterval.Daily
+                or UpdateInterval.Weekly or UpdateInterval.Monthly ? value : UpdateInterval.Weekly);
+        }
+
+        // Serialized with the settings to distinguish the old daily setting from a deliberate
+        // choice of Daily in the new four-option interval selector. Read the stored version from
+        // the file before migrating, as SettingsService does for the hotkey defaults.
+        [Browsable(false)]
+        public int UpdateIntervalDefaultsVersion => 1;
+
+        public static IReadOnlyList<UpdateInterval> AvailableUpdateIntervals { get; } =
+            Array.AsReadOnly(new[]
+            {
+                UpdateInterval.SixHourly, UpdateInterval.Daily, UpdateInterval.Weekly, UpdateInterval.Monthly,
+            });
+
+        internal void MigrateUpdateIntervalDefaults(int writtenWith)
+        {
+            if (writtenWith < UpdateIntervalDefaultsVersion && UpdateCheckInterval == UpdateInterval.Daily)
+                UpdateCheckInterval = UpdateInterval.Weekly;
         }
 
         [DisplayName("Automatically restart Prisc to apply updates in the background")]
@@ -370,6 +405,7 @@ namespace Prisc.Config
         private string _lastSavePath;
         private string _mainWindowBounds;
         private int? _drawOnScreenColorIndex;
+        private Color? _drawOnScreenCustomColor;
         private int? _drawOnScreenSizeIndex;
         private ToolType? _drawOnScreenshotTool;
         private string _language = "ru";
@@ -386,7 +422,7 @@ namespace Prisc.Config
         private HideFromCapture _hideFromScreenCapture = HideFromCapture.Tooltips;
 
         private bool _autoDownloadUpdates = true;
-        private UpdateInterval _updateCheckInterval = UpdateInterval.ThreeHourly;
+        private UpdateInterval _updateCheckInterval = UpdateInterval.Weekly;
 
         // on by default: the restart only happens once the machine itself has been idle for ten
         // minutes (IdleMonitor), so in practice the user finds Prisc already up to date rather than

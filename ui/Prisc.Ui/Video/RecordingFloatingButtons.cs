@@ -33,7 +33,7 @@ namespace Prisc.UI
     {
         public event EventHandler StartClicked;
         public event EventHandler PauseToggleClicked;
-        public event EventHandler<RecordingFinishAction> FinishClicked;
+        public event EventHandler<RecordingFinishAction?> FinishClicked;
         public event EventHandler CancelClicked;
         public event EventHandler SettingsClicked;
 
@@ -67,6 +67,7 @@ namespace Prisc.UI
         private readonly TrayButton _draw;
         private readonly TrayButton _finishFolder;
         private readonly TrayButton _finishEditor;
+        private readonly TrayButton _finishStop;
         private readonly TrayButton _cancel;
 
         private bool _recording;
@@ -146,6 +147,8 @@ namespace Prisc.UI
                 Loc.T("RecordingFinish_SaveAndOpenFolder"), RecordingFinishAction.OutputFolder);
             _finishEditor = BuildFinishButton(TrayGlyphs.StopEditor,
                 Loc.T("RecordingFinish_SaveAndOpenEditor"), RecordingFinishAction.VideoEditor);
+            _finishStop = BuildFinishButton(TrayGlyphs.Stop,
+                Loc.T("RecordingFinish_Stop"), null);
             _cancel = new TrayButton { Glyph = TrayGlyphs.X, Look = TrayButtonLook.Quiet };
             _cancel.Click += (s, e) => CancelClicked?.Invoke(this, EventArgs.Empty);
 
@@ -158,6 +161,7 @@ namespace Prisc.UI
             Tray.Items.Add(_options);
             Tray.Items.Add(_finishFolder);
             Tray.Items.Add(_finishEditor);
+            Tray.Items.Add(_finishStop);
             Tray.Items.Add(_cancel);
 
             MirrorSources();
@@ -288,7 +292,7 @@ namespace Prisc.UI
             AutomationProperties.SetName(_primary, tip);
         }
 
-        private TrayButton BuildFinishButton(TrayGlyph glyph, string name, RecordingFinishAction action)
+        private TrayButton BuildFinishButton(TrayGlyph glyph, string name, RecordingFinishAction? action)
         {
             var button = new TrayButton { Glyph = glyph, Look = TrayButtonLook.Danger, IsVisible = false };
             ToolTip.SetTip(button, name);
@@ -301,13 +305,17 @@ namespace Prisc.UI
             return button;
         }
 
-        /// <summary>The two explicit finish destinations are available while recording, including
-        /// paused recordings. Before Start the only end action is Cancel.</summary>
+        /// <summary>Show the configured finish destinations while recording, including paused
+        /// recordings. If both are hidden, Stop follows the legacy finish action. Before Start
+        /// the only end action is Cancel.</summary>
         private void UpdateEnd()
         {
-            var changed = _finishFolder.IsVisible != _recording || _finishEditor.IsVisible != _recording;
-            _finishFolder.IsVisible = _recording;
-            _finishEditor.IsVisible = _recording;
+            var (folder, editor, stop) = RecordingFinishRules.VisibleButtons(_recording,
+                _sources.ShowFinishFolderButton, _sources.ShowFinishEditorButton);
+            var changed = _finishFolder.IsVisible != folder || _finishEditor.IsVisible != editor || _finishStop.IsVisible != stop;
+            _finishFolder.IsVisible = folder;
+            _finishEditor.IsVisible = editor;
+            _finishStop.IsVisible = stop;
             var cancelName = Loc.T(_recording ? "SettingsExtra_acd1bb6f4240" : "SettingsExtra_a2892bb0e98b");
             ToolTip.SetTip(_cancel, cancelName);
             AutomationProperties.SetName(_cancel, cancelName);
@@ -616,6 +624,9 @@ namespace Prisc.UI
             // cheap, and the tile is the only reader of the setting: a change made on the settings
             // page while the strip is open lands here, as does the tile's own write.
             UpdateFps();
+
+            if (propertyName is null or "" or nameof(SettingsRecording.ShowFinishFolderButton) or nameof(SettingsRecording.ShowFinishEditorButton))
+                UpdateEnd();
 
             if (propertyName is null or "" or nameof(SettingsRecording.Mode))
             {

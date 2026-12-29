@@ -201,13 +201,18 @@ namespace Prisc.VideoSDK.Thumbs
         /// was published and stays incomplete.
         /// </summary>
         public static bool Build(string path, int streamIndex, WaveformBuffer buffer, Action onProgress,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken, Action<CancellationToken> readerOpened = null)
         {
             ArgumentNullException.ThrowIfNull(path);
             ArgumentNullException.ThrowIfNull(buffer);
 
+            if (cancellationToken.IsCancellationRequested)
+                return false;
+
             int bps = buffer.BucketsPerSecond;
             using var decoder = new SyncAudioStreamDecoder(path, streamIndex, DecodeSampleRate);
+            // Internal deterministic test seam: the native format context is now open.
+            readerOpened?.Invoke(cancellationToken);
 
             long nextSample = 0;        // decode head, in sample frames from the stream's own zero
             bool positioned = false;

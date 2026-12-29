@@ -21,7 +21,7 @@ namespace Prisc.VideoSDK.Thumbs
     ///
     /// <para>
     /// <see cref="Dispose"/> cancels every pass this provider started; queued ones evaporate and a
-    /// running one stops within a decode chunk. It does not wait for them, and no
+    /// running one stops within a decode chunk. Dispose waits briefly for its native reader, and no
     /// <see cref="Changed"/> is raised afterwards.
     /// </para>
     /// </summary>
@@ -39,7 +39,7 @@ namespace Prisc.VideoSDK.Thumbs
             new Dictionary<(string, int), Entry>(StreamKeyComparer.Instance);
 
         private readonly ThumbWorkScheduler _scheduler;
-        private readonly CancellationTokenSource _cts = new CancellationTokenSource();
+        private readonly Action<CancellationToken> _readerOpened;
 
         private Timer _changedTimer;
         private bool _changePending;
@@ -48,15 +48,18 @@ namespace Prisc.VideoSDK.Thumbs
         private int _cacheHits;
         private Exception _error;
         private bool _disposed;
+        private int _running;
+        private const int DisposeDrainMs = 5000;
 
         public WaveformProvider()
             : this(null)
         {
         }
 
-        internal WaveformProvider(ThumbWorkScheduler scheduler)
+        internal WaveformProvider(ThumbWorkScheduler scheduler, Action<CancellationToken> readerOpened = null)
         {
             _scheduler = scheduler ?? ThumbWorkScheduler.Shared;
+            _readerOpened = readerOpened;
         }
 
         /// <summary>Raised (coalesced, on a thread-pool thread) when some stream has more peaks
@@ -100,8 +103,10 @@ namespace Prisc.VideoSDK.Thumbs
                 {
                     entry = new Entry(sourcePath, streamIndex, cacheDir, cacheKey);
                     _entries[key] = entry;
-                    entry.Handle = _scheduler.Enqueue(ThumbWorkPriority.Waveform,
-                        token => Run(entry, token), _cts.Token);
+                    // Each entry owns a cancellable work token, so invalidating one stream stops
+                    // its already-running native decode rather than waiting until the whole editor closes.
+                    entry.Handle = _scheduler.Enqueue((int)ThumbWorkPriority.Waveform,
+                        token => Run(entry, token));
                 }
             }
 
@@ -133,6 +138,14 @@ namespace Prisc.VideoSDK.Thumbs
         /// <summary>Scheduler thread: cache, else one forward pass, then cache it.</summary>
         private void Run(Entry entry, CancellationToken token)
         {
+            lock (_gate)
+            {
+                // A scheduler callback already dispatched before cancellation must not open a
+                // recording again after Dispose has observed an idle provider.
+                if (_disposed || token.IsCancellationRequested)
+                    return;
+                _running++;
+            }
             try
             {
                 var cached = WaveformCache.TryLoad(entry.CacheDir, entry.SourcePath, entry.StreamIndex,
@@ -160,7 +173,7 @@ namespace Prisc.VideoSDK.Thumbs
                         entry.Snapshot = buffer.Snapshot;
                         RaiseChanged();
                     },
-                    token);
+                    token, _readerOpened);
 
                 entry.Snapshot = buffer.Snapshot;
                 if (!complete)
@@ -177,6 +190,14 @@ namespace Prisc.VideoSDK.Thumbs
                 Interlocked.CompareExchange(ref _error, ex, null);
                 entry.Snapshot = new WaveformSnapshot(BucketsPerSecond, Array.Empty<sbyte>(), 0, isComplete: true);
                 RaiseChanged();
+            }
+            finally
+            {
+                lock (_gate)
+                {
+                    _running--;
+                    Monitor.PulseAll(_gate);
+                }
             }
         }
 
@@ -240,14 +261,26 @@ namespace Prisc.VideoSDK.Thumbs
                 entries = new List<Entry>(_entries.Values);
             }
 
-            // the token stops a pass mid-decode; canceling the handles drops the queued ones. The
-            // source itself is deliberately NOT disposed — a pass still inside a decode chunk reads
-            // the token afterwards, and outliving one CancellationTokenSource costs nothing.
-            _cts.Cancel();
+            // Each handle cancels its own pass mid-decode or drops a queued one. Invalidated
+            // entries already had their handles canceled; _running includes those still unwinding.
             foreach (var entry in entries)
                 entry.Handle?.Cancel();
 
             timer?.Dispose();
+
+            // Match the filmstrip's bounded drain. Otherwise the canceled pass can still own an
+            // FFmpeg AVFormatContext when the window disappears; Windows refuses deletion of the
+            // recording until that handle actually closes. Include invalidated entries too.
+            long deadline = Environment.TickCount64 + DisposeDrainMs;
+            lock (_gate)
+            {
+                while (_running != 0)
+                {
+                    int remaining = (int)Math.Max(0, deadline - Environment.TickCount64);
+                    if (remaining == 0 || !Monitor.Wait(_gate, remaining))
+                        break;
+                }
+            }
         }
 
         private sealed class Entry

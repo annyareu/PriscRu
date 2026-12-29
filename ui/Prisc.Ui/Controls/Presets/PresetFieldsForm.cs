@@ -165,7 +165,9 @@ namespace Prisc.UI.Controls.Presets
 
         public SegmentBar(IEnumerable<(TValue Value, string Label, string Tip)> cells, Action<TValue> picked)
         {
-            var panel = new StackPanel { Orientation = Orientation.Horizontal };
+            // The longest translation may need more room than a narrow settings window has.
+            // Wrap according to actual available width, retaining radio-button identity and order.
+            var panel = new WrapPanel { Orientation = Orientation.Horizontal, LineSpacing = 2 };
             var theme = Application.Current != null && Application.Current.TryFindResource("SegmentCell", out var t) ? t as ControlTheme : null;
 
             foreach (var (value, label, tip) in cells)

@@ -6,6 +6,10 @@ namespace Prisc.UI
     /// takes precedence over the existing preferences; the hotkey retains legacy behavior.</summary>
     internal static class RecordingFinishRules
     {
+        // There must always be a non-destructive finish action while recording.
+        internal static (bool Folder, bool Editor, bool Stop) VisibleButtons(bool recording, bool showFolder, bool showEditor)
+            => (recording && showFolder, recording && showEditor, recording && !showFolder && !showEditor);
+
         internal static RecordingFinishAction Resolve(RecordingFinishAction configured,
             RecordingFinishAction? requested, bool canEdit, bool hasUncompositedSources)
         {

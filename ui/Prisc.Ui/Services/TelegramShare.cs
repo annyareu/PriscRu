@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Microsoft.Win32;
+using Prisc.Config;
 using Prisc.Localization;
 using Prisc.UI.Helpers;
 
@@ -20,6 +21,7 @@ namespace Prisc.UI.Services
     /// </summary>
     public static class TelegramShare
     {
+        public static bool IsEnabled => SettingsRoot.Current?.Uploads?.TelegramEnabled != false;
         public static string SessionMediaPath(SessionInfo session)
         {
             // Never send a recording's poster instead of its actual video, or a
@@ -32,6 +34,8 @@ namespace Prisc.UI.Services
 
         public static async Task ShareSessionAsync(Window host, SessionInfo session)
         {
+            if (!IsEnabled)
+                return;
             var path = SessionMediaPath(session);
             if (path == null)
             {
@@ -50,6 +54,8 @@ namespace Prisc.UI.Services
         /// session JSON that might have been edited after the capture.</summary>
         public static Task ShareCapturedImageAsync(Window host, SessionInfo session)
         {
+            if (!IsEnabled)
+                return Task.CompletedTask;
             if (session == null)
                 return MissingFileAsync(host);
             var path = Path.Combine(Path.GetDirectoryName(session.FilePath)!, "cropped.png");
@@ -58,6 +64,8 @@ namespace Prisc.UI.Services
 
         private static async Task ShareImageFileAsync(Window host, SessionInfo session, string path)
         {
+            if (!IsEnabled)
+                return;
             // PreviewImgPath is replaced and the previous PNG deleted on the
             // next edit. Hand over a dedicated snapshot instead.
             try
@@ -204,6 +212,8 @@ namespace Prisc.UI.Services
         /// the local file was handed to the client, not that it was sent.</summary>
         public static async Task ShareFileAsync(Window host, string path)
         {
+            if (!IsEnabled)
+                return;
             if (String.IsNullOrWhiteSpace(path) || !File.Exists(path))
             {
                 await MissingFileAsync(host);

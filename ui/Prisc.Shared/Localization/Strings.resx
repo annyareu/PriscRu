@@ -73,6 +73,18 @@
     <value>Clear all</value>
     <comment>Draw on Screen toolbar button tooltip: erases every drawing on every screen (undoable).</comment>
   </data>
+  <data name="Draw_ArrowStyle_Tapered" xml:space="preserve">
+    <value>Standard arrow</value>
+  </data>
+  <data name="Draw_ArrowStyle_Open" xml:space="preserve">
+    <value>Open arrowhead</value>
+  </data>
+  <data name="Draw_ArrowStyle_Double" xml:space="preserve">
+    <value>Double-ended arrow</value>
+  </data>
+  <data name="Draw_ArrowStyle_Tip" xml:space="preserve">
+    <value>Arrow ({0}), right-click for arrow style</value>
+  </data>
   <data name="Draw_ClickThrough" xml:space="preserve">
     <value>Click through</value>
     <comment>Draw on Screen toolbar toggle tooltip: lets mouse clicks pass through the drawing to the apps underneath.</comment>
@@ -172,6 +184,12 @@
   <data name="Draw_Tool_Pointer" xml:space="preserve">
     <value>Select</value>
     <comment>Draw on Screen tool button tooltip: select, move and resize existing drawings.</comment>
+  </data>
+  <data name="Draw_SelectionHint" xml:space="preserve">
+    <value>Select — hold the key, right-click to lock</value>
+  </data>
+  <data name="Draw_SelectionLocked" xml:space="preserve">
+    <value>Selection locked — right-click to unlock</value>
   </data>
   <data name="Draw_Tool_Rectangle" xml:space="preserve">
     <value>Rectangle</value>
@@ -1431,6 +1449,12 @@
   <data name="Ui_OnceADay_6c126a03" xml:space="preserve">
     <value>Once a day</value>
   </data>
+  <data name="Ui_OnceAWeek" xml:space="preserve">
+    <value>Once a week</value>
+  </data>
+  <data name="Ui_OnceAMonth" xml:space="preserve">
+    <value>Once a month (30 days)</value>
+  </data>
   <data name="Ui_OnlyRestartsAfter10MinutesOfInactivityNeverDurin_0f799a37" xml:space="preserve">
     <value>Only restarts after 10 minutes of inactivity, never during a capture, recording or upload.</value>
   </data>
@@ -2178,6 +2202,18 @@
   <data name="Ui_UploadRightClickToChooseUploadDestination_f28501ab" xml:space="preserve">
     <value>Upload
 Right-click to choose upload destination.</value>
+  </data>
+  <data name="Telegram_LocalSharing" xml:space="preserve">
+    <value>Local sharing</value>
+  </data>
+  <data name="Telegram_Enable" xml:space="preserve">
+    <value>Show Send to Telegram</value>
+  </data>
+  <data name="Telegram_EnableCaption" xml:space="preserve">
+    <value>Hand files to Telegram Desktop; choose the recipient there. Independent of cloud uploads.</value>
+  </data>
+  <data name="Telegram_SendFile" xml:space="preserve">
+    <value>Send file to Telegram…</value>
   </data>
   <data name="Telegram_Send" xml:space="preserve">
     <value>Send to Telegram</value>
@@ -4263,6 +4299,18 @@ Would you like to reset the config to default or exit the application?</value>
   <data name="RecordingFinish_SaveAndOpenEditor" xml:space="preserve">
     <value>Finish and open editor</value>
   </data>
+  <data name="RecordingFinish_Stop" xml:space="preserve">
+    <value>Stop recording</value>
+  </data>
+  <data name="RecordingFinish_ShowFolderButton" xml:space="preserve">
+    <value>Show save and open folder button</value>
+  </data>
+  <data name="RecordingFinish_ShowEditorButton" xml:space="preserve">
+    <value>Show finish and open video editor button</value>
+  </data>
+  <data name="RecordingFinish_HiddenButtonsFallback" xml:space="preserve">
+    <value>If both buttons are hidden, the usual Stop button follows the configured finish action.</value>
+  </data>
   <data name="RecordingFinish_EditorUnavailable" xml:space="preserve">
     <value>Recording saved. This recording cannot be opened in the video editor.</value>
   </data>
@@ -5121,5 +5169,8 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
 
   <data name="Recording_AudioTrackUnavailable" xml:space="preserve">
     <value>This audio track was not enabled at the start. Enable it before the next recording.</value>
+  </data>
+  <data name="Preset_CopyName" xml:space="preserve">
+    <value>{0} copy</value>
   </data>
 </root>

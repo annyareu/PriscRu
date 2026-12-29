@@ -434,6 +434,8 @@ namespace Prisc.UI
             // also goes with uploads as a whole (Uploads page, Off).
             if (!settings.UploadButtonVisible || !root.Uploads.IsEnabled)
                 args.Add("--no-upload");
+            if (!root.Uploads.TelegramEnabled)
+                args.Add("--no-telegram");
 
             // Hides the SHARE button, and nothing more: a share started from the tray item or the
             // hotkey arrives as RegionIntent.Share below, which never raises the panel — so the two
@@ -469,8 +471,8 @@ namespace Prisc.UI
             // save dialog does — the user's filename pattern, rendered and uniquified against
             // the folder they last saved into — has to travel with it. Both are omitted when
             // they match what the capturer would do anyway.
-            var pattern = settings.FilenamePattern;
-            if (!String.IsNullOrWhiteSpace(pattern) && pattern != SettingsCapture.DefaultFilenamePattern)
+            var pattern = settings.ResolveFilenamePattern(uiCulture ?? CultureInfo.DefaultThreadCurrentUICulture ?? Loc.CurrentUICulture);
+            if (pattern != SettingsCapture.DefaultFilenamePattern)
             {
                 args.Add("--filename-pattern");
                 args.Add(pattern);

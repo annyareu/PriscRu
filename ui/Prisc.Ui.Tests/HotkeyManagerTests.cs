@@ -263,6 +263,11 @@ namespace Prisc.Ui.Tests
         [InlineData("OSX", HotkeyKey.M, HotkeyModifiers.Meta)]
         [InlineData("OSX", HotkeyKey.Tab, HotkeyModifiers.Meta)]
         [InlineData("WINDOWS", HotkeyKey.Tab, HotkeyModifiers.Alt)]
+        [InlineData("WINDOWS", HotkeyKey.V, HotkeyModifiers.Control)]
+        [InlineData("WINDOWS", HotkeyKey.C, HotkeyModifiers.Control)]
+        [InlineData("WINDOWS", HotkeyKey.V, HotkeyModifiers.Control | HotkeyModifiers.Shift)]
+        [InlineData("WINDOWS", HotkeyKey.Insert, HotkeyModifiers.Shift)]
+        [InlineData("OSX", HotkeyKey.V, HotkeyModifiers.Meta)]
         public void A_reserved_gesture_already_in_the_settings_is_never_registered(string os, HotkeyKey key, HotkeyModifiers modifiers)
         {
             // recorded before the recorder refused it, or edited in by hand: binding it would
@@ -282,6 +287,23 @@ namespace Prisc.Ui.Tests
             Assert.True(draw.Shortcuts[1].IsRegistered);
             // kept, so the row shows it and its ✕ can remove it
             Assert.Equal(GestureList.Of(reserved, CtrlShift1), settings.DrawOnScreenShortcut);
+        }
+
+        [Fact]
+        public void Clipboard_upload_never_registers_even_with_old_gestures_or_an_explicit_action()
+        {
+            var (manager, host, settings) = Create();
+            settings.ClipboardUploadShortcut = GestureList.Of(CtrlShift1);
+            manager.Refresh();
+            manager.SetAction(HotkeyId.ClipboardUpload, () => throw new InvalidOperationException());
+            manager.SetEnabled(HotkeyId.ClipboardUpload, false);
+            manager.SetEnabled(HotkeyId.ClipboardUpload, true);
+            var entry = manager.GetEntry(HotkeyId.ClipboardUpload);
+            Assert.False(entry.Shortcuts.Single().IsRegistered);
+            Assert.False(String.IsNullOrEmpty(entry.Shortcuts.Single().Error));
+            Assert.DoesNotContain(host.Live, r => Equals(r.Gesture, CtrlShift1));
+            Assert.Equal(GestureList.Of(CtrlShift1), settings.ClipboardUploadShortcut);
+            Assert.Contains(host.Live, r => Equals(r.Gesture, PrintScreen));
         }
 
         [Fact]

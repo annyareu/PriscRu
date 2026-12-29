@@ -372,6 +372,15 @@ namespace Prisc.Config
                 (value ?? new List<ImageSavePreset>()).Where(p => p != null && !ImageSavePreset.IsBuiltInId(p.Id)).ToList());
         }
 
+        /// <summary>Presentation order of all built-in and custom presets, by stable id.
+        /// Null means the original built-in-first order; reordering never modifies presets.</summary>
+        [Browsable(false)]
+        public List<string> ImageSavePresetOrder
+        {
+            get => _imageSavePresetOrder;
+            set => Set(ref _imageSavePresetOrder, value);
+        }
+
         /// <summary>The preset Save's menu checks for a session that has not saved yet: the one
         /// the last save used. <see cref="Guid.Empty"/> when that came from "More options…" with
         /// values matching no preset (see <see cref="LastCustomSaveOptions"/>). Written even then,
@@ -519,6 +528,7 @@ namespace Prisc.Config
         private bool _restoreSessionsOnPriscStart = true;
         private double _sidebarWidth = 230;
         private List<string> _toolbarOrder;
+        private List<string> _imageSavePresetOrder;
         private List<string> _hiddenTools;
         private string _pinnedOverflowTool;
         private EditorLayout _editorLayout = EditorLayout.Modern;

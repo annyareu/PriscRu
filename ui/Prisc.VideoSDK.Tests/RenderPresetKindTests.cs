@@ -22,6 +22,54 @@ namespace Prisc.VideoSDK.Tests
             new() { Id = id, Name = name, Crf = crf, MaxHeight = 1080, MaxFps = 60, CreatedUtc = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) };
 
         [Fact]
+        public void FourVideoPresets_AllReorderAndPersistIndependentlyFromSettings()
+        {
+            var settings = new SettingsVideoEditor
+            {
+                RenderUserPresets = new() { User("custom", "Mine") },
+                LastRenderPreset = RenderPreset.User,
+                LastUserRenderPresetId = "custom",
+            };
+            var kind = new RenderPresetKind(settings);
+            var original = CustomPresets.All(kind).Select(kind.IdOf).ToArray();
+
+            Assert.True(CustomPresets.MoveDisplayed(kind, "custom", -3));
+            Assert.True(CustomPresets.MoveDisplayed(kind, original[1], 2));
+            Assert.Equal(new[] { "custom", original[0], original[2], original[1] },
+                CustomPresets.Displayed(new RenderPresetKind(settings)).Select(kind.IdOf));
+            Assert.Equal(original, CustomPresets.All(kind).Select(kind.IdOf));
+            Assert.Equal("custom", kind.LastUsedKey);
+            Assert.Equal(23, CustomPresets.Find(kind, "custom").Crf);
+
+            kind.SetCustom(CustomPresets.AddNew(kind, out var added));
+            Assert.Equal(added.Id, CustomPresets.Displayed(kind)[^1].Id);
+            CustomPresets.Delete(kind, "custom");
+            Assert.DoesNotContain("custom", CustomPresets.Displayed(kind).Select(kind.IdOf));
+            CustomPresets.Clear(kind);
+            Assert.Null(settings.RenderPresetOrder);
+            Assert.Equal(original.Take(3), CustomPresets.Displayed(kind).Select(kind.IdOf));
+        }
+
+        [Fact]
+        public void NewRussianCopyNameIsLocalized_ButExistingCustomNameIsNotTranslated()
+        {
+            var old = System.Globalization.CultureInfo.CurrentUICulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
+                var settings = new SettingsVideoEditor { RenderUserPresets = new() { User("old", "Share copy") } };
+                var kind = new RenderPresetKind(settings);
+                _ = CustomPresets.Duplicate(kind, RenderPresets.ShareKey, out var copy);
+                Assert.Equal(Prisc.Localization.Loc.Translate("Share") + " — копия", copy.Name);
+                Assert.Equal("Share copy", kind.Custom.Single().Name);
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = old;
+            }
+        }
+
+        [Fact]
         public void BuiltInKeys_RoundTrip_AndAreNeverGuids()
         {
             foreach (var preset in RenderPresets.BuiltInOrder)

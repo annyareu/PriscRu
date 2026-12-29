@@ -155,6 +155,7 @@ namespace Prisc
         private static void ApplyUiLanguage(string language)
         {
             Loc.ApplyCulture(language);
+            LocalizedFilenamePatterns.ApplyLanguage(SettingsRoot.Current, Loc.CurrentUICulture);
             Environment.SetEnvironmentVariable(Prisc.Interop.EnvVars.UiLanguage,
                 Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "ru" : "en");
         }
@@ -300,6 +301,8 @@ namespace Prisc
                 {
                     if (e.PropertyName == nameof(SettingsUpload.Mode))
                         SyncShellExtFlags();
+                    else if (e.PropertyName == nameof(SettingsUpload.TelegramEnabled))
+                        Dispatcher.UIThread.Post(SetupTrayIcon);
                 };
 
                 // "Edit with Prisc" (the Image Editor page) is the extension's other verb
@@ -663,7 +666,15 @@ namespace Prisc
 
             menu.Add(new NativeMenuItemSeparator());
 
-            // Uploads Off (SettingsUpload.Mode) removes this whole block, separator included.
+            // Local messenger file selection: no global shortcut or clipboard read.
+            if (Prisc.UI.Services.TelegramShare.IsEnabled)
+            {
+                var telegram = new NativeMenuItem(Loc.T("Telegram_SendFile"));
+                telegram.Click += (s, e) => TelegramFilePrompt();
+                menu.Add(telegram);
+            }
+
+            // Uploads Off (SettingsUpload.Mode) removes the cloud-only block.
             if (SettingsRoot.Current.Uploads.IsEnabled)
             {
                 // every supported action that has a global hotkey is also reachable from this menu —
@@ -674,12 +685,11 @@ namespace Prisc
                 menu.Add(uploadFile);
 
                 var uploadClip = new NativeMenuItem(Loc.T("Tray_UploadClipboard"));
-                ApplyGesture(uploadClip, HotkeyId.ClipboardUpload);
                 uploadClip.Click += (s, e) => UploadClipboard();
                 menu.Add(uploadClip);
-
-                menu.Add(new NativeMenuItemSeparator());
             }
+            if (Prisc.UI.Services.TelegramShare.IsEnabled || SettingsRoot.Current.Uploads.IsEnabled)
+                menu.Add(new NativeMenuItemSeparator());
 
             var recent = new NativeMenuItem(Loc.T("Tray_RecentsAndUploads"));
             ApplyGesture(recent, HotkeyId.ShowRecent);
@@ -815,7 +825,7 @@ namespace Prisc
             _hotkeys.SetAction(HotkeyId.CaptureFullscreen, () => StartCapture(CaptureMode.Screen));
             _hotkeys.SetAction(HotkeyId.CaptureActive, () => StartCapture(CaptureMode.Window));
             _hotkeys.SetAction(HotkeyId.FileUpload, () => UploadFilePrompt());
-            _hotkeys.SetAction(HotkeyId.ClipboardUpload, () => UploadClipboard());
+            _hotkeys.SetAction(HotkeyId.ClipboardUpload, null); // explicit tray invocation only
             _hotkeys.SetAction(HotkeyId.StartStopRecording, ToggleRecording);
             _hotkeys.SetAction(HotkeyId.ShareRegion, ToggleShareRegion);
             _hotkeys.SetAction(HotkeyId.DrawOnScreen, ToggleDrawOnScreen);
@@ -855,7 +865,7 @@ namespace Prisc
 
             var uploads = SettingsRoot.Current.Uploads.IsEnabled;
             _hotkeys.SetEnabled(HotkeyId.FileUpload, uploads);
-            _hotkeys.SetEnabled(HotkeyId.ClipboardUpload, uploads);
+            _hotkeys.SetEnabled(HotkeyId.ClipboardUpload, false);
             _hotkeys.SetEnabled(HotkeyId.StartStopRecording, SettingsRoot.Current.Recording.IsEnabled);
             _hotkeys.SetEnabled(HotkeyId.NewVideoEditor, SettingsRoot.Current.Recording.IsEnabled);
             _hotkeys.SetEnabled(HotkeyId.ShareRegion, SettingsRoot.Current.ShareRegion.IsEnabled);
@@ -1224,6 +1234,16 @@ namespace Prisc
             OnEditFilesReceived(paths);
         }
 
+        private async void TelegramFilePrompt()
+        {
+            if (!Prisc.UI.Services.TelegramShare.IsEnabled)
+                return;
+            var files = await NiceDialog.ShowSelectFilesDialog(null, Loc.T("Telegram_SendFile"),
+                SettingsRoot.Current.General.LastSavePath, false);
+            if (files is { Length: 1 } && Prisc.UI.Services.TelegramShare.IsEnabled)
+                await Prisc.UI.Services.TelegramShare.ShareFileAsync(null, files[0]);
+        }
+
         private async void UploadFilePrompt()
         {
             if (!SettingsRoot.Current.Uploads.IsEnabled)
@@ -1236,8 +1256,7 @@ namespace Prisc
                 await UploadManager.UploadSeveralFiles(files);
         }
 
-        /// <summary>Uploads the current clipboard contents (image, else text), mirroring the WPF
-        /// Paste() hotkey handler.</summary>
+        /// <summary>Uploads the current clipboard on an explicit tray menu click only.</summary>
         private async void UploadClipboard()
         {
             if (!SettingsRoot.Current.Uploads.IsEnabled)

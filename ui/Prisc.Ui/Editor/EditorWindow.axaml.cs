@@ -196,9 +196,8 @@ namespace Prisc.UI
             AddKeyBinding(drawingCanvas.CommandZoomOut, Key.Subtract);
             AddKeyBinding(CommandSave, Key.S);
             AddCommandKeyBinding(CommandSaveAs); // Ctrl+Shift+S (Cmd+Shift+S on macOS)
-            AddKeyBinding(CommandCopy, Key.C);
-            AddKeyBinding(CommandCut, Key.X);
-            AddKeyBinding(CommandPaste, Key.V);
+            // Clipboard shortcuts are handled by the local tunnel route below. In particular,
+            // Ctrl+C/X must perform the region tool's own Copy/Cut when a region is selected.
             AddKeyBinding(CommandUpload, Key.U);
 
             AddHandler(KeyDownEvent, OnTunnelKeyDown, RoutingStrategies.Tunnel);
@@ -699,10 +698,11 @@ namespace Prisc.UI
         internal static System.Windows.Input.ICommand GateEditorKeyCommand(System.Windows.Input.ICommand command, Func<bool> textEditing)
             => new GatedKeyCommand(command, () => !textEditing());
 
+        private bool HasClipboardKeyboardFocus => IsActive &&
+            (!(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) || WindowNativeExtensions.IsForeground(this));
+
         private void AddKeyBinding(System.Windows.Input.ICommand command, Key key, object parameter = null)
         {
-            if (command == CommandCopy || command == CommandCut || command == CommandPaste)
-                command = GateEditorKeyCommand(command);
             KeyBindings.Add(MakeKeyBinding(command, new KeyGesture(key, KeyModifiers.Control), parameter));
 
             if (OperatingSystem.IsMacOS())
@@ -728,6 +728,45 @@ namespace Prisc.UI
         // reach the previous tab stop dropped the tool and put the canvas into pan mode, and the
         // key is already spoken for inside the canvas as the aspect/snap constrain modifier.
         private static bool IsPanKey(Key key) => key is Key.Space;
+
+        // The active region's toolbar buttons are NOT the general canvas clipboard commands.
+        // Route physical Cyrillic-layout shortcuts through the same local handler as Latin
+        // shortcuts, while leaving ordinary TextBoxes to the native Avalonia editing commands.
+        internal static bool HandleClipboardKey(KeyEventArgs e, bool hasForeground, bool textEditing,
+            bool regionTool, bool regionReady, bool isRepeat, Action<Key> canvasCommand, Action<bool> regionCommand)
+        {
+            if (e.Handled || !hasForeground || textEditing)
+                return false;
+            if (e.KeyModifiers != KeyModifiers.Control
+                && !(OperatingSystem.IsMacOS() && e.KeyModifiers == KeyModifiers.Meta))
+                return false;
+
+            var key = AcceleratedButton.MatchesAccelerator(e, Key.C) ? Key.C
+                : AcceleratedButton.MatchesAccelerator(e, Key.X) ? Key.X
+                : AcceleratedButton.MatchesAccelerator(e, Key.V) ? Key.V : Key.None;
+            if (key == Key.None)
+                return false;
+
+            e.Handled = true;
+            if (isRepeat)
+                return true; // one cut/paste per press, not another cut of the newly created fragment
+            if (regionTool && (key is Key.C or Key.X)) {
+                if (regionReady)
+                    regionCommand(key == Key.X);
+                return true; // an unfinished region can never fall through to a whole-canvas cut
+            }
+            canvasCommand(key);
+            return true;
+        }
+
+        private void ExecuteClipboardKey(Key key)
+        {
+            switch (key) {
+                case Key.C: ExecuteCommand(CommandCopy); break;
+                case Key.X: ExecuteCommand(CommandCut); break;
+                case Key.V: ExecuteCommand(CommandPaste); break;
+            }
+        }
 
         private void OnTunnelKeyDown(object sender, KeyEventArgs e)
         {
@@ -788,7 +827,12 @@ namespace Prisc.UI
                 }
             }
 
-            if (e.Source is TextBox || FocusManager?.GetFocusedElement() is TextBox || drawingCanvas.IsTextEditing)
+            var textEditing = e.Source is TextBox || FocusManager?.GetFocusedElement() is TextBox || drawingCanvas.IsTextEditing;
+            if (HandleClipboardKey(e, HasClipboardKeyboardFocus, textEditing,
+                drawingCanvas.Tool == ToolType.ImageRegion, drawingCanvas.ImageRegionReady, isRepeat,
+                ExecuteClipboardKey, ApplyRegion))
+                return;
+            if (textEditing)
                 return;
 
             // space-pan: save the current tool and enter pan mode while the key is held
@@ -867,7 +911,7 @@ namespace Prisc.UI
             // Pan (Space) and Selection (Escape) never get here: both keys are handled above.
             if (ToolShortcuts.TryGetValue(e.Key, out var tool)) {
                 e.Handled = true;
-                SelectToolExecuted(tool.ToString());
+                SelectTool(tool, toggleIfActive: false);
             }
         }
 
@@ -884,15 +928,24 @@ namespace Prisc.UI
             }
         }
 
-        private void SelectToolExecuted(object parameter)
+        private void SelectToolExecuted(object parameter) =>
+            SelectTool(Enum.Parse<ToolType>((string)parameter), toggleIfActive: true);
+
+        internal static ToolType ResolveToolChoice(ToolType active, ToolType requested, bool toggleIfActive)
+            => toggleIfActive && active == requested && requested != ToolType.Pointer
+                ? ToolType.Pointer : requested;
+
+        private void SelectTool(ToolType requested, bool toggleIfActive)
         {
             if (drawingCanvas.IsToolDragActive)
                 return;
 
-            var tool = (ToolType) Enum.Parse(typeof(ToolType), (string) parameter);
+            // Clicking a highlighted tool is an explicit exit to element selection. The
+            // keyboard's bare tool keys remain selection-only so auto-repeat cannot toggle.
+            var tool = ResolveToolChoice(drawingCanvas.Tool, requested, toggleIfActive);
             drawingCanvas.CommitTextEdit();
             _panPreviousTool = null; // an explicit choice wins over temporary Space-pan
-            drawingCanvas.Tool = tool;
+            drawingCanvas.Tool = tool; // commits any pen draft and clears a transient region
         }
 
         // ====================================================================
@@ -1874,7 +1927,7 @@ namespace Prisc.UI
                     Path.GetFileNameWithoutExtension(source));
             }
 
-            var pattern = Path.GetFileNameWithoutExtension(_settings.Capture.FilenamePattern ?? SettingsCapture.DefaultFilenamePattern);
+            var pattern = LocalizedFilenamePatterns.StripExtension(_settings.Capture.ResolveFilenamePattern());
             string fileName;
             try {
                 fileName = PathConstants.GetFreePatternFileName(directory, pattern);
@@ -1988,37 +2041,35 @@ namespace Prisc.UI
         /// small file rather than a fresh PNG of the pixels.
         /// </summary>
         /// <returns>Whether the clipboard now holds the copy (Cut deletes only then).</returns>
-        private async Task<bool> CopyCommandImpl()
+        private async Task<bool> CopyCommandImpl(byte[] selectionBytes = null)
         {
             drawingCanvas.CommitTextEdit();
-            if (!VerifyArtworkExists())
+            if (!VerifyArtworkExists() || _copying)
+                return false;
+            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1) && Clipboard == null)
                 return false;
 
-            if (_copying)
-                return false;
-
-            var bitmap = drawingCanvas.DrawGraphicsToBitmap();
-            if (bitmap == null)
-                return false;
-
-            UpdatePreview(bitmap);
-
-            var graphics = drawingCanvas.GraphicsList.GetGraphicList(drawingCanvas.SelectedCount > 0);
-            var bytes = GraphicsSerializer.SerializeToUtf8Bytes(graphics);
-
-            var preset = _settings.Editor.ResolveCopyPreset();
-            if (preset.Format == ImageSaveFormat.Png && preset.IsPixelExact) {
-                // the image exactly as it is: nothing for a file entry to add
-                await ClipboardImpl.SetClipboardCanvasData(Clipboard, bitmap, bytes);
-                bitmap.Dispose();
-                Toast.Show(this, Loc.T("Editor_CopiedClipboard"));
-                return true;
-            }
-
+            // Both the pixel-exact default and encoded presets await clipboard I/O. Serialize
+            // every copy, and treat any failed clipboard write as a failure (including Cut).
             _copying = true;
-            btnCopy.Progress = 0;
-            btnCopy.ShowProgress = true;
+            Bitmap bitmap = null;
             try {
+                bitmap = drawingCanvas.DrawGraphicsToBitmap();
+                if (bitmap == null)
+                    return false;
+                UpdatePreview(bitmap);
+                var graphics = drawingCanvas.GraphicsList.GetGraphicList(drawingCanvas.SelectedCount > 0);
+                var bytes = selectionBytes ?? GraphicsSerializer.SerializeToUtf8Bytes(graphics);
+
+                var preset = _settings.Editor.ResolveCopyPreset();
+                if (preset.Format == ImageSaveFormat.Png && preset.IsPixelExact) {
+                    await ClipboardImpl.SetClipboardCanvasData(Clipboard, bitmap, bytes);
+                    Toast.Show(this, Loc.T("Editor_CopiedClipboard"));
+                    return true;
+                }
+
+                btnCopy.Progress = 0;
+                btnCopy.ShowProgress = true;
                 var pixels = CapturePixels(bitmap);
                 var folder = ClipboardFileFolder();
                 var fileName = ClipboardFileName(preset);
@@ -2041,7 +2092,7 @@ namespace Prisc.UI
 
                 Toast.Show(this, result.FitsSizeLimit
                     ? Loc.T("Editor_CopiedAs", ImageSaveFormats.Label(preset.Format), FormatKB(result.Data.Length))
-                    : Loc.T("Editor_CopiedOverLimit", FormatKB(result.Data.Length), FormatKB(preset.MaxFileSizeKB * 1024L)),
+                    : Loc.T("Editor_CopiedOverLimit", ImageSaveFormats.Label(preset.Format), FormatKB(preset.MaxFileSizeKB * 1024L)),
                     result.FitsSizeLimit ? NotificationType.Success : NotificationType.Warning);
                 return true;
             } catch (Exception ex) {
@@ -2052,7 +2103,7 @@ namespace Prisc.UI
             } finally {
                 _copying = false;
                 btnCopy.ShowProgress = false;
-                bitmap.Dispose();
+                bitmap?.Dispose();
             }
         }
 
@@ -2091,24 +2142,75 @@ namespace Prisc.UI
             return path;
         }
 
+        // The captured references and serialized contents must still match after the await.
+        // Undo/reselect/edit while copying must never turn this into deletion of other work.
+        internal static bool CutSelectionStillMatches(GraphicBase[] targets, byte[] copiedBytes,
+            GraphicBase[] current, bool active)
+        {
+            if (!active || targets.Length == 0 || copiedBytes == null || targets.Length != current.Length)
+                return false;
+            for (var i = 0; i < targets.Length; i++)
+                if (!ReferenceEquals(targets[i], current[i]))
+                    return false;
+            return copiedBytes.AsSpan().SequenceEqual(GraphicsSerializer.SerializeToUtf8Bytes(current));
+        }
+
         private async void CutCommandExecuted(object parameter)
         {
-            // Cut removes exactly what it copied. CopyCommandImpl serializes the selection when
-            // there is one and the whole canvas otherwise, so mirror that split here — the WPF-era
-            // "cut always clears the canvas" behavior (§5.4) destroyed unselected work. A copy
-            // that did not happen (busy, failed) must not cost the user the graphics either.
-            var hadSelection = drawingCanvas.SelectedCount > 0;
-            if (!await CopyCommandImpl())
+            if (!HasClipboardKeyboardFocus || drawingCanvas.IsTextEditing || drawingCanvas.IsToolDragActive)
                 return;
-
-            if (hadSelection)
-                drawingCanvas.Delete();
-            else
-                drawingCanvas.DeleteAll();
+            // Cut never clears an unselected document. Explicit Delete All is a separate command.
+            var targets = drawingCanvas.GraphicsList.GetGraphicList(true);
+            if (targets.Length == 0)
+                return;
+            try {
+                var bytes = GraphicsSerializer.SerializeToUtf8Bytes(targets);
+                if (!await CopyCommandImpl(bytes))
+                    return;
+                if (CutSelectionStillMatches(targets, bytes, drawingCanvas.GraphicsList.GetGraphicList(true),
+                    HasClipboardKeyboardFocus && !drawingCanvas.IsTextEditing && !drawingCanvas.IsToolDragActive))
+                    drawingCanvas.DeleteGraphics(targets);
+            } catch (Exception ex) {
+                Debug.WriteLine("Cut could not complete: " + ex.Message);
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, ex.Message, Loc.T("Editor_CopyFailed"));
+            }
         }
+
+        internal static GraphicBase[] ReadClipboardGraphics(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length == 0)
+                return null;
+            try {
+                using var json = JsonDocument.Parse(bytes);
+                if (json.RootElement.ValueKind != JsonValueKind.Array)
+                    return null;
+                var graphics = GraphicsSerializer.DeserializeFromUtf8Bytes(bytes);
+                // The tolerant session serializer drops unknown types. That is valid when
+                // opening old documents but cannot silently omit artwork from a clipboard paste.
+                if (graphics == null || graphics.Length == 0 || graphics.Any(g => g == null)
+                    || graphics.Length != json.RootElement.GetArrayLength())
+                    return null;
+                // The editable payload refers to files in the originating session. A copied
+                // raster can outlive that session; if any needed file has gone, use the actual
+                // bitmap on the clipboard, rather than losing all pasted pixels.
+                if (graphics.OfType<GraphicImage>().Any(img => !File.Exists(img.BitmapFilePath)
+                    || (!String.IsNullOrEmpty(img.CursorFilePath) && !File.Exists(img.CursorFilePath))))
+                    return null;
+                return graphics;
+            } catch (Exception ex) {
+                Debug.WriteLine("Invalid clipboard graphics: " + ex.Message);
+                return null;
+            }
+        }
+
+        private bool CanPasteCanvasNow => HasClipboardKeyboardFocus
+            && FocusManager?.GetFocusedElement() is not TextBox && !drawingCanvas.IsTextEditing
+            && !drawingCanvas.IsToolDragActive;
 
         private async void PasteCommandExecuted(object parameter)
         {
+            if (!HasClipboardKeyboardFocus)
+                return;
             // The window command must never interpret plain text as an image while editing.
             // Modifier bindings yield to the native TextBox; this also handles direct invocation.
             var editBox = FocusManager?.GetFocusedElement() as TextBox;
@@ -2119,6 +2221,8 @@ namespace Prisc.UI
                 return;
             }
 
+            if (!CanPasteCanvasNow)
+                return;
             byte[] clipGraphics = null;
             Bitmap clipBitmap = null;
 
@@ -2126,26 +2230,51 @@ namespace Prisc.UI
                 (clipBitmap, clipGraphics) = await ClipboardImpl.GetClipboardCanvasData(Clipboard);
             } catch {; }
 
-            if (clipGraphics != null) {
+            if (!CanPasteCanvasNow) {
                 clipBitmap?.Dispose();
-                var sessionDir = Path.GetDirectoryName(_session.FilePath);
-                var graphics = GraphicsSerializer.DeserializeFromUtf8Bytes(clipGraphics);
-
-                // copy any pasted bitmaps into this session directory
-                foreach (var img in graphics.OfType<GraphicImage>()) {
-                    if (!String.IsNullOrEmpty(img.CursorFilePath) &&
-                        !img.CursorFilePath.StartsWith(sessionDir, StringComparison.OrdinalIgnoreCase)) {
-                        img.CursorFilePath = CopyFileToSessionDir(img.CursorFilePath);
-                    }
-
-                    if (!String.IsNullOrEmpty(img.BitmapFilePath) &&
-                        !img.BitmapFilePath.StartsWith(sessionDir, StringComparison.OrdinalIgnoreCase)) {
-                        img.BitmapFilePath = CopyFileToSessionDir(img.BitmapFilePath);
-                    }
-                }
-
-                drawingCanvas.AddGraphics(graphics);
                 return;
+            }
+
+            var graphics = ReadClipboardGraphics(clipGraphics);
+            if (graphics != null) {
+                try {
+                    var sessionDir = Path.GetFullPath(Path.GetDirectoryName(_session.FilePath));
+
+                    // Copy source bitmaps into the receiving session, including another session
+                    // with a similar directory prefix. Do not discard the bitmap fallback first.
+                    foreach (var img in graphics.OfType<GraphicImage>()) {
+                        if (!String.IsNullOrEmpty(img.CursorFilePath) &&
+                            !String.Equals(Path.GetDirectoryName(Path.GetFullPath(img.CursorFilePath)), sessionDir, StringComparison.OrdinalIgnoreCase)) {
+                            img.CursorFilePath = CopyFileToSessionDir(img.CursorFilePath);
+                        }
+
+                        if (!String.Equals(Path.GetDirectoryName(Path.GetFullPath(img.BitmapFilePath)), sessionDir, StringComparison.OrdinalIgnoreCase)) {
+                            img.BitmapFilePath = CopyFileToSessionDir(img.BitmapFilePath);
+                        }
+                    }
+
+                    foreach (var graphic in graphics) {
+                        // Evaluate geometry before AddGraphics can mutate the document.
+                        var bounds = graphic.Bounds;
+                        if (!Double.IsFinite(bounds.X) || !Double.IsFinite(bounds.Y)
+                            || !Double.IsFinite(bounds.Width) || !Double.IsFinite(bounds.Height))
+                            throw new InvalidDataException("Invalid clipboard graphic bounds");
+                    }
+                } catch (Exception ex) {
+                    Debug.WriteLine("Clipboard graphics could not be prepared: " + ex.Message);
+                    graphics = null;
+                }
+                if (graphics != null) {
+                    clipBitmap?.Dispose();
+                    try {
+                        drawingCanvas.AddGraphics(graphics);
+                    } catch (Exception ex) {
+                        Debug.WriteLine("Clipboard graphics could not be pasted: " + ex.Message);
+                        await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error,
+                            Loc.T("Clipboard_NoImageOrText"), Loc.T("Clipboard_PasteFailed"));
+                    }
+                    return;
+                }
             }
 
             if (clipBitmap != null) {
@@ -2167,6 +2296,8 @@ namespace Prisc.UI
                 if (Clipboard != null)
                     clipText = await Clipboard.TryGetTextAsync();
             } catch {; }
+            if (!CanPasteCanvasNow)
+                return;
             if (!String.IsNullOrWhiteSpace(clipText)) {
                 drawingCanvas.AddGraphic(new GraphicText(drawingCanvas, new Point(0, 0)) { Body = clipText });
                 return;
@@ -2243,13 +2374,15 @@ namespace Prisc.UI
 
         private void Uploads_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (String.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(SettingsUpload.Mode))
+            if (String.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(SettingsUpload.Mode)
+                || e.PropertyName == nameof(SettingsUpload.TelegramEnabled))
                 ApplyUploadsMode();
         }
 
         private void ApplyUploadsMode()
         {
             btnUpload.IsVisible = SettingsRoot.Current.Uploads.IsEnabled;
+            btnTelegram.IsVisible = Services.TelegramShare.IsEnabled;
         }
 
         private async void Telegram_Click(object sender, RoutedEventArgs e)
@@ -2261,7 +2394,7 @@ namespace Prisc.UI
         {
             // The whole edited artwork, including the text still being typed,
             // not the old preview or only the originally captured pixels.
-            if (_session == null)
+            if (!Services.TelegramShare.IsEnabled || _session == null)
                 return;
             drawingCanvas.CommitTextEdit();
             if (!VerifyArtworkExists())

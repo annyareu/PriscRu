@@ -36,6 +36,8 @@ pub struct PanelFeatures {
     /// switch, because both are "hand this to the upload provider" and a
     /// user who turned uploading off did not mean "except for text".
     pub upload: bool,
+    /// Local Telegram Desktop hand-off, independent of upload.
+    pub telegram: bool,
     /// SHARE in the capture strip. Switches off the button and its
     /// accelerator only — NOT the action: `--share` still auto-dispatches
     /// it, because that mode never shows the panel and is reached by the
@@ -70,6 +72,7 @@ impl PanelFeatures {
     /// Everything on — the default, and what standalone runs use.
     pub const ALL: Self = Self {
         upload: true,
+        telegram: true,
         share: true,
         scroll_capture: true,
         video: true,
@@ -82,6 +85,7 @@ impl PanelFeatures {
     pub fn allows(self, command: Command) -> bool {
         match command {
             Command::Upload | Command::OcrUpload => self.upload,
+            Command::Telegram => self.telegram,
             Command::Share => self.share,
             Command::ScrollCapture => self.scroll_capture,
             Command::Video => self.video,
@@ -649,14 +653,14 @@ pub fn lookup_command_by_key(set: PanelButtonSet, features: PanelFeatures, c: ch
         .map(|(_, def)| def.command)
 }
 
-/// All 64 on/off combinations of the six switches, so invariants are
+/// All 128 on/off combinations of the seven switches, so invariants are
 /// checked against every strip the shell can ask for rather than just
 /// the extremes. Module level so `show`'s tests can reach it too.
 #[cfg(test)]
-pub const FEATURE_COMBINATIONS: [PanelFeatures; 64] = {
-    let mut out = [PanelFeatures::ALL; 64];
+pub const FEATURE_COMBINATIONS: [PanelFeatures; 128] = {
+    let mut out = [PanelFeatures::ALL; 128];
     let mut i = 0;
-    while i < 64 {
+    while i < 128 {
         out[i] = PanelFeatures {
             upload: i & 1 != 0,
             scroll_capture: i & 2 != 0,
@@ -664,6 +668,7 @@ pub const FEATURE_COMBINATIONS: [PanelFeatures; 64] = {
             share: i & 8 != 0,
             video: i & 16 != 0,
             image_search: i & 32 != 0,
+            telegram: i & 64 != 0,
         };
         i += 1;
     }
@@ -791,6 +796,7 @@ mod tests {
     fn switched_off_buttons_lose_their_accelerator() {
         let off = PanelFeatures {
             upload: false,
+            telegram: false,
             share: false,
             scroll_capture: false,
             video: false,
@@ -798,6 +804,7 @@ mod tests {
             image_search: false,
         };
         assert_eq!(lookup_command_by_key(PanelButtonSet::Normal, off, 'u'), None);
+        assert_eq!(lookup_command_by_key(PanelButtonSet::Normal, off, 't'), None);
         assert_eq!(lookup_command_by_key(PanelButtonSet::Normal, off, 'h'), None);
         assert_eq!(lookup_command_by_key(PanelButtonSet::Normal, off, 'l'), None);
         assert_eq!(lookup_command_by_key(PanelButtonSet::Normal, off, 'v'), None);
@@ -807,13 +814,14 @@ mod tests {
         assert_eq!(lookup_command_by_key(PanelButtonSet::Ocr, off, 'u'), None);
         assert_eq!(lookup_command_by_key(PanelButtonSet::Ocr, off, 's'), Some(Command::OcrSearch));
 
-        // The non-configurable core survives every combination.
+        // The non-configurable core survives every combination; Telegram's T follows its switch.
         for features in FEATURE_COMBINATIONS {
+            assert_eq!(lookup_command_by_key(PanelButtonSet::Normal, features, 't'),
+                features.telegram.then_some(Command::Telegram));
             for (key, cmd) in [
                 ('e', Command::Edit),
                 ('c', Command::Copy),
                 ('s', Command::Save),
-                ('t', Command::Telegram),
                 ('r', Command::Reset),
                 ('x', Command::Exit),
             ] {

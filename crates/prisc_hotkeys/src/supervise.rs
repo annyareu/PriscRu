@@ -1548,21 +1548,21 @@ mod tests {
         sup.start(t0);
         let first = script.hook();
         let router = sup.router();
-        let a = sup.register(g("Control+A")).unwrap();
+        let a = sup.register(g("Control+Alt+A")).unwrap();
         let b = sup.register(g("Control+B")).unwrap();
-        let c = sup.register(g("Control+C")).unwrap();
+        let c = sup.register(g("Control+Alt+C")).unwrap();
         assert!(sup.unregister(b));
         assert!(!sup.unregister(b));
         sup.set_observe(true);
         sup.pause_handle().set_paused(true);
         assert!(first.observe.load(Ordering::SeqCst) && first.paused.load(Ordering::SeqCst));
-        assert_eq!(first.gestures(), [g("Control+A"), g("Control+C")]);
+        assert_eq!(first.gestures(), [g("Control+Alt+A"), g("Control+Alt+C")]);
         let hotkey = |id| HookEvent::Hotkey {
             id,
             repeat: false,
         };
         assert_eq!(
-            router.route(1, hotkey(first.id_of(g("Control+C")))),
+            router.route(1, hotkey(first.id_of(g("Control+Alt+C")))),
             Some(Routed::Hotkey {
                 id: c,
                 repeat: false
@@ -1580,11 +1580,11 @@ mod tests {
         sup.poll(t0 + RETRY_INTERVAL);
         assert_eq!(codes(sup.take_changes()), ["started"]);
         let second = script.hook();
-        assert_eq!(second.gestures(), [g("Control+A"), g("Control+C"), g("Control+D")]);
+        assert_eq!(second.gestures(), [g("Control+Alt+A"), g("Control+Alt+C"), g("Control+D")]);
         assert!(second.observe.load(Ordering::SeqCst) && second.paused.load(Ordering::SeqCst));
         assert!(sup.is_registered(a) && sup.is_registered(d));
         // the same stable ids on the new hook
-        for (gesture, id) in [(g("Control+A"), a), (g("Control+C"), c), (g("Control+D"), d)] {
+        for (gesture, id) in [(g("Control+Alt+A"), a), (g("Control+Alt+C"), c), (g("Control+D"), d)] {
             assert_eq!(
                 router.route(2, hotkey(second.id_of(gesture))),
                 Some(Routed::Hotkey {
@@ -1744,11 +1744,11 @@ mod tests {
         let (s, script) = supervised(vec![Ok(())]);
         assert_eq!(next(&s), running());
         let hook = script.hook();
-        let id = s.register(g("Control+A")).unwrap();
+        let id = s.register(g("Control+Alt+A")).unwrap();
         s.set_observe(true);
         assert!(hook.observe.load(Ordering::SeqCst));
         hook.send(HookEvent::Hotkey {
-            id: hook.id_of(g("Control+A")),
+            id: hook.id_of(g("Control+Alt+A")),
             repeat: false,
         });
         let key = KeyEvent {
@@ -1878,7 +1878,7 @@ mod tests {
         let (s, script) = supervised(vec![Ok(())]);
         assert_eq!(next(&s), running());
         let hook = script.hook();
-        s.register(g("Control+A")).unwrap();
+        s.register(g("Control+Alt+A")).unwrap();
         hook.send(HookEvent::Hotkey {
             id: PANIC_ID,
             repeat: false,

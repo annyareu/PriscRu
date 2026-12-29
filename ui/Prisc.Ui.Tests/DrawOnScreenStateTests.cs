@@ -47,6 +47,48 @@ namespace Prisc.Ui.Tests
         }
 
         [Fact]
+        public void PickArrowStyle_resumes_drawing_and_survives_other_tool_choices()
+        {
+            var style = Prisc.Drawing.Graphics.ArrowHeadStyle.DoubleEnded;
+            var state = Hidden.PickArrowStyle(style);
+            Assert.Equal(ToolType.Arrow, state.Tool);
+            Assert.Equal(style, state.ArrowStyle);
+            Assert.False(state.ClickThrough);
+            Assert.False(state.Hidden);
+            Assert.Equal(style, state.PickTool(ToolType.Rectangle).PickTool(ToolType.Arrow).ArrowStyle);
+            Assert.Equal(Prisc.Drawing.Graphics.ArrowHeadStyle.Tapered, DrawOnScreenState.Initial.ArrowStyle);
+        }
+
+        [Fact]
+        public void ClickingActiveToolReturnsSelectionWithoutChangingInkOrFrozenMode()
+        {
+            foreach (var from in new[] { Drawing, Drawing.Freeze(ToolType.Brush) })
+            {
+                var active = from.PickTool(ToolType.Arrow);
+                var selection = active.ClickTool(ToolType.Arrow);
+                Assert.Equal(ToolType.Pointer, selection.Tool);
+                Assert.Equal(ToolType.Pointer, selection.EffectiveTool);
+                Assert.False(selection.ClickThrough);
+                Assert.False(selection.Hidden);
+                Assert.Equal(active.Frozen, selection.Frozen);
+                Assert.Equal(active.ActiveColor, selection.ActiveColor);
+                Assert.Equal(active.SizeIndex, selection.SizeIndex);
+                Assert.Equal(active.ArrowStyle, selection.ArrowStyle);
+                Assert.Equal(selection, selection.ClickTool(ToolType.Pointer));
+                Assert.Equal(active, selection.ClickTool(ToolType.Arrow));
+                // Repeated hotkey and right-click arrow-style selection remain non-toggling.
+                Assert.Equal(active, active.PickTool(ToolType.Arrow));
+                Assert.Equal(ToolType.Arrow, active.PickArrowStyle(active.ArrowStyle).EffectiveTool);
+            }
+            // A remembered tool in click-through isn't lit and must resume drawing on click.
+            Assert.Equal(Drawing, Through.ClickTool(ToolType.Brush));
+            Assert.Equal(Drawing, Hidden.ClickTool(ToolType.Brush));
+            // An overridden selection isn't the underlying drawing tool's active button.
+            var locked = Drawing.ToggleSelectionLock();
+            Assert.Equal(Drawing, locked.ClickTool(ToolType.Brush));
+        }
+
+        [Fact]
         public void PickTool_keeps_colour_and_size()
         {
             var s = (Drawing with { ColorIndex = 4, SizeIndex = 3 }).PickTool(ToolType.Eraser);
@@ -248,6 +290,35 @@ namespace Prisc.Ui.Tests
             var frozen = DrawOnScreenState.Initial.Freeze();
             Assert.True(frozen.AreHotkeysLive(focused: true));
             Assert.False(frozen.AreHotkeysLive(focused: false));
+        }
+
+        [Fact]
+        public void Holding_S_temporarily_uses_pointer_and_releasing_restores_the_original_drawing_tool()
+        {
+            var arrow = Drawing.PickTool(ToolType.Arrow);
+            var selection = arrow.BeginSelection();
+            Assert.Equal(ToolType.Arrow, selection.Tool);
+            Assert.Equal(ToolType.Pointer, selection.EffectiveTool);
+            Assert.True(selection.IsToolLit(ToolType.Pointer));
+            Assert.False(selection.IsToolLit(ToolType.Arrow));
+            Assert.Equal(selection, selection.BeginSelection());
+            Assert.Equal(arrow, selection.EndSelection());
+            Assert.Equal(ToolType.Pointer, Through.BeginSelection().Tool); // legacy S from desktop
+        }
+
+        [Fact]
+        public void Locked_selection_outlives_key_release_and_unlock_resumes_drawing()
+        {
+            var rect = Drawing.PickTool(ToolType.Rectangle);
+            var locked = rect.BeginSelection().ToggleSelectionLock();
+            Assert.True(locked.SelectionLocked);
+            Assert.False(locked.SelectionHeld);
+            Assert.Equal(ToolType.Pointer, locked.EffectiveTool);
+            Assert.Equal(locked, locked.BeginSelection().EndSelection());
+            Assert.Equal(rect, locked.ToggleSelectionLock());
+            Assert.Equal(rect, locked.LeaveSelectionOverride());
+            Assert.Equal(ToolType.Line, locked.PickTool(ToolType.Line).EffectiveTool);
+            Assert.False(locked.StopDrawing().SelectionLocked);
         }
 
         [Fact]

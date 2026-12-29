@@ -345,7 +345,8 @@ namespace Prisc.UI.DrawOnScreen
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (IsForTextBox(e))
+            // Escape participates in the shared key-repeat latch even when a text draft owns focus.
+            if (IsForTextBox(e) && e.Key != Key.Escape)
                 return;
 
             e.Handled = true;
@@ -354,7 +355,9 @@ namespace Prisc.UI.DrawOnScreen
 
         private void OnPreviewKeyUp(object sender, KeyEventArgs e)
         {
-            if (IsForTextBox(e))
+            // A selection press can move focus into a text field; report its release so the
+            // temporary mode cannot be stuck. Never intercept the actual typed character.
+            if (IsForTextBox(e) && e.Key != Key.Escape && DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey) != Key.S)
                 return;
 
             e.Handled = true;

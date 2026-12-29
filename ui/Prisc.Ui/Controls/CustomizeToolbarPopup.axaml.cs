@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
@@ -13,6 +14,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Prisc.Config;
 using Prisc.UI.Config;
+using Prisc.UI.Helpers;
 
 namespace Prisc.UI.Controls
 {
@@ -104,6 +106,12 @@ namespace Prisc.UI.Controls
 
         private bool _building;
         private Control _target;
+        private const double PreferredWidth = 620;
+        private const double TwoColumnMinWidth = 480;
+        private const double PreferredMaxHeight = 760;
+        // The root has a 10 DIP shadow margin on both sides; keep a little additional room
+        // for pop-up placement/padding and any OS rounding at fractional DPI.
+        private const double ScreenPadding = 32;
 
         public CustomizeToolbarPopup()
         {
@@ -113,6 +121,13 @@ namespace Prisc.UI.Controls
             _drag = new RowReorderDrag(rowsHost, rowsHost, dropIndicator, new RowsHost(this));
 
             InitializeLayoutCombo();
+
+            // Semi's normal button/selector height is intended for a single line. Local Auto
+            // height allows the wrapped localized text to determine how tall the control is.
+            btnResetOrder.Height = double.NaN;
+            btnEditDefaults.Height = double.NaN;
+            layoutCombo.Height = double.NaN;
+            overflowCombo.Height = double.NaN;
 
             btnResetOrder.Click += (_, _) => ResetOrderRequested?.Invoke(this, EventArgs.Empty);
             btnEditDefaults.Click += (_, _) => EditDefaultsRequested?.Invoke(this, EventArgs.Empty);
@@ -191,9 +206,55 @@ namespace Prisc.UI.Controls
         public void Open(Control target)
         {
             _target = target;
+            ApplyPopupSize(AvailableSize(target));
             Rebuild();
             popup.PlacementTarget = target;
             popup.IsOpen = true;
+        }
+
+        private static Size AvailableSize(Control target)
+        {
+            if (TopLevel.GetTopLevel(target) is WindowBase owner)
+            {
+                var point = target.PointToScreen(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2));
+                var screen = DesktopScreens.FromPoint(owner, point) ?? DesktopScreens.Primary(owner);
+                if (screen != null)
+                {
+                    // The Windows work area is in physical pixels, not DIP. The macOS facade
+                    // already reports CG points, i.e. logical units.
+                    var scale = OperatingSystem.IsMacOS() ? 1 : screen.Scaling;
+                    return SizeForWorkArea(screen.WorkingArea, scale);
+                }
+            }
+
+            return new Size(PreferredWidth, PreferredMaxHeight);
+        }
+
+        internal static Size SizeForWorkArea(PixelRect workArea, double scale)
+        {
+            if (!Double.IsFinite(scale) || scale <= 0)
+                scale = 1;
+            return new Size(
+                Math.Min(PreferredWidth, Math.Max(1, workArea.Width / scale - ScreenPadding)),
+                Math.Max(1, workArea.Height / scale - ScreenPadding));
+        }
+
+        internal void ApplyPopupSize(Size available)
+        {
+            var width = Math.Min(PreferredWidth, available.Width);
+            popupRoot.Width = width;
+            popupRoot.MaxHeight = available.Height;
+
+            bool wide = width >= TwoColumnMinWidth;
+            // Keep the title spanning the grid. In a narrow popup show settings first, then
+            // the entire tool list; the same controls (and the same drag host) stay in the tree.
+            Grid.SetColumn(settingsColumn, wide ? 2 : 0);
+            Grid.SetColumnSpan(settingsColumn, wide ? 1 : 3);
+            Grid.SetRow(settingsColumn, 1);
+            Grid.SetColumnSpan(toolsColumn, wide ? 1 : 3);
+            Grid.SetRow(toolsColumn, wide ? 1 : 2);
+            toolsColumn.Margin = wide ? new Thickness(0) : new Thickness(0, 12, 0, 0);
+            columnDivider.IsVisible = wide;
         }
 
         public void Close() => popup.IsOpen = false;
@@ -234,8 +295,8 @@ namespace Prisc.UI.Controls
         {
             var row = new Grid
             {
-                Height = 28,
-                ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"),
+                MinHeight = 28,
+                ColumnDefinitions = new ColumnDefinitions("Auto,*"),
             };
 
             // drag grip, leftmost; the cell is reserved on every row so the checkboxes stay on one
@@ -247,13 +308,28 @@ namespace Prisc.UI.Controls
             Grid.SetColumn(grip, 0);
             row.Children.Add(grip);
 
+            // The whole tool name is a checkbox hit target, not inert text beside a
+            // tiny square. Keep the independent drag grip in its own column.
+            var label = new TextBlock
+            {
+                Margin = new Thickness(6, 3, 4, 3),
+                VerticalAlignment = VerticalAlignment.Center,
+                Foreground = ThemeBrush("SemiColorText0", Brushes.White),
+                Text = item.DisplayName,
+                TextWrapping = TextWrapping.Wrap,
+            };
             var check = new CheckBox
             {
+                Height = double.NaN,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment = VerticalAlignment.Center,
+                Content = label,
                 IsChecked = item.IsVisible,
                 IsEnabled = item.CanHide,
             };
             Grid.SetColumn(check, 1);
+            AutomationProperties.SetName(check, item.DisplayName);
             var key = item.Key;
             check.IsCheckedChanged += (_, _) =>
             {
@@ -263,16 +339,6 @@ namespace Prisc.UI.Controls
                 VisibilityChanged?.Invoke(this, new CustomizeToolbarVisibilityEventArgs(key, check.IsChecked == true));
             };
             row.Children.Add(check);
-
-            var label = new TextBlock
-            {
-                Margin = new Thickness(6, 0, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Foreground = ThemeBrush("SemiColorText0", Brushes.White),
-                Text = item.DisplayName,
-            };
-            Grid.SetColumn(label, 2);
-            row.Children.Add(label);
 
             _rowKeys.Add(key);
             _checks.Add(check);
@@ -287,7 +353,8 @@ namespace Prisc.UI.Controls
         private void InitializeLayoutCombo()
         {
             layoutCombo.ItemTemplate = new FuncDataTemplate<object>((o, _) =>
-                new TextBlock { Text = SettingsControlFactory.GetEnumDisplayString(o) });
+                new TextBlock { Text = SettingsControlFactory.GetEnumDisplayString(o),
+                    TextWrapping = TextWrapping.Wrap });
             layoutCombo.ItemsSource = Enum.GetValues(typeof(EditorLayout));
             layoutCombo.Bind(SelectingItemsControl.SelectedItemProperty,
                 new Binding(nameof(SettingsEditor.EditorLayout))

@@ -1069,12 +1069,25 @@ namespace Prisc.UI
             }
 
             public void PickTool(ToolType tool) => Set(State.PickTool(tool));
+            public void ClickTool(ToolType tool) => Set(State.ClickTool(tool));
+            public void PickArrowStyle(Prisc.Drawing.Graphics.ArrowHeadStyle style) => Set(State.PickArrowStyle(style));
+            public void BeginTemporarySelection() => Set(State.BeginSelection());
+            public void EndTemporarySelection() => Set(State.EndSelection());
+            public void ToggleSelectionLock() => Set(State.ToggleSelectionLock());
+            public bool TryHandleEscapeLayer()
+            {
+                if (!State.SelectionHeld && !State.SelectionLocked)
+                    return false;
+                Set(State.LeaveSelectionOverride());
+                return true;
+            }
             public void ToggleClickThrough() => Set(State.ToggleClickThrough());
             public void StopDrawing() => Set(State.StopDrawing());
             public void DeleteSelection() { }
             public void ToggleHide() => Set(State.ToggleHide());
             public void ToggleKeys() => Set(State.ToggleKeys());
             public void SelectColor(int index) => Set(State.SelectColor(index));
+            public void OpenColorPicker() { }
             public void SelectSize(int index) => Set(State.SelectSize(index));
 
             public void Undo()

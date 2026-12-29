@@ -158,6 +158,16 @@ impl HookCore {
 
         // A fresh down: a set bit here is stale, from a lost key-up.
         self.set_suppressed(code, false);
+        let gesture = Gesture::new(key, mods);
+        if crate::reserved::is_editing_reserved_on(gesture, crate::Os::current()) {
+            // Complete a listening field with this refused gesture so its cancellation runs,
+            // but pass the actual key-down (and its subsequent up) to the foreground app.
+            let session = self.shared.recording.swap(0, Ordering::AcqRel);
+            if session != 0 {
+                self.send(Event::Recorded { session, gesture });
+            }
+            return Verdict::Pass;
+        }
         if key != Key::None {
             let session = self
                 .shared
@@ -252,6 +262,7 @@ pub(crate) mod tests {
 
     const A: u16 = 0x1E;
     const B: u16 = 0x30;
+    const F: u16 = 0x21;
     const CTRL: Modifiers = Modifiers::CONTROL;
     const NONE: Modifiers = Modifiers::NONE;
 
@@ -275,17 +286,33 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn foreground_edit_keys_pass_even_with_stale_registration_or_recording() {
+        let (mut core, shared, rx) = harness();
+        let mods = if cfg!(target_os = "macos") { Modifiers::META } else { CTRL };
+        let gesture = Gesture::new(Key::V, mods);
+        shared.register(gesture).unwrap(); // emulate a stale low-level binding; callback is the final defense
+        assert_eq!(down(&mut core, 0x2F, Key::V, mods), Verdict::Pass);
+        assert_eq!(repeat(&mut core, 0x2F, Key::V, mods), Verdict::Pass);
+        assert_eq!(up(&mut core, 0x2F, Key::V, mods), Verdict::Pass);
+        assert!(drain(&rx).is_empty());
+        let session = shared.start_recording();
+        assert_eq!(down(&mut core, 0x2F, Key::V, mods), Verdict::Pass);
+        assert_eq!(up(&mut core, 0x2F, Key::V, mods), Verdict::Pass);
+        assert_eq!(drain(&rx), [Event::Recorded { session, gesture }]);
+    }
+
+    #[test]
     fn swallowed_down_means_swallowed_up() {
         let (mut core, shared, rx) = harness();
         let id = shared
-            .register(Gesture::new(Key::A, CTRL))
+            .register(Gesture::new(Key::F, CTRL))
             .unwrap();
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
-        assert_eq!(up(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
+        assert_eq!(up(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         assert_eq!(drain(&rx), [hotkey(id, false)]);
         // Without the modifier nothing matches, and the up of a passed down passes.
-        assert_eq!(down(&mut core, A, Key::A, NONE), Verdict::Pass);
-        assert_eq!(up(&mut core, A, Key::A, NONE), Verdict::Pass);
+        assert_eq!(down(&mut core, F, Key::F, NONE), Verdict::Pass);
+        assert_eq!(up(&mut core, F, Key::F, NONE), Verdict::Pass);
         assert!(drain(&rx).is_empty());
     }
 
@@ -293,11 +320,11 @@ pub(crate) mod tests {
     fn modifier_released_before_the_key_still_swallows_the_up() {
         let (mut core, shared, rx) = harness();
         let id = shared
-            .register(Gesture::new(Key::A, CTRL))
+            .register(Gesture::new(Key::F, CTRL))
             .unwrap();
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         core.modifier(0xA2, Key::LeftCtrl, false, false, NONE);
-        assert_eq!(up(&mut core, A, Key::A, NONE), Verdict::Swallow);
+        assert_eq!(up(&mut core, F, Key::F, NONE), Verdict::Swallow);
         assert_eq!(drain(&rx), [hotkey(id, false)]);
     }
 
@@ -305,22 +332,22 @@ pub(crate) mod tests {
     fn modifier_pressed_after_a_passed_down_passes_the_up() {
         let (mut core, shared, _rx) = harness();
         shared
-            .register(Gesture::new(Key::A, CTRL))
+            .register(Gesture::new(Key::F, CTRL))
             .unwrap();
-        assert_eq!(down(&mut core, A, Key::A, NONE), Verdict::Pass);
+        assert_eq!(down(&mut core, F, Key::F, NONE), Verdict::Pass);
         core.modifier(0xA2, Key::LeftCtrl, true, false, CTRL);
-        assert_eq!(up(&mut core, A, Key::A, CTRL), Verdict::Pass);
+        assert_eq!(up(&mut core, F, Key::F, CTRL), Verdict::Pass);
     }
 
     #[test]
     fn repeats_follow_their_press() {
         let (mut core, shared, rx) = harness();
         let id = shared
-            .register(Gesture::new(Key::A, CTRL))
+            .register(Gesture::new(Key::F, CTRL))
             .unwrap();
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
-        assert_eq!(repeat(&mut core, A, Key::A, CTRL), Verdict::Swallow);
-        assert_eq!(up(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
+        assert_eq!(repeat(&mut core, F, Key::F, CTRL), Verdict::Swallow);
+        assert_eq!(up(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         assert_eq!(drain(&rx), [hotkey(id, false), hotkey(id, true)]);
         assert_eq!(down(&mut core, B, Key::B, CTRL), Verdict::Pass);
         assert_eq!(repeat(&mut core, B, Key::B, CTRL), Verdict::Pass);
@@ -331,42 +358,42 @@ pub(crate) mod tests {
     fn pause_or_unregister_while_held_still_swallows_the_rest() {
         let (mut core, shared, rx) = harness();
         let id = shared
-            .register(Gesture::new(Key::A, CTRL))
+            .register(Gesture::new(Key::F, CTRL))
             .unwrap();
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         shared.paused.store(true, Ordering::Relaxed);
-        assert_eq!(repeat(&mut core, A, Key::A, CTRL), Verdict::Swallow);
-        assert_eq!(up(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(repeat(&mut core, F, Key::F, CTRL), Verdict::Swallow);
+        assert_eq!(up(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         assert_eq!(drain(&rx), [hotkey(id, false)]);
         // Paused: a fresh press neither fires nor swallows.
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Pass);
-        assert_eq!(up(&mut core, A, Key::A, CTRL), Verdict::Pass);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Pass);
+        assert_eq!(up(&mut core, F, Key::F, CTRL), Verdict::Pass);
         shared.paused.store(false, Ordering::Relaxed);
 
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         assert!(shared.unregister(id));
-        assert_eq!(up(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(up(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         assert_eq!(drain(&rx), [hotkey(id, false)]);
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Pass);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Pass);
     }
 
     #[test]
     fn recording_consumes_one_press_then_matching_resumes() {
         let (mut core, shared, rx) = harness();
         let id = shared
-            .register(Gesture::new(Key::A, CTRL))
+            .register(Gesture::new(Key::F, CTRL))
             .unwrap();
         let session = shared.start_recording();
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
-        assert_eq!(up(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
+        assert_eq!(up(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         assert_eq!(
             drain(&rx),
             [Event::Recorded {
                 session,
-                gesture: Gesture::new(Key::A, CTRL)
+                gesture: Gesture::new(Key::F, CTRL)
             }]
         );
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         assert_eq!(drain(&rx), [hotkey(id, false)]);
     }
 
@@ -464,11 +491,11 @@ pub(crate) mod tests {
         let (mut core, shared, rx) = harness();
         assert!(!core.wants_media(MEDIA..));
         shared
-            .register(Gesture::new(Key::A, CTRL))
+            .register(Gesture::new(Key::F, CTRL))
             .unwrap();
         assert!(!core.wants_media(MEDIA..));
         // A swallowed key below the media codes does not count.
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         assert!(!core.wants_media(MEDIA..));
 
         let session = shared.start_recording();
@@ -496,13 +523,13 @@ pub(crate) mod tests {
     fn reset_forgets_suppression() {
         let (mut core, shared, rx) = harness();
         let id = shared
-            .register(Gesture::new(Key::A, CTRL))
+            .register(Gesture::new(Key::F, CTRL))
             .unwrap();
-        assert_eq!(down(&mut core, A, Key::A, CTRL), Verdict::Swallow);
+        assert_eq!(down(&mut core, F, Key::F, CTRL), Verdict::Swallow);
         core.reset();
-        assert!(!core.is_suppressed(A));
-        assert_eq!(repeat(&mut core, A, Key::A, CTRL), Verdict::Pass);
-        assert_eq!(up(&mut core, A, Key::A, CTRL), Verdict::Pass);
+        assert!(!core.is_suppressed(F));
+        assert_eq!(repeat(&mut core, F, Key::F, CTRL), Verdict::Pass);
+        assert_eq!(up(&mut core, F, Key::F, CTRL), Verdict::Pass);
         assert_eq!(drain(&rx), [hotkey(id, false)]);
     }
 

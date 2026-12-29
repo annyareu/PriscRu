@@ -101,6 +101,7 @@ namespace Prisc.VideoSDK.Playback
         private volatile bool _lastSeekWasFast;
         private int _decoderOpens;
         private bool _disposed;
+        private readonly TaskCompletionSource _disposeFinished = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private Task _openTask;
 
         // seek coalescing — same discipline as FFmpegVideoPlayer
@@ -1777,11 +1778,34 @@ namespace Prisc.VideoSDK.Playback
             var open = _openTask;
             if (open != null && !open.IsCompleted)
             {
-                open.ContinueWith(_ => DisposeCore(), TaskScheduler.Default);
+                open.ContinueWith(_ => CompleteDispose(), TaskScheduler.Default);
                 return;
             }
 
-            DisposeCore();
+            CompleteDispose();
+        }
+
+        /// <summary>For owners that must release file handles before a window closes. Ordinary
+        /// Dispose can defer cleanup if OpenCore is running; this waits for the cleanup itself,
+        /// not merely the open task. The timeout keeps a stalled native open from hanging the UI.</summary>
+        public bool DisposeAndWait(TimeSpan timeout)
+        {
+            Dispose();
+            return _disposeFinished.Task.Wait(timeout);
+        }
+
+        private void CompleteDispose()
+        {
+            try
+            {
+                DisposeCore();
+                _disposeFinished.TrySetResult();
+            }
+            catch (Exception ex)
+            {
+                _disposeFinished.TrySetException(ex);
+                throw;
+            }
         }
 
         private void DisposeCore()

@@ -98,9 +98,19 @@
 
     <controls:FadeEdgeScrollViewer>
         <StackPanel Margin="0,0,16,16" Spacing="16">
-            <!-- The On/Off mode banner (SettingsUpload.Mode), built by the settings factory from
-                 the enum so this page and the generated ones share one control; everything under
-                 it is hidden while uploads are off (UploadSettingsPage.ApplyMode). -->
+            <!-- Local messenger hand-off is independent of the cloud upload mode below. -->
+            <HeaderedContentControl Header="{loc:T Telegram_LocalSharing}" Theme="{StaticResource GroupBox}">
+                <StackPanel Classes="Setting">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <TextBlock Text="{loc:T Telegram_Enable}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding TelegramEnabled, Mode=TwoWay}"
+                                      OnContent="{loc:T Ui_On_13001175}" OffContent="{loc:T Ui_Off_ca7981b4}"
+                                      AutomationProperties.Name="{loc:T Telegram_Enable}" />
+                    </Grid>
+                    <TextBlock Classes="Caption" Text="{loc:T Telegram_EnableCaption}" />
+                </StackPanel>
+            </HeaderedContentControl>
+            <!-- Cloud On/Off mode banner; its Body alone is hidden while uploads are off. -->
             <ContentControl x:Name="ModeHost" />
 
             <StackPanel x:Name="Body" Spacing="4">

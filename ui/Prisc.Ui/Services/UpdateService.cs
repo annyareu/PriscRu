@@ -110,7 +110,7 @@ namespace Prisc.UI
         public string InstalledChannel => TryGetInstalledChannel();
 
         private TimeSpan CheckInterval =>
-            TimeSpan.FromMinutes((int)(SettingsRoot.Current?.General?.UpdateCheckInterval ?? UpdateInterval.ThreeHourly));
+            TimeSpan.FromMinutes((int)(SettingsRoot.Current?.General?.UpdateCheckInterval ?? UpdateInterval.Weekly));
 
         private UpdateManager Manager
         {

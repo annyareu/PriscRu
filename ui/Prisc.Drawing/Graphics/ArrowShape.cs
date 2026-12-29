@@ -31,8 +31,46 @@ namespace Prisc.Drawing.Graphics
                                  out Geometry shaft, out Geometry head, bool tapered = true)
         {
             var parts = ArrowGeometry.Build(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed, tapered);
+            BuildParts(parts, out shaft, out head);
+        }
 
+        /// <summary>The two-headed builder is the existing shared geometry used by video arrows.</summary>
+        public static void BuildDouble(Point start, Point end, Point? control, double width, bool dashed,
+                                       out Geometry shaft, out Geometry head)
+        {
+            var parts = ArrowGeometry.BuildDouble(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed);
+            BuildParts(parts, out shaft, out head);
+        }
+
+        /// <summary>Open head: a constant-width shaft and two solid wings. The wings use the same
+        /// proportion and tangent as the tapered arrow but meet the actual endpoint, so the
+        /// full-length shaft meets the head without a gap. The shaft itself is drawn by GraphicLine,
+        /// including its existing dash and cap behaviour.</summary>
+        public static void BuildOpen(Point start, Point end, Point? control, double width,
+                                     out Geometry shaft, out Geometry head)
+        {
+            var parts = ArrowGeometry.Build(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed: false);
+            var geometry = new StreamGeometry();
+            using (var g = geometry.Open())
+            {
+                g.BeginFigure(parts.HeadLeft.ToPoint(), false);
+                g.LineTo(end);
+                g.LineTo(parts.HeadRight.ToPoint());
+                g.EndFigure(false);
+            }
+            // GraphicLine renders the full shaft; retain only the wing geometry here.
+            shaft = null;
+            head = geometry;
+        }
+
+        private static void BuildParts(ArrowParts parts, out Geometry shaft, out Geometry head)
+        {
             head = BuildPolygon([parts.Tip, parts.HeadLeft, parts.HeadNotch, parts.HeadRight]);
+            if (parts.HasStartHead)
+            {
+                var startHead = BuildPolygon([parts.StartTip, parts.StartLeft, parts.StartNotch, parts.StartRight]);
+                head = new CombinedGeometry(GeometryCombineMode.Union, startHead, head);
+            }
             shaft = parts.ShaftKind switch
             {
                 ArrowShaftKind.Taper => BuildPolygon(parts.ShaftOutline),
@@ -78,7 +116,10 @@ namespace Prisc.Drawing.Graphics
         {
             Geometry fill = head;
             if (dashed)
-                ctx.DrawGeometry(null, pen, shaft);
+            {
+                if (shaft != null)
+                    ctx.DrawGeometry(null, pen, shaft);
+            }
             else if (shaft != null)
                 fill = new CombinedGeometry(GeometryCombineMode.Union, shaft, fill);
 

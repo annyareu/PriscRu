@@ -14,7 +14,9 @@ using Avalonia.Reactive;
 using Avalonia.Threading;
 using Prisc.Config;
 using Prisc.Drawing;
+using Prisc.Drawing.Graphics;
 using Prisc.UI.Helpers;
+using Prisc.UI.Dialogs.ColorPicker;
 using Prisc.Util;
 using Prisc.VideoSDK.Composition;
 using Prisc.VideoSDK.Model;
@@ -72,6 +74,7 @@ namespace Prisc.UI.DrawOnScreen
         private readonly DrawHistory _history = new();
         private readonly List<Overlay> _overlays = new();
         private DrawOnScreenToolbar _toolbar;
+        private ColorDialog _colorDialog;
         private DispatcherTimer _hotplug;
 
         // one-way latch: every terminal path sets it first, so a Closed raised by our own Close()
@@ -80,6 +83,7 @@ namespace Prisc.UI.DrawOnScreen
 
         // the canvases' hotkeys (the toolbar routes its own); see IsFocused for the settled focus
         private readonly DrawHotkeys _canvasHotkeys;
+        private bool _releaseSelectionAfterDrag;
         private bool _focused;
         private DispatcherTimer _focusLoss;
         private IDisposable _foregroundWatch;
@@ -170,7 +174,7 @@ namespace Prisc.UI.DrawOnScreen
             var general = SettingsRoot.Current?.General;
             _keySettings = SettingsRoot.Current?.DrawOnScreen;
             State = DrawOnScreenState.Restored(general?.DrawOnScreenColorIndex, general?.DrawOnScreenSizeIndex,
-                _keySettings?.ShowKeystrokes ?? false);
+                _keySettings?.ShowKeystrokes ?? false, general?.DrawOnScreenCustomColor);
             if (_frozen)
                 State = State.Freeze(general?.DrawOnScreenshotTool);
 
@@ -185,8 +189,9 @@ namespace Prisc.UI.DrawOnScreen
                 // ignored), and nothing else is up yet. Showing it after the canvases keeps it above
                 // them: among topmost peers the later Show() wins, and RaiseTopmostNoActivate re-asserts
                 // it below anyway.
-                _toolbar = new DrawOnScreenToolbar(this);
+                _toolbar = new DrawOnScreenToolbar(this, _canvasHotkeys);
                 _toolbar.Closed += OnToolbarClosed;
+                _toolbar.ArrowStyleMenuStateChanged += OnArrowStyleMenuStateChanged;
                 _toolbar.Opened += (s, e) => KeepToolbarOnTop();
                 _toolbar.PropertyChanged += OnToolbarPropertyChanged;
                 _toolbar.Screens.Changed += OnScreensChanged;
@@ -271,6 +276,82 @@ namespace Prisc.UI.DrawOnScreen
             Apply(State.PickTool(tool));
         }
 
+        public void ClickTool(ToolType tool)
+        {
+            // As in the image editor, do not switch a captured pointer gesture underneath
+            // the user. An in-place text editor is committed by an explicit toolbar choice.
+            if (_closing || _overlays.Any(o => o.Canvas.IsToolDragActive))
+                return;
+            CommitTextEdits();
+            Apply(State.ClickTool(tool));
+        }
+
+        public void PickArrowStyle(ArrowHeadStyle style)
+        {
+            CommitTextEdits();
+            Apply(State.PickArrowStyle(style));
+            Dispatcher.UIThread.Post(() => { if (!_closing) TakeKeyboard(); }, DispatcherPriority.Background);
+        }
+
+        public void BeginTemporarySelection()
+        {
+            // Never replace a tool halfway through an existing left-button gesture.
+            if (_closing || _overlays.Any(o => o.Canvas.IsToolDragActive || o.Canvas.IsTextEditing))
+                return;
+            _releaseSelectionAfterDrag = false;
+            Apply(State.BeginSelection());
+        }
+
+        public void EndTemporarySelection()
+        {
+            if (_closing || !State.SelectionHeld)
+                return;
+            // If S comes up before the left mouse button, finish the pointer gesture first.
+            if (_overlays.Any(o => o.Canvas.IsToolDragActive || o.Canvas.IsTextEditing))
+                _releaseSelectionAfterDrag = true;
+            else
+                Apply(State.EndSelection());
+        }
+
+        private void FinishTemporarySelection()
+        {
+            if (_releaseSelectionAfterDrag && !_overlays.Any(o => o.Canvas.IsToolDragActive || o.Canvas.IsTextEditing))
+            {
+                _releaseSelectionAfterDrag = false;
+                Apply(State.EndSelection());
+            }
+        }
+
+        public void ToggleSelectionLock()
+        {
+            if (_overlays.Any(o => o.Canvas.IsToolDragActive))
+                return;
+            CommitTextEdits();
+            _releaseSelectionAfterDrag = false;
+            Apply(State.ToggleSelectionLock());
+        }
+
+        public bool TryHandleEscapeLayer()
+        {
+            if (_closing)
+                return true;
+            var cancelledDraft = false;
+            foreach (var overlay in _overlays)
+                cancelledDraft |= overlay.Canvas.TryCancelOverlayDraft();
+            if (cancelledDraft)
+            {
+                FinishTemporarySelection();
+                return true;
+            }
+            if (State.SelectionHeld || State.SelectionLocked)
+            {
+                _releaseSelectionAfterDrag = false;
+                Apply(State.LeaveSelectionOverride());
+                return true;
+            }
+            return false; // the historic Esc handler owns click-through / frozen close
+        }
+
         public void ToggleClickThrough()
         {
             CommitTextEdits();
@@ -297,9 +378,74 @@ namespace Prisc.UI.DrawOnScreen
             Apply(State.SelectColor(index));
         }
 
+        /// <summary>Reuse the full application picker (including its existing desktop eyedropper).
+        /// Its modal interval is not a departure from the drawing session, including on a frozen
+        /// screenshot. Cancel leaves the colour and tool as they were.</summary>
+        public async void OpenColorPicker()
+        {
+            if (_closing || _toolbar == null || _colorDialog != null)
+                return;
+
+            CommitTextEdits();
+            Color? chosen = null;
+            try
+            {
+                var dialog = new ColorDialog(State.ActiveColor, asDialog: true) { Topmost = true };
+                _colorDialog = dialog;
+                _focusLoss?.Stop();
+                _canvasHotkeys.Reset();
+                // Do not let a click in another monitor start ink while the picker owns input.
+                // Keep all canvases visible, so the eyedropper samples what the user sees.
+                foreach (var overlay in _overlays)
+                    ApplyPickerInput(overlay);
+                if (await dialog.ShowAsync(_toolbar) == true)
+                    chosen = dialog.SelectedColor;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Draw on Screen colour picker: " + ex);
+            }
+            finally
+            {
+                _colorDialog = null;
+                if (!_closing)
+                    foreach (var overlay in _overlays)
+                        ApplyPickerInput(overlay);
+            }
+
+            if (_closing)
+                return;
+            if (chosen is { } color)
+            {
+                Apply(State.SelectCustomColor(color));
+                TakeKeyboard();
+            }
+            else
+                OnFocusMoved();
+        }
+
         public void SelectSize(int index)
         {
+            if (_closing)
+                return;
             CommitTextEdits();
+            if (State.IsDrawing && State.EffectiveTool == ToolType.Pointer &&
+                _overlays.Any(o => o.Canvas.SelectedCount > 0))
+            {
+                index = Math.Clamp(index, 0, DrawPalette.Sizes.Count - 1);
+                var size = DrawPalette.Sizes[index];
+                // The selected objects are the target; do not resume Brush or unlock S.
+                // This updates the future default too. An identical-index click still edits.
+                Apply(State with { SizeIndex = index });
+                _history.BeginGroup();
+                try
+                {
+                    foreach (var overlay in _overlays)
+                        overlay.Canvas.ApplyOverlaySelectionStrokeWidth(tool => DrawPalette.LineWidthFor(tool, size));
+                }
+                finally { _history.EndGroup(); }
+                return;
+            }
             Apply(State.SelectSize(index));
         }
 
@@ -393,9 +539,15 @@ namespace Prisc.UI.DrawOnScreen
             if (_keySettings != null)
                 _keySettings.PropertyChanged -= OnKeySettingsChanged;
 
+            // Close the owner-modal picker before its toolbar. The awaiting command observes
+            // _closing and cannot resume drawing into the disposed session.
+            try { _colorDialog?.Close(); }
+            catch { }
+
             if (_toolbar != null)
             {
                 _toolbar.Closed -= OnToolbarClosed;
+                _toolbar.ArrowStyleMenuStateChanged -= OnArrowStyleMenuStateChanged;
                 _toolbar.PropertyChanged -= OnToolbarPropertyChanged;
                 _toolbar.Screens.Changed -= OnScreensChanged;
                 try { _toolbar.Close(); }
@@ -431,11 +583,13 @@ namespace Prisc.UI.DrawOnScreen
 
             var prev = State;
             State = next;
+            if (!next.SelectionHeld)
+                _releaseSelectionAfterDrag = false;
 
             foreach (var overlay in _overlays)
                 PushState(overlay);
 
-            if (prev.ColorIndex != next.ColorIndex || prev.SizeIndex != next.SizeIndex)
+            if (prev.ColorIndex != next.ColorIndex || prev.CustomColor != next.CustomColor || prev.SizeIndex != next.SizeIndex)
             {
                 ApplyColorAndSize();
                 RememberColorAndSize();
@@ -462,6 +616,7 @@ namespace Prisc.UI.DrawOnScreen
                 return;
 
             general.DrawOnScreenColorIndex = State.ColorIndex;
+            general.DrawOnScreenCustomColor = State.CustomColor;
             general.DrawOnScreenSizeIndex = State.SizeIndex;
             try { SettingsService.Save(SettingsRoot.Current); }
             catch { }
@@ -497,11 +652,23 @@ namespace Prisc.UI.DrawOnScreen
         /// follow a tool change must land in the tool's settings, not restyle the selection.</summary>
         private void PushState(Overlay overlay)
         {
-            overlay.Window.SetClickThrough(State.ClickThrough);
+            ApplyPickerInput(overlay);
             if (!State.IsToolLit(ToolType.Pointer))
                 overlay.Canvas.UnselectAll();
-            overlay.Canvas.Tool = State.Tool;
+            overlay.Canvas.NewArrowHeadStyle = State.ArrowStyle;
+            overlay.Canvas.Tool = State.EffectiveTool;
             overlay.Canvas.Opacity = State.Hidden ? 0 : 1;
+        }
+
+        /// <summary>Suppress canvas input without mutating state while the picker is modal.
+        /// In a frozen session the backdrop must remain immovable; on a live desktop allow
+        /// the other applications to receive clicks without starting another stroke.</summary>
+        private void ApplyPickerInput(Overlay overlay)
+        {
+            var pickerOpen = _colorDialog != null;
+            overlay.Window.SetClickThrough(State.ClickThrough || (pickerOpen && !State.Frozen));
+            overlay.Window.IsEnabled = !pickerOpen;
+            overlay.Canvas.IsHitTestVisible = !pickerOpen && !State.ClickThrough;
         }
 
         /// <summary>
@@ -511,14 +678,15 @@ namespace Prisc.UI.DrawOnScreen
         /// </summary>
         private void ApplyColorAndSize()
         {
-            var color = DrawPalette.Colors[State.ColorIndex];
+            var color = State.ActiveColor;
             var size = DrawPalette.Sizes[State.SizeIndex];
 
             foreach (var (tool, settings) in _settings)
                 Style(tool, settings, color, size);
 
             foreach (var overlay in _overlays)
-                PushStyle(overlay.Canvas, color, size);
+                if (overlay.Canvas.SelectedCount == 0)
+                    PushStyle(overlay.Canvas, color, size);
         }
 
         private void PushStyle(DrawingCanvas canvas, Color color, DrawPalette.DrawSize size)
@@ -544,7 +712,7 @@ namespace Prisc.UI.DrawOnScreen
                 settings = SavedToolSettings.CreateDefault(tool);
                 // text is ink on the desktop, not a card
                 settings.FillColor = Colors.Transparent;
-                Style(tool, settings, DrawPalette.Colors[State.ColorIndex], DrawPalette.Sizes[State.SizeIndex]);
+                Style(tool, settings, State.ActiveColor, DrawPalette.Sizes[State.SizeIndex]);
                 _settings[tool] = settings;
             }
 
@@ -580,15 +748,24 @@ namespace Prisc.UI.DrawOnScreen
         /// </summary>
         private void KeepToolbarOnTop()
         {
-            WindowNativeExtensions.RaiseTopmostNoActivate(_toolbar);
-            Dispatcher.UIThread.Post(() => WindowNativeExtensions.RaiseTopmostNoActivate(_toolbar), DispatcherPriority.Background);
+            void RaiseStrip()
+            {
+                if (_closing)
+                    return;
+                WindowNativeExtensions.RaiseTopmostNoActivate(_toolbar);
+                if (_colorDialog is { } dialog)
+                    WindowNativeExtensions.RaiseTopmostNoActivate(dialog);
+            }
+
+            RaiseStrip();
+            Dispatcher.UIThread.Post(RaiseStrip, DispatcherPriority.Background);
         }
 
         private void Raise()
         {
             foreach (var overlay in _overlays)
                 WindowNativeExtensions.RaiseTopmostNoActivate(overlay.Window);
-            WindowNativeExtensions.RaiseTopmostNoActivate(_toolbar);
+            KeepToolbarOnTop();
         }
 
         // ====================================================================
@@ -742,7 +919,7 @@ namespace Prisc.UI.DrawOnScreen
             _overlays.Add(overlay);
 
             PushState(overlay);
-            PushStyle(overlay.Canvas, DrawPalette.Colors[State.ColorIndex], DrawPalette.Sizes[State.SizeIndex]);
+            PushStyle(overlay.Canvas, State.ActiveColor, DrawPalette.Sizes[State.SizeIndex]);
             overlay.Attach();
 
             window.Show();
@@ -795,10 +972,10 @@ namespace Prisc.UI.DrawOnScreen
         /// </summary>
         private void OnCanvasToolChanged(Overlay overlay, ToolType tool)
         {
-            if (_closing || State.ClickThrough || tool == State.Tool)
+            if (_closing || State.ClickThrough || tool == State.EffectiveTool)
                 return;
 
-            overlay.Canvas.Tool = State.Tool;
+            overlay.Canvas.Tool = State.EffectiveTool;
         }
 
         /// <summary>
@@ -825,9 +1002,11 @@ namespace Prisc.UI.DrawOnScreen
                 overlay.Window.Activate();
                 WindowNativeExtensions.RaiseTopmostNoActivate(_toolbar);
             }
-            else if (overlay.Window.IsActive)
+            else
             {
-                _toolbar?.Activate();
+                if (overlay.Window.IsActive)
+                    _toolbar?.Activate();
+                FinishTemporarySelection();
             }
         }
 
@@ -840,7 +1019,7 @@ namespace Prisc.UI.DrawOnScreen
         /// SetForegroundWindow still sets; the key window of the active app on macOS (see
         /// <see cref="WindowNativeExtensions.IsForeground"/>).</summary>
         private bool HasKeyboard =>
-            WindowNativeExtensions.IsForeground(_toolbar) || _overlays.Any(o => WindowNativeExtensions.IsForeground(o.Window));
+            _colorDialog != null || _toolbar?.IsArrowStyleMenuOpen == true || WindowNativeExtensions.IsForeground(_toolbar) || _overlays.Any(o => WindowNativeExtensions.IsForeground(o.Window));
 
         /// <summary>
         /// Puts the keyboard on the toolbar: past the foreground lock on Windows
@@ -850,6 +1029,13 @@ namespace Prisc.UI.DrawOnScreen
         /// </summary>
         private void TakeKeyboard()
         {
+            if (_colorDialog is { } dialog)
+            {
+                WindowNativeExtensions.ForceForeground(dialog);
+                dialog.Activate();
+                OnFocusMoved();
+                return;
+            }
             if (_toolbar == null)
                 return;
 
@@ -857,6 +1043,8 @@ namespace Prisc.UI.DrawOnScreen
             _toolbar.Activate();
             OnFocusMoved();
         }
+
+        private void OnArrowStyleMenuStateChanged(object sender, EventArgs e) => OnFocusMoved();
 
         private void OnToolbarPropertyChanged(object sender, AvaloniaPropertyChangedEventArgs e)
         {
@@ -943,6 +1131,8 @@ namespace Prisc.UI.DrawOnScreen
         /// </summary>
         private void OnCanvasPressed()
         {
+            if (_colorDialog != null)
+                return;
             KeepToolbarOnTop();
 
             if (OperatingSystem.IsWindows() && State.IsDrawing && !HasKeyboard)
@@ -951,11 +1141,11 @@ namespace Prisc.UI.DrawOnScreen
 
         private void OnCanvasHotkeyDown(KeyEventArgs e)
         {
-            if (!_closing)
-                _canvasHotkeys.KeyDown(e.Key, e.KeyModifiers);
+            if (!_closing && _colorDialog == null)
+                _canvasHotkeys.KeyDown(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
         }
 
-        private void OnCanvasHotkeyUp(KeyEventArgs e) => _canvasHotkeys.KeyUp(e.Key);
+        private void OnCanvasHotkeyUp(KeyEventArgs e) => _canvasHotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey));
 
         /// <summary>A canvas window closed by something other than this session (App.CloseAllWindows
         /// at exit): the session cannot carry on with a hole in it.</summary>
@@ -1044,7 +1234,7 @@ namespace Prisc.UI.DrawOnScreen
 
             // a freshly shown canvas is the newest topmost window; the strip goes back above it
             if (added)
-                WindowNativeExtensions.RaiseTopmostNoActivate(_toolbar);
+                KeepToolbarOnTop();
 
             RecomputeCanClear();
             OnChanged();
@@ -1081,6 +1271,8 @@ namespace Prisc.UI.DrawOnScreen
                 Window.Closed += OnClosed;
                 Window.Opened += OnOpened;
                 Window.AddHandler(InputElement.PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+                Window.AddHandler(InputElement.PointerReleasedEvent, OnReleased, RoutingStrategies.Bubble, handledEventsToo: true);
+                Canvas.PointerCaptureLost += OnCaptureLost;
                 _toolSubscription = Canvas.GetObservable(DrawingCanvas.ToolProperty).Subscribe(new AnonymousObserver<ToolType>(OnToolChanged));
             }
 
@@ -1095,6 +1287,8 @@ namespace Prisc.UI.DrawOnScreen
                 Window.Closed -= OnClosed;
                 Window.Opened -= OnOpened;
                 Window.RemoveHandler(InputElement.PointerPressedEvent, OnPressed);
+                Window.RemoveHandler(InputElement.PointerReleasedEvent, OnReleased);
+                Canvas.PointerCaptureLost -= OnCaptureLost;
                 _toolSubscription?.Dispose();
                 _toolSubscription = null;
             }
@@ -1105,6 +1299,9 @@ namespace Prisc.UI.DrawOnScreen
             private void OnClosed(object sender, EventArgs e) => _session.OnWindowClosed(this);
             private void OnOpened(object sender, EventArgs e) => _session.KeepToolbarOnTop();
             private void OnPressed(object sender, PointerPressedEventArgs e) => _session.OnCanvasPressed();
+            private void OnReleased(object sender, PointerReleasedEventArgs e) => _session.FinishTemporarySelection();
+            private void OnCaptureLost(object sender, PointerCaptureLostEventArgs e) =>
+                Dispatcher.UIThread.Post(_session.FinishTemporarySelection, DispatcherPriority.Background);
             private void OnHotkeyDown(object sender, KeyEventArgs e) => _session.OnCanvasHotkeyDown(e);
             private void OnHotkeyUp(object sender, KeyEventArgs e) => _session.OnCanvasHotkeyUp(e);
 

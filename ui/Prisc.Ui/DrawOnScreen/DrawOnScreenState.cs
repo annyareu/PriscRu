@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using Avalonia.Media;
+using Prisc.Drawing.Graphics;
 
 namespace Prisc.UI.DrawOnScreen
 {
@@ -23,17 +25,36 @@ namespace Prisc.UI.DrawOnScreen
 
         /// <summary><see cref="Initial"/> with a remembered colour and size (null for the default),
         /// clamped to the palette: the stored indices may predate a palette change.</summary>
-        public static DrawOnScreenState Restored(int? colorIndex, int? sizeIndex, bool showKeys = false) => Initial with
+        public static DrawOnScreenState Restored(int? colorIndex, int? sizeIndex, bool showKeys = false, Color? customColor = null) => Initial with
         {
             ColorIndex = Math.Clamp(colorIndex ?? DrawPalette.DefaultColorIndex, 0, DrawPalette.Colors.Count - 1),
             SizeIndex = Math.Clamp(sizeIndex ?? DrawPalette.DefaultSizeIndex, 0, DrawPalette.Sizes.Count - 1),
             ShowKeys = showKeys,
+            CustomColor = customColor,
         };
 
         /// <summary>Whether the keys being pressed are shown on screen. Independent of every other
         /// part of the mode: the keys are not ink, so hiding, click-through and the tools leave
         /// them alone, and they show whether or not the user is drawing.</summary>
         public bool ShowKeys { get; init; }
+
+        // The drawing tool remains picked underneath a temporary or latched selection mode.
+        public bool SelectionHeld { get; init; }
+
+        /// <summary>The variant persists within this overlay session, but not other sessions.</summary>
+        public ArrowHeadStyle ArrowStyle { get; init; }
+
+        public DrawOnScreenState PickArrowStyle(ArrowHeadStyle style) =>
+            PickTool(ToolType.Arrow) with { ArrowStyle = style };
+        public bool SelectionLocked { get; init; }
+        public ToolType EffectiveTool => SelectionHeld || SelectionLocked ? ToolType.Pointer : Tool;
+        public DrawOnScreenState BeginSelection() => !IsDrawing ? PickTool(ToolType.Pointer)
+            : Tool == ToolType.Pointer || SelectionLocked ? this : this with { SelectionHeld = true };
+        public DrawOnScreenState EndSelection() => this with { SelectionHeld = false };
+        public DrawOnScreenState LeaveSelectionOverride() => this with { SelectionHeld = false, SelectionLocked = false };
+        public DrawOnScreenState ToggleSelectionLock() => SelectionLocked
+            ? LeaveSelectionOverride()
+            : this with { SelectionHeld = false, SelectionLocked = true, ClickThrough = false, Hidden = false };
 
         public DrawOnScreenState ToggleKeys() => Frozen ? this : this with { ShowKeys = !ShowKeys };
 
@@ -58,36 +79,50 @@ namespace Prisc.UI.DrawOnScreen
             tool is not (ToolType.Pointer or ToolType.Eraser) && DrawPalette.Tools.Contains(tool);
 
         /// <summary>Picking a tool always resumes drawing: the ink comes back and the canvas takes the mouse.</summary>
-        public DrawOnScreenState PickTool(ToolType tool) => this with { Tool = tool, ClickThrough = false, Hidden = false };
+        public DrawOnScreenState PickTool(ToolType tool) => LeaveSelectionOverride() with { Tool = tool, ClickThrough = false, Hidden = false };
+
+        /// <summary>A repeated click on the active tool returns to element selection; a
+        /// click-through/hidden tool is not active and clicking it resumes drawing as before.
+        /// Tool hotkeys still use PickTool so key auto-repeat never toggles the tool.</summary>
+        public DrawOnScreenState ClickTool(ToolType tool) =>
+            PickTool(tool != ToolType.Pointer && IsToolLit(tool) ? ToolType.Pointer : tool);
 
         /// <summary>Leaving click-through also unhides, since hidden ink cannot be drawn on.</summary>
         public DrawOnScreenState ToggleClickThrough() =>
-            Frozen ? this : ClickThrough ? this with { ClickThrough = false, Hidden = false } : this with { ClickThrough = true };
+            Frozen ? this : ClickThrough ? this with { ClickThrough = false, Hidden = false } : LeaveSelectionOverride() with { ClickThrough = true };
 
         /// <summary>Esc, a right-click on a canvas, or the keyboard leaving the session: the ink stays up
         /// and the mouse goes back to the desktop. The tool stays picked, for when drawing resumes.</summary>
-        public DrawOnScreenState StopDrawing() => Frozen ? this : this with { ClickThrough = true };
+        public DrawOnScreenState StopDrawing() => Frozen ? this : LeaveSelectionOverride() with { ClickThrough = true };
 
         /// <summary>Hiding forces click-through; unhiding resumes the tool.</summary>
         public DrawOnScreenState ToggleHide() =>
-            Frozen ? this : Hidden ? this with { Hidden = false, ClickThrough = false } : this with { Hidden = true, ClickThrough = true };
+            Frozen ? this : Hidden ? this with { Hidden = false, ClickThrough = false } : LeaveSelectionOverride() with { Hidden = true, ClickThrough = true };
 
         /// <summary>Undo and clear show the ink so their effect can be seen, and hand the mouse back
         /// to the desktop: tidying up is the end of a drawing, not the start of the next one. A frozen
         /// session has no desktop to hand it to, so it keeps drawing.</summary>
-        public DrawOnScreenState AfterUndoOrClear() => Frozen ? this : this with { Hidden = false, ClickThrough = true };
+        public DrawOnScreenState AfterUndoOrClear() => Frozen ? this : LeaveSelectionOverride() with { Hidden = false, ClickThrough = true };
 
         /// <summary>Picking a colour means "draw with this": from click-through, hidden ink, the
         /// select tool or the eraser it takes up the brush; any drawing tool already in hand keeps
         /// going.</summary>
         public DrawOnScreenState SelectColor(int index) =>
-            ResumeDrawing() with { ColorIndex = Math.Clamp(index, 0, DrawPalette.Colors.Count - 1) };
+            ResumeDrawing() with { ColorIndex = Math.Clamp(index, 0, DrawPalette.Colors.Count - 1), CustomColor = null };
+
+        /// <summary>Null denotes one of the unchanged eight preset swatches. A custom pick
+        /// uses the same mode transition as choosing a preset, without changing its index.</summary>
+        public Color? CustomColor { get; init; }
+        public Color ActiveColor => CustomColor ?? DrawPalette.Colors[ColorIndex];
+        public DrawOnScreenState SelectCustomColor(Color color) =>
+            ResumeDrawing() with { CustomColor = color };
 
         /// <summary>As <see cref="SelectColor"/>, for the stroke size.</summary>
         public DrawOnScreenState SelectSize(int index) =>
             ResumeDrawing() with { SizeIndex = Math.Clamp(index, 0, DrawPalette.Sizes.Count - 1) };
 
         private DrawOnScreenState ResumeDrawing() =>
+            IsDrawing && (SelectionHeld || SelectionLocked) ? this :
             ClickThrough || Hidden || !IsDrawingTool(Tool) ? PickTool(ToolType.Brush) : this;
 
         /// <summary>Whether the canvases are taking the mouse: the ink is up and not passed through.</summary>
@@ -100,6 +135,6 @@ namespace Prisc.UI.DrawOnScreen
         public bool AreHotkeysLive(bool focused) => focused || (IsDrawing && !Frozen);
 
         /// <summary>Whether <paramref name="tool"/>'s button shows as active: picked, and actually drawing.</summary>
-        public bool IsToolLit(ToolType tool) => Tool == tool && IsDrawing;
+        public bool IsToolLit(ToolType tool) => EffectiveTool == tool && IsDrawing;
     }
 }

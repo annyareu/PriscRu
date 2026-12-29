@@ -658,10 +658,15 @@ namespace Prisc.VideoSDK.Thumbs
         /// FFmpeg contexts it owns to be released.</summary>
         private void RunWork(Action work)
         {
-            lock (_busyLock)
+            lock (_lock)
             {
-                if (_busy++ == 0)
-                    _idle.Reset();
+                if (_disposed)
+                    return;
+                lock (_busyLock)
+                {
+                    if (_busy++ == 0)
+                        _idle.Reset();
+                }
             }
             try
             {

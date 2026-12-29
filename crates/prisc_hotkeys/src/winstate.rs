@@ -607,13 +607,13 @@ mod tests {
     #[test]
     fn generic_injected_ctrl_tracks_as_left_ctrl() {
         let mut rig = Rig::new();
-        rig.register(Key::A, Modifiers::CONTROL);
+        rig.register(Key::F, Modifiers::CONTROL);
         rig.shared
             .observing
             .store(true, Ordering::Relaxed);
         assert_eq!(rig.send(0x11, 0, LLKHF_INJECTED, 1, 0), PASS);
-        assert_eq!(rig.send(0x41, 0, LLKHF_INJECTED, 1, LCTRL), SWALLOW);
-        assert!(rig.core.is_suppressed(512 + 0x41));
+        assert_eq!(rig.send(0x46, 0, LLKHF_INJECTED, 1, LCTRL), SWALLOW);
+        assert!(rig.core.is_suppressed(512 + 0x46));
         assert_eq!(
             drain(&rig.rx)[0],
             Event::Key(KeyEvent {
@@ -625,8 +625,8 @@ mod tests {
                 ch: None
             })
         );
-        assert_eq!(rig.send(0x41, 0, LLKHF_INJECTED | LLKHF_UP, 1, 0), SWALLOW);
-        assert!(!rig.core.is_suppressed(512 + 0x41));
+        assert_eq!(rig.send(0x46, 0, LLKHF_INJECTED | LLKHF_UP, 1, 0), SWALLOW);
+        assert!(!rig.core.is_suppressed(512 + 0x46));
     }
 
     #[test]
@@ -693,12 +693,12 @@ mod tests {
     fn filter_keys_slow_repeats_of_a_hotkey_do_not_refire_it() {
         // FilterKeys/RepeatKeys can stretch the repeat delay and interval to ~2 s each.
         let mut rig = Rig::new();
-        rig.register(Key::A, Modifiers::CONTROL);
+        rig.register(Key::F, Modifiers::CONTROL);
         assert_eq!(rig.down(0xA2, 0x1D, 0), PASS);
-        assert_eq!(rig.send(0x41, 0x1E, 0, 1, LCTRL), SWALLOW);
-        assert_eq!(rig.send(0x41, 0x1E, 0, 1800, LCTRL), SWALLOW);
-        assert_eq!(rig.send(0x41, 0x1E, 0, 1800, LCTRL), SWALLOW);
-        assert_eq!(rig.up(0x41, 0x1E), SWALLOW);
+        assert_eq!(rig.send(0x46, 0x21, 0, 1, LCTRL), SWALLOW);
+        assert_eq!(rig.send(0x46, 0x21, 0, 1800, LCTRL), SWALLOW);
+        assert_eq!(rig.send(0x46, 0x21, 0, 1800, LCTRL), SWALLOW);
+        assert_eq!(rig.up(0x46, 0x21), SWALLOW);
         let id = crate::HotkeyId(1);
         assert_eq!(
             drain(&rig.rx),

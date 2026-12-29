@@ -26,7 +26,7 @@ namespace Prisc.UI.Controls.Presets
 
         private bool _isDefault = true;
 
-        /// <summary>True while there are no custom presets (the built-ins are not settings).</summary>
+        /// <summary>True while no custom presets or custom presentation order are configured.</summary>
         public bool IsDefault
         {
             get => _isDefault;
@@ -43,11 +43,9 @@ namespace Prisc.UI.Controls.Presets
     }
 
     /// <summary>
-    /// One editor's presets as a settings list, the same control for the image editor's save
-    /// presets and the video editor's render presets: the built-ins first, read-only, each with a
-    /// Duplicate button that starts an editable copy; then the user's own, each opening in place
-    /// (one at a time) into its name and the editor's fields (<see cref="IPresetFieldEditor{T}"/>),
-    /// with Duplicate, Move and Delete. "Add preset" appends a new one.
+    /// One editor's preset settings list, shared by image and video. Built-ins are read-only,
+    /// each with Duplicate; custom rows open into an editable name and fields, with Duplicate
+    /// and Delete. Every row may be reordered using its grip; "Add preset" appends a new one.
     /// </summary>
     /// <remarks>
     /// <para>Every change goes through the preset kind (<see cref="CustomPresets"/>'s list
@@ -71,6 +69,7 @@ namespace Prisc.UI.Controls.Presets
         private readonly Func<T, string> _builtInTip;
         private readonly StackPanel _stack = new();
         private readonly List<Row> _rows = new();
+        private readonly RowReorderDrag _drag;
         private bool _writing;
         private bool _rebuildPosted;
 
@@ -89,14 +88,25 @@ namespace Prisc.UI.Controls.Presets
             _builtInSummary = builtInSummary ?? kind.Summarize;
             _builtInTip = builtInTip;
 
-            MinWidth = 420;
+            // The complete card must fit the settings page even at its narrowest width.
+            // Its controls wrap at their measured widths instead of clipping the right side.
+            var indicator = new Border
+            {
+                Height = 2,
+                IsHitTestVisible = false,
+                IsVisible = false,
+                VerticalAlignment = VerticalAlignment.Top,
+            };
+            indicator.Bind(Border.BackgroundProperty, indicator.GetResourceObservable("SemiColorPrimary"));
+            var rowsHost = new Grid { Children = { _stack, indicator } };
+            _drag = new RowReorderDrag(_stack, rowsHost, indicator, new RowsHost(this));
 
             var card = new Border
             {
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
                 ClipToBounds = true,
-                Child = _stack,
+                Child = rowsHost,
             };
             card.Bind(Border.BorderBrushProperty, card.GetResourceObservable("SemiColorBorder"));
             card.Bind(Border.BackgroundProperty, card.GetResourceObservable("ButtonDefaultBackground"));
@@ -146,6 +156,7 @@ namespace Prisc.UI.Controls.Presets
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
+            _drag.Cancel();
             // a name typed but not yet committed (the page switched with the box still focused)
             foreach (var row in _rows)
                 row.CommitName();
@@ -213,11 +224,73 @@ namespace Prisc.UI.Controls.Presets
         private void Duplicate(string id)
         {
             var list = CustomPresets.Duplicate(_kind, id, out var copy);
-            if (copy != null)
-                Write(list, expand: _kind.IdOf(copy));
+            if (copy == null)
+                return;
+
+            var copyId = _kind.IdOf(copy);
+            var order = CustomPresets.Displayed(_kind).Select(_kind.IdOf).ToList();
+            var insertAt = CustomPresets.IsBuiltIn(_kind, id) ? order.Count
+                : order.FindIndex(k => KeyEquals(k, id)) + 1;
+            order.Insert(insertAt, copyId);
+            Mutate(() =>
+            {
+                _kind.SetCustom(list);
+                CustomPresets.SaveDisplayOrder(_kind, order);
+            });
+            Rebuild(copyId);
         }
 
-        private void Move(string id, int delta) => Write(CustomPresets.Move(_kind, id, delta), expand: id);
+        private void Move(string id, int delta, bool restoreGripFocus = false)
+        {
+            if (_kind is not IPresetDisplayOrdering)
+                return;
+
+            // Losing the row visual must not lose a name still being typed.
+            foreach (var row in _rows)
+                row.CommitName();
+            var expand = ExpandedId;
+            var moved = false;
+            _writing = true;
+            try
+            {
+                moved = CustomPresets.MoveDisplayed(_kind, id, delta);
+            }
+            finally
+            {
+                _writing = false;
+            }
+            if (!moved)
+                return;
+
+            _changed?.Invoke();
+            Rebuild(expand);
+            if (restoreGripFocus)
+                Dispatcher.UIThread.Post(() =>
+                    _rows.FirstOrDefault(r => KeyEquals(r.Id, id))?.Grip.Focus(NavigationMethod.Tab),
+                    DispatcherPriority.Background);
+        }
+
+        private sealed class RowsHost : IRowReorderDragHost
+        {
+            private readonly CustomPresetsList<T> _owner;
+            public RowsHost(CustomPresetsList<T> owner) => _owner = owner;
+            public int RowCount => _owner._rows.Count;
+            public bool CanBeginDrag => RowCount > 1 && _owner._kind is IPresetDisplayOrdering;
+            public (int Start, int End) SlotGroup(int row) => (0, RowCount - 1);
+            public (double Top, double Height) RowExtent(int row)
+            {
+                var bounds = _owner._rows[row].Root.Bounds;
+                return (bounds.Top, bounds.Height);
+            }
+            public void SetRowLifted(int row, bool lifted) =>
+                _owner._rows[row].Root.Opacity = lifted ? 0.45 : 1;
+            public void Drop(int fromRow, int dropSlot)
+            {
+                var target = RowReorderMath.TargetRow(fromRow, dropSlot);
+                if (target != fromRow)
+                    _owner.Move(_owner._rows[fromRow].Id, target - fromRow);
+            }
+        }
 
         private void Delete(string id)
         {
@@ -225,22 +298,19 @@ namespace Prisc.UI.Controls.Presets
             Rebuild(expand: null);
         }
 
-        private void UpdateIsDefault() => IsDefault = _kind.Custom.Count == 0;
+        private void UpdateIsDefault() => IsDefault = _kind.Custom.Count == 0 && !CustomPresets.HasCustomDisplayOrder(_kind);
 
         private void Rebuild(string expand)
         {
+            _drag.Cancel();
             _rows.Clear();
             _stack.Children.Clear();
 
-            foreach (var preset in _kind.BuiltIns)
-                Add(new Row(this, _kind.IdOf(preset), builtIn: true));
-
-            var custom = _kind.Custom;
-            foreach (var preset in custom)
+            var displayed = CustomPresets.Displayed(_kind);
+            for (var index = 0; index < displayed.Count; index++)
             {
-                // a custom preset that shadows a built-in's key is not listed (nor in the menus)
-                if (!CustomPresets.IsBuiltIn(_kind, _kind.IdOf(preset)))
-                    Add(new Row(this, _kind.IdOf(preset), builtIn: false));
+                var id = _kind.IdOf(displayed[index]);
+                Add(new Row(this, id, CustomPresets.IsBuiltIn(_kind, id), index, displayed.Count));
             }
 
             if (expand != null && _rows.FirstOrDefault(r => !r.IsBuiltIn && KeyEquals(r.Id, expand)) is { } open)
@@ -273,6 +343,7 @@ namespace Prisc.UI.Controls.Presets
             public string Id { get; }
             public bool IsBuiltIn { get; }
             public Border Root { get; }
+            public Control Grip { get; }
             public bool IsExpanded { get; private set; }
 
             private readonly CustomPresetsList<T> _owner;
@@ -287,7 +358,7 @@ namespace Prisc.UI.Controls.Presets
             // the name CommitName last put in the box (or the one it opened with)
             private string _appliedName;
 
-            public Row(CustomPresetsList<T> owner, string id, bool builtIn)
+            public Row(CustomPresetsList<T> owner, string id, bool builtIn, int rowIndex, int rowCount)
             {
                 _owner = owner;
                 Id = id;
@@ -295,7 +366,7 @@ namespace Prisc.UI.Controls.Presets
 
                 _title = new TextBlock
                 {
-                    MinWidth = 130,
+                    MinWidth = 0,
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(0, 0, 12, 0),
                     TextTrimming = TextTrimming.CharacterEllipsis,
@@ -307,12 +378,14 @@ namespace Prisc.UI.Controls.Presets
                     TextTrimming = TextTrimming.CharacterEllipsis,
                 };
 
-                var headerGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto") };
-                headerGrid.Children.Add(_title);
+                // Keep the summary under the name on narrow windows. The grip and end actions
+                // have their own cells, so they cannot push the title off the right edge.
+                var titleLine = new WrapPanel { Children = { _title }, ItemSpacing = 6, LineSpacing = 2 };
                 if (builtIn)
-                    headerGrid.Children.Add(Tag(UiCorrectionText.T("PresetBuiltIn")));
-                Grid.SetColumn(_summary, 2);
-                headerGrid.Children.Add(_summary);
+                    titleLine.Children.Add(Tag(UiCorrectionText.T("PresetBuiltIn")));
+                var info = new StackPanel { Spacing = 2, Children = { titleLine, _summary } };
+                var headerGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,Auto,Auto") };
+                headerGrid.Children.Add(info);
 
                 _header = new Border
                 {
@@ -347,7 +420,36 @@ namespace Prisc.UI.Controls.Presets
 
                 _body = new Border { Padding = new Thickness(14, 2, 16, 16), IsVisible = false };
 
-                var stack = new StackPanel { Children = { _header, _body } };
+                IBrush ThemeBrush(string key, IBrush fallback) =>
+                    owner.TryFindResource(key, out var resource) && resource is IBrush brush ? brush : fallback;
+                Grip = owner._drag.BuildGrip(rowIndex, rowCount > 1 && owner._kind is IPresetDisplayOrdering,
+                    ThemeBrush("SemiColorText3", Brushes.Gray), ThemeBrush("SemiColorText1", Brushes.Gray),
+                    new Thickness(12, 4, 0, 4));
+                Grip.Focusable = rowCount > 1 && owner._kind is IPresetDisplayOrdering;
+                if (Grip.Focusable)
+                {
+                    var help = Loc.T("SettingsExtra_401e07e88781") + "\n↑ " + Loc.T("Ui_MoveUp_c66feb5e")
+                        + " / ↓ " + Loc.T("Ui_MoveDown_40bb50da");
+                    ToolTip.SetTip(Grip, help);
+                    Grip.KeyDown += (_, e) =>
+                    {
+                        if (e.Key is Key.Up or Key.Down)
+                        {
+                            e.Handled = true;
+                            owner.Move(Id, e.Key == Key.Up ? -1 : 1, restoreGripFocus: true);
+                        }
+                    };
+                    if (Grip is Border gripBorder)
+                    {
+                        gripBorder.GotFocus += (_, _) => gripBorder.Background = ThemeBrush("SemiColorFill1", Brushes.Gray);
+                        gripBorder.LostFocus += (_, _) => gripBorder.Background = Brushes.Transparent;
+                    }
+                }
+                var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+                header.Children.Add(Grip);
+                Grid.SetColumn(_header, 1);
+                header.Children.Add(_header);
+                var stack = new StackPanel { Children = { header, _body } };
                 Root = new Border { Child = stack };
                 Root.Bind(Border.BorderBrushProperty, Root.GetResourceObservable("SemiColorBorder"));
 
@@ -368,6 +470,7 @@ namespace Prisc.UI.Controls.Presets
                 _title.Text = Title;
                 _summary.Text = IsBuiltIn ? _owner._builtInSummary(preset) : _owner._kind.Summarize(preset);
                 AutomationProperties.SetName(_header, _title.Text);
+                AutomationProperties.SetName(Grip, _title.Text + " — " + Loc.T("SettingsExtra_401e07e88781"));
                 if (_deleteButton != null)
                     AutomationProperties.SetName(_deleteButton, Prisc.Localization.Loc.T("SettingsExtra_913b6959265d", _title.Text));
                 if (IsBuiltIn && _owner._builtInTip?.Invoke(preset) is { Length: > 0 } tip)
@@ -504,10 +607,10 @@ namespace Prisc.UI.Controls.Presets
                 _nameBox = new TextBox
                 {
                     Text = preset == null ? "" : _owner._kind.NameOf(preset),
-                    Width = 240,
+                    MaxWidth = 240,
                     MaxLength = 60,
                     PlaceholderText = CustomPresets.UntitledName,
-                    HorizontalAlignment = HorizontalAlignment.Left,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
                 };
                 AutomationProperties.SetName(_nameBox, Loc.T("Ui_Name_dcd1d522"));
                 var renamed = new TextBlock
@@ -554,17 +657,7 @@ namespace Prisc.UI.Controls.Presets
                 var duplicate = new Button { Content = Loc.T("Ui_Duplicate_02cdaabf") };
                 duplicate.Click += (_, _) => _owner.Duplicate(Id);
 
-                var up = new Button { Content = Loc.T("Ui_MoveUp_c66feb5e"), Margin = new Thickness(8, 0, 0, 0) };
-                up.Classes.Add("Tertiary");
-                up.Click += (_, _) => _owner.Move(Id, -1);
-                var down = new Button { Content = Loc.T("Ui_MoveDown_40bb50da"), Margin = new Thickness(4, 0, 0, 0) };
-                down.Classes.Add("Tertiary");
-                down.Click += (_, _) => _owner.Move(Id, +1);
-                var custom = _owner._kind.Custom;
-                up.IsEnabled = custom.Count > 0 && !KeyEquals(_owner._kind.IdOf(custom[0]), Id);
-                down.IsEnabled = custom.Count > 0 && !KeyEquals(_owner._kind.IdOf(custom[^1]), Id);
-
-                var delete = new Button { Content = Loc.T("Ui_Delete_e2d0a549"), Margin = new Thickness(8, 0, 0, 0) };
+                var delete = new Button { Content = Loc.T("Ui_Delete_e2d0a549") };
                 delete.Classes.Add("Danger");
                 ToolTip.SetTip(delete, Loc.T("Ui_DeleteThisPreset_a491e6ac"));
                 // named after the preset; RefreshHeader keeps the name current across renames
@@ -572,11 +665,13 @@ namespace Prisc.UI.Controls.Presets
                 _deleteButton = delete;
                 delete.Click += (_, _) => _owner.Delete(Id);
 
-                var buttons = new StackPanel
+                var buttons = new WrapPanel
                 {
                     Orientation = Orientation.Horizontal,
+                    ItemSpacing = 8,
+                    LineSpacing = 4,
                     Margin = new Thickness(LabelWidth, 14, 0, 0),
-                    Children = { duplicate, up, down, delete },
+                    Children = { duplicate, delete },
                 };
                 return new StackPanel { Children = { nameRow, fields, buttons } };
             }

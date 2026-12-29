@@ -63,7 +63,6 @@ namespace Prisc.UI.Config
             new HotkeySection(Prisc.Localization.Loc.T("SettingsExtra_99f89017baba"), new[]
             {
                 new HotkeyRow(HotkeyId.FileUpload, Prisc.Localization.Loc.T("SettingsExtra_38af1144be21")),
-                new HotkeyRow(HotkeyId.ClipboardUpload, Prisc.Localization.Loc.T("SettingsExtra_48547e62fd41")),
             }),
         };
     }

@@ -79,6 +79,13 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaFact]
+        public void ArrowStyle_UndoRestoresBoundsAndHitTest()
+        {
+            var g = new GraphicArrow(Colors.Teal, 4, new Point(20, 30), new Point(110, 80));
+            RunTypeParity(g, () => g.HeadStyle = ArrowHeadStyle.DoubleEnded, "double-ended-arrow");
+        }
+
+        [AvaloniaFact]
         public void CurvedArrow_UndoRestoresBoundsAndHitTest()
         {
             // the bow lives in its own field and feeds every cached geometry slot (curve, shaft,

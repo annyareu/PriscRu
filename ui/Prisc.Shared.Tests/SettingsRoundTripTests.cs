@@ -52,6 +52,45 @@ namespace Prisc.Shared.Tests
         }
 
         [Fact]
+        public void DrawOnScreenCustomColor_RoundTripsAndNullRestoresPreset()
+        {
+            var settings = SettingsService.Load(_path);
+            Assert.Null(settings.General.DrawOnScreenCustomColor);
+            settings.General.DrawOnScreenColorIndex = 7;
+            settings.General.DrawOnScreenCustomColor = Color.FromArgb(0xAB, 0x27, 0x91, 0xE2);
+            SettingsService.Save(settings, _path);
+
+            var loaded = SettingsService.Load(_path);
+            Assert.Equal(7, loaded.General.DrawOnScreenColorIndex);
+            Assert.Equal(Color.FromArgb(0xAB, 0x27, 0x91, 0xE2), loaded.General.DrawOnScreenCustomColor);
+            loaded.General.DrawOnScreenCustomColor = null;
+            SettingsService.Save(loaded, _path);
+            Assert.Null(SettingsService.Load(_path).General.DrawOnScreenCustomColor);
+        }
+
+        [Fact]
+        public void PresetDisplayOrders_RoundTripSeparately()
+        {
+            var settings = SettingsService.Load(_path);
+            Assert.Null(settings.Editor.ImageSavePresetOrder);
+            Assert.Null(settings.VideoEditor.RenderPresetOrder);
+            settings.Editor.ImageSavePresetOrder = new() { "b", "a" };
+            settings.VideoEditor.RenderPresetOrder = new() { "custom", "small-file", "share" };
+            SettingsService.Save(settings, _path);
+
+            var loaded = SettingsService.Load(_path);
+            Assert.Equal(new[] { "b", "a" }, loaded.Editor.ImageSavePresetOrder);
+            Assert.Equal(new[] { "custom", "small-file", "share" }, loaded.VideoEditor.RenderPresetOrder);
+            loaded.Editor.ImageSavePresetOrder = null;
+            loaded.VideoEditor.RenderPresetOrder = null;
+            SettingsService.Save(loaded, _path);
+
+            var reset = SettingsService.Load(_path);
+            Assert.Null(reset.Editor.ImageSavePresetOrder);
+            Assert.Null(reset.VideoEditor.RenderPresetOrder);
+        }
+
+        [Fact]
         public void SaveThenLoad_PreservesNonDefaultGraph()
         {
             // the Windows hotkey defaults on every OS, so the untouched ones checked below are not empty
@@ -201,11 +240,27 @@ namespace Prisc.Shared.Tests
         }
 
         [Fact]
-        public void UpdateOptions_DefaultToCheckingEveryThreeHours_AndRoundTrip()
+        public void TelegramDefaultIsOnAndIndependentOfCloudUploads()
+        {
+            var settings = SettingsService.Load(_path);
+            Assert.True(settings.Uploads.TelegramEnabled);
+            settings.Uploads.Mode = UploadsMode.Off;
+            Assert.True(settings.Uploads.TelegramEnabled);
+            settings.Uploads.TelegramEnabled = false;
+            SettingsService.Save(settings, _path);
+            var loaded = SettingsService.Load(_path);
+            Assert.False(loaded.Uploads.IsEnabled);
+            Assert.False(loaded.Uploads.TelegramEnabled);
+            loaded.Uploads.Mode = UploadsMode.On;
+            Assert.False(loaded.Uploads.TelegramEnabled);
+        }
+
+        [Fact]
+        public void UpdateOptions_DefaultToCheckingWeekly_AndRoundTrip()
         {
             var loaded = SettingsService.Load(_path);
             Assert.True(loaded.General.AutoDownloadUpdates);
-            Assert.Equal(UpdateInterval.ThreeHourly, loaded.General.UpdateCheckInterval);
+            Assert.Equal(UpdateInterval.Weekly, loaded.General.UpdateCheckInterval);
             Assert.True(loaded.General.AutoApplyUpdates);
 
             // experimental builds are opt-in: stable-only until the user ticks the box.
@@ -224,6 +279,45 @@ namespace Prisc.Shared.Tests
             Assert.Equal(UpdateInterval.Daily, loaded.General.UpdateCheckInterval);
             Assert.False(loaded.General.AutoApplyUpdates);
             Assert.True(loaded.General.IncludePrereleaseUpdates);
+        }
+
+        [Theory]
+        [InlineData("HalfHourly", UpdateInterval.Weekly)]
+        [InlineData("Hourly", UpdateInterval.Weekly)]
+        [InlineData("ThreeHourly", UpdateInterval.Weekly)]
+        [InlineData("TwelveHourly", UpdateInterval.Weekly)]
+        [InlineData("Daily", UpdateInterval.Weekly)]
+        [InlineData("SixHourly", UpdateInterval.SixHourly)]
+        public void UpdateInterval_LegacyValuesMigrateWithoutBreakingSettingsLoad(string persisted, UpdateInterval expected)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path));
+            File.WriteAllText(_path, "{\"General\":{\"UpdateCheckInterval\":\"" + persisted +
+                "\",\"ConfirmClose\":false}}");
+            var loaded = SettingsService.Load(_path);
+            Assert.Equal(expected, loaded.General.UpdateCheckInterval);
+            Assert.False(loaded.General.ConfirmClose);
+
+            // Saving in the new format preserves an explicitly selected Daily value.
+            loaded.General.UpdateCheckInterval = UpdateInterval.Daily;
+            SettingsService.Save(loaded, _path);
+            Assert.Equal(UpdateInterval.Daily, SettingsService.Load(_path).General.UpdateCheckInterval);
+        }
+
+        [Theory]
+        [InlineData(UpdateInterval.SixHourly)]
+        [InlineData(UpdateInterval.Daily)]
+        [InlineData(UpdateInterval.Weekly)]
+        [InlineData(UpdateInterval.Monthly)]
+        public void UpdateInterval_ExactlyFourAvailableOptionsRoundTrip(UpdateInterval interval)
+        {
+            Assert.Equal(new[] { UpdateInterval.SixHourly, UpdateInterval.Daily, UpdateInterval.Weekly,
+                UpdateInterval.Monthly }, SettingsGeneral.AvailableUpdateIntervals.ToArray());
+            Assert.Equal(new[] { 360, 1440, 10080, 43200 },
+                SettingsGeneral.AvailableUpdateIntervals.Select(x => (int)x).ToArray());
+            var original = new SettingsRoot();
+            original.General.UpdateCheckInterval = interval;
+            SettingsService.Save(original, _path);
+            Assert.Equal(interval, SettingsService.Load(_path).General.UpdateCheckInterval);
         }
 
         [Fact]
@@ -335,6 +429,23 @@ namespace Prisc.Shared.Tests
         }
 
         [Fact]
+        public void FinishButtonVisibility_DefaultsAndRoundTrips()
+        {
+            var defaults = SettingsService.Load(_path);
+            Assert.True(defaults.Recording.ShowFinishFolderButton);
+            Assert.True(defaults.Recording.ShowFinishEditorButton);
+            foreach (var (folder, editor) in new[] { (true, false), (false, true), (false, false), (true, true) })
+            {
+                defaults.Recording.ShowFinishFolderButton = folder;
+                defaults.Recording.ShowFinishEditorButton = editor;
+                SettingsService.Save(defaults, _path);
+                var loaded = SettingsService.Load(_path);
+                Assert.Equal(folder, loaded.Recording.ShowFinishFolderButton);
+                Assert.Equal(editor, loaded.Recording.ShowFinishEditorButton);
+            }
+        }
+
+        [Fact]
         public void RecordingOutput_DefaultsToTheVideosFolder_AndRoundTrips()
         {
             // issue #50: recordings used to land in a non-configurable file inside the session
@@ -343,7 +454,7 @@ namespace Prisc.Shared.Tests
             var loaded = SettingsService.Load(_path);
 
             Assert.Equal(SettingsRecording.DefaultOutputDirectory, loaded.Recording.OutputDirectory);
-            Assert.Equal("yyyy-MM-dd HH-mm-ss", loaded.Recording.FilenamePattern);
+            Assert.Equal(LocalizedFilenamePatterns.GetDefault(), loaded.Recording.FilenamePattern);
             // a finished recording opens in the video editor by default — trimming it (and placing
             // a webcam, when there is one) is the usual next step, not finding the file.
             Assert.Equal(RecordingFinishAction.VideoEditor, loaded.Recording.OpenWhenFinished);

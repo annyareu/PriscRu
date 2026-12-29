@@ -94,6 +94,25 @@ namespace Prisc.Drawing.Tests
             Assert.Equal(0, r.CurveOffset); // a new arrow is straight
         }
 
+        [AvaloniaTheory]
+        [InlineData(ArrowHeadStyle.Open)]
+        [InlineData(ArrowHeadStyle.DoubleEnded)]
+        public void ArrowStyle_round_trips_and_old_payloads_keep_standard_head(ArrowHeadStyle style)
+        {
+            var g = new GraphicArrow(Colors.Lime, 6, new Point(0, 0), new Point(50, 25))
+            {
+                HeadStyle = style,
+                CurveOffset = 12,
+            };
+            var r = RoundTrip(g);
+            Assert.Equal(style, r.HeadStyle);
+            Assert.Equal(g.CurveOffset, r.CurveOffset);
+
+            var json = "[{\"$type\":\"GraphicArrow\",\"lineStart\":\"0,0\",\"lineEnd\":\"50,25\"}]";
+            var old = Assert.IsType<GraphicArrow>(Assert.Single(GraphicsSerializer.DeserializeFromUtf8Bytes(Encoding.UTF8.GetBytes(json))));
+            Assert.Equal(ArrowHeadStyle.Tapered, old.HeadStyle);
+        }
+
         [AvaloniaFact]
         public void CurvedArrow_RoundTrips()
         {

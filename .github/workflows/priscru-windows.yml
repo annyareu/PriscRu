@@ -224,13 +224,15 @@ jobs:
         run: |
           $env:PRISC_INTEROP_REQUIRED = '1'
           $env:PRISC_INTEROP_PATH = (Resolve-Path native/prisc_interop.dll).Path
+          $env:PRISC_FFMPEG_PATH = (Resolve-Path native/recorder).Path
+          $env:PRISC_FILE_RELEASE_TEST_REQUIRED = '1'
           dotnet test ui/Prisc.Drawing.Tests/Prisc.Drawing.Tests.csproj -c Release --nologo --logger "trx;LogFileName=drawing.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test ui/Prisc.Shared.Tests/Prisc.Shared.Tests.csproj -c Release --nologo --logger "trx;LogFileName=shared.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test ui/Prisc.Ui.Tests/Prisc.Ui.Tests.csproj -c Release --nologo --logger "trx;LogFileName=ui.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test ui/Prisc.VideoSDK.Tests/Prisc.VideoSDK.Tests.csproj -c Release --nologo --filter "FullyQualifiedName~AddText_accepts_localized_sample|FullyQualifiedName~KeystrokeStyleTests|FullyQualifiedName~KeyboardLayoutTests|FullyQualifiedName~LiveKeystrokesTests|FullyQualifiedName~RecorderPlumbingTests" --logger "trx;LogFileName=video-locale.trx" --results-directory test-results
+          dotnet test ui/Prisc.VideoSDK.Tests/Prisc.VideoSDK.Tests.csproj -c Release --nologo --filter "FullyQualifiedName~AddText_accepts_localized_sample|FullyQualifiedName~KeystrokeStyleTests|FullyQualifiedName~KeyboardLayoutTests|FullyQualifiedName~LiveKeystrokesTests|FullyQualifiedName~RecorderPlumbingTests|FullyQualifiedName~Closing_player_releases_video_and_audio_file_handles|FullyQualifiedName~Closing_provider_releases_native_reader_without_waiting_for_full_waveform|FullyQualifiedName~AudioSilenceCancellationTests" --logger "trx;LogFileName=video-locale.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows test logs

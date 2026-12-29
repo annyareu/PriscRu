@@ -129,7 +129,7 @@ namespace Prisc.UI.Preview
                 if (!File.Exists(path))
                     return false;
 
-                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
                 using var codec = SKCodec.Create(stream);
                 if (codec == null)
                     return false;

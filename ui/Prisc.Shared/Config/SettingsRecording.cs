@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Text.Json.Serialization;
@@ -228,7 +229,27 @@ namespace Prisc.Config
         public string FilenamePattern
         {
             get => _filenamePattern;
-            set => Set(ref _filenamePattern, value);
+            set
+            {
+                FilenamePatternFollowsLanguage = String.IsNullOrWhiteSpace(value)
+                    || value == LocalizedFilenamePatterns.GetDefault();
+                Set(ref _filenamePattern, value);
+            }
+        }
+
+        // Serialized independently so an English-format custom value explicitly entered in
+        // Russian UI is not mistaken for the legacy default at the next startup.
+        [Browsable(false)]
+        public bool FilenamePatternFollowsLanguage { get; set; } = true;
+
+        public string ResolveFilenamePattern(CultureInfo culture = null) =>
+            FilenamePatternFollowsLanguage ? LocalizedFilenamePatterns.GetDefault(culture)
+                : LocalizedFilenamePatterns.Resolve(FilenamePattern, culture);
+
+        internal void ApplyFilenamePatternLanguage(CultureInfo culture)
+        {
+            if (FilenamePatternFollowsLanguage)
+                Set(ref _filenamePattern, LocalizedFilenamePatterns.GetDefault(culture), nameof(FilenamePattern));
         }
 
         /// <summary>Instant mode only: a Studio recording is always the hybrid MP4 (see
@@ -252,6 +273,25 @@ namespace Prisc.Config
         {
             get => _openWhenFinished;
             set => Set(ref _openWhenFinished, value);
+        }
+
+        [Category("Output")]
+        [VisibleWhen(nameof(Mode), Studio, Instant)]
+        [DisplayName("Show save and open folder button")]
+        public bool ShowFinishFolderButton
+        {
+            get => _showFinishFolderButton;
+            set => Set(ref _showFinishFolderButton, value);
+        }
+
+        [Category("Output")]
+        [VisibleWhen(nameof(Mode), Studio, Instant)]
+        [DisplayName("Show finish and open video editor button")]
+        [Description("If both buttons are hidden, the usual Stop button follows the configured finish action.")]
+        public bool ShowFinishEditorButton
+        {
+            get => _showFinishEditorButton;
+            set => Set(ref _showFinishEditorButton, value);
         }
 
         [Category("Output")]
@@ -536,9 +576,11 @@ namespace Prisc.Config
         private string _webcamDeviceId = "";
         private bool _renderWhenFinished = false;
         private string _outputDirectory = DefaultOutputDirectory;
-        private string _filenamePattern = SharedDefaults.DefaultFilenamePattern;
+        private string _filenamePattern = LocalizedFilenamePatterns.GetDefault();
         private VideoContainer _container = VideoContainer.Mp4;
         private RecordingFinishAction _openWhenFinished = RecordingFinishAction.VideoEditor;
+        private bool _showFinishFolderButton = true;
+        private bool _showFinishEditorButton = true;
         private GifFormat _gifFormat = GifFormat.Gif;
         private GifQuality _gifQuality = GifQuality.Good;
         private int _gifMaxWidth = 0;

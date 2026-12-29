@@ -203,6 +203,15 @@ namespace Prisc.Config
             set => Set(ref _renderUserPresets, value ?? new List<RenderUserPreset>());
         }
 
+        /// <summary>Presentation order of all built-in and custom presets, by stable id.
+        /// Null means the original built-in-first order; reordering never modifies presets.</summary>
+        [Browsable(false)]
+        public List<string> RenderPresetOrder
+        {
+            get => _renderPresetOrder;
+            set => Set(ref _renderPresetOrder, value);
+        }
+
         /// <summary>Which of <see cref="RenderUserPresets"/> the last render used, when
         /// <see cref="LastRenderPreset"/> is <see cref="RenderPreset.User"/>.</summary>
         [Browsable(false)]
@@ -260,6 +269,7 @@ namespace Prisc.Config
         }
 
         private List<string> _toolbarOrder;
+        private List<string> _renderPresetOrder;
         private List<string> _hiddenTools;
         private string _pinnedOverflowTool;
         private double _sidebarWidth = 300;

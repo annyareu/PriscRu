@@ -315,7 +315,7 @@
                                                               IsEnabled="{Binding IsIdle}" />
                                                     <MenuItem Header="{loc:T Ui_CreateGIF_1716ed49}" Click="CreateGifClicked" IsVisible="{Binding CanCreateGif}"
                                                               IsEnabled="{Binding IsIdle}" />
-                                                    <MenuItem Header="{loc:T Telegram_Send}" Click="TelegramItemClicked" IsVisible="{Binding CanCopy}" />
+                                                    <MenuItem Header="{loc:T Telegram_Send}" Click="TelegramItemClicked" IsVisible="{Binding CanTelegram}" />
                                                     <MenuItem Header="{loc:T Ui_Upload_865e89de}" Click="UploadItemClicked" IsVisible="{Binding CanUpload}" />
                                                     <MenuItem Header="{loc:T Ui_ShowInFolder_da478765}" Click="ShowInFolderClicked" IsVisible="{Binding CanShowInFolder}"
                                                               IsEnabled="{Binding IsIdle}" />
@@ -532,7 +532,7 @@
                                                         </Button>
                                                         <Button Classes="rowAction"
                                                                 Click="TelegramItemClicked"
-                                                                IsVisible="{Binding CanCopy}"
+                                                                IsVisible="{Binding CanTelegram}"
                                                                 ToolTip.Tip="{loc:T Telegram_Send}"
                                                                 AutomationProperties.Name="{loc:T Telegram_Send}">
                                                             <Viewbox>

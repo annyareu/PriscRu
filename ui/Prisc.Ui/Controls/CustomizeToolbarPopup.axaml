@@ -28,7 +28,8 @@
         Placement="Right">
         <Border
             x:Name="popupRoot"
-            Width="440"
+            Width="620"
+            MaxHeight="760"
             Margin="10"
             Padding="8"
             Background="{DynamicResource ApplicationBackgroundBrush}"
@@ -37,85 +38,106 @@
             BoxShadow="0 2 8 0 #80000000"
             CornerRadius="8"
             TextElement.Foreground="{DynamicResource SemiColorText0}">
-            <!--  Two columns, so the flyout is as tall as the tool list and no taller: the tools
-                  on the left, every other setting on the right, each under a small caption.  -->
-            <Grid ColumnDefinitions="*,Auto,200" RowDefinitions="Auto,*">
-                <Grid.Styles>
-                    <Style Selector="TextBlock.caption">
-                        <Setter Property="Margin" Value="4,0,4,4" />
-                        <Setter Property="FontSize" Value="11" />
-                        <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}" />
-                    </Style>
-                </Grid.Styles>
+            <!-- Two equally flexible columns at normal width; a single column on a narrow
+                 monitor. Both rows and captions wrap, and a short monitor can scroll the list
+                 as well as the settings, without clipping the last tools. -->
+            <ScrollViewer
+                x:Name="popupScroll"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <Grid x:Name="popupLayout" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto,Auto">
+                    <Grid.Styles>
+                        <Style Selector="TextBlock.caption">
+                            <Setter Property="Margin" Value="4,0,4,4" />
+                            <Setter Property="FontSize" Value="11" />
+                            <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}" />
+                            <Setter Property="TextWrapping" Value="Wrap" />
+                        </Style>
+                    </Grid.Styles>
 
-                <TextBlock
-                    x:Name="titleText"
-                    Grid.ColumnSpan="3"
-                    Margin="4,2,4,8"
-                    FontSize="12"
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource SemiColorText0}"
-                    Text="{loc:T Ui_CustomizeToolbar_bf907a2e}" />
+                    <TextBlock
+                        x:Name="titleText"
+                        Grid.ColumnSpan="3"
+                        Margin="4,2,4,8"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource SemiColorText0}"
+                        TextWrapping="Wrap"
+                        Text="{loc:T Ui_CustomizeToolbar_bf907a2e}" />
 
-                <StackPanel Grid.Row="1" Grid.Column="0">
-                    <TextBlock Classes="caption" Text="{loc:T Ui_ToolsOrder_192f2fc9}" />
+                    <StackPanel x:Name="toolsColumn" Grid.Row="1" Grid.Column="0">
+                        <TextBlock Classes="caption" Text="{loc:T Ui_ToolsOrder_192f2fc9}" />
 
-                    <!--  Rows are generated in the code-behind; the drop indicator is a sibling laid
-                          over them, as in the layers panel.  -->
-                    <Panel>
-                        <StackPanel x:Name="rowsHost" />
-                        <Border
-                            x:Name="dropIndicator"
-                            Height="2"
-                            VerticalAlignment="Top"
-                            IsHitTestVisible="False"
-                            IsVisible="False" />
-                    </Panel>
-                </StackPanel>
+                        <!--  Rows are generated in the code-behind; the drop indicator is a sibling laid
+                              over them, as in the layers panel.  -->
+                        <Panel>
+                            <StackPanel x:Name="rowsHost" />
+                            <Border
+                                x:Name="dropIndicator"
+                                Height="2"
+                                VerticalAlignment="Top"
+                                IsHitTestVisible="False"
+                                IsVisible="False" />
+                        </Panel>
+                    </StackPanel>
 
-                <Rectangle
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    Width="1"
-                    Margin="8,0"
-                    Fill="{DynamicResource SemiColorBorder}" />
+                    <Rectangle
+                        x:Name="columnDivider"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Width="1"
+                        Margin="8,0"
+                        Fill="{DynamicResource SemiColorBorder}" />
 
-                <StackPanel Grid.Row="1" Grid.Column="2">
-                    <!--  The chrome setting, repeated here because this popup is where someone
-                          already fiddling with the toolbar would look for it. The stock combo box,
-                          not a ThemedDropDown: this popup wears neither chrome.  -->
-                    <TextBlock Classes="caption" Text="{loc:T Ui_Layout_a5119091}" />
-                    <ComboBox
-                        x:Name="layoutCombo"
-                        Margin="4,0,4,10"
-                        HorizontalAlignment="Stretch" />
+                    <StackPanel x:Name="settingsColumn" Grid.Row="1" Grid.Column="2">
+                        <!--  The chrome setting, repeated here because this popup is where someone
+                              already fiddling with the toolbar would look for it. The stock combo box,
+                              not a ThemedDropDown: this popup wears neither chrome.  -->
+                        <TextBlock Classes="caption" Text="{loc:T Ui_Layout_a5119091}" />
+                        <ComboBox
+                            x:Name="layoutCombo"
+                            Margin="4,0,4,10"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch" />
 
-                    <!--  What the strip does with tools that do not fit — a second lane, or a "more"
-                          menu. Shared by both editors, like the chrome.  -->
-                    <TextBlock Classes="caption" Text="{loc:T Ui_Overflow_17b8dcf5}" />
-                    <ComboBox
-                        x:Name="overflowCombo"
-                        Margin="4,0,4,10"
-                        HorizontalAlignment="Stretch" />
+                        <!--  What the strip does with tools that do not fit — a second lane, or a "more"
+                              menu. Shared by both editors, like the chrome.  -->
+                        <TextBlock Classes="caption" Text="{loc:T Ui_Overflow_17b8dcf5}" />
+                        <ComboBox
+                            x:Name="overflowCombo"
+                            Margin="4,0,4,10"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch" />
 
-                    <TextBlock Classes="caption" Text="{loc:T Ui_DefaultSettings_57f20f0d}" />
-                    <Button
-                        x:Name="btnResetOrder"
-                        Margin="4,0,4,0"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        Content="{loc:T Ui_ResetToolOrder_920d8d4b}" />
+                        <TextBlock Classes="caption" Text="{loc:T Ui_DefaultSettings_57f20f0d}" />
+                        <Button
+                            x:Name="btnResetOrder"
+                            Margin="4,0,4,0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            AutomationProperties.Name="{loc:T Ui_ResetToolOrder_920d8d4b}">
+                            <TextBlock
+                                Text="{loc:T Ui_ResetToolOrder_920d8d4b}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+                        </Button>
 
-                    <!--  Hidden unless the host asks for it: the video editor's tools carry no
-                          saved settings to edit.  -->
-                    <Button
-                        x:Name="btnEditDefaults"
-                        Margin="4,4,4,2"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        Content="{loc:T Ui_EditToolDefaults_fa334e9e}" />
-                </StackPanel>
-            </Grid>
+                        <!--  Hidden unless the host asks for it: the video editor's tools carry no
+                              saved settings to edit.  -->
+                        <Button
+                            x:Name="btnEditDefaults"
+                            Margin="4,4,4,2"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            AutomationProperties.Name="{loc:T Ui_EditToolDefaults_fa334e9e}">
+                            <TextBlock
+                                Text="{loc:T Ui_EditToolDefaults_fa334e9e}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
         </Border>
     </Popup>
 </UserControl>

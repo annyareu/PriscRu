@@ -120,7 +120,6 @@ namespace Prisc.UI.Controls.Presets
                 Maximum = RenderPresets.MaxCrf,
                 IsSnapToTickEnabled = true,
                 TickFrequency = 1,
-                Width = 240,
                 Value = crf,
                 VerticalAlignment = VerticalAlignment.Center,
             };
@@ -156,13 +155,22 @@ namespace Prisc.UI.Controls.Presets
                 set(p => p.Crf = v);
             };
 
+            var sliderRow = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+                MaxWidth = 302,
+            };
+            Grid.SetColumn(value, 1);
+            sliderRow.Children.Add(slider);
+            sliderRow.Children.Add(value);
+
             return new StackPanel
             {
                 Spacing = 6,
                 Children =
                 {
                     segments.Root,
-                    new StackPanel { Orientation = Orientation.Horizontal, Children = { slider, value } },
+                    sliderRow,
                     PresetFieldsForm<RenderUserPreset>.Hint(Prisc.Localization.Loc.T("SettingsExtra_2afa049df2b2"), 360),
                 },
             };
@@ -250,7 +258,7 @@ namespace Prisc.UI.Controls.Presets
                 Children =
                 {
                     segments.Root,
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { height, caption } },
+                    new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 10, LineSpacing = 4, Children = { height, caption } },
                 },
             };
         }
@@ -324,7 +332,7 @@ namespace Prisc.UI.Controls.Presets
                 Children =
                 {
                     segments.Root,
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { fps, caption } },
+                    new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 10, LineSpacing = 4, Children = { fps, caption } },
                 },
             };
         }

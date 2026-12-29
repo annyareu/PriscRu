@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 using Avalonia.Media;
@@ -227,7 +228,27 @@ namespace Prisc.Config
         public string FilenamePattern
         {
             get => _filenamePattern;
-            set => Set(ref _filenamePattern, value);
+            set
+            {
+                FilenamePatternFollowsLanguage = String.IsNullOrWhiteSpace(value)
+                    || value == LocalizedFilenamePatterns.GetDefault();
+                Set(ref _filenamePattern, value);
+            }
+        }
+
+        // Serialized independently so an English-format custom value explicitly entered in
+        // Russian UI is not mistaken for the legacy default at the next startup.
+        [Browsable(false)]
+        public bool FilenamePatternFollowsLanguage { get; set; } = true;
+
+        public string ResolveFilenamePattern(CultureInfo culture = null) =>
+            FilenamePatternFollowsLanguage ? LocalizedFilenamePatterns.GetDefault(culture)
+                : LocalizedFilenamePatterns.Resolve(FilenamePattern, culture);
+
+        internal void ApplyFilenamePatternLanguage(CultureInfo culture)
+        {
+            if (FilenamePatternFollowsLanguage)
+                Set(ref _filenamePattern, LocalizedFilenamePatterns.GetDefault(culture), nameof(FilenamePattern));
         }
 
         /// <summary>
@@ -298,7 +319,7 @@ namespace Prisc.Config
             return Path.Combine(pictures, "Screenshots");
         }
 
-        private string _filenamePattern = DefaultFilenamePattern;
+        private string _filenamePattern = LocalizedFilenamePatterns.GetDefault();
         private bool _saveScreenshotCopy = false;
         private string _screenshotCopyDirectory = DefaultScreenshotCopyDirectory;
         private bool _keepCapturerWarm = true;

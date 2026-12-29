@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Prisc.Drawing.Graphics;
 using Prisc.Localization;
 using Prisc.UI.Controls.Tray;
 using Prisc.UI.Helpers;
@@ -53,6 +54,10 @@ namespace Prisc.UI.DrawOnScreen
 
         private readonly IDrawOnScreenController _controller;
         private readonly DrawHotkeys _hotkeys;
+        private readonly bool _ownsHotkeys;
+        private MenuFlyout _arrowStyleMenu;
+        internal bool IsArrowStyleMenuOpen => _arrowStyleMenu != null;
+        internal event EventHandler ArrowStyleMenuStateChanged;
 
         private readonly TrayEmblem _emblem;
         private readonly TrayButton _clickThrough;
@@ -63,12 +68,13 @@ namespace Prisc.UI.DrawOnScreen
         // the primary lane's tiles, the ones whose keys are hinted, in strip order
         private readonly List<TrayButton> _hinted = new();
         private readonly List<TraySwatch> _swatches = new();
+        private readonly TraySwatch _customColor;
         private readonly List<TrayDotButton> _sizes = new();
         private readonly TrayButton _undo;
         private readonly TrayButton _clear;
         private readonly TrayButton _close;
 
-        public DrawOnScreenToolbar(IDrawOnScreenController controller)
+        public DrawOnScreenToolbar(IDrawOnScreenController controller, DrawHotkeys sharedHotkeys = null)
             : base(new FloatingTrayOptions
             {
                 Title = Loc.T("Draw_WindowTitle"),
@@ -81,7 +87,8 @@ namespace Prisc.UI.DrawOnScreen
             })
         {
             _controller = controller ?? throw new ArgumentNullException(nameof(controller));
-            _hotkeys = new DrawHotkeys(controller);
+            _ownsHotkeys = sharedHotkeys == null;
+            _hotkeys = sharedHotkeys ?? new DrawHotkeys(controller);
 
             // ---- primary lane: emblem · click-through · hide | tools ----
             // the emblem lives in the lane rather than on the chassis (HasEmblem is off) so it opens
@@ -125,7 +132,23 @@ namespace Prisc.UI.DrawOnScreen
                 {
                     Icon = (Geometry)Application.Current.FindResource(DrawPalette.ToolIconKey(tool)),
                 };
-                button.Click += (s, e) => _controller.PickTool(tool);
+                button.Click += (s, e) => _controller.ClickTool(tool);
+                if (tool == ToolType.Pointer)
+                    button.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
+                    {
+                        if (e.GetCurrentPoint(button).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed)
+                            return;
+                        e.Handled = true;
+                        _controller.ToggleSelectionLock();
+                    }, RoutingStrategies.Tunnel, handledEventsToo: true);
+                if (tool == ToolType.Arrow)
+                    button.AddHandler(PointerPressedEvent, (s, e) =>
+                    {
+                        if (e.GetCurrentPoint(button).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed)
+                            return;
+                        e.Handled = true;
+                        OpenArrowStyleMenu(button);
+                    }, RoutingStrategies.Tunnel);
                 Hint(button, DrawHotkeys.Tool(tool));
 
                 // the T fills its whole box edge to edge, so at the shared size it looms over its
@@ -150,6 +173,26 @@ namespace Prisc.UI.DrawOnScreen
                 _swatches.Add(swatch);
                 secondary.Children.Add(swatch);
             }
+
+            // The picker is a separate, compact gradient swatch, immediately after black.
+            // No palette index or keyboard binding is added: the eight existing shortcuts stay put.
+            _customColor = new TraySwatch
+            {
+                DotBrush = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                    EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                    GradientStops =
+                    {
+                        new GradientStop(Color.Parse("#FFBA81"), 0),
+                        new GradientStop(Color.Parse("#DA649C"), 0.48),
+                        new GradientStop(Color.Parse("#6C8CEB"), 1),
+                    },
+                },
+            };
+            _customColor.Click += (s, e) => _controller.OpenColorPicker();
+            TrayZonePanel.SetZone(_customColor, TrayZone.Start);
+            secondary.Children.Add(_customColor);
 
             for (var i = 0; i < DrawPalette.Sizes.Count; i++)
             {
@@ -222,29 +265,76 @@ namespace Prisc.UI.DrawOnScreen
         {
             base.OnPropertyChanged(change);
 
-            if (change.Property == IsActiveProperty && !IsActive)
+            if (_ownsHotkeys && change.Property == IsActiveProperty && !IsActive)
                 _hotkeys?.Reset();
         }
 
         protected override void OnClosed(EventArgs e)
         {
+            _arrowStyleMenu?.Hide();
             _controller.Changed -= OnControllerChanged;
             Loc.CultureChanged -= OnCultureChanged;
             base.OnClosed(e);
+        }
+
+        private void OpenArrowStyleMenu(Control anchor)
+        {
+            _arrowStyleMenu?.Hide();
+            var menu = new MenuFlyout();
+            foreach (var (style, key) in new[]
+            {
+                (ArrowHeadStyle.Tapered, "Draw_ArrowStyle_Tapered"),
+                (ArrowHeadStyle.Open, "Draw_ArrowStyle_Open"),
+                (ArrowHeadStyle.DoubleEnded, "Draw_ArrowStyle_Double"),
+            })
+            {
+                var item = new MenuItem
+                {
+                    Header = Loc.T(key),
+                    ToggleType = MenuItemToggleType.Radio,
+                    GroupName = "DrawArrowStyle",
+                    IsChecked = _controller.State.ArrowStyle == style,
+                };
+                item.Click += (_, _) => _controller.PickArrowStyle(style);
+                menu.Items.Add(item);
+            }
+            // Native menu popup focus is part of the overlay session too. In particular a frozen
+            // session must not close just because opening its own style menu moved keyboard focus.
+            _arrowStyleMenu = menu;
+            menu.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_arrowStyleMenu, menu))
+                {
+                    _arrowStyleMenu = null;
+                    ArrowStyleMenuStateChanged?.Invoke(this, EventArgs.Empty);
+                }
+            };
+            try
+            {
+                ShowMenu(menu, anchor);
+            }
+            catch
+            {
+                _arrowStyleMenu = null;
+                ArrowStyleMenuStateChanged?.Invoke(this, EventArgs.Empty);
+                throw;
+            }
         }
 
         private void OnControllerChanged(object sender, EventArgs e) => Refresh();
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            _hotkeys.KeyDown(e.Key, e.KeyModifiers);
+            if (IsArrowStyleMenuOpen)
+                return;
+            _hotkeys.KeyDown(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
             e.Handled = true;
         }
 
         private void OnPreviewKeyUp(object sender, KeyEventArgs e)
         {
-            _hotkeys.KeyUp(e.Key);
-            e.Handled = true;
+            _hotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey));
+            e.Handled = !IsArrowStyleMenuOpen;
         }
 
         /// <summary>Engaged while the session has the keyboard or a tool is in hand: the times its hotkeys
@@ -289,16 +379,31 @@ namespace Prisc.UI.DrawOnScreen
             foreach (var (tool, button) in _tools)
             {
                 button.IsActive = state.IsToolLit(tool);
-                SetLabel(button, DrawPalette.ToolKey(tool), DrawHotkeys.Tool(tool));
+                if (tool == ToolType.Pointer)
+                {
+                    var locked = state.SelectionLocked && state.IsDrawing;
+                    button.Classes.Set("selection-locked", locked);
+                    button.Icon = (Geometry)Application.Current.FindResource(locked ? "IconLock" : DrawPalette.ToolIconKey(tool));
+                    SetLabel(button, locked ? "Draw_SelectionLocked" : "Draw_SelectionHint", DrawHotkeys.Tool(tool));
+                }
+                else
+                    SetLabel(button, DrawPalette.ToolKey(tool), DrawHotkeys.Tool(tool));
+                if (tool == ToolType.Arrow)
+                    ToolTip.SetTip(button, Loc.T("Draw_ArrowStyle_Tip", DrawHotkeys.Label(DrawHotkeys.Tool(tool))));
             }
 
             for (var i = 0; i < _swatches.Count; i++)
             {
-                _swatches[i].IsSelected = i == state.ColorIndex;
+                _swatches[i].IsSelected = state.CustomColor == null && i == state.ColorIndex;
                 SetLabel(_swatches[i], DrawPalette.ColorKeys[i], DrawHotkeys.Color(i));
             }
 
-            var color = DrawPalette.Colors[state.ColorIndex];
+            _customColor.IsSelected = state.CustomColor.HasValue;
+            var pickerName = Loc.T("Tray_ColorPicker");
+            ToolTip.SetTip(_customColor, pickerName);
+            AutomationProperties.SetName(_customColor, pickerName);
+
+            var color = state.ActiveColor;
             for (var i = 0; i < _sizes.Count; i++)
             {
                 _sizes[i].DotColor = color;

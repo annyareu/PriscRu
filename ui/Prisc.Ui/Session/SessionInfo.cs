@@ -176,6 +176,7 @@ namespace Prisc
                 if (Set(value))
                 {
                     OnPropertyChanged(nameof(CanCopy));
+                    OnPropertyChanged(nameof(CanTelegram));
                     OnPropertyChanged(nameof(CanUpload));
                     OnPropertyChanged(nameof(CanShowInFolder));
                 }
@@ -487,6 +488,7 @@ namespace Prisc
         // an image copies its picture; a video (a recording, GIF or render) copies its file, not the
         // poster frame in PreviewImgPath. A project has no finished file of its own, so no Copy.
         [JsonIgnore] public bool CanCopy => !IsProject && (IsVideo ? CanPlay : !String.IsNullOrEmpty(PreviewImgPath));
+        [JsonIgnore] public bool CanTelegram => CanCopy && SettingsRoot.Current?.Uploads?.TelegramEnabled != false;
 
         // every entry can be (re-)uploaded as long as it isn't busy and owns some content to send.
         // A project owns no finished file — its render does — so it is never uploadable.
@@ -868,6 +870,7 @@ namespace Prisc
             OnPropertyChanged(nameof(IsProject));
             OnPropertyChanged(nameof(CanPlay));
             OnPropertyChanged(nameof(CanCopy));
+            OnPropertyChanged(nameof(CanTelegram));
             OnPropertyChanged(nameof(CanUpload));
             OnPropertyChanged(nameof(CanCreateGif));
             OnPropertyChanged(nameof(ShowEditVideo));

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using Prisc.VideoSDK.Media;
 using Prisc.VideoSDK.Thumbs;
 using Xunit;
@@ -321,6 +322,43 @@ namespace Prisc.VideoSDK.Tests
         }
 
         // ---------------------------------------------------------------------------- provider
+
+        [Fact]
+        public async Task Closing_provider_releases_native_reader_without_waiting_for_full_waveform()
+        {
+            if (Environment.GetEnvironmentVariable("PRISC_FILE_RELEASE_TEST_REQUIRED") == "1")
+                Assert.True(FFmpegAvailable, TestFFmpeg.SkipReason);
+            RequireFFmpeg();
+            var path = SineFixture();
+            using var scheduler = new ThumbWorkScheduler();
+            using var opened = new ManualResetEventSlim();
+            using var canceled = new ManualResetEventSlim();
+            using var release = new ManualResetEventSlim();
+            using var provider = new WaveformProvider(scheduler, token =>
+            {
+                opened.Set();
+                if (token.WaitHandle.WaitOne(10000))
+                {
+                    canceled.Set();
+                    release.Wait(10000);
+                }
+            });
+            provider.GetOrStart(path, AudioStream, null);
+            Assert.True(opened.Wait(FollowUpTimeoutMs)); // the actual file handle is open
+            var close = Task.Run(provider.Dispose);
+            try
+            {
+                Assert.True(canceled.Wait(FollowUpTimeoutMs));
+                Assert.False(close.IsCompleted); // cannot report closed before native release
+            }
+            finally
+            {
+                release.Set();
+                await close;
+            }
+            File.Delete(path); // Windows rejects deletion if the decode pass still holds the file
+            Assert.False(File.Exists(path));
+        }
 
         [Fact]
         public void Provider_builds_once_then_serves_the_cache()

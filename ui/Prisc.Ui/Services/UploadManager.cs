@@ -590,9 +590,8 @@ namespace Prisc
 
         private static string GetPatternFileName(string extension)
         {
-            var filePattern = SettingsRoot.Current.Capture.FilenamePattern;
-            filePattern ??= SharedDefaults.DefaultFilenamePattern;
-            filePattern = Path.GetFileNameWithoutExtension(filePattern);
+            var filePattern = SettingsRoot.Current.Capture.ResolveFilenamePattern();
+            filePattern = LocalizedFilenamePatterns.StripExtension(filePattern);
             return DateTime.Now.ToString(filePattern, CultureInfo.InvariantCulture) + extension;
         }
 

@@ -36,6 +36,7 @@ namespace Prisc.UI.Config
         private readonly string _title;
         private readonly List<Entry> _entries = new();
         private readonly Dictionary<Type, object> _defaults = new();
+        private string _defaultsCulture;
         private readonly List<INotifyPropertyChanged> _watching = new();
         private readonly List<AvaloniaObject> _watchingControls = new();
         private Button _button;
@@ -141,6 +142,14 @@ namespace Prisc.UI.Config
 
         private object DefaultsFor(object settings)
         {
+            // Filename defaults follow the UI language. A settings page can stay open across
+            // a culture switch, so its cached defaults must not keep the old date pattern.
+            var culture = Loc.CurrentUICulture.Name;
+            if (_defaultsCulture != culture)
+            {
+                _defaults.Clear();
+                _defaultsCulture = culture;
+            }
             var type = settings.GetType();
             if (!_defaults.TryGetValue(type, out var defaults))
                 _defaults[type] = defaults = SettingsReset.CreateDefaults(settings);
@@ -172,6 +181,7 @@ namespace Prisc.UI.Config
         private void Attach()
         {
             _attached = true;
+            Loc.CultureChanged += OnCultureChanged;
             Resubscribe();
             Update();
         }
@@ -179,6 +189,7 @@ namespace Prisc.UI.Config
         private void Detach()
         {
             _attached = false;
+            Loc.CultureChanged -= OnCultureChanged;
             Unsubscribe();
         }
 
@@ -210,6 +221,8 @@ namespace Prisc.UI.Config
                 control.PropertyChanged -= OnControlPropertyChanged;
             _watchingControls.Clear();
         }
+
+        private void OnCultureChanged(object sender, EventArgs e) => Update();
 
         private void OnSourceChanged(object sender, PropertyChangedEventArgs e)
         {

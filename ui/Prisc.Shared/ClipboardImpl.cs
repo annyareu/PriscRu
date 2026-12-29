@@ -130,30 +130,36 @@ public static class ClipboardImpl
         if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
             using var handle = await ClipboardGdi.OpenAsync().ConfigureAwait(false);
             byte[] clipGraphics = null;
-            if (handle.ContainsFormat(canvasFormat)) {
-                clipGraphics = handle.GetFormatBytes(canvasFormat);
-            }
+            AvaBitmap clipImage = null;
+            // Each format is independent: a malformed/stale private graphics format must not
+            // discard an otherwise valid bitmap, nor a bad bitmap discard valid editable data.
+            try {
+                if (handle.ContainsFormat(canvasFormat))
+                    clipGraphics = handle.GetFormatBytes(canvasFormat);
+            } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
 
-            if (handle.ContainsImage()) {
-                using var gdi = handle.GetImage();
-                var bitmapData = gdi.LockBits(
-                    new Rectangle(0, 0, gdi.Width, gdi.Height),
-                    ImageLockMode.ReadOnly,
-                    PixelFormat.Format32bppPArgb);
+            try {
+                if (handle.ContainsImage()) {
+                    using var gdi = handle.GetImage();
+                    var bitmapData = gdi.LockBits(
+                        new Rectangle(0, 0, gdi.Width, gdi.Height),
+                        ImageLockMode.ReadOnly,
+                        PixelFormat.Format32bppPArgb);
+                    try {
+                        clipImage = new AvaBitmap(
+                            Avalonia.Platform.PixelFormat.Bgra8888,
+                            Avalonia.Platform.AlphaFormat.Premul,
+                            bitmapData.Scan0,
+                            new Avalonia.PixelSize(bitmapData.Width, bitmapData.Height),
+                            new Avalonia.Vector(gdi.HorizontalResolution, gdi.VerticalResolution),
+                            bitmapData.Stride);
+                    } finally {
+                        gdi.UnlockBits(bitmapData);
+                    }
+                }
+            } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
 
-                var bmp = new AvaBitmap(
-                    Avalonia.Platform.PixelFormat.Bgra8888,
-                    Avalonia.Platform.AlphaFormat.Premul,
-                    bitmapData.Scan0,
-                    new Avalonia.PixelSize(bitmapData.Width, bitmapData.Height),
-                    new Avalonia.Vector(gdi.HorizontalResolution, gdi.VerticalResolution),
-                    bitmapData.Stride);
-
-                gdi.UnlockBits(bitmapData);
-                return (bmp, clipGraphics);
-            }
-
-            return (null, clipGraphics);
+            return (clipImage, clipGraphics);
         } else {
             if (clipboard == null)
                 return (null, null);
@@ -164,13 +170,16 @@ public static class ClipboardImpl
             try {
                 using var data = await clipboard.TryGetDataAsync().ConfigureAwait(false);
                 if (data != null) {
-                    if (data.Contains(canvasDataFormat))
-                        clipGraphics = await data.TryGetValueAsync(canvasDataFormat).ConfigureAwait(false);
-                    // DataFormat.Bitmap rather than pngDataFormat: it resolves to the same native
-                    // identifier but also decodes whatever the source app published, so images
-                    // copied from other applications paste correctly.
-                    if (clipGraphics == null && data.Contains(DataFormat.Bitmap))
-                        clipImage = await data.TryGetValueAsync(DataFormat.Bitmap).ConfigureAwait(false);
+                    try {
+                        if (data.Contains(canvasDataFormat))
+                            clipGraphics = await data.TryGetValueAsync(canvasDataFormat).ConfigureAwait(false);
+                    } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                    // Fetch the bitmap even when private JSON is present; its validity (including
+                    // referenced files) is checked by the receiving editor, which may need fallback.
+                    try {
+                        if (data.Contains(DataFormat.Bitmap))
+                            clipImage = await data.TryGetValueAsync(DataFormat.Bitmap).ConfigureAwait(false);
+                    } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
                 }
             } catch {; }
 

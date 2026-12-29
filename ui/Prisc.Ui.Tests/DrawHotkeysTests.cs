@@ -55,7 +55,7 @@ namespace Prisc.Ui.Tests
             AssertRuns(new SimpleKeyGesture(Key.Back), "DeleteSelection");
 
             foreach (var tool in DrawPalette.Tools)
-                AssertRuns(DrawHotkeys.Tool(tool), "PickTool " + tool);
+                AssertRuns(DrawHotkeys.Tool(tool), tool == ToolType.Pointer ? "BeginTemporarySelection" : "PickTool " + tool);
             for (var i = 0; i < DrawPalette.Sizes.Count; i++)
                 AssertRuns(DrawHotkeys.Size(i), "SelectSize " + i);
             for (var i = 0; i < DrawPalette.Colors.Count; i++)
@@ -128,6 +128,36 @@ namespace Prisc.Ui.Tests
             Assert.Equal(new[] { "Close" }, controller.Calls);
         }
 
+        [Fact]
+        public void Held_physical_S_starts_once_and_release_or_focus_reset_ends_once()
+        {
+            var controller = new RecordingController();
+            var hotkeys = new DrawHotkeys(controller);
+            var key = DrawHotkeys.SelectionKey(Key.None, PhysicalKey.S);
+            Assert.Equal(Key.S, key);
+            Assert.True(hotkeys.KeyDown(key, KeyModifiers.None));
+            Assert.True(hotkeys.KeyDown(key, KeyModifiers.None));
+            hotkeys.KeyUp(key);
+            hotkeys.KeyUp(key);
+            hotkeys.KeyDown(key, KeyModifiers.None);
+            hotkeys.Reset();
+            hotkeys.Reset();
+            Assert.Equal(new[] { "BeginTemporarySelection", "EndTemporarySelection", "BeginTemporarySelection", "EndTemporarySelection" }, controller.Calls);
+        }
+
+        [Fact]
+        public void Escape_repeat_never_runs_second_layer_until_key_up()
+        {
+            var controller = new RecordingController { EscapeLayerPending = true };
+            var hotkeys = new DrawHotkeys(controller);
+            hotkeys.KeyDown(Key.Escape, KeyModifiers.None);
+            hotkeys.KeyDown(Key.Escape, KeyModifiers.None);
+            Assert.Equal(new[] { "EscapeLayer" }, controller.Calls);
+            hotkeys.KeyUp(Key.Escape);
+            hotkeys.KeyDown(Key.Escape, KeyModifiers.None);
+            Assert.Equal(new[] { "EscapeLayer", "StopDrawing" }, controller.Calls);
+        }
+
         private static void AssertRuns(SimpleKeyGesture gesture, string call)
         {
             var controller = new RecordingController();
@@ -145,11 +175,25 @@ namespace Prisc.Ui.Tests
             public bool CanClear => true;
             public event EventHandler Changed { add { } remove { } }
             public void PickTool(ToolType tool) => Calls.Add("PickTool " + tool);
+            public void ClickTool(ToolType tool) => Calls.Add("ClickTool " + tool);
+            public void PickArrowStyle(Prisc.Drawing.Graphics.ArrowHeadStyle style) => Calls.Add("PickArrowStyle " + style);
+            public void BeginTemporarySelection() => Calls.Add("BeginTemporarySelection");
+            public void EndTemporarySelection() => Calls.Add("EndTemporarySelection");
+            public void ToggleSelectionLock() => Calls.Add("ToggleSelectionLock");
+            public bool EscapeLayerPending { get; set; }
+            public bool TryHandleEscapeLayer()
+            {
+                if (!EscapeLayerPending) return false;
+                EscapeLayerPending = false;
+                Calls.Add("EscapeLayer");
+                return true;
+            }
             public void ToggleClickThrough() => Calls.Add("ToggleClickThrough");
             public void StopDrawing() => Calls.Add("StopDrawing");
             public void ToggleHide() => Calls.Add("ToggleHide");
             public void ToggleKeys() => Calls.Add("ToggleKeys");
             public void SelectColor(int index) => Calls.Add("SelectColor " + index);
+            public void OpenColorPicker() { }
             public void SelectSize(int index) => Calls.Add("SelectSize " + index);
             public void Undo() => Calls.Add("Undo");
             public void ClearAll() => Calls.Add("ClearAll");

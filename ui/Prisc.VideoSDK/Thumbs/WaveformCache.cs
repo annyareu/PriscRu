@@ -77,7 +77,7 @@ namespace Prisc.VideoSDK.Thumbs
                 if (!source.Exists)
                     return null;
 
-                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
                 using var reader = new BinaryReader(stream);
 
                 var magic = reader.ReadBytes(MagicBytes.Length);

@@ -282,6 +282,9 @@ pub struct CliArgs {
     /// for text").
     #[arg(long)]
     pub no_upload: bool,
+    /// Hide local Telegram hand-off and its selection-panel accelerator.
+    #[arg(long)]
+    pub no_telegram: bool,
 
     /// Hide the SHARE button. Not the opposite of `--share`, which is a
     /// mode: this hides the strip's button and its accelerator, while
@@ -374,6 +377,7 @@ impl CliArgs {
             share_mode: self.share,
             panel_features: PanelFeatures {
                 upload: !self.no_upload,
+                telegram: !self.no_telegram,
                 share: !self.no_share,
                 scroll_capture: !self.no_scroll_capture,
                 video: !self.no_video,
@@ -486,6 +490,7 @@ mod tests {
         let none = CliArgs::parse_from([
             "prisc_capture",
             "--no-upload",
+            "--no-telegram",
             "--no-share",
             "--no-scroll-capture",
             "--no-video",
@@ -497,6 +502,7 @@ mod tests {
             none.panel_features,
             PanelFeatures {
                 upload: false,
+                telegram: false,
                 share: false,
                 scroll_capture: false,
                 video: false,
@@ -505,6 +511,10 @@ mod tests {
             }
         );
 
+        let no_upload = CliArgs::parse_from(["prisc_capture", "--no-upload"]).into_settings();
+        assert!(!no_upload.panel_features.upload && no_upload.panel_features.telegram);
+        let no_telegram = CliArgs::parse_from(["prisc_capture", "--no-telegram"]).into_settings();
+        assert!(no_telegram.panel_features.upload && !no_telegram.panel_features.telegram);
         let no_ocr = CliArgs::parse_from(["prisc_capture", "--no-ocr"]).into_settings();
         assert!(!no_ocr.panel_features.ocr);
         assert!(no_ocr.panel_features.upload && no_ocr.panel_features.scroll_capture && no_ocr.panel_features.share);

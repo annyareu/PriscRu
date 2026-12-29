@@ -13,7 +13,7 @@ namespace Prisc.UI.Services
     /// the standing encoder and after-render settings) and the user's own in
     /// <see cref="SettingsVideoEditor.RenderUserPresets"/>. Platform-free.
     /// </summary>
-    public sealed class RenderPresetKind : IPresetKind<RenderUserPreset>
+    public sealed class RenderPresetKind : IPresetKind<RenderUserPreset>, IPresetDisplayOrdering
     {
         private readonly SettingsVideoEditor _settings;
 
@@ -68,6 +68,12 @@ namespace Prisc.UI.Services
             (_settings.RenderUserPresets ?? new List<RenderUserPreset>()).Where(p => p != null).ToList();
 
         public void SetCustom(List<RenderUserPreset> presets) => _settings.RenderUserPresets = presets;
+
+        public List<string> DisplayOrder
+        {
+            get => _settings.RenderPresetOrder;
+            set => _settings.RenderPresetOrder = value;
+        }
 
         public string IdOf(RenderUserPreset preset) => preset.Id ?? "";
 

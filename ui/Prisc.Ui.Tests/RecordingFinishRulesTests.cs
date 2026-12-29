@@ -7,6 +7,22 @@ namespace Prisc.Ui.Tests
     public class RecordingFinishRulesTests
     {
         [Theory]
+        [InlineData(true, true, true, true, true, false)]
+        [InlineData(true, true, false, true, false, false)]
+        [InlineData(true, false, true, false, true, false)]
+        [InlineData(true, false, false, false, false, true)]
+        [InlineData(false, true, true, false, false, false)]
+        [InlineData(false, true, false, false, false, false)]
+        [InlineData(false, false, true, false, false, false)]
+        [InlineData(false, false, false, false, false, false)]
+        public void Visibility_always_offers_a_safe_finish_while_recording(bool recording, bool folder,
+            bool editor, bool expectedFolder, bool expectedEditor, bool expectedStop)
+        {
+            Assert.Equal((expectedFolder, expectedEditor, expectedStop),
+                RecordingFinishRules.VisibleButtons(recording, folder, editor));
+        }
+
+        [Theory]
         [InlineData(RecordingFinishAction.VideoEditor)]
         [InlineData(RecordingFinishAction.RecentsPage)]
         [InlineData(RecordingFinishAction.OutputFolder)]

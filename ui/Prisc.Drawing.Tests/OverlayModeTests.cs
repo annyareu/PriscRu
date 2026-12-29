@@ -194,6 +194,25 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaFact]
+        public void Overlay_Escape_aborts_unfinished_brush_keeps_tool_and_does_not_consume_late_release()
+        {
+            var canvas = new DrawingCanvas { IsOverlayMode = true, Tool = ToolType.Brush };
+            var window = Host(canvas);
+            var pointer = MakePointer();
+            Press(canvas, pointer, new Point(10, 10), MouseButton.Left);
+            Assert.True(canvas.TryCancelOverlayDraft());
+            Assert.False(canvas.IsToolDragActive);
+            Assert.Equal(ToolType.Brush, canvas.Tool);
+            Release(canvas, pointer, new Point(20, 20));
+            Assert.Empty(canvas.GraphicsList);
+            Assert.False(canvas.TryCancelOverlayDraft());
+            Press(canvas, pointer, new Point(30, 30), MouseButton.Left);
+            Release(canvas, pointer, new Point(60, 50));
+            Assert.Single(canvas.GraphicsList);
+            window.Close();
+        }
+
+        [AvaloniaFact]
         public void Eraser_InTheEditor_AlsoStaysActive_AndADoubleClickIsTwoClicks()
         {
             // the eraser is overlay-only in practice, but its gates must not depend on the mode

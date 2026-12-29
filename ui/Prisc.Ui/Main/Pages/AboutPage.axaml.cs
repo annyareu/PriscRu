@@ -72,7 +72,7 @@ namespace Prisc.UI.Pages
                 Sections = LoadCredits().Sections,
             };
 
-            BindEnumCombo(UpdateIntervalCombo, nameof(SettingsGeneral.UpdateCheckInterval), typeof(UpdateInterval));
+            BindEnumCombo(UpdateIntervalCombo, nameof(SettingsGeneral.UpdateCheckInterval), SettingsGeneral.AvailableUpdateIntervals);
             InitializeUpdateGroup();
 
             // the header's Reset (as on every settings group) covers the update options only; the
@@ -160,11 +160,11 @@ namespace Prisc.UI.Pages
 
         /// <summary>Enum ComboBox with [Description] display names, same as the generated
         /// settings pages (SettingsControlFactory).</summary>
-        private static void BindEnumCombo(ComboBox combo, string propertyName, Type enumType)
+        private static void BindEnumCombo(ComboBox combo, string propertyName, System.Collections.IEnumerable values)
         {
             combo.ItemTemplate = new FuncDataTemplate<object>((o, ns) =>
                 new TextBlock { Text = SettingsControlFactory.GetEnumDisplayString(o) });
-            combo.ItemsSource = Enum.GetValues(enumType);
+            combo.ItemsSource = values;
             combo.Bind(ComboBox.SelectedItemProperty, new Avalonia.Data.Binding(propertyName)
             {
                 Mode = Avalonia.Data.BindingMode.TwoWay,

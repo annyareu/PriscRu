@@ -17,8 +17,8 @@ use crate::{Gesture, Key, Modifiers};
 pub enum Os {
     Windows,
     MacOS,
-    /// Every other OS. It has no reserved gestures, calls Meta "Super", refuses no key (there is
-    /// no hook backend to refuse one) and has PC keyboards, so its keycaps are the Windows ones.
+    /// Every other OS. It has no hook backend; standard editing chords are still protected.
+    /// It calls Meta "Super" and has PC keyboards, so its keycaps are the Windows ones.
     Linux,
 }
 
@@ -43,6 +43,27 @@ const CONTROL_SHIFT: u8 = CONTROL | Modifiers::SHIFT.bits();
 const CMD_SHIFT: u8 = CMD | Modifiers::SHIFT.bits();
 const CMD_ALT: u8 = CMD | ALT;
 const CMD_CONTROL: u8 = CMD | CONTROL;
+const SHIFT: u8 = Modifiers::SHIFT.bits();
+
+/// Clipboard/text editing gestures are local to the foreground application, never global hooks.
+/// Exact modifiers preserve deliberate combinations such as Ctrl+Alt+V and Ctrl+Shift+PrintScreen.
+pub fn is_editing_reserved_on(gesture: Gesture, os: Os) -> bool {
+    let combination = (gesture.key, gesture.modifiers.bits());
+    match os {
+        Os::Windows | Os::Linux => matches!(
+            combination,
+            (Key::C | Key::V | Key::X | Key::A | Key::Z | Key::Y | Key::Insert, CONTROL)
+                | (Key::C | Key::V | Key::X | Key::Z | Key::Y, CONTROL_SHIFT)
+                | (Key::Insert | Key::Delete, SHIFT)
+                | (Key::V, CMD)
+        ),
+        Os::MacOS => matches!(
+            combination,
+            (Key::C | Key::V | Key::X | Key::A | Key::Z | Key::Y, CMD)
+                | (Key::C | Key::V | Key::X | Key::Z | Key::Y, CMD_SHIFT)
+        ),
+    }
+}
 
 /// Whether `os` needs `gesture` for itself. The modifiers must match exactly: Ctrl+Alt+Tab is not
 /// Alt+Tab.
@@ -54,8 +75,11 @@ const CMD_CONTROL: u8 = CMD | CONTROL;
 ///   leaving the window (Cmd+Q, Cmd+W, Cmd+H, Cmd+M) and the ways out of a hung app (Force Quit,
 ///   Cmd+Opt+Esc; Lock Screen, Ctrl+Cmd+Q). Cmd+Shift+3/4/5 stay bindable: taking over the
 ///   screenshot keys is a screenshot tool's business.
-/// - Linux: none.
+/// - Linux: common editing chords only (no native hook backend).
 pub fn is_system_reserved_on(gesture: Gesture, os: Os) -> bool {
+    if is_editing_reserved_on(gesture, os) {
+        return true;
+    }
     let combination = (gesture.key, gesture.modifiers.bits());
     match os {
         Os::Windows => matches!(
@@ -82,7 +106,25 @@ mod tests {
             .unwrap_or_else(|e| panic!("{text:?}: {e}"))
     }
 
-    /// The Windows cases of the C# table this replaced (HotkeyGestureTests), kept verbatim.
+    #[test]
+    fn editing_keys_are_never_global_and_capture_keys_stay_available() {
+        for text in ["Control+C", "Control+V", "Control+X", "Control+A", "Control+Z", "Control+Y",
+                     "Control+Shift+C", "Control+Shift+V", "Control+Shift+Z", "Control+Insert",
+                     "Shift+Insert", "Shift+Delete", "Meta+V"] {
+            assert!(is_editing_reserved_on(g(text), Os::Windows), "{text}");
+            assert!(is_system_reserved_on(g(text), Os::Windows), "{text}");
+        }
+        for text in ["Meta+C", "Meta+V", "Meta+X", "Meta+A", "Meta+Z", "Meta+Shift+V", "Meta+Shift+Z"] {
+            assert!(is_editing_reserved_on(g(text), Os::MacOS), "{text}");
+        }
+        for text in ["PrintScreen", "Control+PrintScreen", "Control+Shift+PrintScreen", "Control+Alt+V",
+                     "Control+Shift+D1"] {
+            assert!(!is_system_reserved_on(g(text), Os::Windows), "{text}");
+        }
+        assert!(!is_system_reserved_on(g("Meta+Shift+D2"), Os::MacOS));
+    }
+
+    /// The Windows task-switching cases of the C# table this replaced (HotkeyGestureTests).
     #[test]
     fn windows_reserves_task_switching_and_task_manager_only() {
         for text in ["Alt+Tab", "Alt+Shift+Tab", "Alt+Escape", "Control+Escape", "Control+Shift+Escape"] {
@@ -131,7 +173,7 @@ mod tests {
             "Shift+Meta+D5",
             "Shift+Meta+Q",
             "Alt+Tab",
-            "Meta+A",
+            "Meta+B",
             "Control+Meta+W",
         ] {
             assert!(!is_system_reserved_on(g(text), Os::MacOS), "{text}");

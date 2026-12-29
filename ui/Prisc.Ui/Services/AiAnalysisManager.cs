@@ -296,6 +296,7 @@ namespace Prisc.UI.Services
                     if (_disposed || _queue.Count == 0)
                     {
                         _workerRunning = false;
+                        Monitor.PulseAll(_sync);
                         return;
                     }
 
@@ -403,6 +404,16 @@ namespace Prisc.UI.Services
                     entry.Cts?.Cancel();
                 _entries.Clear();
                 _queue.Clear();
+
+                // Cancellation alone still leaves the active native decoder alive until the
+                // worker unwinds. Wait briefly, releasing _sync so the worker can finish.
+                long deadline = Environment.TickCount64 + 5000;
+                while (_workerRunning)
+                {
+                    int remaining = (int)Math.Max(0, deadline - Environment.TickCount64);
+                    if (remaining == 0 || !Monitor.Wait(_sync, remaining))
+                        break;
+                }
             }
         }
     }

@@ -38,6 +38,56 @@ namespace Prisc.Config.Presets
             return all;
         }
 
+        /// <summary>Display order only: stable ids from saved preferences, ignoring stale or
+        /// duplicate ids and appending new presets. All() stays built-in-first for matching.</summary>
+        public static IReadOnlyList<T> Displayed<T>(IPresetKind<T> kind) where T : class
+        {
+            var all = All(kind);
+            if (kind is not IPresetDisplayOrdering ordering || ordering.DisplayOrder is not { Count: > 0 } ids)
+                return all;
+
+            var byId = all.ToDictionary(p => kind.IdOf(p) ?? "", KeyComparer);
+            var result = new List<T>();
+            foreach (var id in ids)
+                if (id != null && byId.Remove(id, out var preset))
+                    result.Add(preset);
+            result.AddRange(all.Where(p => byId.ContainsKey(kind.IdOf(p) ?? "")));
+            return result;
+        }
+
+        public static bool HasCustomDisplayOrder<T>(IPresetKind<T> kind) where T : class =>
+            !Displayed(kind).Select(kind.IdOf).SequenceEqual(All(kind).Select(kind.IdOf), KeyComparer);
+
+        /// <summary>Moves any displayed preset without modifying its identity, settings or values.</summary>
+        public static bool MoveDisplayed<T>(IPresetKind<T> kind, string id, int delta) where T : class
+        {
+            if (kind is not IPresetDisplayOrdering)
+                return false;
+            var ids = Displayed(kind).Select(kind.IdOf).ToList();
+            var index = ids.FindIndex(k => KeyComparer.Equals(k, id));
+            if (index < 0 || delta == 0)
+                return false;
+            var target = Math.Clamp(index + delta, 0, ids.Count - 1);
+            if (index == target)
+                return false;
+            ids.RemoveAt(index);
+            ids.Insert(target, id);
+            SaveDisplayOrder(kind, ids);
+            return true;
+        }
+
+        /// <summary>Normalizes an explicit display order and clears the preference when the
+        /// result is the original model order.</summary>
+        public static void SaveDisplayOrder<T>(IPresetKind<T> kind, IEnumerable<string> ids) where T : class
+        {
+            if (kind is not IPresetDisplayOrdering ordering)
+                return;
+            var original = All(kind).Select(kind.IdOf).ToList();
+            var known = new HashSet<string>(original, KeyComparer);
+            var order = ids.Where(k => k != null && known.Contains(k)).Concat(original).Distinct(KeyComparer).ToList();
+            ordering.DisplayOrder = order.SequenceEqual(original, KeyComparer) ? null : order;
+        }
+
         /// <summary>The preset <paramref name="id"/> names, built-ins first, or null when none
         /// does (it was deleted, or the key is <see cref="MoreKey"/>).</summary>
         public static T Find<T>(IPresetKind<T> kind, string id) where T : class
@@ -142,6 +192,8 @@ namespace Prisc.Config.Presets
 
             kind.SetCustom(list);
             kind.OnRemoved(id);
+            if (kind is IPresetDisplayOrdering { DisplayOrder: { } order })
+                SaveDisplayOrder(kind, order);
         }
 
         /// <summary>
@@ -153,6 +205,8 @@ namespace Prisc.Config.Presets
         {
             var removed = kind.Custom.Where(p => p != null).Select(kind.IdOf).ToList();
             kind.SetCustom(new List<T>());
+            if (kind is IPresetDisplayOrdering ordering)
+                ordering.DisplayOrder = null;
             foreach (var id in removed)
             {
                 if (!String.IsNullOrEmpty(id))
@@ -222,7 +276,12 @@ namespace Prisc.Config.Presets
             }
 
             var names = All(kind).Select(kind.NameOf);
-            copy = kind.WithIdentity(source, kind.NewId(), CopyName(names, kind.NameOf(source)));
+            // The built-in's name is neutral for stable matching; the editable copy starts with
+            // the label the user actually clicked. Never translate a user's existing custom name.
+            var sourceName = IsBuiltIn(kind, id)
+                ? Prisc.Localization.Loc.Translate(kind.NameOf(source))
+                : kind.NameOf(source);
+            copy = kind.WithIdentity(source, kind.NewId(), CopyName(names, sourceName));
 
             var index = list.FindIndex(p => KeyComparer.Equals(kind.IdOf(p), id));
             if (index >= 0)
@@ -258,7 +317,8 @@ namespace Prisc.Config.Presets
             var taken = new HashSet<string>((existingNames ?? Enumerable.Empty<string>()).Select(n => CleanName(n) ?? ""),
                 StringComparer.OrdinalIgnoreCase);
 
-            var stem = (CleanName(name) ?? UntitledName) + " copy";
+            var stem = Prisc.Localization.Loc.T("Preset_CopyName",
+                CleanName(name) ?? Prisc.Localization.Loc.T("SettingsExtra_f3e14ef57683"));
             if (!taken.Contains(stem))
                 return stem;
 

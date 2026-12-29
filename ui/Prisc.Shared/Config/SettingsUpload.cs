@@ -60,8 +60,8 @@ namespace Prisc.Config
 
     public class SettingsUpload : SimpleNotifyObject
     {
-        /// <summary>The mode banner at the top of the Uploads page; Off hides the rest of the
-        /// page and every upload entry point in the app (see <see cref="UploadsMode"/>).</summary>
+        /// <summary>The cloud mode banner; Off hides cloud provider controls and upload entry points,
+        /// not the independent local Telegram switch (see <see cref="UploadsMode"/>).</summary>
         [ModeSelector(Feature = "Uploads")]
         public UploadsMode Mode
         {
@@ -83,6 +83,13 @@ namespace Prisc.Config
         [Browsable(false)]
         public Dictionary<string, UploadProviderConfig> ProviderConfig { get; set; } = new(StringComparer.Ordinal);
 
+        /// <summary>Local Telegram Desktop sharing is independent of cloud-upload providers and Mode.</summary>
+        public bool TelegramEnabled
+        {
+            get => _telegramEnabled;
+            set => Set(ref _telegramEnabled, value);
+        }
+
         [DisplayName("Zip risky file types before uploading")]
         [Description("Wrap executables and scripts in a zip, since browsers block downloading them directly.")]
         public bool WrapDangerousUploadsInZip
@@ -92,6 +99,7 @@ namespace Prisc.Config
         }
 
         private UploadsMode _mode = UploadsMode.On;
+        private bool _telegramEnabled = true;
         private bool _wrapDangerousUploadsInZip = true;
 
         private List<UploadProviderInfo> _providers = new();

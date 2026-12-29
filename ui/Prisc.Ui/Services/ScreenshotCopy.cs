@@ -36,7 +36,7 @@ namespace Prisc.UI
                 return;
 
             var directory = settings.ScreenshotCopyDirectory;
-            var pattern = settings.FilenamePattern;
+            var pattern = settings.ResolveFilenamePattern();
             _ = Task.Run(() => Save(source, directory, pattern));
         }
 
@@ -94,9 +94,8 @@ namespace Prisc.UI
         private static string FileName(string dir, string pattern)
         {
             // an extension typed into the pattern would be doubled by the one appended to it.
-            if (String.IsNullOrWhiteSpace(pattern))
-                pattern = SettingsCapture.DefaultFilenamePattern;
-            pattern = Path.GetFileNameWithoutExtension(pattern);
+            pattern = LocalizedFilenamePatterns.Resolve(pattern);
+            pattern = LocalizedFilenamePatterns.StripExtension(pattern);
 
             string name;
             try

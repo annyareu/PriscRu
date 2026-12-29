@@ -104,6 +104,11 @@ fn a_real_hook_reports_its_state_refuses_bad_gestures_and_closes_after_stop() {
         (S::InvalidArg as i32, 0, R::InvalidModifiers as i32)
     );
     assert_eq!(gesture(Key::LeftShift as i32, 0), (S::InvalidArg as i32, 0, R::ModifierOnly as i32));
+    let editing_mods = if cfg!(target_os = "macos") { Modifiers::META } else { Modifiers::CONTROL };
+    for key in [Key::C, Key::V, Key::X, Key::A, Key::Z] {
+        assert_eq!(gesture(key as i32, editing_mods.bits() as u32),
+                   (S::InvalidArg as i32, 0, R::Reserved as i32));
+    }
     // held while down, live while running: either way an id, stable and never reused
     assert_eq!(gesture(Key::F19 as i32, mods), (S::Ok as i32, 1, R::None as i32));
     assert_eq!(gesture(Key::F19 as i32, mods), (S::InvalidArg as i32, 0, R::Duplicate as i32));

@@ -30,12 +30,14 @@ namespace Prisc.Ui.Tests
         // ---- layout ----
 
         [Fact]
-        public void Every_action_is_on_the_page_exactly_once()
+        public void Every_global_action_is_on_the_page_exactly_once()
         {
             var shown = HotkeyPageLayout.Sections.SelectMany(s => s.Actions).ToList();
 
             Assert.Equal(shown.Count, shown.Distinct().Count());
-            Assert.Equal(Enum.GetValues<HotkeyId>().OrderBy(i => i), shown.OrderBy(i => i));
+            Assert.Equal(Enum.GetValues<HotkeyId>().Where(i => i != HotkeyId.ClipboardUpload).OrderBy(i => i),
+                shown.OrderBy(i => i));
+            Assert.DoesNotContain(HotkeyId.ClipboardUpload, shown);
         }
 
         [Fact]

@@ -56,6 +56,11 @@ namespace Prisc.UI.DrawOnScreen
 
         private readonly IDrawOnScreenController _controller;
         private readonly HashSet<Key> _held = new();
+        private bool _selectionKeyBound;
+
+        // Physical S works independently of the active keyboard layout. Other hotkeys retain their
+        // existing mapping. TextBox input is filtered by the host, never by this mapping.
+        public static Key SelectionKey(Key key, PhysicalKey physical) => physical == PhysicalKey.S ? Key.S : key;
 
         public DrawHotkeys(IDrawOnScreenController controller)
         {
@@ -71,14 +76,31 @@ namespace Prisc.UI.DrawOnScreen
                 return false;
 
             if (!repeat || Matches(Undo, key, modifiers))
+            {
+                if (key == Key.S)
+                    _selectionKeyBound = true;
                 run(_controller);
+            }
             return true;
         }
 
-        public void KeyUp(Key key) => _held.Remove(key);
+        public void KeyUp(Key key)
+        {
+            _held.Remove(key);
+            if (key == Key.S && _selectionKeyBound)
+            {
+                _selectionKeyBound = false;
+                _controller.EndTemporarySelection();
+            }
+        }
 
-        /// <summary>Forgets the held keys, for when the window loses the keyboard: their key-ups go elsewhere.</summary>
-        public void Reset() => _held.Clear();
+        /// <summary>Forget held keys only after the session loses the keyboard, not on internal focus changes.</summary>
+        public void Reset()
+        {
+            if (_selectionKeyBound)
+                KeyUp(Key.S);
+            _held.Clear();
+        }
 
         /// <summary>The command bound to <paramref name="key"/> with exactly <paramref name="modifiers"/>, or null.</summary>
         public static Action<IDrawOnScreenController> Find(Key key, KeyModifiers modifiers)
@@ -111,6 +133,8 @@ namespace Prisc.UI.DrawOnScreen
             {
                 (ClickThrough, c =>
                 {
+                    if (c.TryHandleEscapeLayer())
+                        return;
                     if (c.State.Frozen)
                         c.Close();
                     else
@@ -129,7 +153,8 @@ namespace Prisc.UI.DrawOnScreen
                 bindings.Add((new SimpleKeyGesture(Key.Back, KeyModifiers.Control), c => c.ClearAll()));
 
             foreach (var tool in DrawPalette.Tools)
-                bindings.Add((Tool(tool), c => c.PickTool(tool)));
+                bindings.Add((Tool(tool), tool == ToolType.Pointer
+                    ? c => c.BeginTemporarySelection() : c => c.PickTool(tool)));
 
             for (var i = 0; i < DrawPalette.Sizes.Count; i++)
             {

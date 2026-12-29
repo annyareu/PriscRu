@@ -23,6 +23,10 @@ namespace Prisc.UI.Controls.Tray
         public static readonly StyledProperty<Color> DotColorProperty =
             AvaloniaProperty.Register<TraySwatch, Color>(nameof(DotColor), Colors.White);
 
+        /// <summary>Optional alternative fill for a special-purpose swatch, e.g. a colour picker.</summary>
+        public static readonly StyledProperty<IBrush> DotBrushProperty =
+            AvaloniaProperty.Register<TraySwatch, IBrush>(nameof(DotBrush));
+
         public static readonly StyledProperty<bool> IsSelectedProperty =
             AvaloniaProperty.Register<TraySwatch, bool>(nameof(IsSelected));
 
@@ -33,13 +37,19 @@ namespace Prisc.UI.Controls.Tray
         static TraySwatch()
         {
             ControlThemes.EnsureRegistered();
-            AffectsRender<TraySwatch>(DotColorProperty, RingBrushProperty, BackgroundProperty);
+            AffectsRender<TraySwatch>(DotColorProperty, DotBrushProperty, RingBrushProperty, BackgroundProperty);
         }
 
         public Color DotColor
         {
             get => GetValue(DotColorProperty);
             set => SetValue(DotColorProperty, value);
+        }
+
+        public IBrush DotBrush
+        {
+            get => GetValue(DotBrushProperty);
+            set => SetValue(DotBrushProperty, value);
         }
 
         public bool IsSelected
@@ -70,7 +80,13 @@ namespace Prisc.UI.Controls.Tray
                 context.DrawEllipse(null, new Pen(ring, TrayTokens.SwatchRing), center, ringRadius, ringRadius);
             }
 
-            TrayDots.Paint(context, center, TrayTokens.SwatchDot, DotColor, alwaysEdged: true);
+            if (DotBrush is { } fill)
+            {
+                context.DrawEllipse(fill, null, center, radius, radius);
+                context.DrawEllipse(null, new Pen(TrayTokens.DotHairline, 1), center, radius - 0.5, radius - 0.5);
+            }
+            else
+                TrayDots.Paint(context, center, TrayTokens.SwatchDot, DotColor, alwaysEdged: true);
         }
     }
 

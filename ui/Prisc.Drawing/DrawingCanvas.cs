@@ -31,6 +31,10 @@ namespace Prisc.Drawing
         // TwoWay default binding mode where the WPF DependencyProperty declared it)
         // ====================================================================
 
+        /// <summary>Style of newly drawn arrows in a screen-overlay session. This is not an
+        /// editor setting: ordinary image-editor arrows keep the historical default.</summary>
+        public ArrowHeadStyle NewArrowHeadStyle { get; set; } = ArrowHeadStyle.Tapered;
+
         public static readonly StyledProperty<ToolType> ToolProperty =
             AvaloniaProperty.Register<DrawingCanvas, ToolType>(nameof(Tool));
 
@@ -640,6 +644,7 @@ namespace Prisc.Drawing
                 point => new GraphicArrow(ObjectColor, LineWidth, point, point)
                 {
                     DashStyle = DashStyle,
+                    HeadStyle = IsOverlayMode ? NewArrowHeadStyle : ArrowHeadStyle.Tapered,
                 },
                 (point, g) => g.MoveHandleTo(point, 2),
                 snapMode: SnapMode.All);
@@ -2417,6 +2422,26 @@ namespace Prisc.Drawing
 
         /// <summary>Escape in repeat mode first cancels unfinished work, then leaves the
         /// selected tool on a fresh idle press. Pointer, one-shot and overlay behavior is unchanged.</summary>
+        public bool TryCancelOverlayDraft()
+        {
+            if (!IsOverlayMode || !(IsToolDragActive || IsMouseCaptured || IsTextEditing))
+                return false;
+            if (IsToolDragActive && Tool != ToolType.Pointer)
+                _skipCancelledRepeatRelease = true;
+            if (IsTextEditing)
+            {
+                foreach (var tool in _toolStore.Values.Select(d => d.Instance).OfType<global::Prisc.Drawing.Tools.ToolText>())
+                    if (tool.TryAbortTextEdit(this))
+                        break;
+                if (!IsToolDragActive && !IsMouseCaptured)
+                    return true;
+            }
+            // Pointer move/resize keeps the pre-existing completion semantics; a drawing/eraser
+            // draft or unfinished text is aborted, never recorded as a new graphic.
+            CancelCurrentOperation(preserveTool: true);
+            return true;
+        }
+
         public void CancelCurrentOperation()
         {
             bool repeatTool = !IsOverlayMode && KeepDrawingToolSelected

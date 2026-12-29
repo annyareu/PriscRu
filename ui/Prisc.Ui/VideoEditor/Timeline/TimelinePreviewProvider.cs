@@ -418,15 +418,22 @@ namespace Prisc.UI.VideoEditor.Timeline
             _filmstrip.Changed -= OnProviderChanged;
             _waveform.Changed -= OnProviderChanged;
             _session.ProjectChanged -= OnProjectChanged;
-            _filmstrip.Dispose();
-            _waveform.Dispose();
-
-            foreach (var strip in _strips.Values)
-                strip.Dispose();
-            _strips.Clear();
-            _peaks.Clear();
-            _denoisePaths.Clear();
-            _captures.Clear();
+            // The two providers own independent native readers; either must be released even
+            // if the other throws during teardown.
+            try { _filmstrip.Dispose(); }
+            finally
+            {
+                try { _waveform.Dispose(); }
+                finally
+                {
+                    foreach (var strip in _strips.Values)
+                        strip.Dispose();
+                    _strips.Clear();
+                    _peaks.Clear();
+                    _denoisePaths.Clear();
+                    _captures.Clear();
+                }
+            }
         }
 
         private string ResolvePath(Guid sourceId)

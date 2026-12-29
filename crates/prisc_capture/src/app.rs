@@ -1482,6 +1482,9 @@ impl App {
         let Some(cycle) = self.cycle.as_mut() else {
             return;
         };
+        if matches!(command, Command::Telegram) && !cycle.settings.panel_features.telegram {
+            return;
+        }
         let active_peek_image = cycle.locked_peek.as_ref().and_then(|cmd| {
             cycle
                 .peek_images

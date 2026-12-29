@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia;
@@ -106,6 +107,9 @@ namespace Prisc.UI.VideoEditor
         private bool _playerUpdatePending; // an edit arrived while the player was Opening — re-applied on Ready
         private bool _emptyEditShown; // the status overlay currently shows the empty-edit notice
         private bool _closing;
+        // Direct worker tasks only; the UI continuation is never waited on during close.
+        private readonly CancellationTokenSource _mediaReadCancellation = new();
+        private readonly HashSet<Task> _mediaReads = new();
         // item count at the last RefreshTimelineCollapse, so a new item can open a collapsed
         // timeline; -1 until the first refresh, which treats an occupied timeline as an arrival.
         private int _timelineItemCount = -1;
@@ -317,6 +321,17 @@ namespace Prisc.UI.VideoEditor
             CommandRender = new RelayCommand { Executed = _ => RenderClicked(), Text = Loc.T("VideoSave_MenuButton") };
 
             InitializeComponent();
+            btnTelegramVideo.IsVisible = TelegramShare.IsEnabled;
+            if (SettingsRoot.Current?.Uploads is { } telegramSettings)
+            {
+                PropertyChangedEventHandler handler = (_, e) =>
+                {
+                    if (String.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(SettingsUpload.TelegramEnabled))
+                        btnTelegramVideo.IsVisible = TelegramShare.IsEnabled;
+                };
+                telegramSettings.PropertyChanged += handler;
+                Closed += (_, _) => telegramSettings.PropertyChanged -= handler;
+            }
             btnOpenSourceVideo.IsVisible = btnRevealSourceVideo.IsVisible = OriginalVideoPath != null;
 
             // the inspector first: bound from XAML ({Binding Inspector}) it would inherit this
@@ -747,6 +762,35 @@ namespace Prisc.UI.VideoEditor
             await StartPlaybackAsync();
         }
 
+        private async Task<T> ReadMediaAsync<T>(Func<CancellationToken, T> work)
+        {
+            var token = _mediaReadCancellation.Token;
+            token.ThrowIfCancellationRequested();
+            var task = Task.Run(() => { token.ThrowIfCancellationRequested(); return work(token); }, token);
+            _mediaReads.Add(task);
+            try { return await task; }
+            finally { _mediaReads.Remove(task); }
+        }
+
+        private void StopMediaReadsOnClose()
+        {
+            _mediaReadCancellation.Cancel();
+            // The work itself does not marshal synchronously to the UI; its continuations
+            // merely return values to an already closing window. Drain those native readers.
+            var pending = _mediaReads.Where(task => !task.IsCompleted).ToArray();
+            if (pending.Length == 0)
+                return;
+            try
+            {
+                if (!Task.WaitAll(pending, TimeSpan.FromSeconds(5)))
+                    Debug.WriteLine("Video editor: media probe still unwinding after close timeout");
+            }
+            catch (AggregateException)
+            {
+                // Canceled/faulted reads are handled by their own awaiting callers.
+            }
+        }
+
         private async Task StartPlaybackAsync()
         {
             if (!FFmpegLoader.TryInitialize(FFmpegLoader.FindBesideRecorder))
@@ -781,10 +825,12 @@ namespace Prisc.UI.VideoEditor
                 MediaProbeResult probe;
                 try
                 {
-                    probe = await Task.Run(() => MediaProbe.ProbeDetailed(_videoPath));
+                    probe = await ReadMediaAsync(token => MediaProbe.ProbeDetailed(_videoPath));
                 }
                 catch (Exception ex)
                 {
+                    if (_closing)
+                        return;
                     Debug.WriteLine("Video editor probe failed: " + ex);
                     SentryConfig.CaptureHandled(ex, "videoeditor.open");
                     ShowOpenFailure(Loc.T("VideoExtra_Could_not_open_the_video_4c7cee2") + ex.Message);
@@ -812,11 +858,13 @@ namespace Prisc.UI.VideoEditor
                     var hints = RecordingTrackHints.From(_session);
                     var editDocPath = _editDocPath;
                     var videoPath = _videoPath;
-                    project = await Task.Run(() => VideoEditPersistence.LoadOrCreate(editDocPath, videoPath, probe,
-                        audioTrackNames, hints, AudioSilenceScan.FindSilentStreams));
+                    project = await ReadMediaAsync(token => VideoEditPersistence.LoadOrCreate(editDocPath, videoPath, probe,
+                        audioTrackNames, hints, (path, streams) => AudioSilenceScan.FindSilentStreams(path, streams, token)));
                 }
                 catch (Exception ex)
                 {
+                    if (_closing)
+                        return;
                     Debug.WriteLine("Video editor load failed: " + ex);
                     SentryConfig.CaptureHandled(ex, "videoeditor.open");
                     ShowOpenFailure(Loc.T("VideoExtra_Could_not_open_the_video_4c7cee2") + ex.Message);
@@ -925,6 +973,8 @@ namespace Prisc.UI.VideoEditor
         /// <summary>Creates the player and opens it on a snapshot of the current project.</summary>
         private async Task OpenPlayerAsync()
         {
+            if (_closing)
+                return;
             var snapshot = _editor.SnapshotForPlayer();
             preview.SetProject(snapshot);
 
@@ -936,6 +986,7 @@ namespace Prisc.UI.VideoEditor
             _player.PositionChanged += Player_PositionChanged;
             _player.StateChanged += Player_StateChanged;
             preview.AttachPlayer(_player);
+            var openingPlayer = _player;
 
             try
             {
@@ -946,7 +997,7 @@ namespace Prisc.UI.VideoEditor
                 // playback rate moving at all (GitHub #187). The sidecar directory is where the
                 // denoise/matte files land (beside videoedit.json) — null under --video-edit,
                 // which plays every stream raw.
-                await _player.OpenAsync(snapshot, new VideoOpenOptions
+                await openingPlayer.OpenAsync(snapshot, new VideoOpenOptions
                 {
                     MaxPresentHeight = 1080,
                     MaxPresentFps = PreviewRefreshRate(),
@@ -955,14 +1006,16 @@ namespace Prisc.UI.VideoEditor
             }
             catch (Exception ex)
             {
+                if (_closing || !ReferenceEquals(openingPlayer, _player))
+                    return;
                 Debug.WriteLine("Video editor open failed: " + ex);
                 SentryConfig.CaptureHandled(ex, "videoeditor.open");
                 ShowOpenFailure(Loc.T("VideoExtra_Could_not_open_the_video_4c7cee2") + ex.Message);
                 return;
             }
 
-            if (_closing)
-                return; // closed while opening; Closing already disposed the player
+            if (_closing || !ReferenceEquals(openingPlayer, _player))
+                return; // closed or replaced while opening; the owner disposed this player
 
             _playerFailedShown = false; // the notice may belong to a failed instance just replaced
             HideStatus();
@@ -1075,8 +1128,11 @@ namespace Prisc.UI.VideoEditor
                 // one: tear the failed instance down and re-open it on the current snapshot.
                 _playerUpdatePending = false;
                 preview.AttachPlayer(null);
-                _player.Dispose();
+                var failedPlayer = _player;
                 _player = null;
+                failedPlayer.PositionChanged -= Player_PositionChanged;
+                failedPlayer.StateChanged -= Player_StateChanged;
+                ReleaseOnClose(() => failedPlayer.DisposeAndWait(TimeSpan.FromSeconds(5)), "videoeditor.replace-failed-player");
                 await OpenPlayerAsync();
                 return;
             }
@@ -1171,7 +1227,7 @@ namespace Prisc.UI.VideoEditor
 
         private void Player_PositionChanged(object sender, EventArgs e)
         {
-            if (_player == null || _closing)
+            if (_player == null || _closing || !ReferenceEquals(sender, _player))
                 return;
 
             var position = _player.Position;
@@ -1182,6 +1238,8 @@ namespace Prisc.UI.VideoEditor
 
         private void Player_StateChanged(object sender, PlayerState state)
         {
+            if (_closing || !ReferenceEquals(sender, _player))
+                return;
             UpdatePlayPauseButton();
 
             // follow the playhead only while playing — while paused the user owns the scroll
@@ -1593,14 +1651,17 @@ namespace Prisc.UI.VideoEditor
             {
                 // the silence scan rides with the probe: same thread, same "reading the file"
                 // moment, and a live stream answers within its first chunk of audio.
-                (probe, silentAudioStreams) = await Task.Run(() =>
+                (probe, silentAudioStreams) = await ReadMediaAsync(token =>
                 {
                     var result = MediaProbe.ProbeDetailed(path);
-                    return (result, AudioSilenceScan.FindSilentStreams(path, result.AudioStreams));
+                    token.ThrowIfCancellationRequested();
+                    return (result, AudioSilenceScan.FindSilentStreams(path, result.AudioStreams, token));
                 });
             }
             catch (Exception ex)
             {
+                if (_closing)
+                    return (Array.Empty<Item>(), null);
                 Debug.WriteLine("Import probe failed: " + ex);
                 return (Array.Empty<Item>(), Loc.T("VideoExtra_That_file_could_not_be_read_58f1163") + ex.Message);
             }
@@ -2219,6 +2280,8 @@ namespace Prisc.UI.VideoEditor
 
         private async void RenderClicked(bool sendToTelegram = false)
         {
+            if (sendToTelegram && !TelegramShare.IsEnabled)
+                return;
             // while a render is in flight the button doubles as its cancel
             if (_trackedRender != null)
             {
@@ -2424,6 +2487,8 @@ namespace Prisc.UI.VideoEditor
         /// is on a Recents session, in-process when it is not (the dev harnesses).</summary>
         private async Task StartRenderAsync(RenderRequest request)
         {
+            if (request.SendToTelegram && !TelegramShare.IsEnabled)
+                return;
             if (_editor == null)
                 return;
 
@@ -2697,62 +2762,80 @@ namespace Prisc.UI.VideoEditor
         private void VideoEditorWindow_Closing(object sender, WindowClosingEventArgs e)
         {
             _closing = true;
+            ReleaseOnClose(_mediaReadCancellation.Cancel, "videoeditor.cancel-media-reads");
 
+            try
+            {
 #if DEBUG
-            _stateDump?.Dispose();
-            _stateDump = null;
+                _stateDump?.Dispose();
+                _stateDump = null;
 #endif
 
-            // a voice take in progress is finished (its clip joins the edit flushed below) and
-            // the microphone released, ahead of the save so the take is part of it.
-            ShutdownVoiceRecorder();
+                // Finish a voice take and flush the saved edit before releasing media readers.
+                ShutdownVoiceRecorder();
+                _saveDebounce?.Stop();
+                _pendingSave = null;
+                _editor?.FlushSave();
+                _autosave?.Flush();
+            }
+            finally
+            {
+                // A save/dispose failure must not strand the other independent FFmpeg readers.
+                ReleaseOnClose(StopMediaReadsOnClose, "videoeditor.close-media-reads");
+                // Continue an explicit render: it is owned by VideoRenderManager, not this window.
+                ReleaseOnClose(UntrackRender, "videoeditor.close-render-track");
+                if (_session != null)
+                    _session.PropertyChanged -= Session_PropertyChanged;
 
-            // flush the (debounced) edit before anything else — the edit is the work. FlushSave
-            // hands the newest bytes to the autosave; Flush waits the disk write out.
-            _saveDebounce?.Stop();
-            _pendingSave = null;
-            _editor?.FlushSave();
-            _autosave?.Flush();
-            // videoedit.json is on disk now, and for a project entry that document IS the content a
-            // preview is composed from. Stamped on close rather than on each debounced save: a save
-            // fires after every 500ms of quiet while editing, and each stamp raises PropertyChanged
-            // -> a full Recents rebuild for a page that is behind this window anyway.
-            _session?.NotifyContentChanged();
+                ReleaseOnClose(() => { Inspector.Analysis = null; }, "videoeditor.close-inspector");
+                var analysis = _analysis;
+                _analysis = null;
+                ReleaseOnClose(() => analysis?.Dispose(), "videoeditor.close-analysis");
 
+                ReleaseOnClose(() => preview.AttachPlayer(null), "videoeditor.close-preview-player");
+                ReleaseOnClose(() => preview.SetProject(null), "videoeditor.close-preview-project");
+                ReleaseOnClose(() => { timeline.PreviewProvider = null; }, "videoeditor.close-timeline");
+                var timelinePreview = _preview;
+                _preview = null;
+                ReleaseOnClose(() => timelinePreview?.Dispose(), "videoeditor.close-timeline-readers");
+
+                var player = _player;
+                _player = null;
+                if (player != null)
+                {
+                    player.PositionChanged -= Player_PositionChanged;
+                    player.StateChanged -= Player_StateChanged;
+                    ReleaseOnClose(() =>
+                    {
+                        if (!player.DisposeAndWait(TimeSpan.FromSeconds(5)))
+                            Debug.WriteLine("Video editor: native player cleanup still pending after close drain timeout");
+                    }, "videoeditor.close-player");
+                }
+            }
+
+            // Only project edits change the content used for Recents (a raw recording is keyed
+            // by its actual video file stamp). Do not invalidate/re-open it when merely closing.
             var discarded = DiscardEmptyProject();
-
-            // left marked across an unrequested exit, so the next start reopens it
-            if (_session != null && !discarded && !App.KeepOpenEditorsOnExit)
-                _session.OpenEditor = null;
+            if (_session != null && !discarded)
+            {
+                if (!App.KeepOpenEditorsOnExit)
+                    _session.OpenEditor = null;
+                if (IsProjectEdit)
+                    _session.NotifyContentChanged();
+            }
 
             SaveWindowState();
             TrySaveSettings();
+        }
 
-            // an in-flight render is owned by VideoRenderManager and survives the window; only
-            // detach the progress tracking.
-            UntrackRender();
-
-            if (_session != null)
-                _session.PropertyChanged -= Session_PropertyChanged;
-
-            // sidecar generation belongs to this window's edit: cancel whatever is running.
-            Inspector.Analysis = null;
-            _analysis?.Dispose();
-            _analysis = null;
-
-            // stop composing before the player goes away: a draw operation already queued would
-            // otherwise reach a disposed frame source on the render thread.
-            preview.AttachPlayer(null);
-            preview.SetProject(null);
-
-            // detach the timeline first: canceling the decode passes releases the bitmaps the
-            // rows draw from, so nothing may repaint after this point.
-            timeline.PreviewProvider = null;
-            _preview?.Dispose();
-            _preview = null;
-
-            _player?.Dispose();
-            _player = null;
+        private static void ReleaseOnClose(Action release, string operation)
+        {
+            try { release(); }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Video editor close cleanup failed: " + ex);
+                SentryConfig.CaptureHandled(ex, operation);
+            }
         }
 
         /// <summary>A blank project the user closed without putting anything into it leaves no

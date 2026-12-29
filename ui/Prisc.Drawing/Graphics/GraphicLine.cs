@@ -92,8 +92,8 @@ namespace Prisc.Drawing.Graphics
         }
 
         // PORT NOTE (aspect map entry): LineStart/LineEnd/CurveOffset/CurveSkew define the shape, so they
-        // invalidate Bounds|Geometry. GraphicArrow inherits this map (it adds no persisted
-        // property).
+        // invalidate Bounds|Geometry. GraphicArrow inherits this map; its appearance field
+        // uses the conservative Bounds|Geometry fallback.
         internal override void DeclarePropertyEffects(Dictionary<string, InvalidationAspects> map)
         {
             base.DeclarePropertyEffects(map);

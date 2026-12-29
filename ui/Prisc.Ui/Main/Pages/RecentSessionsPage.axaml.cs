@@ -251,7 +251,7 @@ namespace Prisc.UI
         /// settings cannot raise on their behalf. Both pages call their switch "Mode".</summary>
         private void OnFeatureModeChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (!String.IsNullOrEmpty(e.PropertyName) && e.PropertyName != "Mode")
+            if (!String.IsNullOrEmpty(e.PropertyName) && e.PropertyName != "Mode" && e.PropertyName != nameof(SettingsUpload.TelegramEnabled))
                 return;
 
             foreach (var session in SessionManager.Current.Sessions)
@@ -733,6 +733,8 @@ namespace Prisc.UI
 
         private async void TelegramItemClicked(object sender, RoutedEventArgs e)
         {
+            if (!TelegramShare.IsEnabled)
+                return;
             var session = GetSessionFromEvent(sender);
             if (session == null)
                 return;

@@ -599,6 +599,8 @@ namespace Prisc.UI
         {
             // post-recording UI behavior; the capturer never sees it.
             nameof(SettingsRecording.OpenWhenFinished) => false,
+            nameof(SettingsRecording.ShowFinishFolderButton) => false,
+            nameof(SettingsRecording.ShowFinishEditorButton) => false,
             // raised alongside Mode (its dependent), which already configures; a second pass for
             // the same change would only be a needless configure.
             nameof(SettingsRecording.IsEnabled) => false,

@@ -748,10 +748,9 @@ namespace Prisc.UI.Config
         {
             try
             {
-                if (String.IsNullOrWhiteSpace(pattern))
-                    pattern = SettingsCapture.DefaultFilenamePattern;
+                pattern = LocalizedFilenamePatterns.Resolve(pattern);
 
-                var name = DateTime.Now.ToString(System.IO.Path.GetFileNameWithoutExtension(pattern), CultureInfo.InvariantCulture);
+                var name = DateTime.Now.ToString(LocalizedFilenamePatterns.StripExtension(pattern), CultureInfo.InvariantCulture);
                 if (name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
                     return Prisc.Localization.Loc.T("SettingsExtra_8b6ee9387e68");
 
@@ -884,9 +883,10 @@ namespace Prisc.UI.Config
                 reloading = true;
                 try
                 {
-                    var items = editor.AllImageSavePresets().ToList();
+                    var items = CustomPresets.Displayed(new ImagePresetKind(editor)).ToList();
                     combo.ItemsSource = items;
-                    combo.SelectedItem = ImageSaveFormats.Find(items, (Guid)pd.GetValue(editor)) ?? items.FirstOrDefault();
+                    combo.SelectedItem = ImageSaveFormats.Find(items, (Guid)pd.GetValue(editor))
+                        ?? ImageSaveFormats.Find(items, ImageSavePreset.MaximumQualityId);
                 }
                 finally
                 {
@@ -896,7 +896,8 @@ namespace Prisc.UI.Config
 
             void OnChanged(object sender, PropertyChangedEventArgs e)
             {
-                if (e.PropertyName is null or nameof(SettingsEditor.CustomImageSavePresets) || e.PropertyName == pd.Name)
+                if (e.PropertyName is null or nameof(SettingsEditor.CustomImageSavePresets)
+                    or nameof(SettingsEditor.ImageSavePresetOrder) || e.PropertyName == pd.Name)
                     Avalonia.Threading.Dispatcher.UIThread.Post(Reload);
             }
 

@@ -97,6 +97,8 @@ namespace Prisc.UI
         /// <summary>The recording mode, which gates the webcam entirely: an Instant recording is one
         /// flattened track with nowhere for a camera to go.</summary>
         public RecordingMode Mode => _settings.Mode;
+        public bool ShowFinishFolderButton => _settings.ShowFinishFolderButton;
+        public bool ShowFinishEditorButton => _settings.ShowFinishEditorButton;
 
         /// <summary>
         /// Whether <paramref name="source"/> will be recorded as things stand. Mic and system audio
@@ -323,7 +325,9 @@ namespace Prisc.UI
                 // gates the webcam entirely: leaving Studio mode unlights the camera slot.
                 or nameof(SettingsRecording.Mode)
                 // the FPS tile's number, whether the tile or the settings page changed it.
-                or nameof(SettingsRecording.Fps)))
+                or nameof(SettingsRecording.Fps)
+                or nameof(SettingsRecording.ShowFinishFolderButton)
+                or nameof(SettingsRecording.ShowFinishEditorButton)))
                 return;
 
             Changed?.Invoke(this, e.PropertyName);

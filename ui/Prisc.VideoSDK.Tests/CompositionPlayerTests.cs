@@ -505,6 +505,30 @@ namespace Prisc.VideoSDK.Tests
                 "no frame surfaced after relinking the source");
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task Closing_player_releases_video_and_audio_file_handles(bool closeWhileOpening)
+        {
+            if (Environment.GetEnvironmentVariable("PRISC_FILE_RELEASE_TEST_REQUIRED") == "1")
+                Assert.True(FFmpegAvailable, TestFFmpeg.SkipReason);
+            RequireFFmpeg();
+            var fixture = EncodeAvFixture(2);
+            var project = NewProject();
+            var sourceId = AddAvSource(project, fixture);
+            AddMediaItem(project, AddVideoTrack(project), sourceId, 0, 2 * Second, 0);
+            AddAudioItem(project, sourceId, 0, 2 * Second);
+            using var player = new CompositionPlayer();
+            var opening = player.OpenAsync(project, SilentOptions());
+            if (!closeWhileOpening)
+                await opening;
+
+            Assert.True(player.DisposeAndWait(TimeSpan.FromSeconds(10)));
+            await opening;
+            File.Delete(fixture); // fails on Windows if either FFmpeg context remains open
+            Assert.False(File.Exists(fixture));
+        }
+
         // ------------------------------------------------------------------------ failure paths
 
         [Fact]

@@ -186,6 +186,11 @@
             <Setter Property="Background" Value="{x:Static tray:TrayTokens.WhiteVeil10}" />
         </Style>
 
+        <!-- Draw-on-screen selection is explicitly latched, rather than merely active. -->
+        <Style Selector="^.selection-locked /template/ Border#_bg">
+            <Setter Property="Background" Value="#287C47" />
+        </Style>
+
         <!-- Declared LAST deliberately: Avalonia keeps showing :pointerover on a disabled control, so a
              later rule is the only way .4 survives the pointer resting on a disabled Quiet button — and
              the hover veil has to be pinned back to 0 for the same reason. -->

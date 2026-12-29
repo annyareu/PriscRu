@@ -82,6 +82,23 @@ namespace Prisc.Config
                     settings.Hotkeys.MigrateDefaults(writtenWith, platform);
                 }
 
+                var general = config.GetSection(nameof(SettingsRoot.General));
+                if (general.Exists())
+                    settings.General.MigrateUpdateIntervalDefaults(
+                        general.GetValue(nameof(SettingsGeneral.UpdateIntervalDefaultsVersion), 0));
+
+                // Old files did not distinguish an untouched filename default from a custom
+                // template. Migrate only the exact old default (and empty values); preserve all
+                // custom patterns. For new files honor their persisted follows-language marker.
+                var capture = config.GetSection(nameof(SettingsRoot.Capture));
+                settings.Capture.FilenamePatternFollowsLanguage = capture.GetValue<bool?>(
+                    nameof(SettingsCapture.FilenamePatternFollowsLanguage))
+                    ?? LocalizedFilenamePatterns.IsLegacyDefault(capture.GetValue<string>(nameof(SettingsCapture.FilenamePattern)));
+                var recording = config.GetSection(nameof(SettingsRoot.Recording));
+                settings.Recording.FilenamePatternFollowsLanguage = recording.GetValue<bool?>(
+                    nameof(SettingsRecording.FilenamePatternFollowsLanguage))
+                    ?? LocalizedFilenamePatterns.IsLegacyDefault(recording.GetValue<string>(nameof(SettingsRecording.FilenamePattern)));
+
                 // bound on its own so the setter's migration (dropping built-in ids) runs: files
                 // from 17f73f7d stored the built-ins here, and the binder adds a file's list items
                 // to the list the property already holds without going through the setter. The

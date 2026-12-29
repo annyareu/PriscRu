@@ -16,7 +16,7 @@ namespace Prisc.UI.Controls.Presets
     /// </summary>
     public interface IPresetMenuSource
     {
-        /// <summary>The preset rows, built-ins first. Asked on every open and after every delete.</summary>
+        /// <summary>The preset rows in presentation order. Asked on every open and after every delete.</summary>
         IReadOnlyList<PresetMenuItem> GetItems();
 
         /// <summary>The row to check-mark (and focus on open), or null for none.</summary>
@@ -41,7 +41,7 @@ namespace Prisc.UI.Controls.Presets
 
     /// <summary>
     /// The menu source over a preset kind (<see cref="IPresetKind{T}"/>): every preset
-    /// (<see cref="CustomPresets.All{T}"/>), the check on the last-used one, and the delete that goes
+    /// (<see cref="CustomPresets.Displayed{T}"/>), the check on the last-used one, and the delete that goes
     /// through <see cref="CustomPresets.Delete{T}"/>, the one removal path. The editor supplies only
     /// the captions, what "the checked preset" means for it, and what picking a row does.
     /// Avalonia-free, so it is tested without a UI.
@@ -83,7 +83,7 @@ namespace Prisc.UI.Controls.Presets
         public bool ShowMore { get; init; } = true;
 
         public IReadOnlyList<PresetMenuItem> GetItems() =>
-            CustomPresets.All(_kind)
+            CustomPresets.Displayed(_kind)
                 .Select(p =>
                 {
                     var id = _kind.IdOf(p);

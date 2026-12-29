@@ -52,6 +52,42 @@ namespace Prisc.Ui.Tests
         }
 
         [Fact]
+        public void EveryPresetCanBeMoved_WithoutChangingBuiltInIdentityOrMatchPriority()
+        {
+            var mine = Custom("Mine");
+            var (editor, kind, _, source) = Create(custom: mine);
+            var original = CustomPresets.All(kind).Select(kind.IdOf).ToArray();
+            var firstBuiltIn = original[0];
+            var mineId = kind.IdOf(mine);
+            editor.DefaultCopyPresetId = ImageSavePreset.BalancedId;
+
+            Assert.True(CustomPresets.MoveDisplayed(kind, mineId, -4));
+            Assert.True(CustomPresets.MoveDisplayed(kind, firstBuiltIn, 3));
+            Assert.Equal(new[] { mineId, original[1], original[2], original[3], firstBuiltIn },
+                source.GetItems().Select(i => i.Id));
+            Assert.False(source.GetItems()[0].IsBuiltIn);
+            Assert.True(source.GetItems()[4].IsBuiltIn);
+            Assert.Equal(original, CustomPresets.All(kind).Select(kind.IdOf));
+            Assert.True(CustomPresets.HasCustomDisplayOrder(kind));
+            Assert.Equal(ImageSavePreset.BalancedId, editor.DefaultCopyPresetId);
+            Assert.Equal(ImageSavePreset.BalancedId, editor.ResolveCopyPreset().Id);
+
+            // A stale or duplicated key in an old JSON must not lose any rows.
+            editor.ImageSavePresetOrder = new() { "gone", firstBuiltIn, firstBuiltIn, mineId };
+            Assert.Equal(new[] { firstBuiltIn, mineId, original[1], original[2], original[3] },
+                new PresetMenuSource<ImageSavePreset>(new ImagePresetKind(editor), null, null, null, null, null)
+                    .GetItems().Select(i => i.Id));
+
+            source.Delete(firstBuiltIn);
+            Assert.Contains(firstBuiltIn, source.GetItems().Select(i => i.Id));
+            source.Delete(mineId);
+            Assert.DoesNotContain(mineId, source.GetItems().Select(i => i.Id));
+            CustomPresets.Clear(kind);
+            Assert.Null(editor.ImageSavePresetOrder);
+            Assert.False(CustomPresets.HasCustomDisplayOrder(kind));
+        }
+
+        [Fact]
         public void Check_FollowsTheKey_MoreKey_AndADeletedKeyChecksNothing()
         {
             var key = ImagePresetKind.KeyOf(ImageSavePreset.BalancedId);

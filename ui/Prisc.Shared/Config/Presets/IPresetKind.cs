@@ -62,4 +62,10 @@ namespace Prisc.Config.Presets
         /// <see cref="CustomPresets.Delete{T}"/>, the only removal path.</summary>
         void OnRemoved(string id);
     }
+    /// <summary>A persisted presentation order independent of the built-in-first model order.
+    /// The latter still controls matching, defaults and built-in identity.</summary>
+    public interface IPresetDisplayOrdering
+    {
+        List<string> DisplayOrder { get; set; }
+    }
 }

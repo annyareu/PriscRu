@@ -10,7 +10,7 @@ namespace Prisc.Config.Presets
     /// <see cref="SettingsEditor.CustomImageSavePresets"/>. A key is the preset's Guid in "N"
     /// format (<see cref="KeyOf"/> / <see cref="IdOfKey"/>).
     /// </summary>
-    public sealed class ImagePresetKind : IPresetKind<ImageSavePreset>
+    public sealed class ImagePresetKind : IPresetKind<ImageSavePreset>, IPresetDisplayOrdering
     {
         private readonly SettingsEditor _editor;
 
@@ -31,6 +31,12 @@ namespace Prisc.Config.Presets
         public IReadOnlyList<ImageSavePreset> Custom => (_editor.CustomImageSavePresets ?? new List<ImageSavePreset>()).Where(p => p != null).ToList();
 
         public void SetCustom(List<ImageSavePreset> presets) => _editor.CustomImageSavePresets = presets;
+
+        public List<string> DisplayOrder
+        {
+            get => _editor.ImageSavePresetOrder;
+            set => _editor.ImageSavePresetOrder = value;
+        }
 
         public string IdOf(ImageSavePreset preset) => KeyOf(preset.Id);
 

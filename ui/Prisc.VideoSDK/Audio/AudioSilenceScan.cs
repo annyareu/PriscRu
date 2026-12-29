@@ -42,6 +42,7 @@ namespace Prisc.VideoSDK.Audio
         public static bool IsSilent(string path, int streamIndex, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(path);
+            cancellationToken.ThrowIfCancellationRequested();
 
             using var decoder = new SyncAudioStreamDecoder(path, streamIndex, DecodeSampleRate);
             while (decoder.DecodeNext(out _, out var samples, out var frames))
@@ -56,6 +57,7 @@ namespace Prisc.VideoSDK.Audio
                 }
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             return true;
         }
 
@@ -69,7 +71,12 @@ namespace Prisc.VideoSDK.Audio
         /// </summary>
         public static IReadOnlyCollection<int> FindSilentStreams(string path,
             IReadOnlyList<AudioStreamProbe> audioStreams)
+            => FindSilentStreams(path, audioStreams, CancellationToken.None);
+
+        public static IReadOnlyCollection<int> FindSilentStreams(string path,
+            IReadOnlyList<AudioStreamProbe> audioStreams, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var silent = new HashSet<int>();
             if (audioStreams == null || audioStreams.Count == 0)
                 return silent;
@@ -78,8 +85,13 @@ namespace Prisc.VideoSDK.Audio
             {
                 try
                 {
-                    if (IsSilent(path, stream.StreamIndex))
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (IsSilent(path, stream.StreamIndex, cancellationToken))
                         silent.Add(stream.StreamIndex);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -87,6 +99,7 @@ namespace Prisc.VideoSDK.Audio
                 }
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             return silent;
         }
     }

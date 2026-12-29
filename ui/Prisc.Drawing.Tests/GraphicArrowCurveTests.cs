@@ -38,6 +38,27 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaFact]
+        public void ArrowStylesInvalidateCachedGeometryAndKeepCurveHandles()
+        {
+            var g = Horizontal(4);
+            _ = g.Bounds;
+            var standardHead = g.RenderCache.SecondaryGeometry;
+            foreach (var style in new[] { ArrowHeadStyle.Open, ArrowHeadStyle.DoubleEnded })
+            {
+                _ = g.Bounds;
+                g.HeadStyle = style;
+                Assert.Null(g.RenderCache.SecondaryGeometry);
+                g.CurveOffset = 30;
+                Assert.Null(g.RenderCache.SecondaryGeometry);
+                Assert.True(g.Bounds.Width >= 90);
+                Assert.True(g.Contains(new Point(50, 30)));
+                Assert.NotSame(standardHead, g.RenderCache.SecondaryGeometry);
+                Assert.Equal(3, g.HandleCount);
+                g.CurveOffset = 0;
+            }
+        }
+
+        [AvaloniaFact]
         public void MidHandleDrag_PutsTheCurveMidpointUnderThePointer()
         {
             // the control point is twice as far out as the drag, so the ON-CURVE t=0.5 point — which
