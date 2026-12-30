@@ -100,6 +100,7 @@ namespace Prisc.UI.DrawOnScreen
 
         private readonly Func<bool> _hasSessionForeground;
         private readonly Action<Window> _forceForeground;
+        private readonly FocusedTextClipboard.Backend _clipboardBackend;
 
         private DrawOnScreenSession(bool frozen)
             : this(frozen, null, window => WindowNativeExtensions.ForceForeground(window))
@@ -109,11 +110,12 @@ namespace Prisc.UI.DrawOnScreen
         // Headless tests supply a simulated session foreground. The real application
         // keeps the native foreground check and native activation (not IsActive).
         internal DrawOnScreenSession(bool frozen, Func<bool> hasSessionForeground,
-            Action<Window> forceForeground)
+            Action<Window> forceForeground, FocusedTextClipboard.Backend clipboardBackend = null)
         {
             _frozen = frozen;
             _hasSessionForeground = hasSessionForeground;
             _forceForeground = forceForeground;
+            _clipboardBackend = clipboardBackend;
             _canvasHotkeys = new DrawHotkeys(this, down =>
             {
                 foreach (var overlay in _overlays)
@@ -1051,7 +1053,7 @@ namespace Prisc.UI.DrawOnScreen
         /// which the window owns from here on.</summary>
         private Overlay AddOverlay(DesktopScreen screen, Bitmap backdrop = null)
         {
-            var window = new DrawOnScreenWindow(screen, ResolveSettings, backdrop);
+            var window = new DrawOnScreenWindow(screen, ResolveSettings, backdrop, _clipboardBackend);
             var overlay = new Overlay(this, window);
             _overlays.Add(overlay);
 

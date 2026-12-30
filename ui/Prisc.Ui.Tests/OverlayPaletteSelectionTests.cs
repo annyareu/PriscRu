@@ -39,6 +39,8 @@ public class OverlayPaletteSelectionTests
         // whether this drawing session owns the keyboard; actual controls still
         // receive focus and key events through Avalonia's headless input.
         private bool _hasSessionForeground = true;
+        public bool ClipboardForeground = true;
+        public int ClipboardReads { get; private set; }
         public readonly DrawOnScreenSession Session;
         public readonly DrawOnScreenToolbar Toolbar;
         public readonly DrawOnScreenWindow[] Windows;
@@ -56,7 +58,22 @@ public class OverlayPaletteSelectionTests
                 Application.Current!.Resources.MergedDictionaries.Add(
                     new Avalonia.Markup.Xaml.Styling.ResourceInclude(uri) { Source = uri });
             }
-            Session = new DrawOnScreenSession(false, () => _hasSessionForeground, _ => { });
+            var clipboard = new FocusedTextClipboard.Backend(
+                window => ClipboardForeground && window.IsActive && window.IsVisible,
+                async (window, allowed) =>
+                {
+                    if (!allowed()) return null;
+                    ClipboardReads++;
+                    var text = await window.Clipboard.TryGetTextAsync();
+                    return allowed() ? text : null;
+                },
+                async (window, text, allowed) =>
+                {
+                    if (!allowed()) return false;
+                    await window.Clipboard.SetTextAsync(text);
+                    return true;
+                });
+            Session = new DrawOnScreenSession(false, () => _hasSessionForeground, _ => { }, clipboard);
             var sharedKeys = Field<DrawHotkeys>(Session, "_canvasHotkeys");
             Toolbar = new DrawOnScreenToolbar(Session, sharedKeys);
             typeof(DrawOnScreenSession).GetField("_toolbar", Private)!.SetValue(Session, Toolbar);
@@ -1111,7 +1128,22 @@ public class OverlayPaletteSelectionTests
         await Task.Yield();
         Fixture.Pump();
         Assert.Equal("Привет Ctrl", editor.Text);
+        Assert.Equal(1, f.ClipboardReads);
         Assert.True(f.Canvas().IsTextEditing);
+
+        // A routed Ctrl+V can already be queued while the session's settled focus is
+        // still lit. Without actual ownership of this text window, it cannot read.
+        f.ClipboardForeground = false;
+        await f.Windows[0].Clipboard.SetTextAsync("foreign sentinel");
+        f.Windows[0].KeyPress(Key.A, RawInputModifiers.Control, PhysicalKey.A, "a");
+        f.Windows[0].KeyRelease(Key.A, RawInputModifiers.Control, PhysicalKey.A, "a");
+        f.Windows[0].KeyPress(Key.V, RawInputModifiers.Control, PhysicalKey.V, "v");
+        f.Windows[0].KeyRelease(Key.V, RawInputModifiers.Control, PhysicalKey.V, "v");
+        await Task.Yield();
+        Fixture.Pump();
+        Assert.Equal(1, f.ClipboardReads);
+        Assert.Equal("Привет Ctrl", editor.Text);
+        Assert.Equal("foreign sentinel", await f.Windows[0].Clipboard.TryGetTextAsync());
         Assert.True(f.Session.State.SelectionLocked);
         Assert.False(f.Session.State.ControlSelectionGesture);
         f.Canvas().CommitTextEdit();

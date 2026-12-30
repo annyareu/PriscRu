@@ -32,6 +32,8 @@ namespace Prisc.Ui.Tests
     {
         private sealed class Fixture : IDisposable
         {
+            public bool ClipboardForeground = true;
+            public int ClipboardWrites { get; private set; }
             private readonly SettingsRoot _old = SettingsRoot.Current;
             private readonly CultureInfo _culture = CultureInfo.CurrentUICulture;
             public readonly string Root = Directory.CreateTempSubdirectory("prisc-recent-test-").FullName;
@@ -67,8 +69,18 @@ namespace Prisc.Ui.Tests
                     File.WriteAllText(Path.Combine(dir, "owned.bin"), "synthetic");
                     return item;
                 }).ToArray();
+                var clipboard = new FocusedTextClipboard.Backend(
+                    window => ClipboardForeground && window.IsActive && window.IsVisible,
+                    async (window, allowed) => allowed() ? await window.Clipboard.TryGetTextAsync() : null,
+                    async (window, text, allowed) =>
+                    {
+                        if (!allowed()) return false;
+                        ClipboardWrites++;
+                        await window.Clipboard.SetTextAsync(text);
+                        return true;
+                    });
                 Page = new RecentSessionsPage(Manager, tryDeleteCleanup == null ? null
-                    : (item, guard) => tryDeleteCleanup(Manager, item, guard));
+                    : (item, guard) => tryDeleteCleanup(Manager, item, guard), clipboard);
                 Window = new Window { Width = 820, Height = 880, Content = Page };
                 Window.Show();
                 Pump();
@@ -551,6 +563,26 @@ namespace Prisc.Ui.Tests
             Pump();
             await Task.Yield();
             Assert.Equal(record.Url, await f.Window.Clipboard.TryGetTextAsync());
+            Assert.Equal(1, f.ClipboardWrites);
+            f.Expect(0);
+
+            // The same routed key with a stale native foreground must not reach
+            // the clipboard or fall through to copying the parent session.
+            f.ClipboardForeground = false;
+            await f.Window.Clipboard.SetTextAsync("foreign sentinel");
+            bool? deniedKeyHandled = null;
+            f.Window.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+            {
+                if (e.PhysicalKey == PhysicalKey.C)
+                    deniedKeyHandled = e.Handled;
+            }, RoutingStrategies.Bubble, handledEventsToo: true);
+            f.Window.KeyPress(Key.None, RawInputModifiers.Control, PhysicalKey.C, "с");
+            f.Window.KeyRelease(Key.None, RawInputModifiers.Control, PhysicalKey.C, "с");
+            Pump();
+            await Task.Yield();
+            Assert.Equal("foreign sentinel", await f.Window.Clipboard.TryGetTextAsync());
+            Assert.Equal(1, f.ClipboardWrites);
+            Assert.Equal(true, deniedKeyHandled);
             f.Expect(0);
             Assert.Empty(f.Window.OwnedWindows.OfType<MessageDialog>());
         }

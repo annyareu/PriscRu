@@ -62,7 +62,8 @@ namespace Prisc.UI.DrawOnScreen
 
         /// <param name="backdrop">The monitor's frozen picture, owned (and disposed) by the window from
         /// here on; null to draw over the live desktop.</param>
-        public DrawOnScreenWindow(DesktopScreen screen, Func<ToolType, SavedToolSettings> resolver, Bitmap backdrop = null)
+        public DrawOnScreenWindow(DesktopScreen screen, Func<ToolType, SavedToolSettings> resolver, Bitmap backdrop = null,
+            FocusedTextClipboard.Backend clipboardBackend = null)
         {
             Screen = screen ?? throw new ArgumentNullException(nameof(screen));
 
@@ -94,8 +95,7 @@ namespace Prisc.UI.DrawOnScreen
             };
             // A click-through/no-activate ink window leaves the other app's clipboard alone.
             // Only the explicit text-editing exception can grant this real TextBox a paste.
-            FocusedTextClipboard.Attach(this, () => !ClickThrough && Canvas.IsTextEditing
-                && WindowNativeExtensions.CanAccessClipboard(this));
+            FocusedTextClipboard.Attach(this, () => !ClickThrough && Canvas.IsTextEditing, clipboardBackend);
             // the keystroke rows ride above the ink as a sibling, outside the canvas: hiding the ink
             // fades the canvas alone, and the keys are never a graphic the user could erase
             Keystrokes = new KeystrokeOverlay();

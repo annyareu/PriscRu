@@ -29,6 +29,30 @@ internal static class FocusedTextClipboard
     internal static IDisposable RegisterWindowDefaults(Action<Window> attach) =>
         Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => attach(window));
 
+    // A window-local native boundary. Headless routing tests supply an in-memory clipboard
+    // and a simulated OS foreground owner; the app always uses this actual native boundary.
+    // The edit-context predicates and the focus-expiry mechanism remain the same.
+    internal sealed record Backend(Func<Window, bool> IsForeground,
+        Func<Window, Func<bool>, Task<string>> ReadText,
+        Func<Window, string, Func<bool>, Task<bool>> WriteText)
+    {
+        internal static readonly Backend Native = new(WindowNativeExtensions.CanAccessClipboard,
+            (window, allowed) => ClipboardImpl.GetClipboardText(window.Clipboard, allowed),
+            (window, text, allowed) => ClipboardImpl.SetClipboardText(window.Clipboard, text, allowed));
+    }
+
+    internal static void Attach(Window window, Func<bool> context, Backend backend)
+    {
+        // Preserve the usual native TextBox handling outside Windows. An explicitly
+        // supplied backend exercises the guarded route on every headless test runner.
+        if (backend == null && !OperatingSystem.IsWindows())
+            return;
+        backend ??= Backend.Native;
+        Attach(window, () => context() && backend.IsForeground(window),
+            allowed => backend.ReadText(window, allowed),
+            (text, allowed) => backend.WriteText(window, text, allowed));
+    }
+
     internal static void Attach(Window window, Func<bool> foreground)
     {
         if (OperatingSystem.IsWindows())

@@ -79,13 +79,16 @@ namespace Prisc.UI
         // the newest session already auto-selected, so that only happens once per created session
         // (static: the page is rebuilt whenever the Recent tab is re-created).
         private static SessionInfo _autoSelected;
+        private readonly FocusedTextClipboard.Backend _clipboardBackend;
 
         public RecentSessionsPage() : this(SessionManager.Current) { }
 
         internal RecentSessionsPage(SessionManager manager,
-            Func<SessionInfo, Predicate<SessionInfo>, bool> tryDeleteCleanupFolder = null)
+            Func<SessionInfo, Predicate<SessionInfo>, bool> tryDeleteCleanupFolder = null,
+            FocusedTextClipboard.Backend clipboardBackend = null)
         {
             _manager = manager;
+            _clipboardBackend = clipboardBackend ?? FocusedTextClipboard.Backend.Native;
             _tryDeleteCleanupFolder = tryDeleteCleanupFolder ?? manager.TryDeleteSession;
             InitializeComponent();
             DataContext = this;
@@ -1480,8 +1483,8 @@ namespace Prisc.UI
             try
             {
                 var window = TopLevel.GetTopLevel(this) as Window;
-                var allowed = WindowNativeExtensions.ClipboardGesture(window);
-                if (allowed() && await ClipboardImpl.SetClipboardText(window.Clipboard, record.Url, allowed))
+                var allowed = WindowNativeExtensions.ClipboardGesture(window, _clipboardBackend.IsForeground);
+                if (allowed() && await _clipboardBackend.WriteText(window, record.Url, allowed))
                     Toast.Show(window, Prisc.Localization.Loc.T("SettingsExtra_ec6ecbd92bdb"));
             }
             catch (Exception ex)
