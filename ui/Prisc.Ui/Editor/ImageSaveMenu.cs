@@ -65,8 +65,13 @@ namespace Prisc.UI
 
         /// <summary>What a preset is called in Save's tip and toasts: its name, or "your custom
         /// settings" for the options dialog's ad-hoc values.</summary>
-        public static string NameOf(ImageSavePreset preset) =>
-            preset == null || preset.Id == Guid.Empty ? Loc.T("Editor_CustomSaveSettings") : CustomPresets.DisplayName(preset.Name);
+        public static string NameOf(ImageSavePreset preset, SettingsEditor editor = null)
+        {
+            if (preset == null || preset.Id == Guid.Empty) return Loc.T("Editor_CustomSaveSettings");
+            if (editor == null) return CustomPresets.DisplayName(preset.Name);
+            var kind = new ImagePresetKind(editor);
+            return CustomPresets.RowTitle(kind, CustomPresets.Find(kind, kind.IdOf(preset)) ?? preset);
+        }
 
         /// <summary>Save's tooltip: where Save writes and with what, or that it asks where.</summary>
         public static string SaveTip(SettingsEditor editor, SessionInfo session, string saveGesture, string menuGesture)
@@ -74,7 +79,7 @@ namespace Prisc.UI
             if (HasUsableDestination(session))
             {
                 var preset = ResolveSave(editor, session);
-                return Loc.T("Editor_SaveToTip", Path.GetFileName(session.SaveDestination), NameOf(preset), saveGesture)
+                return Loc.T("Editor_SaveToTip", Path.GetFileName(session.SaveDestination), NameOf(preset, editor), saveGesture)
                        + Environment.NewLine + Loc.T("Editor_SaveAsRightClickTip", menuGesture);
             }
 

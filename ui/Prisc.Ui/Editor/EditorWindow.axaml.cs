@@ -119,8 +119,12 @@ namespace Prisc.UI
             throw new NotSupportedException("EditorWindow requires a SessionInfo.");
         }
 
-        public EditorWindow(SessionInfo info)
+        public EditorWindow(SessionInfo info) : this(info, null) { }
+
+        internal EditorWindow(SessionInfo info, SessionManager manager, Func<bool> commandForeground = null)
         {
+            _deleteManager = manager;
+            _commandForeground = commandForeground;
             _session = info;
             _graphicsPath = Path.Combine(Path.GetDirectoryName(info.FilePath), "graphics.json");
             _historyPath = Path.Combine(Path.GetDirectoryName(info.FilePath), "history.json");
@@ -145,11 +149,11 @@ namespace Prisc.UI
             Closed += (_, _) => _settings.Editor.PropertyChanged -= OnEditorSettingChanged;
 
             // Under the extended client area (macOS) this bar IS the title bar.
-            EnableTitleBarDrag(PropertiesBar);
+            EnableTitleBarDrag(ActionBar);
 
             // and the traffic lights ride the same bar, centred in it rather than tucked into the
             // window's corner above it.
-            CenterMacTrafficLightsIn(PropertiesBar);
+            CenterMacTrafficLightsIn(ActionBar);
 
             // the browsers' col-resize (bars + arrows), not the plain SizeWestEast — which
             // GridSplitter assigns to its own Cursor on attach, so the custom cursor has to sit
@@ -181,7 +185,7 @@ namespace Prisc.UI
                 // edit-action button must not first commit the field and change its meaning
                 // to a whole-object Cut/Delete. Outside editing the buttons remain tab stops.
                 var focusable = !drawingCanvas.IsTextEditing;
-                btnCopy.Focusable = btnCut.Focusable = btnPaste.Focusable = btnDeleteSelection.Focusable = focusable;
+                btnCopy.Focusable = btnPaste.Focusable = focusable;
                 if (_clipboardTextBox != null)
                     _clipboardTextBox.PropertyChanged -= ClipboardTextSelectionChanged;
                 _clipboardTextBox = ActiveTextEditBox();
@@ -200,6 +204,7 @@ namespace Prisc.UI
             };
             LoadSessionState();
             InitMergeIntoImageMenu();
+            InitCutObjectMenu();
             // a blank "new document" window (no capture, no restored graphics) that is still
             // blank when it closes is discarded rather than persisted to the recent list
             _openedEmpty = drawingCanvas.GraphicsList.Count == 0;
@@ -241,7 +246,6 @@ namespace Prisc.UI
             AddHandler(PointerWheelChangedEvent, (object s, PointerWheelEventArgs e) => IdleMonitor.NotifyInteraction(), RoutingStrategies.Tunnel);
 
             Opened += EditorWindow_Opened;
-            Closing += EditorWindow_Closing;
             Activated += (_, _) => {
                 IdleMonitor.NotifyInteraction();
                 UpdateSessionInfo();
@@ -542,8 +546,12 @@ namespace Prisc.UI
             Dispatcher.UIThread.Post(() => drawingCanvas.ZoomPanAuto(), DispatcherPriority.Loaded);
         }
 
-        private void EditorWindow_Closing(object sender, WindowClosingEventArgs e)
+        protected override void OnClosing(WindowClosingEventArgs e)
         {
+            base.OnClosing(e); // honour vetoes before changing either the session or the editor
+            if (e.Cancel || _session == null) return;
+            var discarded = _deleteOnClose != null;
+            if (discarded && !CommitProjectDiscard()) { e.Cancel = true; return; }
             _sessionInfoDebounce?.Stop();
             _previewDebounce?.Stop();
 
@@ -555,6 +563,15 @@ namespace Prisc.UI
             if (_trackedUpload != null) {
                 _trackedUpload.PropertyChanged -= ActiveUpload_PropertyChanged;
                 _trackedUpload = null;
+            }
+
+            if (discarded) {
+                // CommitProjectDiscard drained the writer while the live project was still
+                // intact; no preview, OpenEditor or undo file may be written after its removal.
+                _session = null;
+                UpdateSidebarWidthSetting();
+                try { SettingsService.Save(_settings); } catch { }
+                return;
             }
 
             // an in-place text edit commits on focus loss (ToolText.FinishEdit); force that now,
@@ -657,8 +674,8 @@ namespace Prisc.UI
                     wnd.rootGrid.Measure(requiredSize);
                     if (wnd.ToolBar.DesiredSize.Width > 0)
                         toolBarWidth = wnd.ToolBar.DesiredSize.Width;
-                    if (wnd.PropertiesBar.DesiredSize.Height > 0)
-                        propBarHeight = wnd.PropertiesBar.DesiredSize.Height;
+                    if (wnd.EditorHeader.DesiredSize.Height > 0)
+                        propBarHeight = wnd.EditorHeader.DesiredSize.Height;
                 } catch {; }
 
                 int ToScreenWH(double logical) => (int) Math.Round(logical * scaling);
@@ -773,6 +790,13 @@ namespace Prisc.UI
             => new GatedKeyCommand(command, () => !textEditing());
 
         private bool HasClipboardKeyboardFocus => WindowNativeExtensions.CanAccessClipboard(this);
+
+        // Headless top-levels have no OS foreground HWND, even on a Windows runner.
+        // Instance-only test seam for local non-clipboard commands; the production constructor
+        // does not supply an adapter, and ClipboardAccessLease always uses the native gate.
+        private readonly Func<bool> _commandForeground;
+        private bool HasEditorCommandKeyboardFocus => _commandForeground == null
+            ? HasClipboardKeyboardFocus : IsActive && IsVisible && _commandForeground();
 
         internal Func<bool> ClipboardAccessLease(Func<bool> context = null)
         {
@@ -924,7 +948,11 @@ namespace Prisc.UI
         {
             // Do this even before popup handling or the text-editor bail-out: a queued
             // local Ctrl+V must not reach a TextBox after another app gained the keyboard.
-            if (SuppressInactiveClipboardKey(e, HasClipboardKeyboardFocus))
+            var textEditing = e.Source is TextBox || FocusManager?.GetFocusedElement() is TextBox || drawingCanvas.IsTextEditing;
+            var discardChord = !textEditing && e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.Shift;
+            // Shift+Delete is a native Cut chord inside a text field; the canvas uses this same
+            // gesture exclusively as a project command with its own local foreground gate.
+            if (!discardChord && SuppressInactiveClipboardKey(e, HasClipboardKeyboardFocus))
                 return;
 
             // pressed-set repeat tracker (decision table #37)
@@ -992,14 +1020,24 @@ namespace Prisc.UI
                 }
             }
 
-            var textEditing = e.Source is TextBox || FocusManager?.GetFocusedElement() is TextBox || drawingCanvas.IsTextEditing;
+            if (discardChord && !e.Handled) {
+                e.Handled = true;
+                if (!isRepeat && HasEditorCommandKeyboardFocus)
+                    _ = RequestProjectDiscardAsync();
+                return;
+            }
             if (HandleClipboardKey(e, HasClipboardKeyboardFocus, textEditing,
                 drawingCanvas.Tool == ToolType.ImageRegion, drawingCanvas.ImageRegionReady, isRepeat,
                 ExecuteClipboardKey, ApplyRegion))
                 return;
-            if (HandleStandardEditorKey(e, HasClipboardKeyboardFocus, textEditing, isRepeat, ExecuteStandardEditorAction))
+            if (HandleStandardEditorKey(e, HasEditorCommandKeyboardFocus, textEditing, isRepeat, ExecuteStandardEditorAction))
                 return;
             if (textEditing)
+                return;
+
+            // Focused fill-opacity slider arrows belong to that control. A bare arrow would
+            // otherwise be consumed up here by the selection nudge before Slider sees it.
+            if (FillOpacitySlider.OwnsNavigationKey(e, FocusManager?.GetFocusedElement()))
                 return;
 
             // space-pan: save the current tool and enter pan mode while the key is held
@@ -1327,7 +1365,7 @@ namespace Prisc.UI
                 drawingCanvas.UsePolygonRegions = _settings.Editor.UsePolygonRegions;
                 RefreshRegionFormField();
             }
-            if (e.PropertyName is null or nameof(SettingsEditor.CustomImageSavePresets) or nameof(SettingsEditor.DefaultCopyPresetId)
+            if (e.PropertyName is null or nameof(SettingsEditor.CustomImageSavePresets) or nameof(SettingsEditor.DefaultCopyPresetId) or nameof(SettingsEditor.ImageSavePresetLabels)
                 or nameof(SettingsEditor.LastSavePresetId))
             {
                 SyncCopyTip();
@@ -2152,7 +2190,7 @@ namespace Prisc.UI
                 if (result.FitsSizeLimit)
                     Toast.Show(this, (newLocation ? Loc.T("Editor_SavedNew") : Loc.T("Editor_SavedFile", Path.GetFileName(path))) + (copied ? Loc.T("Editor_AndCopied") : ""));
                 else
-                    Toast.Show(this, Loc.T("Editor_SavedOverLimit", FormatKB(result.Data.Length), FormatKB(chosen.MaxFileSizeKB * 1024L), ImageSaveMenu.NameOf(chosen)),
+                    Toast.Show(this, Loc.T("Editor_SavedOverLimit", FormatKB(result.Data.Length), FormatKB(chosen.MaxFileSizeKB * 1024L), ImageSaveMenu.NameOf(chosen, _settings.Editor)),
                         NotificationType.Warning);
             } finally {
                 btnSave.ShowProgress = false;
@@ -2252,7 +2290,7 @@ namespace Prisc.UI
             btnSaveMenu.IsVisible = usable;
             btnSave.Classes.Set("split", usable);
 
-            var label = usable ? Loc.T("Ui_Save_1509f561") : Loc.T("Ui_SaveAs_088203b4");
+            var label = Loc.T("Ui_Save_1509f561");
             btnSave.Content = label;
             Avalonia.Automation.AutomationProperties.SetName(btnSave, label);
             ToolTip.SetTip(btnSave, ImageSaveMenu.SaveTip(_settings.Editor, _session, CommandSave.GestureText, CommandSaveAs.GestureText));
@@ -2263,7 +2301,7 @@ namespace Prisc.UI
             var preset = _settings.Editor.ResolveCopyPreset();
             ToolTip.SetTip(btnCopy, preset.Format == ImageSaveFormat.Png && preset.IsPixelExact
                 ? Loc.T("Editor_CopyTip", CommandCopy.GestureText)
-                : Loc.T("Editor_CopyAsTip", $"{ImageSaveMenu.NameOf(preset)} ({ImageSaveFormats.Label(preset.Format)})", CommandCopy.GestureText));
+                : Loc.T("Editor_CopyAsTip", $"{ImageSaveMenu.NameOf(preset, _settings.Editor)} ({ImageSaveFormats.Label(preset.Format)})", CommandCopy.GestureText));
         }
 
         private void saveMenu_Click(object sender, RoutedEventArgs e) => OpenSaveMenu(SaveMenuAnchor);
@@ -2286,6 +2324,21 @@ namespace Prisc.UI
             // The persistent Copy-preset button still copies the whole artwork/graphics.
             // A selected raster region has its own existing Copy button and Ctrl+C route.
             await CopyCommandImpl();
+        }
+
+        private void InitCutObjectMenu()
+        {
+            if (drawingCanvas.ContextMenu is not { } menu)
+                return;
+            var item = CommandCut.CreateMenuItem();
+            item.IsVisible = false;
+            // Bind to the existing Cut command; region G and in-place text retain their own menus.
+            menu.Items.Insert(2, item);
+            menu.Opened += (_, _) =>
+            {
+                item.IsVisible = !drawingCanvas.IsTextEditing && CanCutSelectedGraphics(drawingCanvas);
+                item.Header = CommandCut.Text.Replace("_", "");
+            };
         }
 
         private bool CanCutSelection() => drawingCanvas != null &&
@@ -2347,9 +2400,7 @@ namespace Prisc.UI
 
         private void SyncEditActionTips()
         {
-            ToolTip.SetTip(btnCut, CommandCut.Text.Replace("_", "") + " (" + CommandCut.GestureText + ")");
             ToolTip.SetTip(btnPaste, CommandPaste.Text.Replace("_", "") + " (" + CommandPaste.GestureText + ")");
-            ToolTip.SetTip(btnDeleteSelection, CommandDeleteSelection.Text + " (" + CommandDeleteSelection.GestureText + ")");
         }
 
         /// <summary>
@@ -2891,6 +2942,28 @@ namespace Prisc.UI
             UpdateStep();
             drawingCanvas.PropertyChanged += (_, e) => { if (e.Property == DrawingCanvas.ToolProperty) UpdateStep(); };
             PropertiesBar.Children.Insert(at, step);
+
+            // One existing parameter per group. Only the image editor relocates these existing
+            // controls: the settings dialog and the shared field factory keep their normal layout.
+            foreach (var group in PropertiesBar.Children.OfType<StackPanel>())
+            {
+                group.VerticalAlignment = VerticalAlignment.Center;
+                if (group.Children.Count < 2 || group.Children[0] is not TextBlock label)
+                    continue;
+                var editors = group.Children.Skip(1).ToArray();
+                group.Children.Clear();
+                group.Orientation = Orientation.Vertical;
+                group.Height = 60;
+                group.Spacing = 0;
+                label.HorizontalAlignment = HorizontalAlignment.Center;
+                label.TextAlignment = TextAlignment.Center;
+                group.Children.Add(new Border { Height = 28, Child = label });
+                var controls = new StackPanel { Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Center, Height = 32 };
+                foreach (var editor in editors)
+                    controls.Children.Add(editor);
+                group.Children.Add(controls);
+            }
         }
 
         internal static IEnumerable<StackPanel> BuildPropertyBarFields(DrawingCanvas canvas, SettingsEditor editor,

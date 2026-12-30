@@ -31,4 +31,11 @@
     <Style Selector="Grid.compact controls|DockAndWrapPanel#PropertiesBar &gt; StackPanel.shortNumericField">
         <Setter Property="Margin" Value="2.5,0,2.5,0" />
     </Style>
+    <!-- Fit 100 with matched left/right text padding; keep the two spin buttons. -->
+    <Style Selector="Grid.modern controls|ThemedSpinner.editorOpacity">
+        <Setter Property="Width" Value="57" />
+    </Style>
+    <Style Selector="Grid.compact controls|ThemedSpinner.editorOpacity">
+        <Setter Property="Width" Value="45" />
+    </Style>
 </Styles>

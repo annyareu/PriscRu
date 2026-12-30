@@ -84,10 +84,11 @@ namespace Prisc.UI.Controls.Presets
 
         public IReadOnlyList<PresetMenuItem> GetItems() =>
             CustomPresets.Displayed(_kind)
+                .Where(p => _kind is not IPresetMenuPresentation ui || !ui.IsHidden(_kind.IdOf(p)))
                 .Select(p =>
                 {
                     var id = _kind.IdOf(p);
-                    return new PresetMenuItem(id, (CustomPresets.IsBuiltIn(_kind, id) ? Prisc.Localization.Loc.Translate(CustomPresets.DisplayName(_kind.NameOf(p))) : CustomPresets.DisplayName(_kind.NameOf(p))), _caption?.Invoke(p) ?? "",
+                    return new PresetMenuItem(id, CustomPresets.RowTitle(_kind, p), _caption?.Invoke(p) ?? "",
                         CustomPresets.IsBuiltIn(_kind, id));
                 })
                 .ToList();

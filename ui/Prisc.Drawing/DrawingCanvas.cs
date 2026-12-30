@@ -169,6 +169,9 @@ namespace Prisc.Drawing
         public static readonly StyledProperty<string> SubjectDisplayNameProperty =
             AvaloniaProperty.Register<DrawingCanvas, string>(nameof(SubjectDisplayName));
 
+        public static readonly StyledProperty<bool> IsMultilineSubjectDisplayNameProperty =
+            AvaloniaProperty.Register<DrawingCanvas, bool>(nameof(IsMultilineSubjectDisplayName));
+
         public static readonly StyledProperty<bool> IsOverlayModeProperty =
             AvaloniaProperty.Register<DrawingCanvas, bool>(nameof(IsOverlayMode));
 
@@ -434,8 +437,17 @@ namespace Prisc.Drawing
             private set => SetValue(SubjectDisplayNameProperty, value);
         }
 
-        private void RefreshSubjectDisplayName(object sender, EventArgs e) =>
-            SubjectDisplayName = EditorText.DisplayName(SubjectName);
+        public bool IsMultilineSubjectDisplayName
+        {
+            get => GetValue(IsMultilineSubjectDisplayNameProperty);
+            private set => SetValue(IsMultilineSubjectDisplayNameProperty, value);
+        }
+
+        private void RefreshSubjectDisplayName(object sender, EventArgs e)
+        {
+            SubjectDisplayName = EditorText.PropertyBarDisplayName(SubjectName);
+            IsMultilineSubjectDisplayName = SubjectDisplayName?.Contains('\n') == true;
+        }
 
         /// <summary>
         /// The draw-on-screen overlay (default false; the editor never sets it). Every behaviour

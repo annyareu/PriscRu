@@ -68,4 +68,16 @@ namespace Prisc.Config.Presets
     {
         List<string> DisplayOrder { get; set; }
     }
+
+    /// <summary>Optional presentation controls for the image editor's Save menu. Other
+    /// consumers (copy, format matching, session restore) still see every preset.</summary>
+    public interface IPresetMenuPresentation
+    {
+        bool IsHidden(string id);
+        void SetHidden(string id, bool hidden);
+        string Label(string id);
+        void SetBuiltInLabel(string id, string label);
+        bool IsCustomized { get; }
+        void Reset();
+    }
 }

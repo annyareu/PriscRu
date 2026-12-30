@@ -30,7 +30,7 @@
               now, since the video editor wears every one of them too.  -->
 
         <!-- The three standard edit actions use the existing toolbar scale. -->
-        <StreamGeometry x:Key="EditorCutIcon">F0 M5,2 A4,4 0 1 1 5,10 A4,4 0 1 1 5,2 M5,4 A2,2 0 1 0 5,8 A2,2 0 1 0 5,4 M5,14 A4,4 0 1 1 5,22 A4,4 0 1 1 5,14 M5,16 A2,2 0 1 0 5,20 A2,2 0 1 0 5,16 M8,7 L12,10 L20,2 L22,4 L14,12 L22,20 L20,22 L12,14 L8,17 L7,15 L10,12 L7,9 Z</StreamGeometry>
+
         <StreamGeometry x:Key="EditorPasteIcon">F0 M5,4 L9,4 L9,2 L15,2 L15,4 L19,4 L19,8 L17,8 L17,6 L15,6 L15,7 L9,7 L9,6 L5,6 L5,20 L8,20 L8,22 L3,22 L3,4 Z M10,9 L21,9 L21,22 L10,22 Z M12,11 L12,20 L19,20 L19,11 Z M13,13 L18,13 L18,14 L13,14 Z M13,16 L18,16 L18,17 L13,17 Z</StreamGeometry>
         <draw:ToolTypeConverter x:Key="convToolType" />
         <conv:ColorToBrushConverter x:Key="convColorToBrush" />
@@ -284,6 +284,19 @@
                 <Setter Property="Width" Value="22" />
                 <Setter Property="Height" Value="22" />
             </Style>
+            <Style Selector="Grid.modern controls|DockAndWrapPanel#ActionBar">
+                <Setter Property="ItemHeight" Value="32" />
+                <Setter Property="Margin" Value="4,5,4,0" />
+            </Style>
+            <Style Selector="Grid.modern controls|DockAndWrapPanel#ActionBar > controls|ToolButton">
+                <Setter Property="Margin" Value="1,0" />
+            </Style>
+            <Style Selector="Grid.compact controls|DockAndWrapPanel#ActionBar">
+                <Setter Property="ItemHeight" Value="30" />
+            </Style>
+            <Style Selector="controls|DockAndWrapPanel#PropertiesBar">
+                <Setter Property="ItemHeight" Value="60" />
+            </Style>
         </Grid.Styles>
 
         <Grid.RowDefinitions>
@@ -291,20 +304,10 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <controls:DockAndWrapPanel
-            x:Name="PropertiesBar"
-            HorizontalAlignment="Stretch"
-            Background="Transparent"
-            Classes="chromeBar tipBridge"
-            Orientation="Horizontal">
+        <StackPanel x:Name="EditorHeader" Orientation="Vertical">
+        <controls:DockAndWrapPanel x:Name="ActionBar" Classes="chromeBar tipBridge"
+            Background="Transparent" Orientation="Horizontal">
             <controls:DockAndWrapPanel.Styles>
-                <!--  Direct children only: a bare StackPanel selector also reaches the style
-                      menu's flyout (its logical parent is the button here) and lays the menu
-                      items out in a row.  -->
-                <Style Selector="controls|DockAndWrapPanel#PropertiesBar > StackPanel">
-                    <Setter Property="Orientation" Value="Horizontal" />
-                </Style>
-
                 <!--  A starred session's star is gold — the same mark the Recent page's rows carry,
                       so the state reads identically wherever it is shown. Unstarred keeps the
                       strip's white and the outline glyph (both set in SyncStarButton).  -->
@@ -312,74 +315,10 @@
                     <Setter Property="Foreground" Value="{DynamicResource PriscStarBrush}" />
                 </Style>
 
-                <!--  A bare Border carries no focus adorner, so the swatches paint their own
-                      keyboard ring: the white inner edge takes the same brush the theme's focus
-                      adorner draws every other control's ring in (the accent tint AccentTheme
-                      publishes for both variants), so tabbing along the bar reads as one ring.  -->
-                <Style Selector="Border.colorSwatch:focus-visible">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AdornerLayerBorderBrush}" />
-                </Style>
             </controls:DockAndWrapPanel.Styles>
-
             <!--  Clears the macOS traffic lights, which float over this bar once the client
                   area is extended. Zero-width off macOS.  -->
             <Border Width="{DynamicResource MacTitleBarGutterHorz}" />
-
-            <StackPanel>
-                <TextBlock
-                    VerticalAlignment="Center"
-                    FontWeight="Bold"
-                    Text="{Binding ElementName=drawingCanvas, Path=SubjectDisplayName, Mode=OneWay}" />
-            </StackPanel>
-
-            <StackPanel x:Name="canvasBackgroundItem" IsVisible="{Binding ElementName=drawingCanvas, Path=IsCanvasSubject, Mode=OneWay}">
-                <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Background_ea2b8a87}" />
-                <Border
-                    Margin="4,0,0,0"
-                    BorderBrush="Black"
-                    BorderThickness="1"
-                    Classes="swatchOuter">
-                    <Border
-                        x:Name="backgroundColorSwatch"
-                        Background="{x:Static util:CheckerBrushes.Light}"
-                        BorderBrush="White"
-                        BorderThickness="1"
-                        Classes="colorSwatch"
-                        Cursor="Hand"
-                        Focusable="True"
-                        KeyDown="backgroundColor_KeyDown"
-                        PointerPressed="backgroundColor_Click">
-                        <Border Background="{Binding ElementName=drawingCanvas, Path=ArtworkBackground, Mode=OneWay, Converter={StaticResource convColorToBrush}}" Classes="colorFill" />
-                    </Border>
-                </Border>
-            </StackPanel>
-
-            <!--  The style fields (stroke, color, fill, font... through the obscure mode) are
-                  inserted here from code: ToolStyleFields builds them, shared with the settings
-                  window's tool defaults list. See InitStyleFields.  -->
-
-            <controls:ToolButton
-                Classes="wide"
-                Command="{Binding ElementName=drawingCanvas, Path=CommandCropImage}"
-                IconPath="{StaticResource IconCrop}"
-                IsVisible="{Binding ElementName=drawingCanvas, Path=SubjectSkill, Mode=OneWay, Converter={StaticResource enumMatch}, ConverterParameter=Crop}"
-                ToolTip.Tip="{loc:T Ui_CropImage_fb3dabcf}" />
-
-            <controls:ToolButton
-                Classes="wide iconNudgeRight"
-                CanToggle="True"
-                IconPath="{StaticResource IconToolPointerFilled}"
-                IsChecked="{Binding ElementName=drawingCanvas, Path=ObjectCursorVisible, Mode=TwoWay}"
-                IsVisible="{Binding ElementName=drawingCanvas, Path=SubjectSkill, Mode=OneWay, Converter={StaticResource enumMatch}, ConverterParameter=Cursor}"
-                ToolTip.Tip="{loc:T Ui_ToggleCapturedMouseCursor_ea2803ed}" />
-
-            <controls:ToolButton
-                x:Name="btnMeasureUnits"
-                Classes="wide"
-                Click="measureUnits_Click"
-                IconPath="{StaticResource IconMeasureUnits}"
-                IsVisible="{Binding ElementName=drawingCanvas, Path=HasMeasureSubject, Mode=OneWay}"
-                ToolTip.Tip="{loc:T Ui_SetMeasureUnits_01de8c52}" />
 
             <!-- Selection lock, or direct access to the first original image while no object is selected. -->
             <controls:ToolButton
@@ -459,13 +398,6 @@
                 IconPath="{StaticResource IconCopySmall}"
                 ToolTip.Tip="{loc:T Ui_Copy_e21f935f}" />
 
-            <controls:ToolButton
-                x:Name="btnCut"
-                Classes="wide"
-                controls:DockAndWrapPanel.DockToEnd="True"
-                Command="{Binding CommandCut}"
-                IconPath="{StaticResource EditorCutIcon}"
-                AutomationProperties.Name="{loc:T Region_Cut}" />
 
             <controls:ToolButton
                 x:Name="btnPaste"
@@ -475,13 +407,6 @@
                 IconPath="{StaticResource EditorPasteIcon}"
                 AutomationProperties.Name="{loc:T Ui_Paste_f3380f7b}" />
 
-            <controls:ToolButton
-                x:Name="btnDeleteSelection"
-                Classes="wide"
-                controls:DockAndWrapPanel.DockToEnd="True"
-                Command="{Binding CommandDeleteSelection}"
-                IconPath="{StaticResource IconDelete}"
-                AutomationProperties.Name="{loc:T Ui_Delete_e2d0a549}" />
 
             <Rectangle
                 Width="1"
@@ -524,10 +449,10 @@
                 Orientation="Horizontal">
                 <controls:ToolButton
                     x:Name="btnSave"
-                    AutomationProperties.Name="{loc:T Ui_SaveAs_088203b4}"
+                    AutomationProperties.Name="{loc:T Ui_Save_1509f561}"
                     Command="{Binding CommandSave}"
-                    Content="{loc:T Ui_SaveAs_088203b4}"
-                    IconPath="{StaticResource IconSaveSmall}"
+                    Content="{loc:T Ui_Save_1509f561}"
+                    Classes="labelOnly"
                     Theme="{StaticResource AccentActionButtonTheme}" />
 
                 <controls:ToolButton
@@ -539,8 +464,112 @@
                     Theme="{StaticResource AccentActionMenuButtonTheme}"
                     ToolTip.Tip="{loc:T Ui_SaveAsWithAPresetOrWithMoreOptions_09502800}" />
             </StackPanel>
+            <controls:ToolButton
+                x:Name="btnDeleteProject"
+                Classes="wide"
+                controls:DockAndWrapPanel.DockToEnd="True"
+                Click="DeleteCurrentProject_Click"
+                Foreground="#DD8484"
+                IconPath="{StaticResource IconDelete}"
+                AutomationProperties.Name="{loc:T Editor_DeleteProjectAction}"
+                ToolTip.Tip="{loc:T Editor_DeleteProjectTip}" />
 
         </controls:DockAndWrapPanel>
+        <ScrollViewer x:Name="PropertyScroll" HorizontalScrollBarVisibility="Auto"
+            VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+        <controls:DockAndWrapPanel
+            x:Name="PropertiesBar"
+            ItemHeight="60"
+            HorizontalAlignment="Stretch"
+            Background="Transparent"
+            Classes="chromeBar tipBridge"
+            Orientation="Horizontal">
+            <controls:DockAndWrapPanel.Styles>
+                <!--  Direct children only: a bare StackPanel selector also reaches the style
+                      menu's flyout (its logical parent is the button here) and lays the menu
+                      items out in a row.  -->
+                <Style Selector="controls|DockAndWrapPanel#PropertiesBar > StackPanel">
+                    <Setter Property="Orientation" Value="Horizontal" />
+                </Style>
+
+                <!--  A bare Border carries no focus adorner, so the swatches paint their own
+                      keyboard ring: the white inner edge takes the same brush the theme's focus
+                      adorner draws every other control's ring in (the accent tint AccentTheme
+                      publishes for both variants), so tabbing along the bar reads as one ring.  -->
+                <Style Selector="Border.colorSwatch:focus-visible">
+                    <Setter Property="BorderBrush" Value="{DynamicResource AdornerLayerBorderBrush}" />
+                </Style>
+            </controls:DockAndWrapPanel.Styles>
+
+            <StackPanel>
+                <TextBlock
+                    x:Name="PropertySubjectCaption"
+                    VerticalAlignment="Center"
+                    FontWeight="Bold"
+                    Classes.multilineSubject="{Binding ElementName=drawingCanvas, Path=IsMultilineSubjectDisplayName, Mode=OneWay}"
+                    Text="{Binding ElementName=drawingCanvas, Path=SubjectDisplayName, Mode=OneWay}">
+                    <TextBlock.Styles>
+                        <Style Selector="TextBlock.multilineSubject">
+                            <Setter Property="TextAlignment" Value="Center" />
+                            <Setter Property="TextWrapping" Value="NoWrap" />
+                            <Setter Property="LineHeight" Value="14" />
+                        </Style>
+                    </TextBlock.Styles>
+                </TextBlock>
+            </StackPanel>
+
+            <StackPanel x:Name="canvasBackgroundItem" IsVisible="{Binding ElementName=drawingCanvas, Path=IsCanvasSubject, Mode=OneWay}">
+                <TextBlock VerticalAlignment="Center" Text="{loc:T Ui_Background_ea2b8a87}" />
+                <Border
+                    Margin="4,0,0,0"
+                    BorderBrush="Black"
+                    BorderThickness="1"
+                    Classes="swatchOuter">
+                    <Border
+                        x:Name="backgroundColorSwatch"
+                        Background="{x:Static util:CheckerBrushes.Light}"
+                        BorderBrush="White"
+                        BorderThickness="1"
+                        Classes="colorSwatch"
+                        Cursor="Hand"
+                        Focusable="True"
+                        KeyDown="backgroundColor_KeyDown"
+                        PointerPressed="backgroundColor_Click">
+                        <Border Background="{Binding ElementName=drawingCanvas, Path=ArtworkBackground, Mode=OneWay, Converter={StaticResource convColorToBrush}}" Classes="colorFill" />
+                    </Border>
+                </Border>
+            </StackPanel>
+
+            <!--  The style fields (stroke, color, fill, font... through the obscure mode) are
+                  inserted here from code: ToolStyleFields builds them, shared with the settings
+                  window's tool defaults list. See InitStyleFields.  -->
+
+            <controls:ToolButton
+                Classes="wide"
+                Command="{Binding ElementName=drawingCanvas, Path=CommandCropImage}"
+                IconPath="{StaticResource IconCrop}"
+                IsVisible="{Binding ElementName=drawingCanvas, Path=SubjectSkill, Mode=OneWay, Converter={StaticResource enumMatch}, ConverterParameter=Crop}"
+                ToolTip.Tip="{loc:T Ui_CropImage_fb3dabcf}" />
+
+            <controls:ToolButton
+                Classes="wide iconNudgeRight"
+                CanToggle="True"
+                IconPath="{StaticResource IconToolPointerFilled}"
+                IsChecked="{Binding ElementName=drawingCanvas, Path=ObjectCursorVisible, Mode=TwoWay}"
+                IsVisible="{Binding ElementName=drawingCanvas, Path=SubjectSkill, Mode=OneWay, Converter={StaticResource enumMatch}, ConverterParameter=Cursor}"
+                ToolTip.Tip="{loc:T Ui_ToggleCapturedMouseCursor_ea2803ed}" />
+
+            <controls:ToolButton
+                x:Name="btnMeasureUnits"
+                Classes="wide"
+                Click="measureUnits_Click"
+                IconPath="{StaticResource IconMeasureUnits}"
+                IsVisible="{Binding ElementName=drawingCanvas, Path=HasMeasureSubject, Mode=OneWay}"
+                ToolTip.Tip="{loc:T Ui_SetMeasureUnits_01de8c52}" />
+
+        </controls:DockAndWrapPanel>
+        </ScrollViewer>
+        </StackPanel>
 
         <Grid x:Name="contentGrid" Grid.Row="1">
             <Grid.Styles>

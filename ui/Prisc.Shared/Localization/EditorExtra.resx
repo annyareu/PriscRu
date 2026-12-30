@@ -163,4 +163,7 @@ Use Shift+Enter for new lines.</value>
   <data name="Extra_RegionFormTip" xml:space="preserve">
     <value>Click each corner; click the first corner or press Enter to close. Backspace removes the last point.</value>
   </data>
+  <data name="Extra_BarFilledRectangle" xml:space="preserve"><value>Filled&#10;Rectangle</value></data>
+  <data name="Extra_BarStepCount" xml:space="preserve"><value>Step&#10;Count</value></data>
+  <data name="Extra_BarStrokeLabel" xml:space="preserve"><value>Line&#10;width</value></data>
 </root>

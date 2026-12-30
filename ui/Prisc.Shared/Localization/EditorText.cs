@@ -17,6 +17,15 @@ namespace Prisc.Localization
             return args.Length > 0 ? String.Format(CultureInfo.CurrentCulture, value, args) : value;
         }
 
+        /// <summary>Two compact captions in the image editor's top property strip. The
+        /// ordinary tool/layer names continue to use <see cref="DisplayName"/> unchanged.</summary>
+        public static string PropertyBarDisplayName(string neutralName) => neutralName switch
+        {
+            "Filled Rectangle" => T("Extra_BarFilledRectangle"),
+            "Step Count" => T("Extra_BarStepCount"),
+            _ => DisplayName(neutralName),
+        };
+
         /// <summary>Translate a known graphic or tool identity only at the UI boundary.</summary>
         public static string DisplayName(string neutralName) => neutralName switch
         {

@@ -193,12 +193,33 @@ namespace Prisc.UI.Controls
             if (control is ThemedSpinner numeric)
             {
                 item.Classes.Add("shortNumericField");
+                if (field.Skill == Skill.FillOpacity)
+                {
+                    numeric.Suffix = "";
+                    numeric.Classes.Add("editorOpacity");
+                }
                 numeric.Classes.Add((String.IsNullOrEmpty(numeric.Suffix) || field.Skill == Skill.BlurFeather) ? "shortNumeric" : "unitNumeric");
             }
             if (control is CheckBox check)
                 check.Content = Loc.Translate(field.Label); // the whole caption toggles the setting
+            else if (field.Skill == Skill.Stroke)
+                // Only this long upper-bar label gets the deliberate two-line caption. Keep the
+                // normal font/number control and its existing px unit, and leave the settings
+                // form and other labels alone.
+                item.Children.Add(new TextBlock { Text = EditorText.T("Extra_BarStrokeLabel"),
+                    VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center,
+                    TextWrapping = TextWrapping.NoWrap, LineHeight = 14 });
             else
                 item.Children.Add(new TextBlock { Text = Loc.Translate(field.Label), VerticalAlignment = VerticalAlignment.Center });
+            if (field.Skill == Skill.FillOpacity)
+            {
+                // Only the filled rectangle's upper-bar row gains this compact scrubber.
+                // The numeric editor alongside it keeps both controls linked to the single alpha.
+                var slider = new FillOpacitySlider();
+                Avalonia.Automation.AutomationProperties.SetName(slider, Loc.Translate(field.Label));
+                slider.Bind(Slider.ValueProperty, Bind(StyleValue.FillOpacity));
+                item.Children.Add(slider);
+            }
             item.Children.Add(control);
 
             if (field.BarDefault != null)

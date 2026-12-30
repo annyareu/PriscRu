@@ -659,6 +659,23 @@ namespace Prisc.Config
         private double _sidebarWidth = 230;
         private List<string> _toolbarOrder;
         private List<string> _imageSavePresetOrder;
+        private List<string> _hiddenImageSavePresets;
+        private Dictionary<string, string> _imageSavePresetLabels;
+
+        [Browsable(false)]
+        public List<string> HiddenImageSavePresets
+        {
+            get => _hiddenImageSavePresets;
+            set => Set(ref _hiddenImageSavePresets, value);
+        }
+
+        // Built-in names are localized at display time. Keep user labels outside encoder data.
+        [Browsable(false)]
+        public Dictionary<string, string> ImageSavePresetLabels
+        {
+            get => _imageSavePresetLabels;
+            set => Set(ref _imageSavePresetLabels, value);
+        }
         private List<string> _hiddenTools;
         private string _pinnedOverflowTool;
         private EditorLayout _editorLayout = EditorLayout.Modern;

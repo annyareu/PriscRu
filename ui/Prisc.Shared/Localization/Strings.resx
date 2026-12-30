@@ -4734,7 +4734,7 @@ Would you like to reset the config to default or exit the application?</value>
     <value>Lock</value>
   </data>
   <data name="SettingsExtra_fb36ca752d11" xml:space="preserve">
-    <value>{0:0} px radius</value>
+    <value>Radius: {0:0}</value>
   </data>
   <data name="SettingsExtra_fb5649be0c13" xml:space="preserve">
     <value>Confirm reset</value>
@@ -5342,5 +5342,16 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
   </data>
   <data name="BlurFeather_Tooltip" xml:space="preserve">
     <value>Smooth transition inside the selected blur rectangle, percent of its shorter side.</value>
+  </data>
+  <data name="Editor_DeleteProjectAction" xml:space="preserve"><value>Delete project</value></data>
+  <data name="Editor_DeleteProjectTip" xml:space="preserve"><value>Delete this screenshot project (Shift+Delete)</value></data>
+  <data name="ImagePreset_ShowInSave" xml:space="preserve">
+    <value>Show {0} in Save menu</value>
+  </data>
+  <data name="ImagePreset_HideFromSave" xml:space="preserve">
+    <value>Hide {0} from Save menu</value>
+  </data>
+  <data name="ImagePreset_Rename" xml:space="preserve">
+    <value>Rename {0}</value>
   </data>
 </root>

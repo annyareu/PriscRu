@@ -108,7 +108,7 @@ public class PropertyNumericWidthTests
                 var wideUnit = hasUnit && field.Skill != Skill.BlurFeather;
                 Assert.Contains(wideUnit ? "unitNumeric" : "shortNumeric", spinner.Classes);
                 Assert.Contains("shortNumericField", item.Classes);
-                var expectedWidth = wideUnit ? (modern ? 80d : 62d) : (modern ? 66d : 52d);
+                var expectedWidth = field.Skill == Skill.FillOpacity ? (modern ? 57d : 45d) : wideUnit ? (modern ? 80d : 62d) : (modern ? 66d : 52d);
                 Assert.Equal(expectedWidth, spinner.Width);
                 Assert.Equal(expectedWidth, spinner.Bounds.Width, 0.8);
                 Assert.Equal(modern, spinner.IsModern);
@@ -147,6 +147,18 @@ public class PropertyNumericWidthTests
                 }
             }
 
+            var strokeRow = items[Array.FindIndex(fields, f => f.Skill == Skill.Stroke)];
+            var strokeLabel = strokeRow.Children.OfType<TextBlock>().Single();
+            var expectedStrokeLabel = language.StartsWith("ru") ? "Толщина\nлинии" : "Line\nwidth";
+            Assert.Equal(expectedStrokeLabel, strokeLabel.Text);
+            Assert.Equal(TextAlignment.Center, strokeLabel.TextAlignment);
+            Assert.Equal(13d, strokeLabel.FontSize); // unchanged, no font shrink
+            Assert.InRange(strokeLabel.Bounds.Height, 25, 30);
+            var flatStroke = new TextBlock { Text = expectedStrokeLabel.Replace('\n',' '), FontSize = strokeLabel.FontSize };
+            flatStroke.Measure(Size.Infinity);Assert.True(strokeLabel.Bounds.Width < flatStroke.DesiredSize.Width);
+            var fillRow=items[Array.FindIndex(fields,f=>f.Skill==Skill.FillOpacity)];
+            Assert.Equal(109d,fillRow.Children.OfType<FillOpacitySlider>().Single().Bounds.Width,.8);
+            Assert.Empty(items[Array.FindIndex(fields,f=>f.Skill==Skill.ImageOpacity)].Children.OfType<Slider>());
             var stroke = items[Array.FindIndex(fields, f => f.Skill == Skill.Stroke)].Children.OfType<ThemedSpinner>().Single();
             Assert.Equal(0d, stroke.Min);
             Assert.Null(stroke.Max);

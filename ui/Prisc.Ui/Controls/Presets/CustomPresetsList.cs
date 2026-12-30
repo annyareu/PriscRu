@@ -298,7 +298,7 @@ namespace Prisc.UI.Controls.Presets
             Rebuild(expand: null);
         }
 
-        private void UpdateIsDefault() => IsDefault = _kind.Custom.Count == 0 && !CustomPresets.HasCustomDisplayOrder(_kind);
+        private void UpdateIsDefault() => IsDefault = _kind.Custom.Count == 0 && !CustomPresets.HasCustomDisplayOrder(_kind) && _kind is not IPresetMenuPresentation { IsCustomized: true };
 
         private void Rebuild(string expand)
         {
@@ -354,6 +354,9 @@ namespace Prisc.UI.Controls.Presets
             private readonly Border _body;
             private TextBox _nameBox;
             private Button _deleteButton;
+            private Button _eye, _pencil;
+            private TextBox _builtinName;
+            private bool _inlineEditing;
 
             // the name CommitName last put in the box (or the one it opened with)
             private string _appliedName;
@@ -383,6 +386,22 @@ namespace Prisc.UI.Controls.Presets
                 var titleLine = new WrapPanel { Children = { _title }, ItemSpacing = 6, LineSpacing = 2 };
                 if (builtIn)
                     titleLine.Children.Add(Tag(UiCorrectionText.T("PresetBuiltIn")));
+                if (builtIn && owner._kind is IPresetMenuPresentation)
+                {
+                    _builtinName = new TextBox { MaxLength = 60, MinWidth = 75, IsVisible = false };
+                    AutomationProperties.SetName(_builtinName, Loc.T("Ui_Name_dcd1d522"));
+                    titleLine.Children.Add(_builtinName);
+                    _builtinName.LostFocus += (_, _) => EndInline(true);
+                    _builtinName.KeyDown += (_, e) =>
+                    {
+                        if (e.Key is Key.Enter or Key.Escape)
+                        {
+                            e.Handled = true;
+                            EndInline(e.Key == Key.Enter);
+                            _pencil.Focus();
+                        }
+                    };
+                }
                 var info = new StackPanel { Spacing = 2, Children = { titleLine, _summary } };
                 var headerGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,Auto,Auto") };
                 headerGrid.Children.Add(info);
@@ -452,6 +471,40 @@ namespace Prisc.UI.Controls.Presets
                 header.Children.Add(Grip);
                 Grid.SetColumn(_header, 1);
                 header.Children.Add(_header);
+                if (owner._kind is IPresetMenuPresentation presentation)
+                {
+                    // Outside the collapsible header: operating an eye or pencil never toggles a row.
+                    header.ColumnDefinitions.Insert(1, new ColumnDefinition(GridLength.Auto));
+                    Grid.SetColumn(_header, 2);
+                    _eye = IconAction(() =>
+                    {
+                        owner.Mutate(() => presentation.SetHidden(Id, !presentation.IsHidden(Id)));
+                        RefreshHeader();
+                    });
+                    _eye.ActualThemeVariantChanged += (_, _) => MarkVisibilityColor(presentation.IsHidden(Id));
+                    _pencil = IconAction(() =>
+                    {
+                        TextBox field;
+                        if (IsBuiltIn)
+                        {
+                            _inlineEditing = true;
+                            _builtinName.Text = Title;
+                            _title.IsVisible = false;
+                            _builtinName.IsVisible = true;
+                            field = _builtinName;
+                        }
+                        else
+                        {
+                            SetExpanded(true);
+                            field = _nameBox;
+                        }
+                        field.Focus();
+                        field.SelectAll();
+                    });
+                    var actions = new StackPanel { Children = { _eye, _pencil }, Margin = new Thickness(0, 3, 0, 3) };
+                    Grid.SetColumn(actions, 1);
+                    header.Children.Add(actions);
+                }
                 var stack = new StackPanel { Children = { header, _body } };
                 Root = new Border { Child = stack };
                 Root.Bind(Border.BorderBrushProperty, Root.GetResourceObservable("SemiColorBorder"));
@@ -463,7 +516,48 @@ namespace Prisc.UI.Controls.Presets
                 ? CustomPresets.Find(_owner._kind, Id)
                 : _owner.Get(Id);
 
-            private string Title => IsBuiltIn ? Prisc.Localization.Loc.Translate(CustomPresets.DisplayName(Preset is { } p ? _owner._kind.NameOf(p) : null)) : CustomPresets.DisplayName(Preset is { } c ? _owner._kind.NameOf(c) : null);
+            private string Title => Preset is { } p ? CustomPresets.RowTitle(_owner._kind, p) : "";
+
+            private void EndInline(bool commit)
+            {
+                if (!_inlineEditing) return;
+                _inlineEditing = false;
+                if (commit && _builtinName.Text != Title)
+                    _owner.Mutate(() => ((IPresetMenuPresentation)_owner._kind).SetBuiltInLabel(Id, _builtinName.Text));
+                _title.IsVisible = true;
+                _builtinName.IsVisible = false;
+                RefreshHeader();
+            }
+
+            private Button IconAction(Action run)
+            {
+                var button = new Button { Width = 28, Height = 22, MinHeight = 0, MinWidth = 0,
+                    Padding = new Thickness(4, 2), HorizontalContentAlignment = HorizontalAlignment.Center,
+                    VerticalContentAlignment = VerticalAlignment.Center, Content = new PathIcon { Width = 15, Height = 15 } };
+                if (_owner.TryFindResource("BorderlessButton", out var res) && res is ControlTheme theme) button.Theme = theme;
+                button.Classes.Add("Tertiary");
+                button.Click += (_, e) => { e.Handled = true; run(); };
+                return button;
+            }
+
+            private void MarkAction(Button button, string geometry, string hint)
+            {
+                if (button.Content is PathIcon icon && _owner.TryFindResource(geometry, out var resource) && resource is Geometry g)
+                    icon.Data = g;
+                AutomationProperties.SetName(button, hint);
+                ToolTip.SetTip(button, hint);
+            }
+
+            private void MarkVisibilityColor(bool hidden)
+            {
+                if (_eye?.Content is PathIcon icon)
+                {
+                    bool light = _eye.ActualThemeVariant == ThemeVariant.Light;
+                    icon.Foreground = new SolidColorBrush(Color.Parse(hidden
+                        ? (light ? "#777777" : "#909090")
+                        : (light ? "#202020" : "#FFFFFF")));
+                }
+            }
 
             public void RefreshHeader()
             {
@@ -471,6 +565,13 @@ namespace Prisc.UI.Controls.Presets
                     return;
 
                 _title.Text = Title;
+                if (_eye != null && _owner._kind is IPresetMenuPresentation ui)
+                {
+                    var hidden = ui.IsHidden(Id);
+                    MarkAction(_eye, hidden ? "IconEyeOff" : "IconEye", Loc.T(hidden ? "ImagePreset_ShowInSave" : "ImagePreset_HideFromSave", _title.Text));
+                    MarkVisibilityColor(hidden);
+                    MarkAction(_pencil, "IconPresetRenameText", Loc.T("ImagePreset_Rename", _title.Text));
+                }
                 _summary.Text = IsBuiltIn ? _owner._builtInSummary(preset) : _owner._kind.Summarize(preset);
                 AutomationProperties.SetName(_header, _title.Text);
                 AutomationProperties.SetName(Grip, _title.Text + " — " + Loc.T("SettingsExtra_401e07e88781"));
@@ -508,6 +609,7 @@ namespace Prisc.UI.Controls.Presets
             /// <summary>Applies a name typed into the open row's box, if it differs.</summary>
             public void CommitName()
             {
+                if (_inlineEditing) EndInline(true);
                 if (_nameBox == null || Preset is not { } preset)
                     return;
 

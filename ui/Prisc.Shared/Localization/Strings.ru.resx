@@ -1338,7 +1338,7 @@ Shift+Enter — перенос строки
     <value>Снова измерять в пикселях</value>
   </data>
   <data name="Ui_Measure_ebf940f2" xml:space="preserve">
-    <value>Измерение</value>
+    <value>Линейка</value>
   </data>
   <data name="Ui_MicrophoneDevice_8fd59892" xml:space="preserve">
     <value>Микрофон</value>
@@ -4734,7 +4734,7 @@ Shift+Enter — перенос строки
     <value>Заблокировать</value>
   </data>
   <data name="SettingsExtra_fb36ca752d11" xml:space="preserve">
-    <value>Радиус: {0:0} пикс.</value>
+    <value>Радиус: {0:0}</value>
   </data>
   <data name="SettingsExtra_fb5649be0c13" xml:space="preserve">
     <value>Подтверждение сброса</value>
@@ -5342,5 +5342,16 @@ Shift+Enter — перенос строки
   </data>
   <data name="BlurFeather_Tooltip" xml:space="preserve">
     <value>Плавный переход внутри выделенной области размытия, в процентах от её короткой стороны.</value>
+  </data>
+  <data name="Editor_DeleteProjectAction" xml:space="preserve"><value>Удалить проект</value></data>
+  <data name="Editor_DeleteProjectTip" xml:space="preserve"><value>Удалить проект этого снимка (Shift+Delete)</value></data>
+  <data name="ImagePreset_ShowInSave" xml:space="preserve">
+    <value>Показать «{0}» в меню сохранения</value>
+  </data>
+  <data name="ImagePreset_HideFromSave" xml:space="preserve">
+    <value>Скрыть «{0}» из меню сохранения</value>
+  </data>
+  <data name="ImagePreset_Rename" xml:space="preserve">
+    <value>Переименовать «{0}»</value>
   </data>
 </root>

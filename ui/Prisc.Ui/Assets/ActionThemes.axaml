@@ -43,7 +43,7 @@
                                     VerticalAlignment="Center"
                                     Orientation="Horizontal"
                                     Spacing="7">
-                            <Panel Width="16" Height="16">
+                            <Panel Name="_iconSlot" Width="16" Height="16">
                                 <Path Name="_icon"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Center"
@@ -87,6 +87,10 @@
         </Style>
         <Style Selector="^:disabled /template/ Border#_bg">
             <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <!-- A text-only save button reserves the glyph slot only while encoding. -->
+        <Style Selector="^.labelOnly[ShowProgress=False] /template/ Panel#_iconSlot">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="^[ShowProgress=True] /template/ Path#_icon">
             <Setter Property="IsVisible" Value="False" />

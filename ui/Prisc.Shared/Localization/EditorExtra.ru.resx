@@ -163,4 +163,7 @@ Shift+Enter — новая строка.</value>
   <data name="Extra_RegionFormTip" xml:space="preserve">
     <value>Щёлкайте по вершинам; щёлкните по первой или нажмите Enter, чтобы замкнуть. Backspace убирает последнюю точку.</value>
   </data>
+  <data name="Extra_BarFilledRectangle" xml:space="preserve"><value>Закрашенный&#10;прямоугольник</value></data>
+  <data name="Extra_BarStepCount" xml:space="preserve"><value>Нумерация&#10;шагов</value></data>
+  <data name="Extra_BarStrokeLabel" xml:space="preserve"><value>Толщина&#10;линии</value></data>
 </root>

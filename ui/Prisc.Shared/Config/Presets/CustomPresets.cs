@@ -21,6 +21,15 @@ namespace Prisc.Config.Presets
         /// <summary>What a preset with no name is shown as.</summary>
         public const string UntitledName = "Untitled";
 
+        public static string RowTitle<T>(IPresetKind<T> kind, T preset) where T : class
+        {
+            var id = kind.IdOf(preset);
+            if (kind is IPresetMenuPresentation ui && ui.Label(id) is { Length: > 0 } label)
+                return label;
+            var name = DisplayName(kind.NameOf(preset));
+            return IsBuiltIn(kind, id) ? Prisc.Localization.Loc.Translate(name) : name;
+        }
+
         private static readonly StringComparer KeyComparer = StringComparer.OrdinalIgnoreCase;
 
         /// <summary>Every preset, as the menu lists them: the built-ins, then the custom presets
@@ -203,6 +212,7 @@ namespace Prisc.Config.Presets
         /// </summary>
         public static void Clear<T>(IPresetKind<T> kind) where T : class
         {
+            if (kind is IPresetMenuPresentation ui) ui.Reset();
             var removed = kind.Custom.Where(p => p != null).Select(kind.IdOf).ToList();
             kind.SetCustom(new List<T>());
             if (kind is IPresetDisplayOrdering ordering)
@@ -279,7 +289,7 @@ namespace Prisc.Config.Presets
             // The built-in's name is neutral for stable matching; the editable copy starts with
             // the label the user actually clicked. Never translate a user's existing custom name.
             var sourceName = IsBuiltIn(kind, id)
-                ? Prisc.Localization.Loc.Translate(kind.NameOf(source))
+                ? RowTitle(kind, source)
                 : kind.NameOf(source);
             copy = kind.WithIdentity(source, kind.NewId(), CopyName(names, sourceName));
 

@@ -13,7 +13,7 @@ using Prisc.Util;
 
 namespace Prisc
 {
-    public class SessionManager : SimpleNotifyObject, IDisposable
+    public partial class SessionManager : SimpleNotifyObject, IDisposable
     {
         public TrulyObservableCollection<SessionInfo> Sessions
         {

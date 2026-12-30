@@ -59,6 +59,24 @@ namespace Prisc.Ui.Tests
         }
 
         [Fact]
+        public void HiddenRenamedPresetStillEncodesExistingDestinationWithOriginalQuality()
+        {
+            var editor = new SettingsEditor();
+            var kind = new ImagePresetKind(editor);
+            var preset = ImageSavePreset.BuiltIns[2];
+            string id = kind.IdOf(preset);
+            kind.SetHidden(id, true);
+            kind.SetBuiltInLabel(id, "For chat");
+            var session = NewSession();
+            session.SaveDestination = FileIn("example.webp");
+            session.SavePresetId = preset.Id;
+            Assert.Same(preset, ImageSaveMenu.ResolveSave(editor, session));
+            Assert.Equal(80, ImageSaveMenu.ResolveSave(editor, session).Quality);
+            Assert.Contains("For chat", ImageSaveMenu.SaveTip(editor, session, "Ctrl+S", "Ctrl+Shift+S"));
+            Assert.EndsWith("example.webp", session.SaveDestination);
+        }
+
+        [Fact]
         public void Destination_ChecksAndSavesWithTheSessionsPreset()
         {
             var editor = new SettingsEditor { LastSavePresetId = ImageSavePreset.SpaceSaverId };

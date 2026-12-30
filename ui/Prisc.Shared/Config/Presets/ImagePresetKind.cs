@@ -10,7 +10,7 @@ namespace Prisc.Config.Presets
     /// <see cref="SettingsEditor.CustomImageSavePresets"/>. A key is the preset's Guid in "N"
     /// format (<see cref="KeyOf"/> / <see cref="IdOfKey"/>).
     /// </summary>
-    public sealed class ImagePresetKind : IPresetKind<ImageSavePreset>, IPresetDisplayOrdering
+    public sealed class ImagePresetKind : IPresetKind<ImageSavePreset>, IPresetDisplayOrdering, IPresetMenuPresentation
     {
         private readonly SettingsEditor _editor;
 
@@ -37,6 +37,37 @@ namespace Prisc.Config.Presets
             get => _editor.ImageSavePresetOrder;
             set => _editor.ImageSavePresetOrder = value;
         }
+
+        public bool IsHidden(string id) =>
+            _editor.HiddenImageSavePresets?.Contains(id, StringComparer.OrdinalIgnoreCase) == true;
+
+        public void SetHidden(string id, bool hidden)
+        {
+            if (IsHidden(id) == hidden || (hidden && CustomPresets.Find(this, id) == null))
+                return;
+            var list = (_editor.HiddenImageSavePresets ?? new()).Where(k =>
+                !String.Equals(k, id, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (hidden) list.Add(id);
+            _editor.HiddenImageSavePresets = list.Count == 0 ? null : list;
+        }
+
+        public string Label(string id) =>
+            _editor.ImageSavePresetLabels?.TryGetValue(id, out var label) == true ? label : null;
+
+        public void SetBuiltInLabel(string id, string label)
+        {
+            var preset = CustomPresets.Find(this, id);
+            if (preset == null || !preset.IsBuiltIn) return;
+            var labels = new Dictionary<string, string>(_editor.ImageSavePresetLabels ?? new());
+            var trimmed = label?.Trim();
+            if (String.IsNullOrEmpty(trimmed) || trimmed == Prisc.Localization.Loc.Translate(NameOf(preset)))
+                labels.Remove(id);
+            else labels[id] = trimmed;
+            _editor.ImageSavePresetLabels = labels.Count == 0 ? null : labels;
+        }
+
+        public bool IsCustomized => _editor.HiddenImageSavePresets?.Count > 0 || _editor.ImageSavePresetLabels?.Count > 0;
+        public void Reset() { _editor.HiddenImageSavePresets = null; _editor.ImageSavePresetLabels = null; }
 
         public string IdOf(ImageSavePreset preset) => KeyOf(preset.Id);
 
@@ -87,6 +118,7 @@ namespace Prisc.Config.Presets
         /// named the removed preset.</summary>
         public void OnRemoved(string id)
         {
+            SetHidden(id, false);
             var removed = IdOfKey(id);
             if (removed == Guid.Empty)
                 return;

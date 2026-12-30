@@ -266,4 +266,10 @@ START</value>
   <data name="RecordingFrame_MonitorUnknown" xml:space="preserve">
     <value>Monitor size unknown</value>
   </data>
+  <data name="ProjectDiscardQuestion" xml:space="preserve"><value>Delete project “{0}”?</value></data>
+  <data name="ProjectDiscardBody" xml:space="preserve"><value>This screenshot project will be removed from Recent and its editor will close. Files saved outside the project are kept.</value></data>
+  <data name="ProjectDiscardBusy" xml:space="preserve"><value>Finish the current operation before deleting this project.</value></data>
+  <data name="ProjectDiscardUnavailable" xml:space="preserve"><value>The project has changed or is busy. The editor remains open.</value></data>
+  <data name="ProjectDiscardFailed" xml:space="preserve"><value>Could not delete the project. The editor remains open. {0}</value></data>
+  <data name="ProjectDiscardResidual" xml:space="preserve"><value>The project was removed from Recent. Some project files could not be erased: {0}</value></data>
 </root>

@@ -44,5 +44,47 @@ namespace Prisc.Drawing.Tests
             }
             finally { CultureInfo.CurrentUICulture = previous; }
         }
+
+        [AvaloniaTheory]
+        [InlineData("ru-RU", "Закрашенный\nпрямоугольник", "Нумерация\nшагов", "Закрашенный прямоугольник", "Нумерация шагов", "Прямоугольник")]
+        [InlineData("en-US", "Filled\nRectangle", "Step\nCount", "Filled Rectangle", "Step Count", "Rectangle")]
+        public void OnlyPropertyBarUsesTwoExplicitLines_OrdinaryNamesAndObjectIdentityStayUnchanged(string culture, string filled, string count, string fullFilled, string fullCount, string ordinary)
+        {
+            var previous = CultureInfo.CurrentUICulture;
+            try
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+                var canvas = new DrawingCanvas { Tool = ToolType.FilledRectangle };
+                Assert.Equal("Filled Rectangle", canvas.SubjectName);
+                Assert.Equal(filled, canvas.SubjectDisplayName);
+                Assert.True(canvas.IsMultilineSubjectDisplayName);
+                Assert.Equal(fullFilled, EditorText.DisplayName("Filled Rectangle"));
+                canvas.Tool = ToolType.Count;
+                Assert.Equal("Step Count", canvas.SubjectName);
+                Assert.Equal(count, canvas.SubjectDisplayName);
+                Assert.True(canvas.IsMultilineSubjectDisplayName);
+                Assert.Equal(fullCount, EditorText.DisplayName("Step Count"));
+                canvas.Tool = ToolType.Rectangle;
+                Assert.Equal(ordinary, canvas.SubjectDisplayName);
+                Assert.False(canvas.IsMultilineSubjectDisplayName);
+                // The user explicitly excluded G / Move-Delete Region from caption changes.
+                canvas.Tool = ToolType.ImageRegion;
+                Assert.Equal("Move / Delete Region", canvas.SubjectName);
+                Assert.Equal(EditorText.DisplayName("Move / Delete Region"), canvas.SubjectDisplayName);
+                Assert.DoesNotContain("\n", canvas.SubjectDisplayName);
+                Assert.False(canvas.IsMultilineSubjectDisplayName);
+                var shape = new GraphicFilledRectangle(Colors.Red, new Rect(0,0,20,30));
+                canvas.GraphicsList.Add(shape);
+                canvas.Tool = ToolType.Pointer;
+                shape.IsSelected = true; // synchronous selection validation, as in the original fixture
+                Assert.Single(canvas.GraphicsList.SelectedItems);
+                Assert.Equal("Filled Rectangle",canvas.SubjectName);
+                Assert.Equal(filled,canvas.SubjectDisplayName);
+                Assert.True(canvas.IsMultilineSubjectDisplayName);
+                Assert.Equal(typeof(GraphicFilledRectangle),shape.GetType());
+            }
+            finally { CultureInfo.CurrentUICulture = previous; }
+        }
+
     }
 }

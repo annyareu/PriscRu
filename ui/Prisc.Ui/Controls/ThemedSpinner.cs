@@ -178,6 +178,8 @@ namespace Prisc.UI.Controls
             entry.Padding = Classes.Contains("unitNumeric")
                 ? new Thickness(3, 0, 0, 0)
                 : new Thickness(3, 0, 3, 0);
+            if (Classes.Contains("editorOpacity"))
+                entry.TextAlignment = Avalonia.Media.TextAlignment.Center;
             entry.MinWidth = 0;
         }
 

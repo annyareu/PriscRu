@@ -452,6 +452,8 @@ namespace Prisc.UI.Config
             var list = new CustomPresetsList<ImageSavePreset>(new ImagePresetKind(editor), ImagePresetFields.Instance, _changed,
                 builtInTip: p => Loc.Translate(p.Description));
             ForwardPropertyChange(list, editor, nameof(SettingsEditor.CustomImageSavePresets), list.OnCustomChanged);
+            ForwardPropertyChange(list, editor, nameof(SettingsEditor.ImageSavePresetLabels), list.OnCustomChanged);
+            ForwardPropertyChange(list, editor, nameof(SettingsEditor.HiddenImageSavePresets), list.OnCustomChanged);
             return list;
         }
 
@@ -905,7 +907,9 @@ namespace Prisc.UI.Config
         private static Control ImageSavePresetComboBinding(SettingsEditor editor, PropertyDescriptor pd)
         {
             var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-            combo.ItemTemplate = new FuncDataTemplate<ImageSavePreset>((o, ns) => ComboItemText(o?.DisplayName));
+            var kind = new ImagePresetKind(editor);
+            combo.ItemTemplate = new FuncDataTemplate<ImageSavePreset>((o, ns) => ComboItemText(o == null ? "" :
+                $"{CustomPresets.RowTitle(kind, o)} ({ImageSaveFormats.Label(o.Format)})"));
 
             var reloading = false;
             void Reload()
@@ -927,7 +931,7 @@ namespace Prisc.UI.Config
             void OnChanged(object sender, PropertyChangedEventArgs e)
             {
                 if (e.PropertyName is null or nameof(SettingsEditor.CustomImageSavePresets)
-                    or nameof(SettingsEditor.ImageSavePresetOrder) || e.PropertyName == pd.Name)
+                    or nameof(SettingsEditor.ImageSavePresetOrder) or nameof(SettingsEditor.ImageSavePresetLabels) || e.PropertyName == pd.Name)
                     Avalonia.Threading.Dispatcher.UIThread.Post(Reload);
             }
 

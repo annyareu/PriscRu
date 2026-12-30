@@ -266,4 +266,10 @@
   <data name="RecordingFrame_MonitorUnknown" xml:space="preserve">
     <value>Разрешение монитора не определено</value>
   </data>
+  <data name="ProjectDiscardQuestion" xml:space="preserve"><value>Удалить проект «{0}»?</value></data>
+  <data name="ProjectDiscardBody" xml:space="preserve"><value>Проект снимка исчезнет из недавних, редактор закроется. Файлы, сохранённые отдельно, останутся.</value></data>
+  <data name="ProjectDiscardBusy" xml:space="preserve"><value>Сначала завершите текущую операцию с проектом.</value></data>
+  <data name="ProjectDiscardUnavailable" xml:space="preserve"><value>Проект изменился или занят. Редактор остаётся открытым.</value></data>
+  <data name="ProjectDiscardFailed" xml:space="preserve"><value>Удаление проекта прервано. Редактор остаётся открытым. {0}</value></data>
+  <data name="ProjectDiscardResidual" xml:space="preserve"><value>Проект удалён из недавних. Остались файлы проекта: {0}</value></data>
 </root>
