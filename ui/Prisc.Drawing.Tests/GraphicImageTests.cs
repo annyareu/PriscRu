@@ -138,6 +138,97 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaFact]
+        public void Opacity_IsPerObject_Clamped_Saved_AndUndoable()
+        {
+            var dir = Directory.CreateTempSubdirectory();
+            try
+            {
+                var path = Path.Combine(dir.FullName, "img.png");
+                WriteSeamPng(path, 40, 20, 20);
+                var canvas = new DrawingCanvas { Tool = ToolType.Pointer };
+                var selected = new GraphicImage(path, new Rect(10, 10, 40, 20), default, angle: 27);
+                var other = new GraphicImage(path, new Rect(70, 10, 40, 20), default);
+                canvas.GraphicsList.Add(selected);
+                canvas.GraphicsList.Add(other);
+                canvas.AddCommandToHistory(false);
+                canvas.SetPanelSelection(selected, false);
+                Assert.Same(selected, Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.True(canvas.SubjectSkill.HasFlag(Skill.ImageOpacity));
+                Assert.Equal(100d, canvas.ObjectImageOpacity);
+                var bounds = selected.UnrotatedBounds;
+                canvas.ObjectImageOpacity = 37;
+                Assert.Equal(37d, selected.OpacityPercent);
+                Assert.Equal(100d, other.OpacityPercent);
+                Assert.Equal(27d, selected.Angle);
+                Assert.Equal(bounds, selected.UnrotatedBounds);
+
+                canvas.Undo();
+                Assert.Equal(100d, ((GraphicImage)canvas.GraphicsList[0]).OpacityPercent);
+                canvas.Redo();
+                selected = (GraphicImage)canvas.GraphicsList[0];
+                Assert.Equal(37d, selected.OpacityPercent);
+                var loaded = Assert.IsType<GraphicImage>(GraphicsSerializer.DeserializeFromUtf8Bytes(
+                    GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[] { selected }))[0]);
+                Assert.Equal(37d, loaded.OpacityPercent);
+                Assert.Equal(bounds, loaded.UnrotatedBounds);
+                Assert.Equal(27d, loaded.Angle);
+
+                loaded.OpacityPercent = -12;
+                Assert.Equal(0d, loaded.OpacityPercent);
+                loaded.OpacityPercent = 110;
+                Assert.Equal(100d, loaded.OpacityPercent);
+                loaded.OpacityPercent = double.NaN;
+                Assert.Equal(100d, loaded.OpacityPercent);
+            }
+            finally { dir.Delete(true); }
+        }
+
+        [AvaloniaFact]
+        public void Opacity_ExportCompositesRedactionBeforeApplyingAlpha()
+        {
+            var dir = Directory.CreateTempSubdirectory();
+            try
+            {
+                var path = Path.Combine(dir.FullName, "opaque-white.png");
+                WriteSeamPng(path, 60, 40, 60);
+                var canvas = new DrawingCanvas { Tool = ToolType.None };
+                var img = new GraphicImage(path, new Rect(0, 0, 60, 40), default) { CornerRadius = 8 };
+                canvas.GraphicsList.Add(img);
+                using (var opaque = canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent))
+                    Assert.Equal(255, ExportPixel(opaque, 30, 20).A);
+
+                img.OpacityPercent = 50;
+                using (var half = canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent))
+                {
+                    Assert.InRange((int)ExportPixel(half, 30, 20).A, 126, 129);
+                    Assert.Equal(0, ExportPixel(half, 0, 0).A);
+                }
+
+                img.ObscuredShapes = new[] { new GraphicImage.ObscuredShape(
+                    new Point(20, 10), new Point(40, 10), new Point(40, 30), new Point(20, 30),
+                    8, ObscureMode.Solid) };
+                using (var halfRedacted = canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent))
+                {
+                    var black = ExportPixel(halfRedacted, 30, 20);
+                    Assert.InRange((int)black.A, 126, 129);
+                    Assert.Equal(0, black.R); // original white must not leak through the redaction
+                    Assert.Equal(0, black.G);
+                    Assert.Equal(0, black.B);
+                    Assert.InRange((int)ExportPixel(halfRedacted, 12, 12).A, 126, 129);
+                }
+                img.OpacityPercent = 0;
+                using (var invisible = canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent))
+                    Assert.Equal(0, ExportPixel(invisible, 30, 20).A);
+
+                img.OpacityPercent = 100;
+                using var restored = canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent);
+                Assert.Equal(255, ExportPixel(restored, 30, 20).A);
+                Assert.Equal(0, ExportPixel(restored, 30, 20).R);
+            }
+            finally { dir.Delete(true); }
+        }
+
+        [AvaloniaFact]
         public void CornerRadius_ExportsTransparentCorners()
         {
             var dir = Directory.CreateTempSubdirectory();

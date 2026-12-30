@@ -460,9 +460,15 @@ namespace Prisc.Drawing.Graphics
         {
             // if editing (TextBox is visible) we hide the text / selection ui.
             // Transform-scoping rule (§2.1): the rotation scope is owned here, and the trackers are drawn inside it.
+            if (HasEraseMask)
+                DrawMasked(context, () =>
+                {
+                    using (context.PushTransform(MatrixHelper.Rotation(Angle, CenterOfRotation)))
+                        DrawObjectImpl(context, !Editing);
+                });
             using (context.PushTransform(MatrixHelper.Rotation(Angle, CenterOfRotation)))
             {
-                DrawObjectImpl(context, !Editing);
+                if (!HasEraseMask) DrawObjectImpl(context, !Editing);
                 if (ShowsHandles && !Editing)
                 {
                     DrawRotationTracker(context, new Point(Right, ((Bottom - Top) / 2) + Top), GetHandleRectangle(1, uiscale), uiscale);

@@ -15,7 +15,7 @@ namespace Prisc.Drawing.Tools
     /// coalesced points (GetIntermediatePoints) are read too, so a fast flick keeps its shape
     /// instead of becoming a polygon of event positions.
     /// </summary>
-    internal class ToolBrush : ToolBase
+    internal class ToolBrush : ToolDrawOrSelect
     {
         /// <summary>Samples closer than this (screen px) to the previous one are dropped.</summary>
         internal const double DedupeDistance = 0.5;
@@ -55,13 +55,52 @@ namespace Prisc.Drawing.Tools
         /// <summary>The stroke a press starts, at <paramref name="origin"/>.</summary>
         protected virtual GraphicBrush CreateStroke(DrawingCanvas canvas, Point origin) => new GraphicBrush(canvas, origin);
 
+        protected override bool AcceptsGraphic(GraphicBase graphic) => graphic is GraphicBrush;
+
+        internal override bool EditsExistingStyle(GraphicBase graphic) =>
+            graphic is GraphicBrush { Hidden: false, Locked: false };
+
+        protected override bool TryActivateExisting(DrawingCanvas canvas, GraphicBase graphic)
+        {
+            if (graphic is not GraphicBrush brush) return false;
+            brush.Activate(canvas);
+            return true;
+        }
+
+        // Plain freehand gestures are still drawing, not geometry-style hit selection.
+        protected override void RefreshHover(DrawingCanvas canvas, Point point)
+        {
+            if (canvas.SelectedCount == 1 && canvas.GraphicsList.SelectedItems[0] is GraphicBrush { TransformEditing: true } brush &&
+                brush.MakeHitTest(point, canvas.CanvasUiElementScale) is var handle && handle > 0)
+            {
+                canvas.ToolPointer.SetHitCursor(canvas, brush, handle);
+                return;
+            }
+            canvas.SetHoveredGraphic(null);
+            SetCursor(canvas);
+        }
+
         public override void OnMouseDown(DrawingCanvas canvas, PointerState s, int clickCount)
         {
             if (!s.LeftPressed)
                 return;
 
+            // Reset the prior press latch on every physical press, even when Ctrl is not held.
+            bool selectedHandle = !canvas.IsOverlayMode && _stroke == null && canvas.SelectedCount == 1 &&
+                canvas.GraphicsList.SelectedItems[0] is GraphicBrush { TransformEditing: true } editing &&
+                editing.MakeHitTest(s.Position, canvas.CanvasUiElementScale) > 0;
+            bool selectExisting = _stroke == null && (s.Modifiers == KeyModifiers.Control || selectedHandle) && !canvas.IsTextEditing;
+            if (TryDelegateMouseDown(canvas, s with { Modifiers = KeyModifiers.None }, clickCount,
+                singleSelection: true, attemptDelegation: selectExisting))
+                return;
+
             canvas.CaptureMouse(s.Pointer);
+            // After a Ctrl selection the bar is bound to the old stroke. Restore creation
+            // settings before CreateStroke reads them, even on an immediate next press.
+            var hadSelection = canvas.GraphicsList.SelectedItems.Length != 0;
             canvas.UnselectAll();
+            if (hadSelection && CanDelegate(canvas))
+                canvas.ResyncToolSettings();
 
             // unselected while drawing so no selection border follows the tip; the release selects it
             _stroke = CreateStroke(canvas, s.Position);
@@ -77,8 +116,19 @@ namespace Prisc.Drawing.Tools
 
         public override void OnMouseMove(DrawingCanvas canvas, PointerState s)
         {
-            if (_stroke == null)
+            if (HasDelegatedPress)
+            {
+                base.OnMouseMove(canvas, s);
                 return;
+            }
+
+            if (_stroke == null)
+            {
+                if (!s.LeftPressed && !s.RightPressed && !s.MiddlePressed && CanDelegate(canvas) &&
+                    canvas.SelectedCount == 1 && canvas.GraphicsList.SelectedItems[0] is GraphicBrush { TransformEditing: true })
+                    RefreshHover(canvas, s.Position);
+                return;
+            }
 
             bool shift = (s.Modifiers & KeyModifiers.Shift) != 0;
             if (shift && _snapPrefix == 0)
@@ -136,6 +186,40 @@ namespace Prisc.Drawing.Tools
             _lastTimestamp = s.Timestamp;
         }
 
+        internal override Point? KeyboardStrokeTip => _stroke != null && !HasDelegatedPress
+            ? _stroke.Origin + _stroke.GetSamples()[^1].P : null;
+
+        internal override Vector? DrawnDirection
+        {
+            get
+            {
+                if (_stroke == null) return null;
+                var samples = _stroke.GetSamples();
+                var end = samples[^1].P;
+                // The live snapped segment has a precise tangent. Otherwise use a short
+                // tail (up to 4 document px) so a stationary or noisy final sample cannot
+                // turn a user's drawn stroke through an unrelated angle.
+                for (int i = samples.Length - 2; i >= 0; i--)
+                {
+                    Vector v = end - samples[i].P;
+                    if (v.Length >= 4 || i == 0 || samples[^1].StraightEnd)
+                        return v.Length > 0.00001 ? v : null;
+                }
+                return null;
+            }
+        }
+
+        internal override void StepStroke(DrawingCanvas canvas, PointerState s)
+        {
+            // Commit the current snapped preview exactly where it is. Each key adds a new
+            // actual sample; the next perpendicular key must leave the preceding corner intact.
+            _snapPrefix = 0;
+            _resumeOffset = default;
+            _elapsedMs += 16;
+            _stroke.AddSample(s.Position, _elapsedMs, 0.00001);
+            _lastRaw = s.Position;
+        }
+
         private void BeginSegment(Point pointer)
         {
             _snapPrefix = _stroke.SampleCount;
@@ -172,6 +256,7 @@ namespace Prisc.Drawing.Tools
 
         public override void AbortOperation(DrawingCanvas canvas)
         {
+            base.AbortOperation(canvas);
             if (_stroke != null)
             {
                 canvas.GraphicsList.Remove(_stroke);

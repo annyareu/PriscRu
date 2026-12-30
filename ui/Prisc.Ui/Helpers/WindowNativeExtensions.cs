@@ -267,6 +267,32 @@ namespace Prisc.UI.Helpers
             return handle != 0 && WindowChrome.IsForeground(handle);
         }
 
+        // A clipboard action authorized in one visit to a window cannot come back to life
+        // after Alt+Tab. Keep one activation stamp per live window, with no global event hook.
+        private sealed class ClipboardWindowStamp { public long Epoch; }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, ClipboardWindowStamp> ClipboardWindows = new();
+
+        internal static Func<bool> ClipboardGesture(Window origin) => ClipboardGesture(origin, CanAccessClipboard);
+
+        internal static Func<bool> ClipboardGesture(Window origin, Func<Window, bool> active)
+        {
+            if (origin == null || !active(origin))
+                return () => false;
+            var stamp = ClipboardWindows.GetValue(origin, window => {
+                var value = new ClipboardWindowStamp();
+                window.Deactivated += (_, _) => value.Epoch++;
+                window.Closed += (_, _) => value.Epoch++;
+                return value;
+            });
+            var atStart = stamp.Epoch;
+            return () => stamp.Epoch == atStart && active(origin);
+        }
+
+        /// <summary>Clipboard actions are local to the visible window that currently owns the
+        /// OS keyboard. Avalonia's logical focus alone is insufficient during an app switch.</summary>
+        public static bool CanAccessClipboard(Window window) => window is { IsActive: true, IsVisible: true }
+            && (!(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) || IsForeground(window));
+
         /// <summary>
         /// Windows: brings <paramref name="window"/> to the foreground past the foreground lock, which
         /// refuses SetForegroundWindow to a process that did not receive the last input, and a

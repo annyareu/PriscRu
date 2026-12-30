@@ -45,6 +45,7 @@ namespace Prisc.UI
     public partial class RecentSessionsPage : UserControl, IPageHeaderContent
     {
         private readonly SessionManager _manager;
+        private readonly Func<SessionInfo, Predicate<SessionInfo>, bool> _tryDeleteCleanupFolder;
         private bool _deletePending;
         private SessionInfo[] _visible = Array.Empty<SessionInfo>();
 
@@ -81,11 +82,41 @@ namespace Prisc.UI
 
         public RecentSessionsPage() : this(SessionManager.Current) { }
 
-        internal RecentSessionsPage(SessionManager manager)
+        internal RecentSessionsPage(SessionManager manager,
+            Func<SessionInfo, Predicate<SessionInfo>, bool> tryDeleteCleanupFolder = null)
         {
             _manager = manager;
+            _tryDeleteCleanupFolder = tryDeleteCleanupFolder ?? manager.TryDeleteSession;
             InitializeComponent();
             DataContext = this;
+            SessionSettingsToggle.IsCheckedChanged += (_, _) =>
+            {
+                var expanded = SessionSettingsToggle.IsChecked == true;
+                SessionSettingsBody.IsVisible = expanded;
+                SessionSettingsChevron.RenderTransform = new Avalonia.Media.RotateTransform(expanded ? 180 : 0);
+                if (expanded)
+                    RefreshCleanupPreview();
+            };
+            foreach (var picker in new[] { CleanupFrom, CleanupThrough })
+            {
+                picker.DisplayDateEnd = DateTime.Today;
+                if (Prisc.Localization.Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru")
+                {
+                    picker.SelectedDateFormat = CalendarDatePickerFormat.Custom;
+                    picker.CustomDateFormatString = "dd.MM.yyyy";
+                }
+                picker.PropertyChanged += (_, e) =>
+                {
+                    if (e.Property == CalendarDatePicker.SelectedDateProperty
+                        || e.Property == CalendarDatePicker.TextProperty)
+                        RefreshCleanupPreview();
+                };
+                picker.DateValidationError += (_, e) =>
+                {
+                    e.ThrowException = false;
+                    RefreshCleanupPreview();
+                };
+            }
             AddHandler(PointerPressedEvent, IgnoreDateHeading, RoutingStrategies.Tunnel);
             AddHandler(PointerReleasedEvent, IgnoreDateHeading, RoutingStrategies.Tunnel);
 
@@ -102,6 +133,14 @@ namespace Prisc.UI
             };
 
             RebuildGroups();
+        }
+
+        /// <summary>Hosts the original SettingsEditor session rows inside Recent, without a
+        /// second scroll viewer or duplicated settings model.</summary>
+        internal void SetSessionSettingsContent(Control content)
+        {
+            SessionSettingsRows.Content = content;
+            SessionSettingsPanel.IsVisible = content != null;
         }
 
         /// <summary>The filter strip, shown by the window to the right of the "Recent" title.</summary>
@@ -316,6 +355,7 @@ namespace Prisc.UI
                 previous = key;
             }
             UpdateEmptyState(rows.Count);
+            RefreshCleanupPreview();
             var next = rows.Select(r => r.Session).ToArray();
             if (_visible.SequenceEqual(next))
                 return; // property refreshes need not recreate rows or disturb focus
@@ -662,11 +702,23 @@ namespace Prisc.UI
             RebuildGroups();
         }
 
-        private void CopyItemClicked(object sender, RoutedEventArgs e)
+        private async void CopyItemClicked(object sender, RoutedEventArgs e) =>
+            await CopyEntryAsync(GetSessionFromEvent(sender));
+
+        private async System.Threading.Tasks.Task CopyEntryAsync(SessionInfo session)
         {
-            var session = GetSessionFromEvent(sender);
-            if (session != null)
-                _manager.CopySession(session);
+            if (session is not { IsIdle: true, CanCopy: true })
+                return;
+
+            try
+            {
+                await _manager.CopySessionAsync(session, TopLevel.GetTopLevel(this));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Copy session failed: " + ex);
+                SentryConfig.CaptureHandled(ex, "recents.copy");
+            }
         }
 
         private async void TelegramItemClicked(object sender, RoutedEventArgs e)
@@ -735,48 +787,248 @@ namespace Prisc.UI
 
                 // Never promote an initially ineligible entry, even if it becomes idle
                 // while the prompt is open. The count shown is the maximum authorized set.
-                var eligible = targets.Where(CanDeleteFolder).ToArray();
-                var skipped = targets.Length - eligible.Length;
-                if (eligible.Length == 0)
-                {
-                    await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Information,
-                        Prisc.Localization.UiCorrectionText.T("RecentDeleteNone", targets.Length),
-                        Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"));
-                    return;
-                }
-                var answer = await NiceDialog.ShowDialogAsync(this, NiceDialogIcon.Warning,
-                    Prisc.Localization.UiCorrectionText.T("RecentDeleteConfirm", targets.Length, eligible.Length, skipped),
-                    Prisc.Localization.UiCorrectionText.T("RecentDeleteTitle", eligible.Length),
-                    Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"),
-                    focusCancel: true);
-                if (!answer) return;
-
-                int removed = 0, failed = 0;
-                foreach (var target in eligible)
-                {
-                    try
-                    {
-                        // Same directory-only operation as the single entry's "remove".
-                        // No traversal of linked rows; external media/exports are untouched.
-                        if (_manager.TryDeleteSession(target, CanDeleteFolder)) removed++;
-                        else skipped++;
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
-                                               or InvalidOperationException)
-                    {
-                        failed++;
-                        System.Diagnostics.Debug.WriteLine("Unable to remove selected session folder: " + ex);
-                        SentryConfig.CaptureHandled(ex, "recents.delete-selected");
-                    }
-                }
-                _regroupTimer.Stop();
-                RebuildGroups();
-                if (skipped + failed > 0)
-                    await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
-                        Prisc.Localization.UiCorrectionText.T("RecentDeleteResult", removed, skipped, failed),
-                        Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"));
+                await DeleteFolderBatchAsync(targets, targets.Where(CanDeleteFolder).ToArray());
             }
             finally { _deletePending = false; }
+        }
+
+        // A date is the same local calendar day shown in Recent, not the last modification time
+        // used by automatic retention. A blank start means all dates through the chosen end day.
+        private static bool InCleanupRange(SessionInfo session, DateTime? from, DateTime through)
+        {
+            if (session.CreatedUtc == default)
+                return false; // no date is not a match for a date-bounded request
+            var day = ToLocalTime(session.CreatedUtc).Date;
+            return (!from.HasValue || day >= from.Value.Date) && day <= through.Date;
+        }
+
+        private bool TryGetCleanupRange(out DateTime? from, out DateTime through)
+        {
+            from = CleanupFrom.SelectedDate?.Date;
+            var end = CleanupThrough.SelectedDate?.Date;
+            through = end.GetValueOrDefault();
+            return end.HasValue && through <= DateTime.Today
+                && (!from.HasValue || from.Value <= through)
+                && DateFieldMatchesSelection(CleanupFrom) && DateFieldMatchesSelection(CleanupThrough);
+        }
+
+        // Never treat invalid typed input as a previous selection (or an unbounded start).
+        private static bool DateFieldMatchesSelection(CalendarDatePicker picker)
+        {
+            var text = picker.Text?.Trim();
+            var day = picker.SelectedDate?.Date;
+            if (String.IsNullOrEmpty(text))
+                return !day.HasValue;
+            if (!day.HasValue)
+                return false;
+            var parsedOk = picker.SelectedDateFormat == CalendarDatePickerFormat.Custom
+                ? DateTime.TryParseExact(text, picker.CustomDateFormatString,
+                    CultureInfo.CurrentCulture, DateTimeStyles.None, out var parsed)
+                : DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out parsed);
+            return parsedOk && parsed.Date == day.Value;
+        }
+
+        private static string CleanupDate(DateTime day) => day.ToString(
+            Prisc.Localization.Loc.CurrentUICulture.TwoLetterISOLanguageName == "ru"
+                ? "dd.MM.yyyy" : "d", CultureInfo.CurrentCulture);
+
+        private SessionInfo[] CleanupTargets(DateTime? from, DateTime through, bool all) =>
+            _manager.Sessions.Where(s => all || InCleanupRange(s, from, through))
+                .OrderByDescending(s => s.CreatedUtc).ToArray();
+
+        private SessionInfo[] CleanupEligible(SessionInfo[] candidates)
+        {
+            var sessions = _manager.Sessions.ToArray();
+            var allowed = candidates.Where(CanDeleteFolder).ToHashSet();
+            // The same whole-chain star protection as automatic retention.
+            allowed.ExceptWith(SessionLinks.CollectStarredChains(sessions));
+            // Keeping a newer (or protected) derivative must also keep its older source.
+            // Do not add any dependent entries to the user's date-selected deletion set.
+            var (parents, _) = SessionLinks.BuildGraph(sessions);
+            var kept = sessions.Where(s => !allowed.Contains(s)).ToHashSet();
+            var pending = new Queue<SessionInfo>(kept);
+            while (pending.TryDequeue(out var item))
+                if (parents.TryGetValue(item, out var parent) && kept.Add(parent))
+                {
+                    allowed.Remove(parent);
+                    pending.Enqueue(parent);
+                }
+            return CleanupChildFirst(candidates.Where(allowed.Contains).ToArray(), parents);
+        }
+
+        // A derivative must be removed before its source, regardless of timestamp order.
+        // Leave cyclic/ambiguous dependency chains alone rather than delete in arbitrary order.
+        private static SessionInfo[] CleanupChildFirst(SessionInfo[] candidates,
+            Dictionary<SessionInfo, SessionInfo> parents)
+        {
+            var childCount = candidates.ToDictionary(s => s, _ => 0);
+            foreach (var child in candidates)
+                if (parents.TryGetValue(child, out var parent) && childCount.ContainsKey(parent))
+                    childCount[parent]++;
+
+            var ready = new Queue<SessionInfo>(candidates.Where(s => childCount[s] == 0));
+            var ordered = new List<SessionInfo>(candidates.Length);
+            while (ready.TryDequeue(out var child))
+            {
+                ordered.Add(child);
+                if (parents.TryGetValue(child, out var parent) && childCount.ContainsKey(parent)
+                    && --childCount[parent] == 0)
+                    ready.Enqueue(parent);
+            }
+            return ordered.ToArray();
+        }
+
+        // Recheck immediately under the manager's deletion lock: a newly busy, starred or
+        // still-referenced source cannot be removed even if it qualified for the dialog.
+        private bool CanDeleteCleanupFolderNow(SessionInfo session)
+        {
+            if (!CanDeleteFolder(session))
+                return false;
+            var sessions = _manager.Sessions.ToArray();
+            if (SessionLinks.CollectStarredChains(sessions).Contains(session))
+                return false;
+            var (_, children) = SessionLinks.BuildGraph(sessions);
+            return !children.TryGetValue(session, out var derivatives) || derivatives.Count == 0;
+        }
+
+        private void RefreshCleanupPreview()
+        {
+            if (!SessionSettingsBody.IsVisible)
+                return;
+
+            CleanupAllButton.IsEnabled = !_deletePending && _manager.Sessions.Count > 0;
+            if (!TryGetCleanupRange(out var from, out var through))
+            {
+                CleanupPreview.Text = Prisc.Localization.Loc.T(
+                    CleanupThrough.SelectedDate == null && String.IsNullOrWhiteSpace(CleanupThrough.Text)
+                    ? "RecentCleanup_ChooseEnd" : "RecentCleanup_InvalidRange");
+                CleanupRangeButton.IsEnabled = false;
+                return;
+            }
+
+            var targets = CleanupTargets(from, through, false);
+            var eligible = CleanupEligible(targets);
+            CleanupPreview.Text = Prisc.Localization.Loc.T("RecentCleanup_Preview",
+                targets.Length, eligible.Length, targets.Length - eligible.Length);
+            CleanupRangeButton.IsEnabled = !_deletePending && eligible.Length > 0;
+        }
+
+        private async void CleanupClicked(object sender, RoutedEventArgs e)
+        {
+            if (_deletePending)
+                return;
+            var all = ReferenceEquals(sender, CleanupAllButton);
+            DateTime? from = null;
+            DateTime through = default;
+            if (!all && !TryGetCleanupRange(out from, out through))
+                return;
+
+            var targets = CleanupTargets(from, through, all);
+            if (targets.Length == 0)
+                return;
+            var scope = all ? Prisc.Localization.Loc.T("RecentCleanup_AllTime")
+                : from.HasValue
+                    ? Prisc.Localization.Loc.T("RecentCleanup_Bounded", CleanupDate(from.Value), CleanupDate(through))
+                    : Prisc.Localization.Loc.T("RecentCleanup_Cutoff", CleanupDate(through));
+
+            _deletePending = true;
+            RefreshCleanupPreview();
+            try
+            {
+                await DeleteFolderBatchAsync(targets, CleanupEligible(targets), scope,
+                    approved => CleanupEligible(approved.Where(s =>
+                        all || InCleanupRange(s, from, through)).ToArray()));
+            }
+            finally
+            {
+                _deletePending = false;
+                RefreshCleanupPreview();
+            }
+        }
+
+        // Shared single confirmation and directory-only deletion path for both existing
+        // selection deletion and explicitly requested date cleanup.
+        private async System.Threading.Tasks.Task DeleteFolderBatchAsync(
+            SessionInfo[] targets, SessionInfo[] eligible, string cleanupScope = null,
+            Func<SessionInfo[], SessionInfo[]> recheck = null)
+        {
+            var manualCleanup = cleanupScope != null;
+            var skipped = targets.Length - eligible.Length;
+            if (eligible.Length == 0)
+            {
+                var none = manualCleanup
+                    ? Prisc.Localization.Loc.T("RecentCleanup_None", targets.Length)
+                    : Prisc.Localization.UiCorrectionText.T("RecentDeleteNone", targets.Length);
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Information,
+                    none, Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"));
+                return;
+            }
+
+            var confirmation = manualCleanup
+                ? Prisc.Localization.Loc.T("RecentCleanup_Confirm", cleanupScope, targets.Length, eligible.Length, skipped)
+                : Prisc.Localization.UiCorrectionText.T("RecentDeleteConfirm", targets.Length, eligible.Length, skipped);
+            var answer = await NiceDialog.ShowDialogAsync(this, NiceDialogIcon.Warning, confirmation,
+                Prisc.Localization.UiCorrectionText.T("RecentDeleteTitle", eligible.Length),
+                Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"), Prisc.Localization.Loc.T("SettingsExtra_a2892bb0e98b"));
+            if (!answer)
+                return;
+
+            // Re-evaluate the protection of the captured, already-authorized subset after
+            // the modal: a newly captured item or newly eligible entry is never added.
+            var allowedNow = recheck?.Invoke(eligible).ToHashSet();
+            // The snapshot survives deletion failures: TryDeleteSession removes/disposes an
+            // entry before deleting its directory, so an IO failure can leave a derivative on
+            // disk even though it has disappeared from the live link graph.
+            var snapshotParents = manualCleanup ? SessionLinks.BuildGraph(_manager.Sessions.ToArray()).Parents : null;
+            var ordered = manualCleanup ? CleanupChildFirst(eligible, snapshotParents) : eligible;
+            var protectedAncestors = new HashSet<SessionInfo>();
+            void ProtectAncestors(SessionInfo child)
+            {
+                if (snapshotParents == null)
+                    return;
+                while (snapshotParents.TryGetValue(child, out var parent) && protectedAncestors.Add(parent))
+                    child = parent;
+            }
+            foreach (var unordered in eligible.Except(ordered))
+            {
+                skipped++;
+                ProtectAncestors(unordered);
+            }
+
+            int removed = 0, failed = 0;
+            foreach (var target in ordered)
+            {
+                var deleted = false;
+                try
+                {
+                    if ((allowedNow == null || allowedNow.Contains(target))
+                        && !protectedAncestors.Contains(target))
+                        deleted = manualCleanup
+                            ? _tryDeleteCleanupFolder(target, CanDeleteCleanupFolderNow)
+                            : _manager.TryDeleteSession(target, CanDeleteFolder);
+                    if (deleted) removed++;
+                    else skipped++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                                           or InvalidOperationException)
+                {
+                    failed++;
+                    System.Diagnostics.Debug.WriteLine("Unable to remove selected session folder: " + ex);
+                    SentryConfig.CaptureHandled(ex, "recents.delete-selected");
+                }
+                // Failed/skipped descendants protect their old ancestors transitively, even
+                // if the failed child is no longer listed. Other independent targets proceed.
+                if (!deleted)
+                    ProtectAncestors(target);
+            }
+            _regroupTimer.Stop();
+            RebuildGroups();
+            if (skipped + failed > 0)
+                await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Warning,
+                    manualCleanup
+                        ? Prisc.Localization.Loc.T("RecentCleanup_Result", removed, skipped, failed)
+                        : Prisc.Localization.UiCorrectionText.T("RecentDeleteResult", removed, skipped, failed),
+                    Prisc.Localization.Loc.T("Ui_Delete_e2d0a549"));
         }
 
         private bool CanDeleteFolder(SessionInfo s)
@@ -1082,7 +1334,52 @@ namespace Prisc.UI
 
         private async void SessionListKeyDown(object sender, KeyEventArgs e)
         {
-            if ((sender as ListBox)?.SelectedItem is not SessionInfo session || e.Source is TextBox)
+            // A focused row button/link still owns its native Enter/Space activation. In
+            // particular, Enter on an upload or trash button must not open the parent capture.
+            var source = e.Source as Visual;
+            if (e.Handled || renamePopup.IsOpen || sender is not ListBox list
+                || source?.FindAncestorOfType<TextBox>(true) != null)
+                return;
+
+            var actionModifier = e.KeyModifiers == KeyModifiers.Control
+                || OperatingSystem.IsMacOS() && e.KeyModifiers == KeyModifiers.Meta;
+            // The clickable upload URL has an existing "copy link" action. When that link
+            // has focus, Ctrl+C copies the link, never the surrounding capture.
+            if (actionModifier && AcceleratedButton.MatchesAccelerator(e, Key.C)
+                && source?.FindAncestorOfType<HyperlinkButton>(true)?.DataContext is UploadRecord record)
+            {
+                e.Handled = true;
+                await CopyUrlAsync(record);
+                return;
+            }
+
+            if (source?.FindAncestorOfType<Button>(true) != null
+                || source?.FindAncestorOfType<MenuItem>(true) != null)
+                return;
+
+            if (actionModifier && AcceleratedButton.MatchesAccelerator(e, Key.A))
+            {
+                e.Handled = true;
+                using (list.Selection.BatchUpdate())
+                {
+                    for (int i = 0; i < _visible.Length; i++)
+                        list.Selection.Select(i);
+                }
+                return;
+            }
+
+            if (list.SelectedItem is not SessionInfo session)
+                return;
+
+            if (actionModifier && AcceleratedButton.MatchesAccelerator(e, Key.C))
+            {
+                e.Handled = true;
+                if (list.SelectedItems.Count == 1)
+                    await CopyEntryAsync(session); // one image/video, same as the row's Copy button
+                return;
+            }
+
+            if (e.KeyModifiers != KeyModifiers.None)
                 return;
 
             if (e.Key == Key.Enter)
@@ -1172,20 +1469,20 @@ namespace Prisc.UI
             ((sender as Control)?.DataContext as ActiveUpload)?.Cancel();
         }
 
-        private async void CopyUrlClicked(object sender, RoutedEventArgs e)
+        private async void CopyUrlClicked(object sender, RoutedEventArgs e) =>
+            await CopyUrlAsync((sender as Control)?.DataContext as UploadRecord);
+
+        private async System.Threading.Tasks.Task CopyUrlAsync(UploadRecord record)
         {
-            if ((sender as Control)?.DataContext is not UploadRecord record || String.IsNullOrEmpty(record.Url))
+            if (record == null || String.IsNullOrEmpty(record.Url))
                 return;
 
             try
             {
-                var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-                if (clipboard != null)
-                {
-                    await clipboard.SetTextAsync(record.Url);
-                    if (TopLevel.GetTopLevel(this) is Window window)
-                        Toast.Show(window, Prisc.Localization.Loc.T("SettingsExtra_ec6ecbd92bdb"));
-                }
+                var window = TopLevel.GetTopLevel(this) as Window;
+                var allowed = WindowNativeExtensions.ClipboardGesture(window);
+                if (allowed() && await ClipboardImpl.SetClipboardText(window.Clipboard, record.Url, allowed))
+                    Toast.Show(window, Prisc.Localization.Loc.T("SettingsExtra_ec6ecbd92bdb"));
             }
             catch (Exception ex)
             {

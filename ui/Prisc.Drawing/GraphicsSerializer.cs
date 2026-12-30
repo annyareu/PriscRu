@@ -105,6 +105,13 @@ namespace Prisc.Drawing
                 var prop = info.CreateJsonPropertyInfo(slot.FieldType, slot.JsonName);
                 prop.Get = slot.Get;
                 prop.Set = slot.Set;
+                // Legacy projects have no mask member; preserve their serialized shape and
+                // history replay parity when none has been applied.
+                if (slot.JsonName is "eraseStrokes" or "regionCoverPolygon")
+                    prop.ShouldSerialize = (_, value) => value != null;
+                // The historical arrow size needs no new field in old/default sessions.
+                if (slot.JsonName == "headSizePercent")
+                    prop.ShouldSerialize = (_, value) => (double)value != ArrowHeadSizing.DefaultPercent;
                 info.Properties.Add(prop);
             }
 

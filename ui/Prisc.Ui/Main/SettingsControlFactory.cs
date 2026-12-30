@@ -79,9 +79,22 @@ namespace Prisc.UI.Config
             }
         }
 
-        public Control GetSettingsPanel()
+        public Control GetSettingsPanel() => ScrollPanel(GetSettingsContent());
+
+        // The two session settings keep their original SettingsEditor storage and bindings,
+        // but the Recent page owns their UI. Filter at the presentation boundary only.
+        internal Control GetEditorSettingsPanel() =>
+            ScrollPanel(GetSettingsContent(pd => !IsEditorSessionSetting(pd)));
+
+        internal Control GetSessionSettingsContent() =>
+            GetSettingsContent(IsEditorSessionSetting);
+
+        private static bool IsEditorSessionSetting(PropertyDescriptor pd) =>
+            pd.ComponentType == typeof(SettingsEditor) && pd.Category == "Sessions";
+
+        private Control GetSettingsContent(Func<PropertyDescriptor, bool> include = null)
         {
-            var all = EnumerateRows().ToList();
+            var all = EnumerateRows().Where(r => include == null || include(r.Pd)).ToList();
 
             // a [ModeSelector] property is the page's headline choice: it renders as the status
             // banner above the sections (never inside one), and the sections are what it gates.
@@ -104,6 +117,11 @@ namespace Prisc.UI.Config
                 content = stack;
             }
 
+            return content;
+        }
+
+        private static Control ScrollPanel(Control content)
+        {
             // margin on the *content* (not ScrollViewer padding) exactly like the hand-written
             // pages: the 16px right/bottom clearance then scrolls with the content, so the last
             // group keeps its gap at the bottom and the right edge never runs under the scrollbar.

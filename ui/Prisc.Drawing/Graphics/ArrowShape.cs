@@ -28,17 +28,17 @@ namespace Prisc.Drawing.Graphics
         /// another shape, where a thin tail would meet that shape at its thinnest point.
         /// </summary>
         public static void Build(Point start, Point end, Point? control, double width, bool dashed,
-                                 out Geometry shaft, out Geometry head, bool tapered = true)
+                                 out Geometry shaft, out Geometry head, bool tapered = true, double headScale = 1)
         {
-            var parts = ArrowGeometry.Build(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed, tapered);
+            var parts = ArrowGeometry.Build(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed, tapered, headScale: headScale);
             BuildParts(parts, out shaft, out head);
         }
 
         /// <summary>The two-headed builder is the existing shared geometry used by video arrows.</summary>
         public static void BuildDouble(Point start, Point end, Point? control, double width, bool dashed,
-                                       out Geometry shaft, out Geometry head)
+                                       out Geometry shaft, out Geometry head, double headScale = 1)
         {
-            var parts = ArrowGeometry.BuildDouble(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed);
+            var parts = ArrowGeometry.BuildDouble(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed, headScale: headScale);
             BuildParts(parts, out shaft, out head);
         }
 
@@ -47,9 +47,9 @@ namespace Prisc.Drawing.Graphics
         /// full-length shaft meets the head without a gap. The shaft itself is drawn by GraphicLine,
         /// including its existing dash and cap behaviour.</summary>
         public static void BuildOpen(Point start, Point end, Point? control, double width,
-                                     out Geometry shaft, out Geometry head)
+                                     out Geometry shaft, out Geometry head, double headScale = 1)
         {
-            var parts = ArrowGeometry.Build(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed: false);
+            var parts = ArrowGeometry.Build(start.ToVec(), end.ToVec(), control?.ToVec(), width, dashed: false, headScale: headScale);
             var geometry = new StreamGeometry();
             using (var g = geometry.Open())
             {
@@ -61,6 +61,22 @@ namespace Prisc.Drawing.Graphics
             // GraphicLine renders the full shaft; retain only the wing geometry here.
             shaft = null;
             head = geometry;
+        }
+
+        public static void BuildStraightFilled(Point start, Point end, Point? control, double width, ImmutableDashStyle dash,
+            out Geometry shaft, out Geometry head, out double shaftWidth, double headScale = 1)
+        {
+            var parts = ArrowGeometry.BuildStraightFilled(start.ToVec(), end.ToVec(), control?.ToVec(), width, dash != null, headScale);
+            BuildParts(parts, out shaft, out head);
+            shaftWidth = parts.SpineStrokeWidth;
+            if (shaft != null)
+            {
+                // Union the constant stroked shaft and head once so transparent colors and
+                // shadow silhouettes never acquire a second alpha at the seam.
+                var stem = shaft.GetWidenedGeometry(RenderResources.GetPen(default, shaftWidth, dash, PenLineCap.Round));
+                head = new CombinedGeometry(GeometryCombineMode.Union, stem, head);
+                shaft = null;
+            }
         }
 
         private static void BuildParts(ArrowParts parts, out Geometry shaft, out Geometry head)

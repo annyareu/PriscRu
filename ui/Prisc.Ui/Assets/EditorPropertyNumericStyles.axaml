@@ -1,0 +1,34 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:controls="clr-namespace:Prisc.UI.Controls">
+
+    <!-- Image-editor property bar only. Leave form/inspector spinners at their original sizes.
+         Numeric values without a suffix retain 66/52 DIP; with px, %, or × allow a few more
+         pixels for the unit and keep both arrows. The field width is not a value limit. -->
+    <Style Selector="Grid.modern controls|ThemedSpinner">
+        <Setter Property="IsModern" Value="True" />
+        <Setter Property="Width" Value="94" />
+    </Style>
+    <Style Selector="Grid.modern controls|ThemedSpinner.shortNumeric">
+        <Setter Property="Width" Value="66" />
+        <Setter Property="Margin" Value="3,0,0,0" />
+    </Style>
+    <Style Selector="Grid.modern controls|ThemedSpinner.unitNumeric">
+        <Setter Property="Width" Value="80" />
+        <Setter Property="Margin" Value="3,0,0,0" />
+    </Style>
+    <Style Selector="Grid.modern controls|DockAndWrapPanel#PropertiesBar &gt; StackPanel.shortNumericField">
+        <Setter Property="Margin" Value="4,0,4,0" />
+    </Style>
+
+    <Style Selector="Grid.compact controls|ThemedSpinner.shortNumeric">
+        <Setter Property="Width" Value="52" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+    </Style>
+    <Style Selector="Grid.compact controls|ThemedSpinner.unitNumeric">
+        <Setter Property="Width" Value="62" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+    </Style>
+    <Style Selector="Grid.compact controls|DockAndWrapPanel#PropertiesBar &gt; StackPanel.shortNumericField">
+        <Setter Property="Margin" Value="2.5,0,2.5,0" />
+    </Style>
+</Styles>

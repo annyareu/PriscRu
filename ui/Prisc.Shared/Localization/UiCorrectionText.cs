@@ -1,5 +1,6 @@
 using System;
 using Prisc.Config;
+using Prisc.Drawing.Graphics;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -42,6 +43,8 @@ namespace Prisc.Localization
                 return null;
             if (value is BrushInkStyle ink)
                 return Loc.T(ink == BrushInkStyle.Solid ? "Brush_Style_Solid" : "Brush_Style_Artistic");
+            if (value is ArrowHeadStyle arrow)
+                return Loc.T(arrow switch { ArrowHeadStyle.Open => "Draw_ArrowStyle_Open", ArrowHeadStyle.DoubleEnded => "Draw_ArrowStyle_Double", ArrowHeadStyle.StraightFilled => "Draw_ArrowStyle_StraightFilled", _ => "Draw_ArrowStyle_Tapered" });
             if (Loc.CurrentUICulture.TwoLetterISOLanguageName != "ru")
                 return value.ToString();
             return value switch

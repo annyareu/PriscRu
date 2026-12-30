@@ -188,7 +188,8 @@ namespace Prisc.UI.Dialogs.ColorPicker
             if (Host == null)
                 return;
 
-            await Host.CopyTextAsync(text);
+            if (!await Host.CopyTextAsync(text))
+                return;
             icon.ShowCopied();
             ColorSimpleTab.FlashCopied(button);
         }

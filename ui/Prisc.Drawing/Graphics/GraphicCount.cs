@@ -200,7 +200,8 @@ namespace Prisc.Drawing.Graphics
         internal override void Draw(DrawingContext context, DpiScale uiscale)
         {
             // while the in-place editor is open it shows the number, so the badge draws without it
-            DrawObjectImpl(context, !Editing);
+            if (HasEraseMask) DrawMasked(context, () => DrawObjectImpl(context, !Editing));
+            else DrawObjectImpl(context, !Editing);
             if (ShowsHandles && !Editing)
                 DrawTrackers(context, uiscale);
         }

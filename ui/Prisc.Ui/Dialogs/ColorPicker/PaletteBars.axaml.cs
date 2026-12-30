@@ -12,6 +12,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Styling;
 using Prisc.UI.Converters;
+using Prisc.UI.Helpers;
 
 namespace Prisc.UI.Dialogs.ColorPicker
 {
@@ -170,8 +171,8 @@ namespace Prisc.UI.Dialogs.ColorPicker
                 if (colors == null || colors.Count == 0)
                     return;
 
-                await CopyAsync(String.Join(Environment.NewLine, colors.Select(c => ColorTextHelper.GetHex(c))));
-                copyAllIcon.ShowCopied();
+                if (await CopyAsync(String.Join(Environment.NewLine, colors.Select(c => ColorTextHelper.GetHex(c)))))
+                    copyAllIcon.ShowCopied();
             };
 
             bottomSlot.IsVisible = false;
@@ -223,11 +224,13 @@ namespace Prisc.UI.Dialogs.ColorPicker
             _bars[index].Update();
         }
 
-        private async System.Threading.Tasks.Task CopyAsync(string text)
+        private async System.Threading.Tasks.Task<bool> CopyAsync(string text)
         {
-            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-            if (clipboard != null)
-                await ClipboardImpl.SetClipboardText(clipboard, text);
+            if (TopLevel.GetTopLevel(this) is not Window host || host.Clipboard == null)
+                return false;
+            Func<bool> allowed = host is ColorDialog dialog ? dialog.ClipboardAccessLease()
+                : () => WindowNativeExtensions.CanAccessClipboard(host);
+            return await ClipboardImpl.SetClipboardText(host.Clipboard, text, allowed);
         }
 
         /// <summary>One bar: the ring behind it, its fill, the hex (text or button), the BASE tag
@@ -330,8 +333,8 @@ namespace Prisc.UI.Dialogs.ColorPicker
                     if (!TryGetColor(out var color))
                         return;
 
-                    await _owner.CopyAsync(ColorTextHelper.GetHex(color));
-                    _copyIcon.ShowCopied();
+                    if (await _owner.CopyAsync(ColorTextHelper.GetHex(color)))
+                        _copyIcon.ShowCopied();
                 };
 
                 _goIcon = new LineIcon { Width = 16, Height = 16 };

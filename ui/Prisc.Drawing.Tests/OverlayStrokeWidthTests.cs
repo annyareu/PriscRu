@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -17,6 +18,51 @@ namespace Prisc.Drawing.Tests
             ToolType.Count => 5,
             _ => 15,
         };
+
+        [AvaloniaFact]
+        public void OverlaySizeChangesSelectedTextFontAndStrokeInOneHistoryEntryWithRealPixels()
+        {
+            var canvas = new DrawingCanvas { IsOverlayMode = true, Tool = ToolType.Pointer };
+            var background = new GraphicFilledRectangle(Colors.White, new Rect(0, 0, 400, 300)) { Locked = true };
+            var text = new GraphicText(canvas, new Point(50, 50)) { Body = "Hello", Foreground = Colors.Black,
+                ObjectColor = Colors.Transparent, FontSize = 18 };
+            var other = new GraphicText(canvas, new Point(50, 220)) { Body = "Other", Foreground = Colors.Black,
+                ObjectColor = Colors.Transparent, FontSize = 18 };
+            var arrow = new GraphicArrow(Colors.Black, 3, new Point(200, 80), new Point(350, 80));
+            foreach (var item in new GraphicBase[] { background, text, other, arrow }) canvas.GraphicsList.Add(item);
+            canvas.AddCommandToHistory(false);
+            byte[] Render()
+            {
+                using var bitmap = canvas.GraphicsList.DrawGraphicsToBitmap(null);
+                using var stream = new System.IO.MemoryStream();
+                bitmap.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                return stream.ToArray();
+            }
+            var original = Render();
+            canvas.SetPanelSelection(text, false);
+            canvas.SetPanelSelection(arrow, true);
+            int appended = 0;
+            canvas.HistoryAppended += (_, _) => appended++;
+            Assert.Equal(2, canvas.ApplyOverlaySelectionSize(_ => 15, _ => 50));
+            Assert.Equal(50, text.FontSize);
+            Assert.Equal(18, other.FontSize);
+            Assert.Equal(15, arrow.LineWidth);
+            Assert.Equal(1, appended);
+            Assert.Equal(2, canvas.SelectedCount);
+            var changed = Render();
+            using var before = SkiaSharp.SKBitmap.Decode(original);
+            using var after = SkiaSharp.SKBitmap.Decode(changed);
+            bool topChanged = false;
+            for (int y = 0; y < 150; y++)
+            for (int x = 0; x < 190; x++)
+                topChanged |= before.GetPixel(x, y) != after.GetPixel(x, y);
+            Assert.True(topChanged);
+            for (int y = 180; y < before.Height; y++)
+            for (int x = 0; x < before.Width; x++)
+                Assert.Equal(before.GetPixel(x,y), after.GetPixel(x,y));
+            canvas.Undo(); Assert.True(original.AsSpan().SequenceEqual(Render()));
+            canvas.Redo(); Assert.True(changed.AsSpan().SequenceEqual(Render()));
+        }
 
         [AvaloniaFact]
         public void MixedSelectionChangesStrokeOnlyInOneDiscreteUndoStep()
@@ -229,6 +275,76 @@ namespace Prisc.Drawing.Tests
                 canvas.Undo(); // grouped within this canvas
                 foreach (var shape in canvas.GraphicsList)
                     Assert.Equal(3, shape.LineWidth);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaFact]
+        public void ActualSkiaBrushHitTargetsOnlyTheClickedStrokeAndChangesPaintedPixels()
+        {
+            var canvas = new DrawingCanvas { IsOverlayMode = true, Tool = ToolType.Pointer };
+            var window = new Avalonia.Controls.Window { Width = 320, Height = 260, Content = canvas };
+            window.Show();
+            try
+            {
+                GraphicBrush Stroke(double y)
+                {
+                    var g = new GraphicBrush(Colors.Red, 1.5, new Point(40, y), BrushInkStyle.Solid);
+                    for (int i = 1; i <= 85; i++)
+                        g.AddSample(new Point(40 + i * 2, y), i * 16, 0.1);
+                    g.EndStroke();
+                    canvas.GraphicsList.Add(g);
+                    return g;
+                }
+                var upper = Stroke(50);
+                var lower = Stroke(150);
+                canvas.AddCommandToHistory(false);
+                Assert.True(upper.Contains(new Point(100, 50)));
+                Assert.False(lower.Contains(new Point(100, 50)));
+
+                const int width = 300, height = 220;
+                byte[] Render()
+                {
+                    using var bmp = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+                    using (var ctx = bmp.CreateDrawingContext())
+                    {
+                        ctx.FillRectangle(Brushes.White, new Rect(0, 0, width, height));
+                        upper.DrawObject(ctx); lower.DrawObject(ctx);
+                    }
+                    var bytes = new byte[width * height * 4];
+                    var pin = System.Runtime.InteropServices.GCHandle.Alloc(bytes, System.Runtime.InteropServices.GCHandleType.Pinned);
+                    try { bmp.CopyPixels(new PixelRect(bmp.PixelSize), pin.AddrOfPinnedObject(), bytes.Length, width * 4); }
+                    finally { pin.Free(); }
+                    return bytes;
+                }
+                int Painted(byte[] bytes, int yFrom, int yTo)
+                {
+                    int count = 0;
+                    for (int y = yFrom; y < yTo; y++)
+                    {
+                        int i = (y * width + 100) * 4;
+                        if (bytes[i] < 240 || bytes[i+1] < 240 || bytes[i+2] < 240) count++;
+                    }
+                    return count;
+                }
+                var before = Render();
+                var source = canvas.Children[0];
+                var point = canvas.TranslatePoint(new Point(100, 50), window)!.Value;
+                var pointer = new Avalonia.Input.Pointer(42, Avalonia.Input.PointerType.Mouse, true);
+                source.RaiseEvent(new Avalonia.Input.PointerPressedEventArgs(source, pointer, window, point, 0,
+                    new Avalonia.Input.PointerPointProperties(Avalonia.Input.RawInputModifiers.LeftMouseButton,
+                        Avalonia.Input.PointerUpdateKind.LeftButtonPressed), Avalonia.Input.KeyModifiers.None, 1));
+                source.RaiseEvent(new Avalonia.Input.PointerReleasedEventArgs(source, pointer, window, point, 32,
+                    new Avalonia.Input.PointerPointProperties(Avalonia.Input.RawInputModifiers.None,
+                        Avalonia.Input.PointerUpdateKind.LeftButtonReleased), Avalonia.Input.KeyModifiers.None,
+                    Avalonia.Input.MouseButton.Left));
+                Assert.Same(upper, Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.Equal(1, canvas.ApplyOverlaySelectionStrokeWidth(_ => 7.5));
+                var after = Render();
+                Assert.True(Painted(after, 20, 80) > Painted(before, 20, 80) * 2);
+                Assert.Equal(Painted(before, 120, 180), Painted(after, 120, 180));
+                Assert.Equal(7.5, upper.LineWidth);
+                Assert.Equal(1.5, lower.LineWidth);
             }
             finally { window.Close(); }
         }

@@ -625,7 +625,8 @@ namespace Prisc.Drawing.Graphics
 
         internal override void Draw(DrawingContext ctx, DpiScale uiscale)
         {
-            DrawObject(ctx);
+            if (HasEraseMask) DrawMasked(ctx, () => DrawObject(ctx));
+            else DrawObject(ctx);
 
             var closing = false;
             if (_previewPoint is { } cursor && _anchors.Length >= 1 && !_closed)

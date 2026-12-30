@@ -46,7 +46,16 @@ namespace Prisc.Drawing.Tools
     {
         // Most active tools always edit their defaults. A repeat-mode geometry tool can also
         // select an existing shape without switching to the pointer.
+        // A multi-click region draft stays pending between physical pointer presses.
+        internal virtual bool HasPendingSelection => false;
+
         internal virtual bool EditsExistingStyle(Graphics.GraphicBase graphic) => false;
+
+        // Null for selections, handles and idle tools. A keyboard stroke must already own a
+        // physical press; neither focus nor the chosen toolbar icon suffices.
+        internal virtual Point? KeyboardStrokeTip => null;
+        internal virtual Vector? DrawnDirection => null;
+        internal virtual void StepStroke(DrawingCanvas canvas, PointerState s) => OnMouseMove(canvas, s);
 
         protected Point LastMouseDownPt;
         protected Point LastMouseMovePt;

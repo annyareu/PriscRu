@@ -47,6 +47,9 @@ namespace Prisc.UI.DrawOnScreen
 
         public DrawOnScreenState PickArrowStyle(ArrowHeadStyle style) =>
             PickTool(ToolType.Arrow) with { ArrowStyle = style };
+        public double ArrowHeadSizePercent { get; init; } = ArrowHeadSizing.DefaultPercent;
+        public DrawOnScreenState PickArrowHeadSize(double percent) =>
+            PickTool(ToolType.Arrow) with { ArrowHeadSizePercent = ArrowHeadSizing.Normalize(percent) };
         public BrushInkStyle BrushStyle { get; init; } = BrushInkStyle.Solid;
         public DrawOnScreenState PickBrushStyle(BrushInkStyle style) =>
             PickTool(ToolType.Brush) with { BrushStyle = style };

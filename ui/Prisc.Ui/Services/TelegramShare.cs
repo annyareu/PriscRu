@@ -210,57 +210,45 @@ namespace Prisc.UI.Services
         /// <summary>Called only by an explicit "Send to Telegram" action (or the
         /// completion of a requested Telegram video render). Success means
         /// the local file was handed to the client, not that it was sent.</summary>
-        public static async Task ShareFileAsync(Window host, string path)
+        public static Task ShareFileAsync(Window host, string path) =>
+            ShareFileAsync(path, IsEnabled, TryDesktopHandoff, () => MissingFileAsync(host),
+                () => Toast.Show(host ?? Toast.GetActiveOrMainWindow(), Loc.T("Telegram_ChooseRecipient")),
+                file => NiceDialog.ShowNoticeAsync(host ?? Toast.GetActiveOrMainWindow(), NiceDialogIcon.Warning,
+                    Loc.T("Telegram_ManualAttach", file), Loc.T("Telegram_Send")));
+
+        // The entire Telegram route is a file handoff. No clipboard capability belongs to it:
+        // opening Telegram is not permission to erase a user's text, even when the launch fails.
+        internal static async Task ShareFileAsync(string path, bool enabled, Func<string, bool> handoff,
+            Func<Task> missing, Action launched, Func<string, Task> manualAttach)
         {
-            if (!IsEnabled)
+            if (!enabled)
                 return;
-            if (String.IsNullOrWhiteSpace(path) || !File.Exists(path))
-            {
-                await MissingFileAsync(host);
+            if (String.IsNullOrWhiteSpace(path) || !File.Exists(path)) {
+                await missing();
                 return;
             }
+            if (handoff(path)) {
+                launched();
+                return;
+            }
+            await manualAttach(path);
+        }
 
+        private static bool TryDesktopHandoff(string path)
+        {
             var executable = FindDesktopClient();
-            if (executable != null)
+            if (executable == null)
+                return false;
+            try
             {
-                try
-                {
-                    var fileVersion = FileVersionInfo.GetVersionInfo(executable);
-                    if (fileVersion.FileMajorPart > 0)
-                    {
-                        var version = new Version(fileVersion.FileMajorPart, fileVersion.FileMinorPart, fileVersion.FileBuildPart, fileVersion.FilePrivatePart);
-                        using var process = Process.Start(CreateStartInfo(executable, path, version));
-                        if (process != null)
-                        {
-                            Toast.Show(host ?? Toast.GetActiveOrMainWindow(), Loc.T("Telegram_ChooseRecipient"));
-                            return;
-                        }
-                    } // unknown version: do not guess the obsolete/current command dialect
-                }
-                catch { /* e.g. packaged client disallows Win32 activation: manual file hand-off */ }
+                var info = FileVersionInfo.GetVersionInfo(executable);
+                if (info.FileMajorPart <= 0)
+                    return false; // unknown version: do not guess the command dialect
+                var version = new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
+                using var process = Process.Start(CreateStartInfo(executable, path, version));
+                return process != null;
             }
-
-            // No Win32 desktop client or launch failed (Store installations
-            // can behave differently). Offer the actual file via the clipboard
-            // and explain that the user still needs to open Telegram and paste.
-            // ClipboardImpl uses CF_HDROP directly on Windows, even tray-only.
-            host ??= Toast.GetActiveOrMainWindow();
-            if (OperatingSystem.IsWindowsVersionAtLeast(6, 1))
-            {
-                try
-                {
-                    await ClipboardImpl.SetClipboardFiles(host?.Clipboard, host?.StorageProvider, path);
-                    await NiceDialog.ShowNoticeAsync(host, NiceDialogIcon.Information,
-                        Loc.T("Telegram_ManualPaste"), Loc.T("Telegram_Send"));
-                    return;
-                }
-                catch { }
-            }
-
-            // No claim that anything has been sent or copied when the platform
-            // could not provide either. Preserve the file and give its location.
-            await NiceDialog.ShowNoticeAsync(host, NiceDialogIcon.Warning,
-                Loc.T("Telegram_ManualAttach", path), Loc.T("Telegram_Send"));
+            catch { return false; } // the caller offers the existing file path for manual attachment
         }
     }
 }

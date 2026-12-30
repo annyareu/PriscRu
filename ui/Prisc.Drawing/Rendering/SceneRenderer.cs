@@ -100,7 +100,8 @@ namespace Prisc.Drawing.Rendering
             using (ctx.PushTransform(Matrix.CreateTranslation(ShadowOffsetX, ShadowOffsetY)))
             using (ctx.PushEffect(ShadowBlur, layer))
             {
-                g.DrawShadowSilhouette(ctx);
+                if (g.HasEraseMask) g.DrawMasked(ctx, () => g.DrawShadowSilhouette(ctx));
+                else g.DrawShadowSilhouette(ctx);
                 using (ctx.PushRenderOptions(new RenderOptions { BitmapBlendingMode = BitmapBlendingMode.SourceIn }))
                     ctx.DrawImage(_shadowTint ??= CreateShadowTint(), new Rect(0, 0, 1, 1), layer);
             }
@@ -159,8 +160,10 @@ namespace Prisc.Drawing.Rendering
                     if (g.IsSelected && g.Locked)
                         g.DrawLockedSelection(ctx, o.UiScale); // Draw skipped the handles
                 }
+                else if (g.HasEraseMask)
+                    g.DrawMasked(ctx, () => g.DrawObject(ctx)); // export: ink only
                 else
-                    g.DrawObject(ctx); // export: ink only
+                    g.DrawObject(ctx);
             }
 
             // on top of everything, so the outline shows what a click picks even where graphics

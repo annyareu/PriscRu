@@ -310,6 +310,44 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Real keyboard input to an independent Win32 EDIT process. The fixture
+      # itself refuses to run outside a disposable GitHub-hosted desktop.
+      # A valid infrastructure skip (77) labels the test package explicitly;
+      # only actual native and full packaged-tray cases earn a clipboard PASS.
+      - name: Verify native and packaged tray clipboard pass-through in a separate Windows process
+        id: clipboard_acceptance
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          mkdir -p clipboard-acceptance
+          status=0
+          python tools/verification/external_clipboard_smoke.py --package publish --disposable-runner > clipboard-acceptance/result.json 2> clipboard-acceptance/stderr.log || status=$?
+          cat clipboard-acceptance/result.json clipboard-acceptance/stderr.log
+          if [ "$status" -eq 77 ]; then
+            python -c 'import json, sys; d=json.load(open("clipboard-acceptance/result.json", encoding="utf-8")); reasons={"requires Windows x64", "refusing to synthesize input or replace clipboard outside an explicitly disposable GitHub-hosted runner", "disposable runner has no foreground desktop for the independent Win32 EDIT", "another key was already held before the synthetic test"}; sys.exit(0 if set(d) == {"result", "reason"} and d.get("result") == "SKIP" and isinstance(d.get("reason"), str) and d["reason"] in reasons else "External clipboard skip is missing a recognized infrastructure reason")'
+            cp clipboard-acceptance/result.json publish/CLIPBOARD_NOT_VERIFIED.json
+            printf 'Native and packaged-tray external clipboard acceptance: CLIPBOARD_NOT_VERIFIED (SKIP; infrastructure reason in CLIPBOARD_NOT_VERIFIED.json)\n' >> publish/BUILD-PROVENANCE.txt
+            printf 'result=SKIP\n' >> "$GITHUB_OUTPUT"
+            echo "::warning::CLIPBOARD_NOT_VERIFIED: valid infrastructure skip; see the independent clipboard acceptance evidence."
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::External clipboard acceptance failed (exit code $status)."
+            exit "$status"
+          else
+            python -c 'import json, sys; d=json.load(open("clipboard-acceptance/result.json", encoding="utf-8")); expected=["no-hook control", "running", "preheld Ctrl before hook", "preheld Ctrl + assignment", "packaged tray: idle delayed text untouched, Ctrl+V/C/X", "packaged tray: preheld Ctrl across startup, Ctrl+V/C/X"]; sys.exit(0 if d.get("result") == "PASS" and d.get("cases") == expected and d.get("scope") == "native hook and packaged tray app, separate foreground Windows EDIT" else "External clipboard proof missing or incomplete")'
+            cp clipboard-acceptance/result.json publish/CLIPBOARD-ACCEPTANCE.json
+            printf 'Native and packaged-tray external clipboard acceptance: PASS (six cases, full packaged tray and independent foreground EDIT)\n' >> publish/BUILD-PROVENANCE.txt
+            printf 'result=PASS\n' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload external clipboard acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: priscru-clipboard-acceptance-win-x64
+          path: clipboard-acceptance/
+          if-no-files-found: warn
+          retention-days: 14
+
       # This exercises the actual packaged native recorder, the ordinary editor opening/playback
       # path and the actual external render job. It is intentionally not an ignored unit test.
       # An unavailable Windows display/audio endpoint is a blocked acceptance, not a pass.
@@ -364,6 +402,8 @@ jobs:
 
       - name: Add portable launcher and instructions
         shell: pwsh
+        env:
+          CLIPBOARD_ACCEPTANCE: ${{ steps.clipboard_acceptance.outputs.result }}
         run: |
           @'
           @echo off
@@ -393,11 +433,16 @@ jobs:
           if ($env:RECORDING_MODE -eq 'video-only') {
             Add-Content -Path publish/README-PriscRu.txt -Encoding utf8 -Value "`nЭта тестовая сборка проверена только по видео. Проверка записи со слышимым звуком не выполнялась."
           }
+          if ($env:CLIPBOARD_ACCEPTANCE -eq 'SKIP') {
+            Add-Content -Path publish/README-PriscRu.txt -Encoding utf8 -Value "`nCLIPBOARD_NOT_VERIFIED: внешняя проверка Ctrl+C/X/V пропущена из-за ограничений тестового стенда. Причина в CLIPBOARD_NOT_VERIFIED.json. Проверка записи видео/звука отмечена отдельно."
+          } elseif ($env:CLIPBOARD_ACCEPTANCE -ne 'PASS') {
+            throw "External clipboard acceptance status missing or invalid"
+          }
 
       - name: Upload complete portable package
         uses: actions/upload-artifact@v7
         with:
-          name: PriscRu-win-x64-${{ github.run_number }}${{ env.RECORDING_MODE == 'video-only' && '-VIDEO_ONLY' || '' }}
+          name: PriscRu-win-x64-${{ github.run_number }}${{ env.RECORDING_MODE == 'video-only' && '-VIDEO_ONLY' || '' }}${{ steps.clipboard_acceptance.outputs.result == 'SKIP' && '-CLIPBOARD_NOT_VERIFIED' || '' }}
           path: publish/
           if-no-files-found: error
           retention-days: 30

@@ -106,4 +106,61 @@ Shift+Enter — новая строка.</value>
   <data name="Extra_Tool" xml:space="preserve">
     <value>Инструмент</value>
   </data>
+  <data name="Extra_RestoreErasedAppearance" xml:space="preserve">
+    <value>Восстановить после ластика</value>
+  </data>
+  <data name="Extra_RestoreErasedAppearance_Tip" xml:space="preserve">
+    <value>Возвращает целую форму выбранного объекта с текущим положением и стилем.</value>
+  </data>
+  <data name="Extra_MergeIntoImage" xml:space="preserve">
+    <value>Объединить с изображением</value>
+  </data>
+  <data name="Extra_MergeIntoImage_None" xml:space="preserve">
+    <value>Выбранный объект станет частью рабочего изображения. Отмена восстановит его отдельно.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_SelectObject" xml:space="preserve">
+    <value>Выберите один наложенный объект.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_NoSource" xml:space="preserve">
+    <value>Исходное изображение недоступно в этом сеансе.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_LockedObject" xml:space="preserve">
+    <value>Сначала разблокируйте выбранный объект.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_SourceEdit" xml:space="preserve">
+    <value>Сначала завершите текущее редактирование.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_SourceTransform" xml:space="preserve">
+    <value>Исходное изображение должно быть без поворота, масштабирования и прозрачности.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_OutsideSource" xml:space="preserve">
+    <value>Объект должен полностью помещаться внутри изображения.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_LayerOrder" xml:space="preserve">
+    <value>Между изображением и объектом есть перекрывающий слой либо объект находится под изображением.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_CursorOverlap" xml:space="preserve">
+    <value>Переместите объект подальше от позиции записанного курсора.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_ProtectedSource" xml:space="preserve">
+    <value>Объект перекрывает редактируемое скрытие либо на исходном изображении есть стирание.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_VisualConflict" xml:space="preserve">
+    <value>Объединение изменило бы вид изображения. Ничего не изменено.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_Failed" xml:space="preserve">
+    <value>Не удалось объединить объект с изображением.</value>
+  </data>
+  <data name="Extra_RegionForm" xml:space="preserve">
+    <value>Форма области</value>
+  </data>
+  <data name="Extra_RegionFormRectangle" xml:space="preserve">
+    <value>Прямоугольник</value>
+  </data>
+  <data name="Extra_RegionFormPolygon" xml:space="preserve">
+    <value>Многоугольник</value>
+  </data>
+  <data name="Extra_RegionFormTip" xml:space="preserve">
+    <value>Щёлкайте по вершинам; щёлкните по первой или нажмите Enter, чтобы замкнуть. Backspace убирает последнюю точку.</value>
+  </data>
 </root>

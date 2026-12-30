@@ -82,8 +82,17 @@
   <data name="Draw_ArrowStyle_Double" xml:space="preserve">
     <value>Двусторонняя стрелка</value>
   </data>
+  <data name="Draw_ArrowStyle_StraightFilled" xml:space="preserve">
+    <value>Ровная заполненная</value>
+  </data>
+  <data name="Editor_ArrowHeadSize" xml:space="preserve">
+    <value>Наконечник</value>
+  </data>
+  <data name="ArrowHeadSize_Tooltip" xml:space="preserve">
+    <value>Размер наконечника, в процентах от стандартного. На обычной длине толщина линии сохраняется.</value>
+  </data>
   <data name="Draw_ArrowStyle_Tip" xml:space="preserve">
-    <value>Стрелка ({0}), правая кнопка — вид стрелки</value>
+    <value>Стрелка ({0}), правая кнопка — вид и размер наконечника</value>
   </data>
   <data name="Draw_ClickThrough" xml:space="preserve">
     <value>Пропускать щелчки</value>
@@ -597,7 +606,7 @@ Shift+Enter — перенос строки
     <value>Настройте внешний вид и поведение Prisc.</value>
   </data>
   <data name="Ui_ChooseHowTheImageAndVideoEditorsLookAndHowLongTh_4c57aea1" xml:space="preserve">
-    <value>Настройте редакторы изображений и видео и срок хранения сеансов.</value>
+    <value>Настройте внешний вид и поведение редакторов изображений и видео.</value>
   </data>
   <data name="Ui_ChooseLightOrDarkOrFollowTheSystemSetting_145f8275" xml:space="preserve">
     <value>Выберите светлую, тёмную или системную тему.</value>
@@ -627,7 +636,7 @@ Shift+Enter — перенос строки
     <value>Щёлкните, чтобы создать заметку и ввести текст. Enter — завершить ввод, Shift+Enter — новая строка. Боковые маркеры меняют размер листа без изменения шрифта, угловые масштабируют лист вместе с текстом.</value>
   </data>
   <data name="Ui_ClickWhereTheTextShouldGoThenTypeEnterCommitsAnd_c4657f78" xml:space="preserve">
-    <value>Щелчок задаёт центр поля с авторазмером; протяжка рисует рамку с автопереносом. Enter — завершить ввод, Shift+Enter — новая строка. Угловые маркеры масштабируют текст и рамку, боковые меняют ширину.</value>
+    <value>Щелчок задаёт середину левого края поля с авторазмером; протяжка рисует рамку с автопереносом. Enter — завершить ввод, Shift+Enter — новая строка. Угловые маркеры масштабируют текст и рамку, боковые меняют ширину.</value>
   </data>
   <data name="Ui_Close_29b7344a" xml:space="preserve">
     <value>_Закрыть</value>
@@ -915,7 +924,7 @@ Shift+Enter — перенос строки
     <value>Редактировать видео</value>
   </data>
   <data name="Ui_EditorSessions_95a2f786" xml:space="preserve">
-    <value>Редактор и сеансы</value>
+    <value>Настройки редактора</value>
   </data>
   <data name="Ui_EffectSize_3574a0a1" xml:space="preserve">
     <value>Размер эффекта</value>
@@ -2241,11 +2250,11 @@ Shift+Enter — перенос строки
   <data name="Telegram_ChooseRecipient" xml:space="preserve">
     <value>Telegram Desktop запущен с выбранным файлом. Выберите чат и подтвердите отправку в Telegram.</value>
   </data>
-  <data name="Telegram_ManualPaste" xml:space="preserve">
-    <value>Не удалось открыть Telegram Desktop напрямую. Файл скопирован в буфер обмена. Откройте Telegram, выберите чат, нажмите Ctrl+V и подтвердите отправку.</value>
+  <data name="Clipboard_TrayBusy" xml:space="preserve">
+    <value>Буфер обмена занят. Нажмите «Загрузить из буфера» ещё раз, чтобы использовать его текущее содержимое.</value>
   </data>
   <data name="Telegram_ManualAttach" xml:space="preserve">
-    <value>Не удалось открыть Telegram Desktop и скопировать файл. Откройте Telegram и прикрепите этот файл вручную:
+    <value>Telegram Desktop не открыл файл. В Telegram нажмите на скрепку и выберите этот файл:
 {0}</value>
   </data>
   <data name="Ui_Upload_0b13e21c" xml:space="preserve">
@@ -4520,6 +4529,9 @@ Shift+Enter — перенос строки
   <data name="SettingsExtra_da816fea9cd2" xml:space="preserve">
     <value>Исходный размер проекта</value>
   </data>
+  <data name="Clipboard_UploadUrlReady" xml:space="preserve">
+    <value>Ссылка на загрузку доступна в разделе «Недавнее»</value>
+  </data>
   <data name="SettingsExtra_dacc905d95bf" xml:space="preserve">
     <value>Ссылка на загрузку скопирована в буфер обмена</value>
   </data>
@@ -5202,6 +5214,12 @@ Shift+Enter — перенос строки
   <data name="Ink_Straight_Tip" xml:space="preserve">
     <value>Удерживайте Shift, чтобы провести прямой отрезок с шагом 15°. Отпустите Shift, чтобы снова рисовать от руки.</value>
   </data>
+  <data name="BrushTransform_Tip" xml:space="preserve">
+    <value>Двойной щелчок по выбранному мазку — растягивание и поворот. В режиме рисования — Ctrl+двойной щелчок.</value>
+  </data>
+  <data name="Draw_BrushTransform_Tip" xml:space="preserve">
+    <value>Режим выделения: двойной щелчок по мазку — растягивание и поворот.</value>
+  </data>
   <data name="Brush_Style_Tip" xml:space="preserve">
     <value>Правая кнопка мыши — выбрать тип кисти.</value>
   </data>
@@ -5213,5 +5231,116 @@ Shift+Enter — перенос строки
   </data>
   <data name="Recording_UnsafeOutputResolution" xml:space="preserve">
     <value>Запись не началась. Выбранная область и ограничения разрешения дают менее {0} пикселей по одной из сторон. Выберите область побольше или увеличьте ограничения размера.</value>
+  </data>
+  <data name="RecentCleanup_Title" xml:space="preserve">
+    <value>Управление очисткой старых данных</value>
+  </data>
+  <data name="RecentCleanup_Description" xml:space="preserve">
+    <value>Выберите даты создания. Избранное, занятые сеансы и источники сохраняемых записей защищены. Файлы вне папок сеансов не удаляются.</value>
+  </data>
+  <data name="RecentCleanup_From" xml:space="preserve">
+    <value>С даты (необязательно)</value>
+  </data>
+  <data name="RecentCleanup_SinceBeginning" xml:space="preserve">
+    <value>С самого начала</value>
+  </data>
+  <data name="RecentCleanup_Through" xml:space="preserve">
+    <value>По дату включительно</value>
+  </data>
+  <data name="RecentCleanup_ChooseDate" xml:space="preserve">
+    <value>Выбрать дату</value>
+  </data>
+  <data name="RecentCleanup_DeleteRange" xml:space="preserve">
+    <value>Удалить за период</value>
+  </data>
+  <data name="RecentCleanup_DeleteAll" xml:space="preserve">
+    <value>Удалить за всё время</value>
+  </data>
+  <data name="RecentCleanup_ChooseEnd" xml:space="preserve">
+    <value>Выберите последний день для удаления. Более новые записи останутся.</value>
+  </data>
+  <data name="RecentCleanup_InvalidRange" xml:space="preserve">
+    <value>Укажите верные даты: начало не позднее окончания.</value>
+  </data>
+  <data name="RecentCleanup_Preview" xml:space="preserve">
+    <value>Найдено: {0}. Папок к удалению: {1}. Защищены или недоступны: {2}.</value>
+  </data>
+  <data name="RecentCleanup_AllTime" xml:space="preserve">
+    <value>За всё время</value>
+  </data>
+  <data name="RecentCleanup_Bounded" xml:space="preserve">
+    <value>С {0} по {1} включительно</value>
+  </data>
+  <data name="RecentCleanup_Cutoff" xml:space="preserve">
+    <value>По {0} включительно</value>
+  </data>
+  <data name="RecentCleanup_None" xml:space="preserve">
+    <value>Найдено: {0}. Нет доступных для очистки папок, ничего не удалено.</value>
+  </data>
+  <data name="RecentCleanup_Confirm" xml:space="preserve">
+    <value>Период: {0}. Найдено: {1}. Папок к удалению: {2}. Защищены или недоступны: {3}. Файлы внутри этих папок будут удалены безвозвратно; файлы вне папок останутся.</value>
+  </data>
+  <data name="RecentCleanup_Result" xml:space="preserve">
+    <value>Папок удалено: {0}. Пропущено (защищены, заняты или недоступны): {1}. Не удалось удалить полностью: {2}.</value>
+  </data>
+  <data name="Editor_LockOriginal_Setting" xml:space="preserve">
+    <value>Закреплять исходное изображение</value>
+  </data>
+  <data name="Editor_LockOriginal_Setting_Desc" xml:space="preserve">
+    <value>Исходное изображение остаётся на месте. Изменение его закрепления запоминается и для других сеансов.</value>
+  </data>
+  <data name="Editor_LockSelection" xml:space="preserve">
+    <value>Закрепить выбранные объекты</value>
+  </data>
+  <data name="Editor_UnlockSelection" xml:space="preserve">
+    <value>Открепить выбранные объекты</value>
+  </data>
+  <data name="Editor_LockOriginal" xml:space="preserve">
+    <value>Закрепить исходное изображение (по умолчанию)</value>
+  </data>
+  <data name="Editor_UnlockOriginal" xml:space="preserve">
+    <value>Открепить исходное изображение (по умолчанию)</value>
+  </data>
+  <data name="Eraser_Part" xml:space="preserve">
+    <value>Фрагмент</value>
+  </data>
+  <data name="Eraser_AllOverlays" xml:space="preserve">
+    <value>Все наложения</value>
+  </data>
+  <data name="Eraser_Whole" xml:space="preserve">
+    <value>Объект целиком</value>
+  </data>
+  <data name="Draw_KeyboardStep" xml:space="preserve">
+    <value>Шаг, px</value>
+  </data>
+  <data name="Draw_KeyboardStepTip" xml:space="preserve">
+    <value>На сколько пикселей продолжить мазок при нажатии Shift и стрелки.</value>
+  </data>
+  <data name="Eraser_Width" xml:space="preserve">
+    <value>Толщина ластика</value>
+  </data>
+  <data name="Eraser_Shape" xml:space="preserve">
+    <value>Форма</value>
+  </data>
+  <data name="Eraser_Round" xml:space="preserve">
+    <value>Круг</value>
+  </data>
+  <data name="Eraser_Square" xml:space="preserve">
+    <value>Квадрат</value>
+  </data>
+  <data name="Eraser_Description" xml:space="preserve">
+    <value>Стирает часть наложения или маски скрытия. Правая кнопка: режим, толщина и форма. Исходный снимок сохраняется.</value>
+  </data>
+  <data name="Eraser_EffectTip" xml:space="preserve">
+    <value>Чтобы стирать отдельный эффект, сначала выдели его указателем (Alt перебирает перекрывающиеся эффекты), затем включи «Фрагмент».</value>
+  </data>
+  <data name="Editor_ArrowHeadType" xml:space="preserve">
+    <value>Вид стрелки</value>
+  </data>
+  <data name="Ui_BlurFeather_EdgeSoftness" xml:space="preserve">
+    <value>Плавность края</value>
+  </data>
+  <data name="BlurFeather_Tooltip" xml:space="preserve">
+    <value>Плавный переход внутри выделенной области размытия, в процентах от её короткой стороны.</value>
   </data>
 </root>

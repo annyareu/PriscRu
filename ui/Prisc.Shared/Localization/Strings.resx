@@ -82,8 +82,17 @@
   <data name="Draw_ArrowStyle_Double" xml:space="preserve">
     <value>Double-ended arrow</value>
   </data>
+  <data name="Draw_ArrowStyle_StraightFilled" xml:space="preserve">
+    <value>Straight filled arrow</value>
+  </data>
+  <data name="Editor_ArrowHeadSize" xml:space="preserve">
+    <value>Arrowhead</value>
+  </data>
+  <data name="ArrowHeadSize_Tooltip" xml:space="preserve">
+    <value>Arrowhead size, percent of standard size. Stroke width stays the same on ordinary-length arrows.</value>
+  </data>
   <data name="Draw_ArrowStyle_Tip" xml:space="preserve">
-    <value>Arrow ({0}), right-click for arrow style</value>
+    <value>Arrow ({0}), right-click for arrow style and head size</value>
   </data>
   <data name="Draw_ClickThrough" xml:space="preserve">
     <value>Click through</value>
@@ -597,7 +606,7 @@ Double-click — edit</value>
     <value>Choose how Prisc looks and behaves.</value>
   </data>
   <data name="Ui_ChooseHowTheImageAndVideoEditorsLookAndHowLongTh_4c57aea1" xml:space="preserve">
-    <value>Choose how the image and video editors look and how long their sessions are kept.</value>
+    <value>Choose how the image and video editors look and behave.</value>
   </data>
   <data name="Ui_ChooseLightOrDarkOrFollowTheSystemSetting_145f8275" xml:space="preserve">
     <value>Choose light or dark, or follow the system setting.</value>
@@ -627,7 +636,7 @@ Double-click — edit</value>
     <value>Click to place a note and type. Enter commits; Shift+Enter adds a line. Side handles resize the paper without scaling its text; corners scale both.</value>
   </data>
   <data name="Ui_ClickWhereTheTextShouldGoThenTypeEnterCommitsAnd_c4657f78" xml:space="preserve">
-    <value>Click to center an auto-sized field at that point, or drag a wrapping frame. Enter commits; Shift+Enter adds a line. Corners scale the text and frame; side handles change width.</value>
+    <value>Click to place the midpoint of the left edge of an auto-sized field, or drag a wrapping frame. Enter commits; Shift+Enter adds a line. Corners scale the text and frame; side handles change width.</value>
   </data>
   <data name="Ui_Close_29b7344a" xml:space="preserve">
     <value>_Close</value>
@@ -915,7 +924,7 @@ Double-click — edit</value>
     <value>Edit video</value>
   </data>
   <data name="Ui_EditorSessions_95a2f786" xml:space="preserve">
-    <value>Editor &amp; Sessions</value>
+    <value>Editor settings</value>
   </data>
   <data name="Ui_EffectSize_3574a0a1" xml:space="preserve">
     <value>Effect size</value>
@@ -2241,11 +2250,11 @@ Right-click to choose upload destination.</value>
   <data name="Telegram_ChooseRecipient" xml:space="preserve">
     <value>Telegram Desktop launched with the file. Choose a chat and confirm sending in Telegram.</value>
   </data>
-  <data name="Telegram_ManualPaste" xml:space="preserve">
-    <value>Telegram Desktop could not be opened directly. The file is on the clipboard. Open Telegram, choose a chat and press Ctrl+V. Confirm sending there.</value>
+  <data name="Clipboard_TrayBusy" xml:space="preserve">
+    <value>Clipboard is busy. Click Upload clipboard again to use its current contents.</value>
   </data>
   <data name="Telegram_ManualAttach" xml:space="preserve">
-    <value>Telegram Desktop could not be opened and the file could not be copied. Open Telegram and attach this file manually:
+    <value>Telegram Desktop could not open the file. In Telegram, use the attachment button and choose:
 {0}</value>
   </data>
   <data name="Ui_Upload_0b13e21c" xml:space="preserve">
@@ -4520,6 +4529,9 @@ Would you like to reset the config to default or exit the application?</value>
   <data name="SettingsExtra_da816fea9cd2" xml:space="preserve">
     <value>The project's own size</value>
   </data>
+  <data name="Clipboard_UploadUrlReady" xml:space="preserve">
+    <value>Upload link available in Recent</value>
+  </data>
   <data name="SettingsExtra_dacc905d95bf" xml:space="preserve">
     <value>Upload URL Copied to Clipboard</value>
   </data>
@@ -5202,6 +5214,12 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
   <data name="Ink_Straight_Tip" xml:space="preserve">
     <value>Hold Shift to draw a straight segment in 15° steps. Release Shift to draw freely again.</value>
   </data>
+  <data name="BrushTransform_Tip" xml:space="preserve">
+    <value>Double-click the stroke after selecting it to resize or rotate. While drawing, use Ctrl+double-click.</value>
+  </data>
+  <data name="Draw_BrushTransform_Tip" xml:space="preserve">
+    <value>Selection mode: double-click a stroke to resize or rotate.</value>
+  </data>
   <data name="Brush_Style_Tip" xml:space="preserve">
     <value>Right-click to choose a brush style.</value>
   </data>
@@ -5213,5 +5231,116 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
   </data>
   <data name="Recording_UnsafeOutputResolution" xml:space="preserve">
     <value>Recording has not started. The selected area and output limits would produce fewer than {0} pixels on one side. Select a larger area or increase the output size limits.</value>
+  </data>
+  <data name="RecentCleanup_Title" xml:space="preserve">
+    <value>Manage old data cleanup</value>
+  </data>
+  <data name="RecentCleanup_Description" xml:space="preserve">
+    <value>Choose creation dates. Favorites, busy entries and sources of kept entries are preserved. Files saved outside session folders are not deleted.</value>
+  </data>
+  <data name="RecentCleanup_From" xml:space="preserve">
+    <value>From (optional)</value>
+  </data>
+  <data name="RecentCleanup_SinceBeginning" xml:space="preserve">
+    <value>From the beginning</value>
+  </data>
+  <data name="RecentCleanup_Through" xml:space="preserve">
+    <value>Through (inclusive)</value>
+  </data>
+  <data name="RecentCleanup_ChooseDate" xml:space="preserve">
+    <value>Choose date</value>
+  </data>
+  <data name="RecentCleanup_DeleteRange" xml:space="preserve">
+    <value>Delete for this period</value>
+  </data>
+  <data name="RecentCleanup_DeleteAll" xml:space="preserve">
+    <value>Delete all time</value>
+  </data>
+  <data name="RecentCleanup_ChooseEnd" xml:space="preserve">
+    <value>Choose the last day to delete. Newer entries will be kept.</value>
+  </data>
+  <data name="RecentCleanup_InvalidRange" xml:space="preserve">
+    <value>Enter valid dates, with the start no later than the end.</value>
+  </data>
+  <data name="RecentCleanup_Preview" xml:space="preserve">
+    <value>Found: {0}. Folders to delete: {1}. Protected or unavailable: {2}.</value>
+  </data>
+  <data name="RecentCleanup_AllTime" xml:space="preserve">
+    <value>All time</value>
+  </data>
+  <data name="RecentCleanup_Bounded" xml:space="preserve">
+    <value>From {0} through {1} inclusive</value>
+  </data>
+  <data name="RecentCleanup_Cutoff" xml:space="preserve">
+    <value>Through {0} inclusive</value>
+  </data>
+  <data name="RecentCleanup_None" xml:space="preserve">
+    <value>Found: {0}. No eligible folders were deleted.</value>
+  </data>
+  <data name="RecentCleanup_Confirm" xml:space="preserve">
+    <value>Period: {0}. Found: {1}. Folders to delete: {2}. Protected or unavailable: {3}. Files inside these folders will be permanently deleted; files saved outside them will remain.</value>
+  </data>
+  <data name="RecentCleanup_Result" xml:space="preserve">
+    <value>Folders deleted: {0}. Skipped (protected, busy or unavailable): {1}. Could not fully delete: {2}.</value>
+  </data>
+  <data name="Editor_LockOriginal_Setting" xml:space="preserve">
+    <value>Lock original image</value>
+  </data>
+  <data name="Editor_LockOriginal_Setting_Desc" xml:space="preserve">
+    <value>Keep the first original image in place; changing its lock is remembered for other image sessions.</value>
+  </data>
+  <data name="Editor_LockSelection" xml:space="preserve">
+    <value>Lock selected objects</value>
+  </data>
+  <data name="Editor_UnlockSelection" xml:space="preserve">
+    <value>Unlock selected objects</value>
+  </data>
+  <data name="Editor_LockOriginal" xml:space="preserve">
+    <value>Lock original image (default)</value>
+  </data>
+  <data name="Editor_UnlockOriginal" xml:space="preserve">
+    <value>Unlock original image (default)</value>
+  </data>
+  <data name="Eraser_Part" xml:space="preserve">
+    <value>Erase part</value>
+  </data>
+  <data name="Eraser_AllOverlays" xml:space="preserve">
+    <value>All annotations</value>
+  </data>
+  <data name="Eraser_Whole" xml:space="preserve">
+    <value>Whole object</value>
+  </data>
+  <data name="Draw_KeyboardStep" xml:space="preserve">
+    <value>Step, px</value>
+  </data>
+  <data name="Draw_KeyboardStepTip" xml:space="preserve">
+    <value>Distance along the stroke for each Shift + arrow press.</value>
+  </data>
+  <data name="Eraser_Width" xml:space="preserve">
+    <value>Eraser width</value>
+  </data>
+  <data name="Eraser_Shape" xml:space="preserve">
+    <value>Shape</value>
+  </data>
+  <data name="Eraser_Round" xml:space="preserve">
+    <value>Round</value>
+  </data>
+  <data name="Eraser_Square" xml:space="preserve">
+    <value>Square</value>
+  </data>
+  <data name="Eraser_Description" xml:space="preserve">
+    <value>Erase parts of annotations and obscuring effects. Right-click for mode, width and shape. The original image stays intact.</value>
+  </data>
+  <data name="Eraser_EffectTip" xml:space="preserve">
+    <value>To erase a specific overlapping effect, select it with the pointer (Alt cycles effects), then use Erase part.</value>
+  </data>
+  <data name="Editor_ArrowHeadType" xml:space="preserve">
+    <value>Arrow type</value>
+  </data>
+  <data name="Ui_BlurFeather_EdgeSoftness" xml:space="preserve">
+    <value>Edge softness</value>
+  </data>
+  <data name="BlurFeather_Tooltip" xml:space="preserve">
+    <value>Smooth transition inside the selected blur rectangle, percent of its shorter side.</value>
   </data>
 </root>

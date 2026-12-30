@@ -416,6 +416,7 @@ namespace Prisc.UI.Controls.Presets
                     Grid.SetColumn(chevron, 3);
                     headerGrid.Children.Add(chevron);
                     MakeToggle(_header);
+                    PresetDeleteGesture.Bind(_header, () => _owner.Delete(Id));
                 }
 
                 _body = new Border { Padding = new Thickness(14, 2, 16, 16), IsVisible = false };
@@ -426,6 +427,8 @@ namespace Prisc.UI.Controls.Presets
                     ThemeBrush("SemiColorText3", Brushes.Gray), ThemeBrush("SemiColorText1", Brushes.Gray),
                     new Thickness(12, 4, 0, 4));
                 Grip.Focusable = rowCount > 1 && owner._kind is IPresetDisplayOrdering;
+                if (Grip.Focusable && !IsBuiltIn)
+                    PresetDeleteGesture.Bind(Grip, () => _owner.Delete(Id));
                 if (Grip.Focusable)
                 {
                     var help = Loc.T("SettingsExtra_401e07e88781") + "\n↑ " + Loc.T("Ui_MoveUp_c66feb5e")

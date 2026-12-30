@@ -351,6 +351,18 @@ namespace Prisc.Drawing.Graphics
         // selection trackers inside it; DrawObject pushes the same rotation around the shape body only.
         internal override void Draw(DrawingContext ctx, DpiScale uiscale)
         {
+            if (HasEraseMask)
+            {
+                DrawMasked(ctx, () =>
+                {
+                    using (ctx.PushTransform(MatrixHelper.Rotation(Angle, CenterOfRotation)))
+                        DrawRectangle(ctx);
+                });
+                if (ShowsHandles)
+                    using (ctx.PushTransform(MatrixHelper.Rotation(Angle, CenterOfRotation)))
+                        DrawTrackers(ctx, uiscale);
+                return;
+            }
             using (ctx.PushTransform(MatrixHelper.Rotation(Angle, CenterOfRotation)))
             {
                 DrawRectangle(ctx);
@@ -376,9 +388,11 @@ namespace Prisc.Drawing.Graphics
                 DrawRectangle(drawingContext);
         }
 
+        protected virtual bool IsRotationTracker(int handleNum) => handleNum == 9;
+
         protected override void DrawSingleTracker(DrawingContext drawingContext, int handleNum, DpiScale uiscale)
         {
-            if (handleNum == 9) // draw rotation handle differently
+            if (IsRotationTracker(handleNum)) // draw rotation handle differently
             {
                 DrawRotationTracker(drawingContext, GetHandle(4, uiscale), GetHandleRectangle(9, uiscale), uiscale);
                 base.DrawSingleTracker(drawingContext, 4, uiscale);

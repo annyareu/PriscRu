@@ -29,16 +29,16 @@ namespace Prisc.Ui.Tests
         }
 
         [Fact]
-        public void Tools_never_offer_an_angle()
+        public void Tools_never_offer_per_object_angle_or_image_opacity()
         {
             foreach (ToolType tool in Enum.GetValues(typeof(ToolType)))
-                Assert.False(DrawingCanvas.GetToolSettingSkills(tool).HasFlag(Skill.Angle), $"{tool} offers an angle");
+                Assert.Equal(Skill.None, DrawingCanvas.GetToolSettingSkills(tool) & (Skill.Angle | Skill.ImageOpacity));
         }
 
         [Fact]
         public void Every_tool_field_value_has_a_settings_property()
         {
-            foreach (var field in ToolStyleFields.All.Where(f => f.Skill != Skill.Angle))
+            foreach (var field in ToolStyleFields.All.Where(f => f.Skill is not (Skill.Angle or Skill.ImageOpacity)))
             {
                 foreach (var value in field.Values)
                 {
@@ -69,7 +69,7 @@ namespace Prisc.Ui.Tests
         {
             Assert.True(DrawingCanvas.GetToolSettingSkills(ToolType.Rectangle).HasFlag(Skill.Radius));
             Assert.True(DrawingCanvas.GetToolSettingSkills(ToolType.Text).HasFlag(Skill.AutoFill));
-            Assert.Equal(Skill.BlurRadius | Skill.ObscureMode, DrawingCanvas.GetToolSettingSkills(ToolType.Pixelate));
+            Assert.Equal(Skill.BlurRadius | Skill.ObscureMode | Skill.BlurFeather, DrawingCanvas.GetToolSettingSkills(ToolType.Pixelate));
             Assert.Equal(Skill.None, DrawingCanvas.GetToolSettingSkills(ToolType.Eraser));
         }
     }

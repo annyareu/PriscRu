@@ -161,11 +161,14 @@ impl WinState {
         } else {
             self.mods
         };
-        // If the hook was installed/restarted while Win was already down, its tracked mods
-        // may omit Win. Never mistake the OS's Win+PrintScreen for our bare PrintScreen.
-        // Use the physical snapshot only for this exact exception; do not broaden other chords.
-        let mods = if key == Key::PrintScreen && collapse(held) == Modifiers::META {
-            Modifiers::META
+        // A hook installed/restarted during a held modifier never received its down edge.
+        // On a fresh press the OS snapshot is authoritative for *pass-through only*: otherwise
+        // physical Ctrl+V (or Shift+Insert / Win+PrintScreen) could look like a bare key and
+        // be swallowed by a binding or the shortcut recorder in front of another application.
+        // Do not seed general hotkey matching from an unobserved modifier.
+        let physical = collapse(held);
+        let mods = if crate::reserved::is_passthrough_reserved_on(crate::Gesture::new(key, physical), crate::Os::Windows) {
+            physical
         } else {
             collapse(self.mods)
         };
@@ -452,6 +455,57 @@ mod tests {
                 })
                 .collect();
             assert_eq!(shift, [(true, true, Modifiers::SHIFT), (false, false, Modifiers::NONE)]);
+        }
+    }
+
+    // The restart can occur with a modifier already held in another application. Its down
+    // never reached this hook, so test both ordinary registration and shortcut assignment.
+    #[test]
+    fn preheld_clipboard_chords_pass_stale_bindings_repeat_and_both_release_orders() {
+        for (key, vk, scan, flags, held) in [
+            (Key::V, 0x56, 0x2F, 0, LCTRL),
+            (Key::C, 0x43, 0x2E, 0, RCTRL),
+            (Key::X, 0x58, 0x2D, 0, LCTRL),
+            (Key::V, 0x56, 0x2F, 0, RCTRL | LSHIFT),
+            (Key::V, 0x56, 0x2F, 0, LWIN),
+            (Key::Insert, 0x2D, 0x52, LLKHF_EXTENDED, RSHIFT),
+            (Key::Insert, 0x2D, 0x52, LLKHF_EXTENDED, LCTRL),
+            (Key::Delete, 0x2E, 0x53, LLKHF_EXTENDED, LSHIFT),
+        ] {
+            for release_mods_first in [false, true] {
+                for recording in [false, true] {
+                    let mut rig = Rig::new();
+                    rig.register(key, Modifiers::NONE);
+                    rig.register(key, collapse(held)); // simulate a stale stored binding
+                    let session = recording.then(|| rig.shared.start_recording());
+                    assert_eq!(rig.send(vk, scan, flags, 1, held), PASS, "{key:?}, held={held:#x}");
+                    assert_eq!(rig.send(vk, scan, flags, 100, held), PASS);
+                    if release_mods_first {
+                        for (side_vk, bit) in SIDE_KEYS {
+                            if held & bit != 0 {
+                                assert_eq!(rig.up(side_vk.into(), 0), PASS);
+                            }
+                        }
+                    }
+                    assert_eq!(rig.send(vk, scan, flags | LLKHF_UP, 1, if release_mods_first { 0 } else { held }), PASS);
+                    if !release_mods_first {
+                        for (side_vk, bit) in SIDE_KEYS {
+                            if held & bit != 0 {
+                                assert_eq!(rig.up(side_vk.into(), 0), PASS);
+                            }
+                        }
+                    }
+                    let expected: Vec<_> = session.into_iter().map(|session| Event::Recorded {
+                        session, gesture: Gesture::new(key, collapse(held)),
+                    }).collect();
+                    assert_eq!(drain(&rig.rx), expected, "no global action; recorded chord only cancels assignment");
+
+                    // A subsequent real bare-key shortcut keeps working. No physical modifier
+                    // is retroactively adopted into tracked state.
+                    assert_eq!(rig.send(vk, scan, flags, 1, 0), SWALLOW);
+                    assert_eq!(rig.send(vk, scan, flags | LLKHF_UP, 1, 0), SWALLOW);
+                }
+            }
         }
     }
 

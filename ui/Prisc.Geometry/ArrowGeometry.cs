@@ -109,7 +109,7 @@ namespace Prisc.Geometry2D
         /// on): how far that path runs on past <paramref name="end"/>, see <see cref="AimHead"/>.
         /// </summary>
         public static ArrowParts Build(Vec2 start, Vec2 end, Vec2? control, double width, bool dashed, bool tapered = true,
-                                       double runout = 0)
+                                       double runout = 0, double headScale = 1)
         {
             var parts = new ArrowParts { CornerStrokeWidth = CornerRounding(width), SpineStrokeWidth = width };
 
@@ -130,7 +130,7 @@ namespace Prisc.Geometry2D
 
             direction = direction.Length > 0 ? direction.Normalize() : new Vec2(1, 0);
 
-            var headLength = Math.Min(pathLength * MaxHeadFraction, Math.Max(width * HeadLengthFactor, MinHeadLength));
+            var headLength = Math.Min(pathLength * MaxHeadFraction, SizedHeadLength(width, headScale));
             if (runout > 0 && control is { } bow)
                 direction = AimHead(direction, end, QuadraticCurve.Eval(start, bow, end,
                     QuadraticCurve.ParameterAtLength(cumulative, pathLength - headLength)), headLength, runout);
@@ -177,7 +177,7 @@ namespace Prisc.Geometry2D
         /// path this one is cut from runs on past each end, see <see cref="AimHead"/>.
         /// </summary>
         public static ArrowParts BuildDouble(Vec2 start, Vec2 end, Vec2? control, double width, bool dashed,
-                                             double startRunout = 0, double endRunout = 0)
+                                             double startRunout = 0, double endRunout = 0, double headScale = 1)
         {
             var parts = new ArrowParts { CornerStrokeWidth = CornerRounding(width), SpineStrokeWidth = width, HasStartHead = true };
 
@@ -200,7 +200,7 @@ namespace Prisc.Geometry2D
             endDirection = endDirection.Length > 0 ? endDirection.Normalize() : new Vec2(1, 0);
             startDirection = startDirection.Length > 0 ? startDirection.Normalize() : -endDirection;
 
-            var headLength = Math.Min(pathLength * DoubleMaxHeadFraction, Math.Max(width * HeadLengthFactor, MinHeadLength));
+            var headLength = Math.Min(pathLength * DoubleMaxHeadFraction, SizedHeadLength(width, headScale));
             if (control is { } bow)
             {
                 if (endRunout > 0)
@@ -246,6 +246,52 @@ namespace Prisc.Geometry2D
                     SetTaper(parts, BuildStraightTaper(shaftStart, shaftEnd, endDirection, width, tapered: false));
             }
 
+            return parts;
+        }
+
+        private static double SizedHeadLength(double width, double scale)
+        {
+            var historical = Math.Max(width * HeadLengthFactor, MinHeadLength);
+            // Exactly the historical expression (not a changed computation) at the default.
+            if (!double.IsFinite(scale) || scale == 1) return historical;
+            return historical * Math.Clamp(scale, .5, 2);
+        }
+
+        /// <summary>Classic filled triangle on a nominal, constant-width spine. The tip is the
+        /// actual endpoint. Only exceptionally short/thick arrows restrict the spine width so
+        /// a recognizable head can still fit; neither head nor spine can overshoot the tip.
+        /// Existing tapered/open/double arrows are untouched at the historical head scale.</summary>
+        public static ArrowParts BuildStraightFilled(Vec2 start, Vec2 end, Vec2? control,
+            double width, bool dashed, double headScale = 1)
+        {
+            var parts = new ArrowParts { Tip = end, HeadLeft = end, HeadNotch = end, HeadRight = end };
+            if (!double.IsFinite(width) || width <= 0) return parts;
+            Span<double> cumulative = stackalloc double[QuadraticCurve.SampleCount + 1];
+            double length = control is { } ctl
+                ? QuadraticCurve.Cumulative(start, ctl, end, cumulative) : QuadraticCurve.Distance(start, end);
+            if (!double.IsFinite(length) || length <= 0) return parts;
+            var direction = control is { } c ? end - c : end - start;
+            if (direction.Length <= 0) direction = end - start;
+            direction = direction.Length > 0 ? direction.Normalize() : new Vec2(1, 0);
+            var normal = new Vec2(-direction.Y, direction.X);
+            var headLength = Math.Min(length * MaxHeadFraction, SizedHeadLength(width, headScale));
+            var half = headLength * HeadAspect;
+            var rear = end - direction * headLength;
+            parts.HeadLeft = rear + normal * half;
+            parts.HeadRight = rear - normal * half;
+            parts.HeadNotch = rear; // collinear midpoint: a filled triangle, not the existing V or notch
+            parts.SpineStrokeWidth = Math.Min(width, 1.6 * half);
+            // The straight head has no external corner stroke. A round cap stays beneath the
+            // triangle on a solid arrow; the dashed shaft ends just behind its rear.
+            var shaftLength = length - headLength * (dashed ? 1 : .75);
+            if (shaftLength <= 0 || parts.SpineStrokeWidth <= 0) return parts;
+            if (control is { } bow)
+            {
+                var t = QuadraticCurve.ParameterAtLength(cumulative, shaftLength);
+                QuadraticCurve.Sub(start, bow, end, 0, t, out _, out var q1, out var q2);
+                SetSpine(parts, start, q1, q2);
+            }
+            else SetSpine(parts, start, null, start + direction * shaftLength);
             return parts;
         }
 

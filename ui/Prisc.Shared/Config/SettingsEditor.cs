@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Configuration;
 using Avalonia.Media;
+using Prisc.Drawing.Graphics;
 
 namespace Prisc.Config
 {
@@ -68,7 +69,22 @@ namespace Prisc.Config
         public Color ObjectColor
         {
             get => _objectColor ?? Colors.Red;
-            set => Set(ref _objectColor, value);
+            set => Set(ref _objectColor, value, nameof(ObjectColor), nameof(FillOpacityPercent));
+        }
+
+        // The solid rectangle's direct alpha control is the same saved ObjectColor, not a
+        // second setting. A color picked from the full palette updates this view and vice versa.
+        [Browsable(false), JsonIgnore]
+        public double FillOpacityPercent
+        {
+            get => Math.Round(ObjectColor.A * 100d / 255d);
+            set
+            {
+                if (!Double.IsFinite(value))
+                    return;
+                var c = ObjectColor;
+                ObjectColor = Color.FromArgb((byte)Math.Round(Math.Clamp(value, 0, 100) * 255 / 100), c.R, c.G, c.B);
+            }
         }
 
         public double LineWidth
@@ -113,6 +129,20 @@ namespace Prisc.Config
             set => Set(ref _blurRadius, value);
         }
 
+        /// <summary>Inward edge transition of newly drawn blur regions, percent of their short side.</summary>
+        public const double DefaultBlurFeatherPercent = 5;
+        public const double MaxBlurFeatherPercent = 25;
+
+        public double BlurFeatherPercent
+        {
+            get => _blurFeatherPercent ?? DefaultBlurFeatherPercent;
+            set
+            {
+                if (double.IsFinite(value))
+                    Set(ref _blurFeatherPercent, Math.Clamp(value, 0, MaxBlurFeatherPercent));
+            }
+        }
+
         public double CornerRadius
         {
             get => _cornerRadius ?? 0d;
@@ -129,6 +159,18 @@ namespace Prisc.Config
         {
             get => _dashStyle ?? LineDashStyle.Solid;
             set => Set(ref _dashStyle, value);
+        }
+
+        public ArrowHeadStyle ArrowHeadStyle
+        {
+            get => _arrowHeadStyle ?? ArrowHeadStyle.Tapered;
+            set => Set(ref _arrowHeadStyle, Enum.IsDefined(value) ? value : ArrowHeadStyle.Tapered);
+        }
+
+        public double ArrowHeadSizePercent
+        {
+            get => ArrowHeadSizing.Normalize(_arrowHeadSizePercent ?? ArrowHeadSizing.DefaultPercent);
+            set => Set(ref _arrowHeadSizePercent, ArrowHeadSizing.Normalize(value));
         }
 
         public ObscureMode ObscureMode
@@ -217,9 +259,12 @@ namespace Prisc.Config
             FontWeight = d.FontWeight;
             FontStretch = d.FontStretch;
             BlurRadius = d.BlurRadius;
+            BlurFeatherPercent = d.BlurFeatherPercent;
             CornerRadius = d.CornerRadius;
             DropShadowEffect = d.DropShadowEffect;
             DashStyle = d.DashStyle;
+            ArrowHeadStyle = d.ArrowHeadStyle;
+            ArrowHeadSizePercent = d.ArrowHeadSizePercent;
             ObscureMode = d.ObscureMode;
             FillColor = d.FillColor;
             AutoFill = d.AutoFill;
@@ -238,9 +283,12 @@ namespace Prisc.Config
             _lineWidth = _lineWidth,
             _objectColor = _objectColor,
             _blurRadius = _blurRadius,
+            _blurFeatherPercent = _blurFeatherPercent,
             _cornerRadius = _cornerRadius,
             _dropShadowEffect = _dropShadowEffect,
             _dashStyle = _dashStyle,
+            _arrowHeadStyle = _arrowHeadStyle,
+            _arrowHeadSizePercent = _arrowHeadSizePercent,
             _obscureMode = _obscureMode,
             _scale = _scale,
             _fillColor = _fillColor,
@@ -255,9 +303,12 @@ namespace Prisc.Config
         private double? _lineWidth;
         private Color? _objectColor;
         private double? _blurRadius;
+        private double? _blurFeatherPercent;
         private double? _cornerRadius;
         private bool? _dropShadowEffect;
         private LineDashStyle? _dashStyle;
+        private ArrowHeadStyle? _arrowHeadStyle;
+        private double? _arrowHeadSizePercent;
         private ObscureMode? _obscureMode;
         private double? _scale;
         private Color? _fillColor;
@@ -266,6 +317,14 @@ namespace Prisc.Config
 
     public class SettingsEditor : SimpleNotifyObject
     {
+        private int _keyboardStrokeStep = 1;
+        [Browsable(false)]
+        public int KeyboardStrokeStep
+        {
+            get => _keyboardStrokeStep;
+            set => Set(ref _keyboardStrokeStep, Math.Max(value, 1));
+        }
+
         [Category("Sessions")]
         [DisplayName("Restore sessions on startup")]
         [Description("Reopen editors left open when Prisc restarts or the computer shuts down.")]
@@ -351,8 +410,55 @@ namespace Prisc.Config
             set => Set(ref _keepDrawingToolSelected, value);
         }
 
+        /// <summary>The source image's lock follows this preference on new and reopened image
+        /// sessions. A pasted or independently inserted image keeps its own lock.</summary>
+        [Category("Image Editor")]
+        [DisplayName("Lock original image")]
+        [Description("Keep the first original image in place; changing its lock is remembered for other image sessions.")]
+        public bool LockOriginalImage
+        {
+            get => _lockOriginalImage;
+            set => Set(ref _lockOriginalImage, value);
+        }
+
+        // A single selection-form preference is shared by the region and obscure tools.
+        private bool _usePolygonRegions;
+
+        [Browsable(false)]
+        public bool UsePolygonRegions
+        {
+            get => _usePolygonRegions;
+            set => Set(ref _usePolygonRegions, value);
+        }
+
         // A single brush tool remembers its last selected mode from the brush flyout.
         [Browsable(false)]
+        public bool EraserWholeObjects
+        {
+            get => _eraserWholeObjects;
+            set => Set(ref _eraserWholeObjects, value);
+        }
+
+        [Browsable(false)]
+        public bool EraserAllOverlays
+        {
+            get => _eraserAllOverlays;
+            set => Set(ref _eraserAllOverlays, value);
+        }
+
+        [Browsable(false)]
+        public bool EraserSquare
+        {
+            get => _eraserSquare;
+            set => Set(ref _eraserSquare, value);
+        }
+
+        public double EraserWidth
+        {
+            get => _eraserWidth;
+            set => Set(ref _eraserWidth, Double.IsFinite(value) ? Math.Clamp(value, 1, 512) : 24);
+        }
+
         public BrushInkStyle BrushStyle
         {
             get => _brushStyle;
@@ -559,6 +665,11 @@ namespace Prisc.Config
         private ToolbarOverflow _editorToolbarOverflow = ToolbarOverflow.Wrap;
         private bool _captureMediaKeys;
         private bool _keepDrawingToolSelected = true;
+        private bool _lockOriginalImage = true;
+        private bool _eraserWholeObjects;
+        private bool _eraserAllOverlays;
+        private bool _eraserSquare;
+        private double _eraserWidth = 24;
         private BrushInkStyle _brushStyle = BrushInkStyle.Solid;
         private TextDraftHintPlacement _textDraftHintPlacement = TextDraftHintPlacement.Above;
         private List<ImageSavePreset> _customImageSavePresets = new List<ImageSavePreset>();

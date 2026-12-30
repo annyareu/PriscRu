@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using Avalonia;
@@ -45,6 +46,8 @@ namespace Prisc.Drawing.History
         private static readonly IFieldCodec _obscuredShapes = new ObscuredShapeArrayCodec();
         private static readonly IFieldCodec _pathAnchors = new PathAnchorArrayCodec();
         private static readonly IFieldCodec _brushSamples = new BrushSampleArrayCodec();
+        private static readonly IFieldCodec _eraseStrokes = new EraseStrokeArrayCodec();
+        private static readonly IFieldCodec _points = new PointArrayCodec();
 
         public static IFieldCodec ForType(Type fieldType)
         {
@@ -55,6 +58,8 @@ namespace Prisc.Drawing.History
             if (fieldType == typeof(GraphicImage.ObscuredShape[])) return _obscuredShapes;
             if (fieldType == typeof(PathAnchor[])) return _pathAnchors;
             if (fieldType == typeof(GraphicBrush.Sample[])) return _brushSamples;
+            if (fieldType == typeof(EraseStroke[])) return _eraseStrokes;
+            if (fieldType == typeof(Point[])) return _points;
 
             // every remaining persisted field type today (string, bool, int, Color, PixelRect,
             // font enums) serializes to a single leaf and has value/ordinal equality semantics.
@@ -155,6 +160,31 @@ namespace Prisc.Drawing.History
             }
         }
 
+        private sealed class PointArrayCodec : IFieldCodec
+        {
+            public object Capture(object value) => value == null ? null : ((Point[])value).Clone();
+            public bool AreEqual(object before, object after)
+            {
+                var b = (Point[])before; var a = (Point[])after;
+                if (b == null || a == null) return ReferenceEquals(b, a);
+                if (b.Length != a.Length) return false;
+                for (int i = 0; i < b.Length; i++) if (!PointEquals(b[i], a[i])) return false;
+                return true;
+            }
+            public void EmitPaths(string prefix, object before, object after, SortedSet<string> changes)
+            {
+                var b = (Point[])before; var a = (Point[])after;
+                if (b == null || a == null)
+                {
+                    if (!ReferenceEquals(b, a)) changes.Add(prefix);
+                    return;
+                }
+                for (int i = 0; i < Math.Max(b.Length, a.Length); i++)
+                    if (i >= b.Length || i >= a.Length || !PointEquals(b[i], a[i]))
+                        changes.Add(prefix + "/item." + i);
+            }
+        }
+
         /// <summary>
         /// GraphicImage._obscuredShapes. Each element serializes as an object (no "id" property →
         /// positional "item.N" key), so DiffChildren recurses per element into the record's
@@ -163,7 +193,10 @@ namespace Prisc.Drawing.History
         private sealed class ObscuredShapeArrayCodec : IFieldCodec
         {
             public object Capture(object value) =>
-                value == null ? null : (GraphicImage.ObscuredShape[])((GraphicImage.ObscuredShape[])value).Clone();
+                value == null ? null : ((GraphicImage.ObscuredShape[])value).Select(s => s with
+                    { Vertices = s.Vertices == null ? null : (Point[])s.Vertices.Clone(),
+                      EraseStrokes = s.EraseStrokes?.Select(stroke=>stroke == null ? null :
+                          stroke with { Points=stroke.Points?.ToArray() }).ToArray() }).ToArray();
 
             public bool AreEqual(object before, object after)
             {
@@ -198,16 +231,87 @@ namespace Prisc.Drawing.History
                     if (!PointEquals(b[i].P2, a[i].P2)) changes.Add(itemPrefix + "/P2");
                     if (!PointEquals(b[i].P3, a[i].P3)) changes.Add(itemPrefix + "/P3");
                     if (!DoubleEquals(b[i].BlurRadius, a[i].BlurRadius)) changes.Add(itemPrefix + "/BlurRadius");
+                    if (!DoubleEquals(b[i].FeatherPercent, a[i].FeatherPercent)) changes.Add(itemPrefix + "/FeatherPercent");
                     if (b[i].Mode != a[i].Mode) changes.Add(itemPrefix + "/Mode");
+                    if (b[i].Locked != a[i].Locked) changes.Add(itemPrefix + "/Locked");
+                    if (!String.Equals(b[i].OperationId, a[i].OperationId, StringComparison.Ordinal)) changes.Add(itemPrefix + "/OperationId");
+                    EmitVertexPaths(itemPrefix + "/Vertices", b[i].Vertices, a[i].Vertices, changes);
+                    EmitObscureErasePaths(itemPrefix + "/EraseStrokes", b[i].EraseStrokes, a[i].EraseStrokes, changes);
                 }
 
                 for (int i = min; i < max; i++)
                     changes.Add(prefix + "/item." + i);
             }
 
+            private static bool VerticesEqual(Point[] before, Point[] after)
+            {
+                if (before == null || after == null) return ReferenceEquals(before, after);
+                if (before.Length != after.Length) return false;
+                for (int i = 0; i < before.Length; i++)
+                    if (!PointEquals(before[i], after[i])) return false;
+                return true;
+            }
+
+            private static void EmitVertexPaths(string prefix, Point[] before, Point[] after, SortedSet<string> changes)
+            {
+                if (before == null || after == null)
+                {
+                    if (!ReferenceEquals(before, after)) changes.Add(prefix);
+                    return;
+                }
+                int min = Math.Min(before.Length, after.Length), max = Math.Max(before.Length, after.Length);
+                for (int i = 0; i < min; i++)
+                    if (!PointEquals(before[i], after[i])) changes.Add(prefix + "/item." + i);
+                for (int i = min; i < max; i++) changes.Add(prefix + "/item." + i);
+            }
+
+            private static void EmitObscureErasePaths(string prefix,ObscureEraseStroke[] b,ObscureEraseStroke[] a,SortedSet<string> changes)
+            {
+                if(ReferenceEquals(b,a))return;
+                if(b==null || a==null){changes.Add(prefix);return;}
+                int min=Math.Min(b.Length,a.Length),max=Math.Max(b.Length,a.Length);
+                for(int i=0;i<min;i++)
+                {
+                    if(ReferenceEquals(b[i],a[i]))continue;
+                    var item=prefix+"/item."+i;
+                    if(b[i]==null||a[i]==null){changes.Add(item);continue;}
+                    if(!PointEquals(b[i].Origin,a[i].Origin))changes.Add(item+"/Origin");
+                    if(!PointEquals(b[i].AxisX,a[i].AxisX))changes.Add(item+"/AxisX");
+                    if(!PointEquals(b[i].AxisY,a[i].AxisY))changes.Add(item+"/AxisY");
+                    if(!DoubleEquals(b[i].Width,a[i].Width))changes.Add(item+"/Width");
+                    if(b[i].Square!=a[i].Square)changes.Add(item+"/Square");
+                    EmitVertexPaths(item+"/Points",b[i].Points,a[i].Points,changes);
+                    var bc=b[i].Clip;var ac=a[i].Clip;
+                    if(!ReferenceEquals(bc,ac))
+                    {
+                        var clip=item+"/Clip";
+                        if(bc==null||ac==null) changes.Add(clip);
+                        else
+                        {
+                            if(!PointEquals(bc.Origin,ac.Origin))changes.Add(clip+"/Origin");
+                            if(!PointEquals(bc.AxisX,ac.AxisX))changes.Add(clip+"/AxisX");
+                            if(!PointEquals(bc.AxisY,ac.AxisY))changes.Add(clip+"/AxisY");
+                            if(!DoubleEquals(bc.RadiusX,ac.RadiusX))changes.Add(clip+"/RadiusX");
+                            if(!DoubleEquals(bc.RadiusY,ac.RadiusY))changes.Add(clip+"/RadiusY");
+                        }
+                    }
+                }
+                for(int i=min;i<max;i++)changes.Add(prefix+"/item."+i);
+            }
+
+            private static bool ObscureEraseEquals(ObscureEraseStroke[] a,ObscureEraseStroke[] b)
+            {
+                if(ReferenceEquals(a,b))return true;
+                var differences=new SortedSet<string>(StringComparer.Ordinal);
+                EmitObscureErasePaths("",a,b,differences);
+                return differences.Count==0;
+            }
+
             private static bool ShapeEquals(in GraphicImage.ObscuredShape x, in GraphicImage.ObscuredShape y) =>
                 PointEquals(x.P0, y.P0) && PointEquals(x.P1, y.P1) && PointEquals(x.P2, y.P2) &&
-                PointEquals(x.P3, y.P3) && DoubleEquals(x.BlurRadius, y.BlurRadius) && x.Mode == y.Mode;
+                PointEquals(x.P3, y.P3) && DoubleEquals(x.BlurRadius, y.BlurRadius) && x.Mode == y.Mode
+                && DoubleEquals(x.FeatherPercent, y.FeatherPercent) && x.Locked == y.Locked && String.Equals(x.OperationId, y.OperationId, StringComparison.Ordinal)
+                && VerticesEqual(x.Vertices, y.Vertices) && ObscureEraseEquals(x.EraseStrokes,y.EraseStrokes);
         }
 
         /// <summary>
@@ -310,6 +414,58 @@ namespace Prisc.Drawing.History
 
             private static bool SampleEquals(in GraphicBrush.Sample x, in GraphicBrush.Sample y) =>
                 PointEquals(x.P, y.P) && DoubleEquals(x.T, y.T) && x.StraightEnd == y.StraightEnd;
+        }
+
+        private sealed class EraseStrokeArrayCodec : IFieldCodec
+        {
+            public object Capture(object value)
+            {
+                if (value is not EraseStroke[] strokes) return null;
+                var copy = new EraseStroke[strokes.Length];
+                for (int i = 0; i < strokes.Length; i++)
+                    copy[i] = strokes[i] == null ? null : strokes[i] with
+                    { Points = strokes[i].Points == null ? null : (Point[])strokes[i].Points.Clone() };
+                return copy;
+            }
+
+            public bool AreEqual(object before, object after)
+            {
+                if (ReferenceEquals(before, after)) return true;
+                if (before == null || after == null) return false;
+                var changes = new SortedSet<string>(StringComparer.Ordinal);
+                EmitPaths("", before, after, changes);
+                return changes.Count == 0;
+            }
+
+            public void EmitPaths(string prefix, object before, object after, SortedSet<string> changes)
+            {
+                if (ReferenceEquals(before, after)) return;
+                if (before is not EraseStroke[] b || after is not EraseStroke[] a)
+                {
+                    changes.Add(prefix);
+                    return;
+                }
+                int min = Math.Min(b.Length, a.Length), max = Math.Max(b.Length, a.Length);
+                for (int i=0; i<min; i++)
+                {
+                    string item = prefix + "/item." + i;
+                    if (ReferenceEquals(b[i], a[i])) continue;
+                    if (b[i] == null || a[i] == null) { changes.Add(item); continue; }
+                    if (b[i].Square != a[i].Square) changes.Add(item + "/Square");
+                    if (!DoubleEquals(b[i].BrushAngle,a[i].BrushAngle)) changes.Add(item + "/BrushAngle");
+                    if (!DoubleEquals(b[i].Width, a[i].Width)) changes.Add(item + "/Width");
+                    if (!DoubleEquals(b[i].RefWidth, a[i].RefWidth)) changes.Add(item + "/RefWidth");
+                    if (!DoubleEquals(b[i].RefHeight, a[i].RefHeight)) changes.Add(item + "/RefHeight");
+                    var bp = b[i].Points; var ap = a[i].Points;
+                    if (ReferenceEquals(bp, ap)) continue;
+                    if (bp == null || ap == null) { changes.Add(item + "/Points"); continue; }
+                    int pmin = Math.Min(bp.Length, ap.Length), pmax = Math.Max(bp.Length, ap.Length);
+                    for (int j=0; j<pmin; j++)
+                        if (!PointEquals(bp[j], ap[j])) changes.Add(item + "/Points/item." + j);
+                    for (int j=pmin; j<pmax; j++) changes.Add(item + "/Points/item." + j);
+                }
+                for (int i=min; i<max; i++) changes.Add(prefix + "/item." + i);
+            }
         }
     }
 }

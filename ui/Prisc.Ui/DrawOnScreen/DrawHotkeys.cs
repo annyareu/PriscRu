@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Avalonia.Input;
+using Prisc.UI.Controls;
 
 namespace Prisc.UI.DrawOnScreen
 {
@@ -25,6 +26,8 @@ namespace Prisc.UI.DrawOnScreen
         public static SimpleKeyGesture ToggleKeys { get; } = new(Key.K, KeyModifiers.Control);
         public static SimpleKeyGesture Undo { get; } = new(Key.Z, KeyModifiers.Control);
         public static SimpleKeyGesture ClearAll { get; } = new(Key.Delete, KeyModifiers.Control);
+        public static SimpleKeyGesture DeleteSelection { get; } = new(Key.Delete);
+        public static SimpleKeyGesture SelectAll { get; } = new(Key.A, KeyModifiers.Control);
         public static SimpleKeyGesture Close { get; } = new(Key.W, KeyModifiers.Control);
 
         /// <summary>The tool letters. Shared tools take the image editor's (its ToolRegistry); the select
@@ -58,14 +61,27 @@ namespace Prisc.UI.DrawOnScreen
         private readonly HashSet<Key> _held = new();
         private bool _selectionKeyBound;
         private readonly Action<bool> _inkShift;
+        private readonly Func<Key, KeyModifiers, bool> _stepStroke;
 
         // Physical S works independently of the active keyboard layout. Other hotkeys retain their
         // existing mapping. TextBox input is filtered by the host, never by this mapping.
         public static Key SelectionKey(Key key, PhysicalKey physical) => physical == PhysicalKey.S ? Key.S : key;
 
-        public DrawHotkeys(IDrawOnScreenController controller, Action<bool> inkShift = null)
+        // Ctrl shortcuts must also work in a Russian layout; bare tool letters keep their
+        // existing mapping. A release must clear the held key even after Ctrl was released.
+        internal static Key CommandKey(KeyEventArgs e, bool releasing = false)
+        {
+            if (releasing || e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta))
+                foreach (var key in new[] { Key.A, Key.Z, Key.K, Key.W })
+                    if (AcceleratedButton.MatchesAccelerator(e, key))
+                        return key;
+            return SelectionKey(e.Key, e.PhysicalKey);
+        }
+
+        public DrawHotkeys(IDrawOnScreenController controller, Action<bool> inkShift = null, Func<Key, KeyModifiers, bool> stepStroke = null)
         {
             _inkShift = inkShift;
+            _stepStroke = stepStroke;
             _controller = controller ?? throw new ArgumentNullException(nameof(controller));
         }
 
@@ -76,6 +92,8 @@ namespace Prisc.UI.DrawOnScreen
             var repeat = !_held.Add(key);
             if (!repeat && key is Key.LeftShift or Key.RightShift)
                 _inkShift?.Invoke(true);
+            if (modifiers == KeyModifiers.Shift && key is (Key.Left or Key.Up or Key.Right or Key.Down)
+                && _stepStroke?.Invoke(key, modifiers) == true) return true;
             if (Find(key, modifiers) is not { } run)
                 return false;
 
@@ -86,6 +104,15 @@ namespace Prisc.UI.DrawOnScreen
                 run(_controller);
             }
             return true;
+        }
+
+        internal void KeyUp(KeyEventArgs e)
+        {
+            var logical = SelectionKey(e.Key, e.PhysicalKey);
+            var mapped = CommandKey(e, releasing: true);
+            KeyUp(logical, e.KeyModifiers);
+            if (mapped != logical)
+                KeyUp(mapped, e.KeyModifiers);
         }
 
         public void KeyUp(Key key, KeyModifiers modifiers = KeyModifiers.None)
@@ -151,7 +178,8 @@ namespace Prisc.UI.DrawOnScreen
                 (Undo, c => c.Undo()),
                 (ClearAll, c => c.ClearAll()),
                 (Close, c => c.Close()),
-                (new SimpleKeyGesture(Key.Delete), c => c.DeleteSelection()),
+                (DeleteSelection, c => c.DeleteSelection()),
+                (SelectAll, c => c.SelectAll()),
                 (new SimpleKeyGesture(Key.Back), c => c.DeleteSelection()),
             };
 

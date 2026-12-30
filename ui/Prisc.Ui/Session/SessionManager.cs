@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Avalonia.Threading;
+using Avalonia.Controls;
+using System.Threading.Tasks;
 using Prisc.Config;
 using Prisc.UI;
 using Prisc.UI.Helpers;
@@ -252,26 +254,28 @@ namespace Prisc
             }
         }
 
-        public void CopySession(SessionInfo session)
+        public Task CopySessionAsync(SessionInfo session, TopLevel top)
         {
+            var allowed = WindowNativeExtensions.ClipboardGesture(top as Window);
+            if (!allowed())
+                return Task.CompletedTask;
             // a video goes on the clipboard as the file itself (a file-drop list, like the render
             // dialog's "Copy to clipboard"), never as its poster frame.
+            // Use the owning Recent page's live clipboard; do not borrow another window.
             if (session != null && session.IsVideo)
             {
                 var video = session.VideoPath;
                 if (String.IsNullOrEmpty(video) || !File.Exists(video))
-                    return;
+                    return Task.CompletedTask;
 
-                var top = Toast.GetActiveOrMainWindow();
-                _ = ClipboardImpl.SetClipboardFiles(top?.Clipboard, top?.StorageProvider, video);
-                return;
+                return ClipboardImpl.SetClipboardFiles(top?.Clipboard, top?.StorageProvider, allowed, video);
             }
 
             var path = session?.PreviewImgPath;
             if (String.IsNullOrEmpty(path) || !File.Exists(path))
-                return;
+                return Task.CompletedTask;
 
-            _ = ClipboardImpl.SetClipboardImage(Toast.GetPrimaryClipboard(), File.ReadAllBytes(path));
+            return ClipboardImpl.SetClipboardImage(top?.Clipboard, File.ReadAllBytes(path), allowed);
         }
 
         public string GetNextSessionDirectory()

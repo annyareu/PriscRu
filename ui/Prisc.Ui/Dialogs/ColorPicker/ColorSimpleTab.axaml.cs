@@ -154,7 +154,8 @@ namespace Prisc.UI.Dialogs.ColorPicker
             if (Host == null || CurrentColor == null)
                 return;
 
-            await Host.CopyTextAsync(format(CurrentColor));
+            if (!await Host.CopyTextAsync(format(CurrentColor)))
+                return;
             icon.ShowCopied();
             FlashCopied(button);
         }

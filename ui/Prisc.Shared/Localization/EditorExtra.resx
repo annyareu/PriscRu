@@ -106,4 +106,61 @@ Use Shift+Enter for new lines.</value>
   <data name="Extra_Tool" xml:space="preserve">
     <value>Tool</value>
   </data>
+  <data name="Extra_RestoreErasedAppearance" xml:space="preserve">
+    <value>Restore after erasing</value>
+  </data>
+  <data name="Extra_RestoreErasedAppearance_Tip" xml:space="preserve">
+    <value>Restores the selected object’s full shape, keeping its current position and style.</value>
+  </data>
+  <data name="Extra_MergeIntoImage" xml:space="preserve">
+    <value>Merge with image</value>
+  </data>
+  <data name="Extra_MergeIntoImage_None" xml:space="preserve">
+    <value>The selected object becomes part of the working image. Undo restores it separately.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_SelectObject" xml:space="preserve">
+    <value>Select one overlay to merge.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_NoSource" xml:space="preserve">
+    <value>No original image is available in this session.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_LockedObject" xml:space="preserve">
+    <value>Unlock the selected object first.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_SourceEdit" xml:space="preserve">
+    <value>Finish the current edit first.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_SourceTransform" xml:space="preserve">
+    <value>The source must be unrotated, unscaled and fully opaque.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_OutsideSource" xml:space="preserve">
+    <value>The object must fit inside the image.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_LayerOrder" xml:space="preserve">
+    <value>Another layer overlaps between the image and the object, or the object is below the image.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_CursorOverlap" xml:space="preserve">
+    <value>Move the object away from the captured cursor position.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_ProtectedSource" xml:space="preserve">
+    <value>The object overlaps an editable hiding effect, or the source has an erasing mask.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_VisualConflict" xml:space="preserve">
+    <value>Merging would change the visible result. Nothing was changed.</value>
+  </data>
+  <data name="Extra_MergeIntoImage_Failed" xml:space="preserve">
+    <value>Could not merge the object with the image.</value>
+  </data>
+  <data name="Extra_RegionForm" xml:space="preserve">
+    <value>Selection shape</value>
+  </data>
+  <data name="Extra_RegionFormRectangle" xml:space="preserve">
+    <value>Rectangle</value>
+  </data>
+  <data name="Extra_RegionFormPolygon" xml:space="preserve">
+    <value>Polygon</value>
+  </data>
+  <data name="Extra_RegionFormTip" xml:space="preserve">
+    <value>Click each corner; click the first corner or press Enter to close. Backspace removes the last point.</value>
+  </data>
 </root>

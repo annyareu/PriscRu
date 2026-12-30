@@ -1005,6 +1005,11 @@ namespace Prisc.Drawing
 
         private static void ResetTransientUiState(GraphicBase g, bool raise)
         {
+            // History clears the base selection field directly (not GraphicBrush.IsSelected).
+            // Its transient transform frame must not resurrect when the stroke is picked again.
+            if (g is GraphicBrush brush)
+                brush.EndTransformEditing(notify: raise);
+
             if (g is GraphicImage img && img.Editing)
             {
                 SetImageEditingAnchor(img, default);

@@ -9,6 +9,7 @@ mod gpu;
 mod gxi;
 mod image_extract;
 mod interaction;
+mod keyboard;
 mod language;
 mod ocr;
 mod protocol;

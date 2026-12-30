@@ -18,10 +18,19 @@ namespace Prisc.Drawing
         // changes the artwork bounds, current history node, or object selection.
         internal ImageRegionMarquee ImageRegionOutline { get; private set; }
         internal Rect? ImageRegion => ImageRegionOutline?.UnrotatedBounds;
+        internal RegionShape ImageRegionShape => ImageRegionOutline?.Shape;
+
+        internal void SetImageRegionShape(RegionShape shape, bool ready)
+        {
+            if (!ReferenceEquals(shape, ImageRegionShape))
+                ImageRegionOutline = shape == null ? null : new ImageRegionMarquee(shape);
+            SetAndRaise(ImageRegionReadyProperty, ref _imageRegionReady, shape != null && ready);
+            InvalidateArtwork();
+        }
 
         internal void SetImageRegion(Rect? rect, bool ready)
         {
-            if (ImageRegion != rect)
+            if (ImageRegionShape?.IsPolygon == true || ImageRegion != rect)
                 ImageRegionOutline = rect is { } r ? new ImageRegionMarquee(r) : null;
             SetAndRaise(ImageRegionReadyProperty, ref _imageRegionReady, rect.HasValue && ready);
             InvalidateArtwork();
@@ -50,8 +59,13 @@ namespace Prisc.Drawing
 
             var brush = new ImmutableSolidColorBrush(ArtworkBackground);
             // I/O and bitmap decoding must finish before the history/document changes.
-            var fill = RegionCapture.WriteRegion(GraphicsList, bounds, brush, ArtworkBackground,
-                pngPath, cut, manualFill);
+            var polygon = ImageRegionShape is { IsPolygon: true } shape ? shape : null;
+            // Do not silently crop an adjusted contour when the artwork changed under it.
+            if (polygon != null && !bounds.Contains(polygon.Bounds))
+                return false;
+            var fill = polygon == null
+                ? RegionCapture.WriteRegion(GraphicsList, bounds, brush, ArtworkBackground, pngPath, cut, manualFill)
+                : RegionCapture.WritePolygon(GraphicsList, polygon, bounds, brush, ArtworkBackground, pngPath, cut, manualFill);
             var image = new GraphicImage(pngPath, bounds, new PixelRect()) { IsSelected = true };
             UnselectAll();
 
@@ -59,7 +73,7 @@ namespace Prisc.Drawing
             // history; cover and fragment are added in one history step, without recentering.
             Tool = ToolType.Pointer;
             if (cut)
-                GraphicsList.Add(GraphicFilledRectangle.CreateRegionCover(fill, bounds));
+                GraphicsList.Add(GraphicFilledRectangle.CreateRegionCover(fill, bounds, polygon));
             GraphicsList.Add(image);
             AddCommandToHistory(false);
             return true;
@@ -70,7 +84,9 @@ namespace Prisc.Drawing
         {
             if (!ImageRegionReady || ImageRegion is not { } region)
                 return RegionCapture.OpaqueFallback(ArtworkBackground);
-            return RegionCapture.SuggestBackground(GraphicsList, region,
+            return ImageRegionShape is { IsPolygon: true } shape
+                ? RegionCapture.SuggestPolygonBackground(GraphicsList, shape, new ImmutableSolidColorBrush(ArtworkBackground), ArtworkBackground)
+                : RegionCapture.SuggestBackground(GraphicsList, region,
                 new ImmutableSolidColorBrush(ArtworkBackground), ArtworkBackground);
         }
     }

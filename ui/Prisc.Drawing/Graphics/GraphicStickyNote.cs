@@ -26,7 +26,7 @@ namespace Prisc.Drawing.Graphics
     ///
     /// Cache slots: Geometry = paper outline, SecondaryGeometry = dog-ear flap. Text = the fitted body.
     /// </summary>
-    [GraphicDesc("Sticky Note", Skills = Skill.FontFamily | Skill.Scale | Skill.Angle)]
+    [GraphicDesc("Sticky Note", Skills = Skill.Fill | Skill.FontFamily | Skill.Scale | Skill.Angle)]
     public class GraphicStickyNote : GraphicText
     {
         public const double MinScale = 0.5;

@@ -19,6 +19,10 @@ namespace Prisc.UI
 
         // the owning session; every upload has one.
         public SessionInfo Session { get; }
+        // Identity of the actual foreground editor at upload initiation. Its later active
+        // successor (or a tray window opened for completion) cannot authorize clipboard writes.
+        internal EditorWindow ClipboardHost { get; set; }
+        internal Func<bool> ClipboardPermission { get; set; }
 
         public string Status
         {
@@ -119,6 +123,11 @@ namespace Prisc.UI
                     return null;
 
                 var item = new ActiveUpload(name, session);
+                var origin = EditorWindow.FindWindowForSession(session);
+                if (WindowNativeExtensions.CanAccessClipboard(origin)) {
+                    item.ClipboardHost = origin;
+                    item.ClipboardPermission = origin.ClipboardAccessLease();
+                }
                 session.ActiveUpload = item;
 
                 // an open editor shows its own progress — don't steal focus to the recents tab.
@@ -164,9 +173,9 @@ namespace Prisc.UI
                 session.UploadUrl = result.PublicUrl;
                 session.UploadFileKey = result.UploadKey;
 
-                // always copy the resulting URL to the clipboard and notify the user.
+                // Surface the resulting URL; only an active editor may write the clipboard.
                 if (!alreadySurfaced)
-                    CopyUrlAndToast(session, result.PublicUrl);
+                    CopyUrlAndToast(upload, result.PublicUrl);
             });
         }
 
@@ -196,7 +205,7 @@ namespace Prisc.UI
                 upload.EarlyUrl = url;
 
                 session.UploadUrl = url;
-                CopyUrlAndToast(session, url);
+                CopyUrlAndToast(upload, url);
             });
         }
 
@@ -287,14 +296,23 @@ namespace Prisc.UI
                 session.ActiveUpload = null;
         }
 
-        /// <summary>Copies the finished upload's URL to the clipboard and shows a confirmation toast:
-        /// in the editor window when the session is open there, otherwise on the recents/settings
-        /// window (which is opened first).</summary>
-        private static void CopyUrlAndToast(SessionInfo session, string url)
+        /// <summary>Surfaces the finished upload URL without replacing clipboard contents in
+        /// another foreground application. The URL remains on the session's Recent row; an
+        /// automatic copy is allowed only while its own editor still has the keyboard.</summary>
+        private static async void CopyUrlAndToast(ActiveUpload upload, string url)
         {
-            if (!String.IsNullOrEmpty(url))
+            var session = upload.Session;
+            var editor = upload.ClipboardHost;
+            bool ClipboardAllowed() => !upload.IsCanceled
+                && String.Equals(session.UploadUrl, url, StringComparison.Ordinal)
+                && upload.ClipboardPermission?.Invoke() == true;
+            var copied = false;
+            if (!String.IsNullOrEmpty(url) && ClipboardAllowed())
             {
-                try { _ = ClipboardImpl.SetClipboardText(Toast.GetPrimaryClipboard(), url); }
+                try {
+                    copied = await ClipboardImpl.SetClipboardText(editor.Clipboard, url,
+                        ClipboardAllowed);
+                }
                 catch (Exception ex)
                 {
                     Debug.WriteLine("failed to copy upload url to clipboard: " + ex);
@@ -302,17 +320,16 @@ namespace Prisc.UI
                 }
             }
 
-            var message = Prisc.Localization.Loc.T("SettingsExtra_dacc905d95bf");
+            if (upload.IsCanceled || !String.Equals(session.UploadUrl, url, StringComparison.Ordinal))
+                return;
+            var message = Prisc.Localization.Loc.T(copied ? "SettingsExtra_dacc905d95bf" : "Clipboard_UploadUrlReady");
 
-            var editor = EditorWindow.FindWindowForSession(session);
-            if (editor != null)
-            {
+            if (editor != null && editor.IsVisible)
                 Toast.Show(editor, message);
-            }
-            else
-            {
-                OpenRecentTab();
-                Toast.Show(PageManager.Current.GetSettingsPage() as Window, message);
+            else {
+                // The completion itself must not bring a background Prisc window forward,
+                // nor borrow that window's clipboard. The Recent row already retains the URL.
+                Toast.Show(Toast.GetActiveOrMainWindow(), message);
             }
         }
 

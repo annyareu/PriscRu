@@ -22,17 +22,12 @@ namespace Prisc.Config
             ToolType.Pen,
             ToolType.Brush,
             ToolType.Highlighter,
+            ToolType.Eraser,
             ToolType.Count,
             ToolType.Text,
             ToolType.StickyNote,
             ToolType.Pixelate,
         };
-
-        /// <summary>Tools that exist only on the Draw on Screen overlay and never on the editor
-        /// toolbar. <see cref="ToolType.Eraser"/> is also a name the removed raster build persisted,
-        /// so old settings files can still carry it in the toolbar lists; it is dropped as if it
-        /// were unknown.</summary>
-        private static bool IsOverlayOnly(ToolType tool) => tool == ToolType.Eraser;
 
         /// <summary>Resolves an effective toolbar order from persisted keys and the current
         /// defaults: keeps the persisted keys that are still known (dropping unknown ones —
@@ -103,7 +98,7 @@ namespace Prisc.Config
 
             foreach (var name in persisted)
             {
-                if (!Enum.TryParse<ToolType>(name, out var tool) || IsOverlayOnly(tool))
+                if (!Enum.TryParse<ToolType>(name, out var tool))
                     continue;
                 if (!seen.Add(tool))
                     continue;
@@ -130,7 +125,7 @@ namespace Prisc.Config
 
             foreach (var name in persisted)
             {
-                if (!Enum.TryParse<ToolType>(name, out var tool) || IsOverlayOnly(tool))
+                if (!Enum.TryParse<ToolType>(name, out var tool))
                     continue;
                 if (tool == ToolType.Pointer)
                     continue;

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
+using Avalonia.Controls;
 using Prisc.Config;
 using Prisc.Localization;
 using Prisc.UI.Helpers;
@@ -327,6 +328,15 @@ namespace Prisc.UI.Services
             if (source == null || project == null)
                 return null;
 
+            // Capture the actual initiating editor, not another window opened later while
+            // this render is running. Automatic Recents renders request no copy at all.
+            var clipboardHost = request?.CopyToClipboard == true || request?.SendToTelegram == true
+                ? VideoEditorWindow.FindWindowForSession(source) : null;
+            if (!WindowNativeExtensions.CanAccessClipboard(clipboardHost))
+                clipboardHost = null;
+
+            var copyAllowed = WindowNativeExtensions.ClipboardGesture(clipboardHost);
+
             request ??= new RenderRequest { Crf = SettingsRoot.Current?.Recording?.Crf ?? (int)VideoQuality.Medium };
 
             // an edited entry's own video is the render output; re-editing it is fine, but it is
@@ -443,7 +453,7 @@ namespace Prisc.UI.Services
             session.ActiveRender = render;
 
             var target = new RenderDestination(outputPath, renderPath, replacesInput);
-            _ = RenderAsync(source, session, render, runner, target, request);
+            _ = RenderAsync(source, session, render, runner, target, request, clipboardHost, copyAllowed);
             return session;
         }
 
@@ -596,7 +606,7 @@ namespace Prisc.UI.Services
         }
 
         private static async Task RenderAsync(SessionInfo source, SessionInfo session, VideoRender render,
-            JobRunner runner, RenderDestination target, RenderRequest request)
+            JobRunner runner, RenderDestination target, RenderRequest request, Window clipboardHost, Func<bool> copyAllowed)
         {
             JobRunResult result;
             try
@@ -615,11 +625,11 @@ namespace Prisc.UI.Services
                 runner.Dispose();
             }
 
-            await Dispatcher.UIThread.InvokeAsync(() => FinishAsync(source, session, render, target, result, request));
+            await Dispatcher.UIThread.InvokeAsync(() => FinishAsync(source, session, render, target, result, request, clipboardHost, copyAllowed));
         }
 
         private static async Task FinishAsync(SessionInfo source, SessionInfo session, VideoRender render,
-            RenderDestination target, JobRunResult result, RenderRequest request)
+            RenderDestination target, JobRunResult result, RenderRequest request, Window clipboardHost, Func<bool> copyAllowed)
         {
             // the entry stops being an in-progress row here whatever happened next.
             if (ReferenceEquals(session.ActiveRender, render))
@@ -670,8 +680,8 @@ namespace Prisc.UI.Services
                     // the after-render actions belong to this render only — they are what the user
                     // ticked in the dialog (or last ticked, for a preset render), not a standing
                     // preference the next render re-reads. The toast says which of them ran.
-                    await RenderAfterActions.RunAsync(null, writtenPath,
-                        request.CopyToClipboard, request.ShowInFolder, request.SendToTelegram);
+                    await RenderAfterActions.RunAsync(clipboardHost, writtenPath,
+                        request.CopyToClipboard, request.ShowInFolder, request.SendToTelegram, copyAllowed);
 
                     if (request.DeleteSession)
                         DeleteSourceSession(source, writtenPath);

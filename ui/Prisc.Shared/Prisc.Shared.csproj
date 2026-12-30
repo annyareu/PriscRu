@@ -9,6 +9,9 @@
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Prisc.Shared.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Strongly-typed accessors for Localization\Strings.resx (Prisc.Localization.Strings).
          Only the neutral resx is registered — Strings.xx.resx files are picked up by the SDK as
          satellite assemblies and resolved at runtime through ResourceManager culture fallback. -->

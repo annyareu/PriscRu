@@ -59,7 +59,7 @@ namespace Prisc.UI
 
         private async void ApplyRegion(bool cut)
         {
-            if (!drawingCanvas.ImageRegionReady)
+            if (!HasClipboardKeyboardFocus || !drawingCanvas.ImageRegionReady)
                 return;
             var path = Path.Combine(Path.GetDirectoryName(_session.FilePath), Guid.NewGuid().ToString() + ".png");
             try

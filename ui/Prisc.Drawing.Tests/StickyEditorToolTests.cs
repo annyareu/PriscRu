@@ -86,6 +86,62 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaFact]
+        public void ArrowHeadStylesFollowExplicitGroupSelectionAndChangeRealPixelsWithoutChangingDefaults()
+        {
+            var defaults = SavedToolSettings.CreateDefault(ToolType.Arrow);
+            var canvas = new DrawingCanvas { ToolSettingsResolver = _ => defaults, KeepDrawingToolSelected = true, Tool = ToolType.Arrow };
+            var window = Host(canvas);
+            try
+            {
+                var bg = new GraphicFilledRectangle(Colors.White, new Rect(0, 0, 640, 480)) { Locked = true };
+                var a = new GraphicArrow(Colors.Black, 5, new Point(50, 80), new Point(250, 80));
+                var b = new GraphicArrow(Colors.Black, 5, new Point(50, 180), new Point(250, 180));
+                var c = new GraphicArrow(Colors.Black, 5, new Point(50, 350), new Point(250, 350));
+                foreach (var shape in new GraphicBase[] { bg, a, b, c }) canvas.GraphicsList.Add(shape);
+                canvas.AddCommandToHistory(false);
+                byte[] Render()
+                {
+                    using var bitmap = canvas.GraphicsList.DrawGraphicsToBitmap(null);
+                    using var stream = new MemoryStream();
+                    bitmap.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                    return stream.ToArray();
+                }
+                var original = Render();
+                Draw(canvas, window, new Point(100, 80), new Point(100, 80));
+                RealDrag(canvas, window, new Point(100, 180), new Point(100, 180), KeyModifiers.Control);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(2, canvas.SelectedCount);
+                Assert.True(canvas.SubjectSkill.HasFlag(Skill.ArrowHead));
+                int appends = 0;
+                canvas.HistoryAppended += (_, _) => appends++;
+                canvas.ObjectArrowHeadStyle = ArrowHeadStyle.DoubleEnded;
+                Assert.Equal(1, appends);
+                Assert.Equal(ArrowHeadStyle.DoubleEnded, a.HeadStyle);
+                Assert.Equal(ArrowHeadStyle.DoubleEnded, b.HeadStyle);
+                Assert.Equal(ArrowHeadStyle.Tapered, c.HeadStyle);
+                Assert.Equal(ArrowHeadStyle.Tapered, defaults.ArrowHeadStyle);
+                Assert.Equal(LineDashStyle.Solid, a.DashStyle);
+                var changed = Render();
+                Assert.False(original.AsSpan().SequenceEqual(changed));
+                using var originalBitmap = SKBitmap.Decode(original);
+                using var changedBitmap = SKBitmap.Decode(changed);
+                bool topChanged = false;
+                for (int y = 0; y < 250; y++)
+                for (int x = 0; x < originalBitmap.Width; x++)
+                    topChanged |= originalBitmap.GetPixel(x, y) != changedBitmap.GetPixel(x, y);
+                Assert.True(topChanged);
+                for (int y = 280; y < originalBitmap.Height; y++)
+                for (int x = 0; x < originalBitmap.Width; x++)
+                    Assert.Equal(originalBitmap.GetPixel(x,y), changedBitmap.GetPixel(x,y));
+                canvas.Undo(); Assert.True(original.AsSpan().SequenceEqual(Render()));
+                canvas.Redo(); Assert.True(changed.AsSpan().SequenceEqual(Render()));
+                Draw(canvas, window, new Point(350, 80), new Point(520, 80));
+                Assert.Equal(ArrowHeadStyle.Tapered, ((GraphicArrow)canvas.GraphicsList.Last()).HeadStyle);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaFact]
         public void ExplicitMultiGeometryStyle_UsesCommonFieldsAndOneUndo_NotCreationDefaults()
         {
             var defaults = SavedToolSettings.CreateDefault(ToolType.Arrow);
@@ -878,6 +934,149 @@ namespace Prisc.Drawing.Tests
                 using var result = canvas.GraphicsList.DrawGraphicsToBitmap(null);
                 Assert.NotNull(result);
                 Assert.True(result.PixelSize.Width > 0);
+            }
+            finally { window.Close(); }
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ToolType.Text, ToolType.StickyNote)]
+        [InlineData(ToolType.StickyNote, ToolType.Text)]
+        public async Task Persistent_textual_tool_selects_moves_and_styles_other_textual_kind(
+            ToolType existingTool, ToolType activeTool)
+        {
+            var defaults = new System.Collections.Generic.Dictionary<ToolType, SavedToolSettings>
+            {
+                [ToolType.Text] = SavedToolSettings.CreateDefault(ToolType.Text),
+                [ToolType.StickyNote] = SavedToolSettings.CreateDefault(ToolType.StickyNote)
+            };
+            defaults[ToolType.Text].ObjectColor = Colors.Red;
+            defaults[ToolType.Text].AutoFill = false;
+            var canvas = new DrawingCanvas
+            {
+                KeepDrawingToolSelected = true, ToolSettingsResolver = tool => defaults[tool],
+                Tool = existingTool
+            };
+            var window = Host(canvas);
+            window.KeyBindings.Add(canvas.CommandUndo.CreateKeyBinding());
+            window.KeyBindings.Add(canvas.CommandRedo.CreateKeyBinding());
+            try
+            {
+                Draw(canvas, window, new Point(200, 180), new Point(200, 180));
+                await PasteAndCommit(window, "Первый текст").ConfigureAwait(true);
+                Assert.False(canvas.IsTextEditing);
+                var graphic = Assert.IsAssignableFrom<GraphicText>(Assert.Single(canvas.GraphicsList));
+                Assert.Equal(existingTool == ToolType.StickyNote, graphic is GraphicStickyNote);
+                var id = graphic.Id;
+                var textDefault = defaults[ToolType.Text].ObjectColor;
+                var noteDefault = defaults[ToolType.StickyNote].Scale;
+                var oldLeft = graphic.Left;
+                var oldTop = graphic.Top;
+                var before = UndoManager.SerializeDocument(canvas);
+                canvas.Tool = activeTool;
+                Dispatcher.UIThread.RunJobs();
+                var body = graphic.UnrotatedBounds.Center;
+
+                // Cross-family hover and click select this existing annotation instead of opening
+                // a new textbox. Selection itself must not create another history operation.
+                Move(canvas, window, Pointer(), body, down: false);
+                Assert.Same(graphic, canvas.HoveredGraphic);
+                Assert.Same(CursorResources.Move, canvas.Cursor);
+                Draw(canvas, window, body, body);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Same(graphic, Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.Equal("Selection", canvas.SubjectType);
+                Assert.False(canvas.IsTextEditing);
+                Assert.Empty(UndoManager.GetChangedNodes(before, UndoManager.SerializeDocument(canvas)));
+
+                var delta = new Vector(48, 36);
+                RealDrag(canvas, window, body, body + delta);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Same(graphic, Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.Equal(oldLeft + delta.X, graphic.Left, 5);
+                Assert.Equal(oldTop + delta.Y, graphic.Top, 5);
+                Assert.Equal(id, graphic.Id);
+                Assert.Equal(activeTool, canvas.Tool);
+                var moved = UndoManager.SerializeDocument(canvas);
+                void AssertRestored(System.Text.Json.Nodes.JsonObject expected)
+                {
+                    var actual = UndoManager.SerializeDocument(canvas);
+                    // The randomized note tilt may normalize an edge by a few floating-point
+                    // ulps on replay (e.g. top 99.00000000000001 -> 99.00000000000003).
+                    // Require all four geometric edges to agree within 1e-10 canvas units;
+                    // retain exact serialized comparison of ID, pose, body, style and all else.
+                    var a = actual["Graphics"].AsArray();
+                    var e = expected["Graphics"].AsArray();
+                    Assert.Single(a);
+                    Assert.Single(e);
+                    foreach (var edge in new[] { "left", "top", "right", "bottom" })
+                    {
+                        Assert.True(Math.Abs(a[0][edge].GetValue<double>() - e[0][edge].GetValue<double>()) <= 1e-10,
+                            $"Restored edge {edge}: {a[0][edge]} != {e[0][edge]}");
+                        a[0][edge] = e[0][edge].DeepClone();
+                    }
+                    Assert.True(UndoManager.GetChangedNodes(expected, actual).Count == 0,
+                        "Expected: " + expected.ToJsonString() + "\nActual: " + actual.ToJsonString());
+                }
+                KeyStroke(window, Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                AssertRestored(before);
+                KeyStroke(window, Key.Y, RawInputModifiers.Control, PhysicalKey.Y, "y");
+                AssertRestored(moved);
+
+                graphic = Assert.IsAssignableFrom<GraphicText>(Assert.Single(canvas.GraphicsList));
+                Draw(canvas, window, graphic.UnrotatedBounds.Center, graphic.UnrotatedBounds.Center);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Same(graphic, Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.Equal("Selection", canvas.SubjectType);
+                if (graphic is GraphicStickyNote note)
+                {
+                    Assert.True(canvas.SubjectSkill.HasFlag(Skill.Fill));
+                    Assert.True(canvas.SubjectSkill.HasFlag(Skill.Scale));
+                    Assert.False(canvas.SubjectSkill.HasFlag(Skill.Color));
+                    canvas.ObjectFill = Colors.DarkBlue;
+                    canvas.ObjectScale = 1.4;
+                    Assert.Equal(Colors.DarkBlue, note.ObjectColor);
+                    Assert.Equal(GraphicStickyNote.GetInk(Colors.DarkBlue), note.TextColor);
+                    Assert.Equal(1.4, note.Scale);
+                }
+                else
+                {
+                    Assert.True(canvas.SubjectSkill.HasFlag(Skill.Color));
+                    Assert.True(canvas.SubjectSkill.HasFlag(Skill.Font));
+                    Assert.False(canvas.SubjectSkill.HasFlag(Skill.Scale));
+                    canvas.ObjectColor = Colors.Blue;
+                    canvas.TextFontSize = 34;
+                    Assert.Equal(Colors.Blue, graphic.Foreground);
+                    Assert.Equal(34d, graphic.FontSize);
+                }
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(textDefault, defaults[ToolType.Text].ObjectColor);
+                Assert.Equal(noteDefault, defaults[ToolType.StickyNote].Scale);
+                Assert.Equal(activeTool, canvas.Tool);
+
+                // Double-click routes edit through the current persistent tool, regardless of
+                // the annotation's own type. Then a blank click creates the active tool's type.
+                Draw(canvas, window, graphic.UnrotatedBounds.Center, graphic.UnrotatedBounds.Center, clicks: 2);
+                Dispatcher.UIThread.RunJobs();
+                Assert.True(canvas.IsTextEditing);
+                Assert.Equal("Первый текст", Assert.Single(canvas.Children.OfType<TextBox>()).Text);
+                await PasteAndCommit(window, "Заменили").ConfigureAwait(true);
+                Assert.False(canvas.IsTextEditing);
+                Assert.Equal("Заменили", Assert.IsAssignableFrom<GraphicText>(Assert.Single(canvas.GraphicsList)).Body);
+                Assert.Equal(activeTool, canvas.Tool);
+
+                Draw(canvas, window, new Point(560, 360), new Point(560, 360));
+                await PasteAndCommit(window, "Второй текст").ConfigureAwait(true);
+                Assert.False(canvas.IsTextEditing);
+                Assert.Equal(2, canvas.Count);
+                var fresh = Assert.IsAssignableFrom<GraphicText>(canvas.GraphicsList[1]);
+                Assert.Equal(activeTool == ToolType.StickyNote, fresh is GraphicStickyNote);
+                Assert.Equal("Второй текст", fresh.Body);
+                Assert.Equal(0, canvas.SelectedCount);
+                Assert.Equal(activeTool, canvas.Tool);
+                if (fresh is GraphicStickyNote freshNote)
+                    Assert.Equal(noteDefault, freshNote.Scale);
+                else
+                    Assert.Equal(textDefault, fresh.Foreground);
             }
             finally { window.Close(); }
         }

@@ -29,6 +29,9 @@
               slab, the canvas surround and its edge line) are all app-wide in AppResources
               now, since the video editor wears every one of them too.  -->
 
+        <!-- The three standard edit actions use the existing toolbar scale. -->
+        <StreamGeometry x:Key="EditorCutIcon">F0 M5,2 A4,4 0 1 1 5,10 A4,4 0 1 1 5,2 M5,4 A2,2 0 1 0 5,8 A2,2 0 1 0 5,4 M5,14 A4,4 0 1 1 5,22 A4,4 0 1 1 5,14 M5,16 A2,2 0 1 0 5,20 A2,2 0 1 0 5,16 M8,7 L12,10 L20,2 L22,4 L14,12 L22,20 L20,22 L12,14 L8,17 L7,15 L10,12 L7,9 Z</StreamGeometry>
+        <StreamGeometry x:Key="EditorPasteIcon">F0 M5,4 L9,4 L9,2 L15,2 L15,4 L19,4 L19,8 L17,8 L17,6 L15,6 L15,7 L9,7 L9,6 L5,6 L5,20 L8,20 L8,22 L3,22 L3,4 Z M10,9 L21,9 L21,22 L10,22 Z M12,11 L12,20 L19,20 L19,11 Z M13,13 L18,13 L18,14 L13,14 Z M13,16 L18,16 L18,17 L13,17 Z</StreamGeometry>
         <draw:ToolTypeConverter x:Key="convToolType" />
         <conv:ColorToBrushConverter x:Key="convColorToBrush" />
         <conv:EnumMatchToBooleanConverter x:Key="enumMatch" />
@@ -112,16 +115,9 @@
                 <Setter Property="Margin" Value="6,0,6,0" />
             </Style>
 
-            <!--  Ursa's numeric field for the modern chrome. Sized for three digits and a unit,
-                  which is every value in this bar (-180 ° is the longest), plus the spinner
-                  column the compact box does not have.  -->
-            <Style Selector="Grid.modern controls|ThemedSpinner">
-                <Setter Property="IsModern" Value="True" />
-                <Setter Property="Width" Value="94" />
-            </Style>
-            <Style Selector="Grid.modern controls|ThemedSpinner.wideField">
-                <Setter Property="Width" Value="102" />
-            </Style>
+            <!--  Numeric field widths are shared with the actual layout regression fixture,
+                  but remain local to the image editor's root grid.  -->
+            <StyleInclude Source="avares://Prisc.Ui/Assets/EditorPropertyNumericStyles.axaml" />
 
             <!--  Semi's ComboBox carries its own chevron and padding, so it needs more room than
                   the compact picker for the same words.  -->
@@ -156,15 +152,6 @@
             </Style>
             <Style Selector="Grid.modern controls|CaptionedCheckBox /template/ TextBlock#PART_Caption">
                 <Setter Property="FontSize" Value="11" />
-            </Style>
-
-            <!--  Semi's text box is padded for a form field, not for a 3-digit number sharing its
-                  box with a unit: at that width the padding is what clips the last digit while
-                  blank space sits beside it. The digits get the space instead, and the unit's own
-                  inset is set on the TextBlock ThemedSpinner puts there.  -->
-            <Style Selector="Grid.modern controls|ScrollableUrsaSpinner /template/ TextBox#PART_TextBox">
-                <Setter Property="Padding" Value="4,0,0,0" />
-                <Setter Property="MinWidth" Value="0" />
             </Style>
 
             <Style Selector="Grid.modern Border.swatchOuter">
@@ -293,10 +280,6 @@
                 <Setter Property="Theme" Value="{DynamicResource InnerToolButtonTheme}" />
             </Style>
 
-            <Style Selector="Grid.compact controls|ThemedSpinner.wideField">
-                <Setter Property="Width" Value="82" />
-            </Style>
-
             <Style Selector="Grid.compact Border.swatchOuter">
                 <Setter Property="Width" Value="22" />
                 <Setter Property="Height" Value="22" />
@@ -398,6 +381,14 @@
                 IsVisible="{Binding ElementName=drawingCanvas, Path=HasMeasureSubject, Mode=OneWay}"
                 ToolTip.Tip="{loc:T Ui_SetMeasureUnits_01de8c52}" />
 
+            <!-- Selection lock, or direct access to the first original image while no object is selected. -->
+            <controls:ToolButton
+                x:Name="btnSelectionLock"
+                Classes="wide"
+                IsVisible="False"
+                Click="selectionLock_Click"
+                IconPath="{StaticResource IconLockOpen}" />
+
             <!--  Style actions for the one selected graphic (only shown for graphics a tool
                   draws, so every item always applies). The headers name the kind of graphic, so
                   they are set when the menu opens (StyleMenu_Opening).  -->
@@ -467,6 +458,30 @@
                 Command="{Binding CommandCopy}"
                 IconPath="{StaticResource IconCopySmall}"
                 ToolTip.Tip="{loc:T Ui_Copy_e21f935f}" />
+
+            <controls:ToolButton
+                x:Name="btnCut"
+                Classes="wide"
+                controls:DockAndWrapPanel.DockToEnd="True"
+                Command="{Binding CommandCut}"
+                IconPath="{StaticResource EditorCutIcon}"
+                AutomationProperties.Name="{loc:T Region_Cut}" />
+
+            <controls:ToolButton
+                x:Name="btnPaste"
+                Classes="wide"
+                controls:DockAndWrapPanel.DockToEnd="True"
+                Command="{Binding CommandPaste}"
+                IconPath="{StaticResource EditorPasteIcon}"
+                AutomationProperties.Name="{loc:T Ui_Paste_f3380f7b}" />
+
+            <controls:ToolButton
+                x:Name="btnDeleteSelection"
+                Classes="wide"
+                controls:DockAndWrapPanel.DockToEnd="True"
+                Command="{Binding CommandDeleteSelection}"
+                IconPath="{StaticResource IconDelete}"
+                AutomationProperties.Name="{loc:T Ui_Delete_e2d0a549}" />
 
             <Rectangle
                 Width="1"

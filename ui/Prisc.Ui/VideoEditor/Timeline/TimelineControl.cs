@@ -375,7 +375,7 @@ namespace Prisc.UI.VideoEditor.Timeline
         /// as an un-undoable preview and be resurrected by the drag's next move.</summary>
         public bool DeleteSelection()
         {
-            if (_session is not { IsGestureActive: false } || _session.SelectedItemIds.Count == 0)
+            if (_session is not { CanCut: true } || _session.SelectedItemIds.Count == 0)
                 return false;
 
             _session.DeleteItems(_session.SelectedItemIds, this);
@@ -390,7 +390,7 @@ namespace Prisc.UI.VideoEditor.Timeline
         /// selected.</summary>
         public bool RippleDeleteSelection()
         {
-            if (_session is not { IsGestureActive: false } || _session.SoleSelectedItem is not { } item)
+            if (_session is not { CanCut: true } || _session.SoleSelectedItem is not { } item)
                 return false;
 
             _session.RippleDeleteItem(item.Id, this);

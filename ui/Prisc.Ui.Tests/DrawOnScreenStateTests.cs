@@ -72,6 +72,18 @@ namespace Prisc.Ui.Tests
         }
 
         [Fact]
+        public void ArrowHeadSizePersistsDuringSessionAndClampsWithoutChangingStroke()
+        {
+            var state=Hidden.PickArrowStyle(Prisc.Drawing.Graphics.ArrowHeadStyle.StraightFilled).PickArrowHeadSize(175);
+            Assert.Equal(175d,state.ArrowHeadSizePercent);Assert.Equal(DrawPalette.DefaultSizeIndex,state.SizeIndex);
+            Assert.Equal(Prisc.Drawing.Graphics.ArrowHeadStyle.StraightFilled,state.ArrowStyle);
+            Assert.Equal(175d,state.PickTool(ToolType.Rectangle).PickTool(ToolType.Arrow).ArrowHeadSizePercent);
+            Assert.Equal(50d,state.PickArrowHeadSize(1).ArrowHeadSizePercent);
+            Assert.Equal(200d,state.PickArrowHeadSize(500).ArrowHeadSizePercent);
+            Assert.Equal(100d,DrawOnScreenState.Initial.ArrowHeadSizePercent);
+        }
+
+        [Fact]
         public void ClickingActiveToolReturnsSelectionWithoutChangingInkOrFrozenMode()
         {
             foreach (var from in new[] { Drawing, Drawing.Freeze(ToolType.Brush) })

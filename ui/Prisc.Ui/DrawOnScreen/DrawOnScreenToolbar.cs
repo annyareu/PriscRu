@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Prisc.Drawing.Graphics;
+using Prisc.Config;
 using Prisc.UI.Controls;
 using Prisc.Localization;
 using Prisc.UI.Controls.Tray;
@@ -70,8 +71,10 @@ namespace Prisc.UI.DrawOnScreen
         private readonly List<TrayButton> _hinted = new();
         private readonly List<TraySwatch> _swatches = new();
         private readonly TraySwatch _customColor;
+        private readonly KeyboardStrokeStepField _stepField;
         private readonly List<TrayDotButton> _sizes = new();
         private readonly TrayButton _undo;
+        private readonly TrayButton _deleteSelection;
         private readonly TrayButton _clear;
         private readonly TrayButton _close;
 
@@ -158,6 +161,18 @@ namespace Prisc.UI.DrawOnScreen
                         e.Handled = true;
                         OpenToolStyleMenu(button, BrushStyleMenu.Create(_controller.State.BrushStyle, _controller.PickBrushStyle));
                     }, RoutingStrategies.Tunnel);
+                if (tool == ToolType.Eraser)
+                    button.AddHandler(PointerPressedEvent, (_, e) =>
+                    {
+                        if (e.GetCurrentPoint(button).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed ||
+                            SettingsRoot.Current?.Editor is not { } settings) return;
+                        e.Handled = true;
+                        OpenToolStyleMenu(button, EraserMenu.Create(settings, () =>
+                        {
+                            _controller.PickTool(ToolType.Eraser);
+                            try { SettingsService.Save(SettingsRoot.Current); } catch { }
+                        }));
+                    }, RoutingStrategies.Tunnel);
                 Hint(button, DrawHotkeys.Tool(tool));
 
                 // the T fills its whole box edge to edge, so at the shared size it looms over its
@@ -213,6 +228,15 @@ namespace Prisc.UI.DrawOnScreen
                 secondary.Children.Add(size);
             }
 
+            if (SettingsRoot.Current?.Editor is { } editor)
+            {
+                _stepField = new KeyboardStrokeStepField(editor, () => {
+                    if (SettingsRoot.Current is { } root) try { SettingsService.Save(root); } catch { }
+                });
+                TrayZonePanel.SetZone(_stepField, TrayZone.Center);
+                secondary.Children.Add(_stepField);
+            }
+
             // shows the keys being pressed over the screen; lit while on, like hide
             _keys = NewMini();
             _keys.Icon = (Geometry)Application.Current.FindResource("IconKeyboard");
@@ -221,6 +245,17 @@ namespace Prisc.UI.DrawOnScreen
             _undo = NewMini();
             _undo.Icon = (Geometry)Application.Current.FindResource("IconUndo");
             _undo.Click += (s, e) => _controller.Undo();
+
+            // It is distinct from Clear All: the dashed selection with an X inside makes
+            // it clear this action affects only what was selected.
+            _deleteSelection = NewMini();
+            _deleteSelection.Glyph = new TrayGlyph("delete-selection", new[]
+            {
+                "M3,8 L3,3 L8,3 M16,3 L21,3 L21,8 M21,16 L21,21 L16,21 M8,21 L3,21 L3,16",
+                "M9,9 L15,15 M15,9 L9,15",
+            }, strokeWidth: 2);
+            _deleteSelection.GlyphSize = MiniStrokeGlyphSize;
+            _deleteSelection.Click += (s, e) => _controller.DeleteSelection();
 
             _clear = NewMini();
             _clear.Icon = (Geometry)Application.Current.FindResource("IconDelete");
@@ -232,7 +267,7 @@ namespace Prisc.UI.DrawOnScreen
             _close.Look = TrayButtonLook.Danger;
             _close.Click += (s, e) => _controller.Close();
 
-            foreach (var way in frozen ? new[] { _undo, _clear, _close } : new[] { _keys, _undo, _clear, _close })
+            foreach (var way in frozen ? new[] { _undo, _deleteSelection, _clear, _close } : new[] { _keys, _undo, _deleteSelection, _clear, _close })
             {
                 TrayZonePanel.SetZone(way, TrayZone.End);
                 secondary.Children.Add(way);
@@ -294,6 +329,7 @@ namespace Prisc.UI.DrawOnScreen
                 (ArrowHeadStyle.Tapered, "Draw_ArrowStyle_Tapered"),
                 (ArrowHeadStyle.Open, "Draw_ArrowStyle_Open"),
                 (ArrowHeadStyle.DoubleEnded, "Draw_ArrowStyle_Double"),
+                (ArrowHeadStyle.StraightFilled, "Draw_ArrowStyle_StraightFilled"),
             })
             {
                 var item = new MenuItem
@@ -301,11 +337,30 @@ namespace Prisc.UI.DrawOnScreen
                     Header = Loc.T(key),
                     ToggleType = MenuItemToggleType.Radio,
                     GroupName = "DrawArrowStyle",
-                    IsChecked = _controller.State.ArrowStyle == style,
+                    IsChecked = _controller.ArrowStyleForMenu == style,
                 };
                 item.Click += (_, _) => _controller.PickArrowStyle(style);
                 menu.Items.Add(item);
             }
+            // Same popup as the arrow shape: choosing size is a style action, not an extra tool.
+            menu.Items.Add(new Separator());
+            var headSize = new MenuItem
+            {
+                Header = _controller.ArrowHeadSizeForMenu is { } current
+                    ? $"{Loc.T("Editor_ArrowHeadSize")}: {current:0}%"
+                    : Loc.T("Editor_ArrowHeadSize"),
+            };
+            foreach (var size in new double[] { 50, 75, 100, 125, 150, 175, 200 })
+            {
+                var item = new MenuItem
+                {
+                    Header = $"{size:0}%", ToggleType = MenuItemToggleType.Radio,
+                    GroupName = "DrawArrowHeadSize", IsChecked = _controller.ArrowHeadSizeForMenu == size,
+                };
+                item.Click += (_, _) => _controller.PickArrowHeadSize(size);
+                headSize.Items.Add(item);
+            }
+            menu.Items.Add(headSize);
             OpenToolStyleMenu(anchor, menu);
         }
 
@@ -339,15 +394,19 @@ namespace Prisc.UI.DrawOnScreen
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (IsToolStyleMenuOpen)
+            if (IsToolStyleMenuOpen || OwnsStepFieldKeys())
                 return;
-            _hotkeys.KeyDown(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
+            _hotkeys.KeyDown(DrawHotkeys.CommandKey(e), e.KeyModifiers);
             e.Handled = true;
         }
 
+        private bool OwnsStepFieldKeys() => _stepField?.IsKeyboardFocusWithin == true &&
+            (_controller is not DrawOnScreenSession session || !session.HasCapturedStroke);
+
         private void OnPreviewKeyUp(object sender, KeyEventArgs e)
         {
-            _hotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
+            if (OwnsStepFieldKeys()) return;
+            _hotkeys.KeyUp(e);
             e.Handled = !IsToolStyleMenuOpen;
         }
 
@@ -405,7 +464,11 @@ namespace Prisc.UI.DrawOnScreen
                 if (tool == ToolType.Arrow)
                     ToolTip.SetTip(button, Loc.T("Draw_ArrowStyle_Tip", DrawHotkeys.Label(DrawHotkeys.Tool(tool))));
                 if (tool == ToolType.Brush)
-                    ToolTip.SetTip(button, Loc.T("Brush_Style_Tip") + "\n" + Loc.T("Ink_Straight_Tip"));
+                    ToolTip.SetTip(button, Loc.T("Brush_Style_Tip") + "\n" + Loc.T("Ink_Straight_Tip") + "\n" + Loc.T("Draw_BrushTransform_Tip"));
+                if (tool == ToolType.Highlighter)
+                    ToolTip.SetTip(button, Loc.T("Ink_Straight_Tip") + "\n" + Loc.T("Draw_BrushTransform_Tip"));
+                if (tool == ToolType.Eraser)
+                    ToolTip.SetTip(button, Loc.T("Eraser_Description"));
             }
 
             for (var i = 0; i < _swatches.Count; i++)
@@ -427,8 +490,13 @@ namespace Prisc.UI.DrawOnScreen
                 SetLabel(_sizes[i], DrawPalette.Sizes[i].Key, DrawHotkeys.Size(i));
             }
 
+            if (_stepField != null)
+                _stepField.IsVisible = state.IsDrawing && KeyboardStrokeStepField.Applies(state.EffectiveTool);
             _undo.IsEnabled = _controller.CanUndo;
             SetLabel(_undo, "Draw_Undo", DrawHotkeys.Undo);
+
+            _deleteSelection.IsEnabled = _controller.CanDeleteSelection;
+            SetLabel(_deleteSelection, "Ui_Delete_e2d0a549", DrawHotkeys.DeleteSelection);
 
             _clear.IsEnabled = _controller.CanClear;
             SetLabel(_clear, "Draw_ClearAll", DrawHotkeys.ClearAll);
@@ -454,6 +522,7 @@ namespace Prisc.UI.DrawOnScreen
             var lead = TrayTokens.Gap - DotSpacing;
             var miniMargin = horizontal ? new Thickness(lead, 0, 0, 0) : new Thickness(0, lead, 0, 0);
             _undo.Margin = miniMargin;
+            _deleteSelection.Margin = miniMargin;
             _clear.Margin = miniMargin;
             _close.Margin = miniMargin;
         }

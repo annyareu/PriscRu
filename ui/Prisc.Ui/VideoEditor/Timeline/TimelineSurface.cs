@@ -948,13 +948,13 @@ namespace Prisc.UI.VideoEditor.Timeline
                 () => _session.CopyItems(_session.SelectedItemIds), gesture: CopyGesture));
             menu.Items.Add(NewPasteAtPlayheadItem());
 
-            menu.Items.Add(NewMenuItem(TimelineViewMath.ClipCountLabel("Delete", selectionCount), true,
+            menu.Items.Add(NewMenuItem(TimelineViewMath.ClipCountLabel("Delete", selectionCount), _session.CanCut,
                 () => DeleteSelection?.Invoke(), gesture: new SimpleKeyGesture(Key.Delete)));
 
             // the cross-track cut: this clip's span removed from its whole recording and the gap
             // closed on every row. Named for what it does to the rest of the timeline, because
             // that is exactly what plain Delete no longer touches.
-            menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Ripple_Delete_2a30857"), soleSelected != null && _session.CanRippleDeleteItem(soleSelected.Id),
+            menu.Items.Add(NewMenuItem(Loc.T("VideoExtra_Ripple_Delete_2a30857"), _session.CanCut && soleSelected != null && _session.CanRippleDeleteItem(soleSelected.Id),
                 () => RippleDeleteSelection?.Invoke(),
                 soleSelected == null
                     ? Loc.T("VideoExtra_Ripple_Delete_works_on_one_clip_at_a_time_0d4f8ed")

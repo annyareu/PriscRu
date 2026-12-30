@@ -92,6 +92,7 @@ namespace Prisc
             // Dims a window for as long as a modal dialog it owns is open. Installed here, once,
             // for every dialog in the app — see ModalDim for why no call site has to opt in.
             ModalDim.Install();
+            FocusedTextClipboard.InstallWindowDefaults();
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
@@ -1262,18 +1263,34 @@ namespace Prisc
             if (!SettingsRoot.Current.Uploads.IsEnabled)
                 return;
 
-            var clipboard = GetPrimaryClipboard();
-
             try
             {
-                var (bitmap, _) = await ClipboardImpl.GetClipboardCanvasData(clipboard);
+                Avalonia.Media.Imaging.Bitmap bitmap;
+                string text;
+                if (OperatingSystem.IsWindowsVersionAtLeast(6, 1))
+                {
+                    var snapshot = ClipboardImpl.TakeExplicitUploadSnapshot();
+                    if (!snapshot.available)
+                    {
+                        await NiceDialog.ShowNoticeAsync(null, NiceDialogIcon.Information,
+                            Loc.T("Clipboard_TrayBusy"), Loc.T("AppExtra_ClipboardUpload"));
+                        return;
+                    }
+                    bitmap = snapshot.bitmap;
+                    text = snapshot.text;
+                }
+                else
+                {
+                    var clipboard = GetPrimaryClipboard();
+                    (bitmap, _) = await ClipboardImpl.GetClipboardCanvasData(clipboard);
+                    text = bitmap == null && clipboard != null ? await clipboard.TryGetTextAsync() : null;
+                }
                 if (bitmap != null)
                 {
                     await UploadManager.UploadImage(bitmap, Loc.T("AppExtra_ClipboardUpload"));
                     return;
                 }
 
-                var text = clipboard != null ? await clipboard.TryGetTextAsync() : null;
                 if (!String.IsNullOrEmpty(text))
                 {
                     await UploadManager.UploadText(text, Loc.T("AppExtra_ClipboardUpload"));

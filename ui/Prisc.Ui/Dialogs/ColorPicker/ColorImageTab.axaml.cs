@@ -16,6 +16,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Prisc.UI.Converters;
+using Prisc.UI.Controls;
 using Prisc.UI.Helpers;
 
 namespace Prisc.UI.Dialogs.ColorPicker
@@ -177,13 +178,15 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
         private void OnTopLevelKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Handled || !IsEffectivelyVisible || e.Source is TextBox)
+            if (e.Handled || !IsEffectivelyVisible || _topLevel is not Window host || !ClipboardAllowed(host) ||
+                e.Source is Visual origin && TopLevel.GetTopLevel(origin) != host || ColorDialog.IsTextTarget(e.Source) ||
+                ColorDialog.IsTextTarget(_topLevel?.FocusManager?.GetFocusedElement()))
                 return;
 
             var gestures = this.GetPlatformSettings()?.HotkeyConfiguration.Paste;
-            var isPaste = gestures != null
-                ? gestures.Any(g => g.Matches(e))
-                : e.Key == Key.V && e.KeyModifiers is KeyModifiers.Control or KeyModifiers.Meta;
+            var isPaste = gestures?.Any(g => g.Matches(e)) == true ||
+                (e.KeyModifiers == (OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control) &&
+                 AcceleratedButton.MatchesAccelerator(e, Key.V));
             if (!isPaste)
                 return;
 
@@ -201,37 +204,61 @@ namespace Prisc.UI.Dialogs.ColorPicker
                 await LoadImageFileAsync(picked[0]);
         }
 
+        // A visible Image tab in the foreground may explicitly paste, with the same revocable
+        // native access as the screenshot editor. Do not retry from a hidden or deactivated tab.
+        private bool ClipboardAllowed(Window host) => ReferenceEquals(_topLevel, host) && IsEffectivelyVisible
+            && (Host?.HasClipboardForeground ?? WindowNativeExtensions.CanAccessClipboard(host));
+
+        // Headless route tests replace the native backend, including on Windows CI.
+        internal Func<IClipboard, Func<bool>, Task<Bitmap>> ReadClipboardBitmapAsync { get; set; } =
+            async (clipboard, allowed) => (await ClipboardImpl.GetClipboardCanvasData(clipboard, allowed)).bitmap;
+        internal Func<IClipboard, Func<bool>, Task<string[]>> ReadClipboardFilesAsync { get; set; } =
+            ClipboardImpl.GetClipboardFilePaths;
+
         private async Task PasteAsync()
         {
-            var clipboard = _topLevel?.Clipboard;
-            if (clipboard == null)
+            if (_topLevel is not Window host || host.Clipboard == null || !ClipboardAllowed(host))
                 return;
-
+            var clipboard = host.Clipboard;
+            var tabLease = Host?.ClipboardAccessLease();
+            var initialLoad = _loadVersion;
+            var revoked = false;
+            void Revoke(object _, EventArgs __) => revoked = true;
+            bool Allowed() => !revoked && ClipboardAllowed(host) && (tabLease?.Invoke() ?? true);
+            host.Deactivated += Revoke;
             try
             {
-                // a picture first (a screenshot, an image copied in a browser), then a copied file
-                var (bitmap, _) = await ClipboardImpl.GetClipboardCanvasData(clipboard);
+                // Picture first, then the existing copied-file fallback. On Windows both
+                // share the single-attempt, focus-revalidated clipboard access.
+                var bitmap = await ReadClipboardBitmapAsync(clipboard, Allowed);
+                if (!Allowed() || initialLoad != _loadVersion) {
+                    bitmap?.Dispose();
+                    return;
+                }
                 if (bitmap != null)
                 {
-                    await LoadAsync(() => bitmap);
+                    await LoadAsync(() => bitmap, Allowed);
                     return;
                 }
 
-                var files = await clipboard.TryGetFilesAsync();
-                var path = files?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => p != null && MediaFileTypes.IsImage(p) && File.Exists(p));
+                var files = await ReadClipboardFilesAsync(clipboard, Allowed);
+                if (!Allowed() || initialLoad != _loadVersion)
+                    return;
+                var path = files?.FirstOrDefault(p => p != null && MediaFileTypes.IsImage(p) && File.Exists(p));
                 if (path != null)
                 {
-                    await LoadImageFileAsync(path);
+                    await LoadAsync(() => new Bitmap(path), Allowed);
                     return;
                 }
             }
             catch (Exception)
             {
-                // a clipboard owned by another app can refuse or vanish mid-read; the message below
-                // covers it as well as an empty one
+                // A clipboard owned by another app can refuse or vanish mid-read.
             }
+            finally { host.Deactivated -= Revoke; }
 
-            ShowMessage(Prisc.Localization.Loc.T("SettingsExtra_a9eb7119dc30"));
+            if (Allowed())
+                ShowMessage(Prisc.Localization.Loc.T("SettingsExtra_a9eb7119dc30"));
         }
 
         private void OnDragOver(object sender, DragEventArgs e)
@@ -277,7 +304,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
         /// disposed here), crops, extracts and shows a picture. Everything but the showing runs off
         /// the UI thread; a load that finishes after a newer one started is dropped.
         /// </summary>
-        private async Task LoadAsync(Func<Bitmap> open)
+        private async Task LoadAsync(Func<Bitmap> open, Func<bool> stillAllowed = null)
         {
             var version = ++_loadVersion;
             var mood = _mood;
@@ -291,7 +318,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
                     return (pixels, ImagePalette.Extract(pixels, mood), ToBitmap(pixels));
                 });
 
-                if (version != _loadVersion)
+                if (version != _loadVersion || stillAllowed?.Invoke() == false)
                 {
                     display.Dispose();
                     return;
@@ -308,7 +335,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
             }
             catch (Exception)
             {
-                if (version == _loadVersion)
+                if (version == _loadVersion && stillAllowed?.Invoke() != false)
                     ShowMessage(Prisc.Localization.Loc.T("SettingsExtra_ef600abd8dc3"));
             }
         }

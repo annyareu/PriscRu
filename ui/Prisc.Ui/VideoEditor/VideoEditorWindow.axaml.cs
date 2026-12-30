@@ -134,7 +134,9 @@ namespace Prisc.UI.VideoEditor
         private JobRunner _devRunner;
         private bool _devRenderRunning;
 
-        private static string RenderTooltip => Loc.T("VideoSave_MenuTooltip");
+        private static string RenderTooltip => Loc.T("VideoSave_MenuTooltip") + Environment.NewLine +
+            Loc.T("Ui_SaveAs_088203b4") + " (" + new SimpleKeyGesture(Key.S, KeyModifiers.Control | KeyModifiers.Shift).ForApp() + ")";
+        public string SaveVideoTip => RenderTooltip;
         private static string CancelRenderTooltip => Loc.T("Ui_CancelRender_cec72286");
 
         /// <summary>The speeds the transport's picker offers. Audio follows the speed with its
@@ -177,6 +179,13 @@ namespace Prisc.UI.VideoEditor
 
         /// <summary>Ctrl+V: what was copied, at the playhead.</summary>
         public RelayCommand CommandPaste { get; }
+
+        public RelayCommand CommandDelete { get; }
+        public string CutTip => ClipToolTip(CommandCut);
+        public string CopyTip => ClipToolTip(CommandCopy);
+        public string PasteTip => ClipToolTip(CommandPaste);
+        public string DeleteTip => ClipToolTip(CommandDelete);
+        private static string ClipToolTip(RelayCommand command) => $"{command.Text.Replace("_", "")} ({command.Gesture.ForApp()})";
 
         /// <summary>Ctrl+A: every clip.</summary>
         public RelayCommand CommandSelectAll { get; }
@@ -253,6 +262,13 @@ namespace Prisc.UI.VideoEditor
                 CanExecute = _ => _editor is { CanPaste: true },
                 Text = Loc.T("Ui_Paste_4bd7e5ee"),
                 Gesture = TimelineSurface.PasteGesture,
+            };
+            CommandDelete = new RelayCommand
+            {
+                Executed = _ => timeline.DeleteSelection(),
+                CanExecute = _ => !_closing && _editor is { CanCut: true, SelectedItemIds.Count: > 0 },
+                Text = Loc.T("Ui_Delete_e2d0a549"),
+                Gesture = new SimpleKeyGesture(Key.Delete),
             };
             CommandSelectAll = new RelayCommand
             {
@@ -390,6 +406,12 @@ namespace Prisc.UI.VideoEditor
                 CanExecute = _ => _editor != null && !_closing && _trackedRender == null && !_devRenderRunning,
                 Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control),
             }, mutatesProject: true); // no export during an incomplete edit/voice take
+            AddCommandKeyBinding(new RelayCommand
+            {
+                Executed = _ => RenderClicked(showOptions: true),
+                CanExecute = _ => _editor != null && !_closing && _trackedRender == null && !_devRenderRunning,
+                Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control | KeyModifiers.Shift),
+            }, mutatesProject: true);
             AddHandler(KeyDownEvent, OnTunnelKeyDown, RoutingStrategies.Tunnel);
 
             // dropping files in from Explorer/Finder (DragDrop.AllowDrop is set on the window in
@@ -481,6 +503,8 @@ namespace Prisc.UI.VideoEditor
             RestoreWindowBounds();
 
             Opened += VideoEditorWindow_Opened;
+            EditorSession.ClipboardChanged += OnClipClipboardChanged;
+            Closed += (_, _) => EditorSession.ClipboardChanged -= OnClipClipboardChanged;
 
             // the timeline decides whether to compact its video rows from the height it and the
             // preview split: the whole editor less the tool bar and the transport bar
@@ -744,6 +768,9 @@ namespace Prisc.UI.VideoEditor
         internal static bool IsOpenFor(SessionInfo session) =>
             GetOpenEditors().Any(w => ReferenceEquals(w._session, session));
 
+        internal static VideoEditorWindow FindWindowForSession(SessionInfo session) =>
+            session == null ? null : GetOpenEditors().FirstOrDefault(w => ReferenceEquals(w._session, session));
+
         internal static IEnumerable<VideoEditorWindow> GetOpenEditors()
         {
             if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -972,10 +999,13 @@ namespace Prisc.UI.VideoEditor
             {
                 CommandUndo.RaiseCanExecuteChanged();
                 CommandRedo.RaiseCanExecuteChanged();
+                RefreshClipCommands();
                 RefreshAddSpeedButton();
                 RefreshInputOverlayButtons();
             };
             _editor.SelectionChanged += Editor_SelectionChanged;
+            _editor.VoiceTakeGhostChanged += (_, _) => RefreshClipCommands();
+            RefreshClipCommands();
             CommandUndo.RaiseCanExecuteChanged();
             CommandRedo.RaiseCanExecuteChanged();
             RefreshAddSpeedButton();
@@ -1858,7 +1888,12 @@ namespace Prisc.UI.VideoEditor
         /// handler's TextBox guard, so <see cref="AddCommandKeyBinding"/> gates on this: undoing (or
         /// splitting) the whole project out from under someone typing an inspector value is never
         /// what they meant, and the text box keeps its own history.</summary>
-        private bool IsTextEditorFocused() => FocusManager?.GetFocusedElement() is TextBox;
+        private bool IsTextEditorFocused() => IsWithinTextBox(FocusManager?.GetFocusedElement());
+
+        private static bool IsWithinTextBox(object element) => element is Visual visual &&
+            visual.FindAncestorOfType<TextBox>(includeSelf: true) != null;
+
+        private bool IsKeyboardPopupOpen => renderMenu.IsOpen || renamePopup.IsOpen || customizePopup.IsOpen;
 
         // ====================================================================
         // Keyboard
@@ -1868,7 +1903,7 @@ namespace Prisc.UI.VideoEditor
         /// second one, through the one gate (see <see cref="GatedKeyCommand"/>).</summary>
         private void AddCommandKeyBinding(RelayCommand command, bool mutatesProject, SimpleKeyGesture extraGesture = null)
         {
-            var gated = new GatedKeyCommand(command, () => GatedKeyCommand.Allows(IsTextEditorFocused(), mutatesProject,
+            var gated = new GatedKeyCommand(command, () => !_closing && !IsKeyboardPopupOpen && GatedKeyCommand.Allows(IsTextEditorFocused(), mutatesProject,
                 _editor is { IsGestureActive: true }, _editor is { IsVoiceTakeActive: true }));
 
             AddKeyBinding(gated, command.Gesture);
@@ -1909,12 +1944,39 @@ namespace Prisc.UI.VideoEditor
             preview.CropDraw.Focus();
         }
 
+        // Logical keys already use Window.KeyBindings. Only use the physical fallback when
+        // the logical symbol differs, and only through the same gated command.
+        internal static bool TryRunLayoutShortcut(KeyEventArgs e, IEnumerable<KeyBinding> bindings)
+        {
+            if (e.Handled)
+                return false;
+            foreach (var binding in bindings)
+                if (binding.Gesture is { } gesture && gesture.Key != e.Key &&
+                    gesture.KeyModifiers == e.KeyModifiers && AcceleratedButton.MatchesAccelerator(e, gesture.Key) &&
+                    binding.Command?.CanExecute(binding.CommandParameter) == true)
+                {
+                    binding.Command.Execute(binding.CommandParameter);
+                    e.Handled = true;
+                    return true;
+                }
+            return false;
+        }
+
         private void OnTunnelKeyDown(object sender, KeyEventArgs e)
         {
             // the Render menu owns the keyboard while it is open (PresetMenu's host contract): keys
             // pressed in its popup tunnel through this window first, and none of the shortcuts
             // below (Space play, Delete, Left/Right, the crop and voice Escapes) may run
             if (renderMenu.HandleKey(e))
+                return;
+            // Focus is posted into the flyout on open. Before that happens, the window's
+            // shortcut must not delete/copy timeline clips or activate transport underneath it.
+            if (renamePopup.IsOpen)
+            {
+                renamePopup.HandleKey(e);
+                return;
+            }
+            if (customizePopup.IsOpen)
                 return;
 
             // Escape leaves "Draw crop" from anywhere, putting the crop the item had back; a drag in
@@ -1950,8 +2012,17 @@ namespace Prisc.UI.VideoEditor
                 return;
             }
 
-            if (e.Source is TextBox)
-                return; // spinner edits own the keyboard
+
+            if (IsTextEditorFocused() || IsWithinTextBox(e.Source))
+                return;
+
+            // Match the layout-independent modifier route before the bare-key sidebar guard,
+            // exactly as the existing logical Window.KeyBindings do.
+            if (e.KeyModifiers != KeyModifiers.None)
+            {
+                TryRunLayoutShortcut(e, KeyBindings);
+                return;
+            }
 
             // the properties panel's combos/checkboxes/radios need Space (their one activation
             // key) and are not transport surfaces — while focus is inside the sidebar the focused
@@ -1959,9 +2030,6 @@ namespace Prisc.UI.VideoEditor
             // ToolButton (a ToggleButton), and Space re-firing the last-clicked one is exactly
             // what the blanket swallow exists to prevent.
             if (e.Source is Visual v && sidebarBorder.IsVisualAncestorOf(v))
-                return;
-
-            if (e.KeyModifiers != KeyModifiers.None)
                 return;
 
             switch (e.Key)
@@ -1982,8 +2050,11 @@ namespace Prisc.UI.VideoEditor
                 // the Mac keyboard's Delete key is a backspace: it arrives as Key.Back, and it is
                 // the only delete key most Mac laptops have.
                 case Key.Back:
-                    if (timeline.DeleteSelection())
+                    if (((ICommand)CommandDelete).CanExecute(null))
+                    {
+                        ((ICommand)CommandDelete).Execute(null);
                         e.Handled = true;
+                    }
                     return;
                 case Key.Home:
                     JumpToStart();
@@ -2027,7 +2098,31 @@ namespace Prisc.UI.VideoEditor
         /// a selection becomes editable, so a selected item always has its properties in reach.
         /// Deselecting leaves the panel as it is (it says "Nothing selected"); only the toolbar
         /// toggle closes it, and that clears the selection with it.</summary>
-        private void Editor_SelectionChanged(object sender, EventArgs e) => AutoShowSidebar();
+        private void Editor_SelectionChanged(object sender, EventArgs e)
+        {
+            AutoShowSidebar();
+            RefreshClipCommands();
+        }
+
+        private void OnClipClipboardChanged(object sender, EventArgs e)
+        {
+            // Clipboard is process-wide. The UI must refresh on its own dispatcher even if
+            // a future SDK client filled the clipboard from a worker thread.
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                if (!_closing) RefreshClipCommands();
+            }
+            else
+                Dispatcher.UIThread.Post(() => { if (!_closing) RefreshClipCommands(); });
+        }
+
+        private void RefreshClipCommands()
+        {
+            CommandCut.RaiseCanExecuteChanged();
+            CommandCopy.RaiseCanExecuteChanged();
+            CommandPaste.RaiseCanExecuteChanged();
+            CommandDelete.RaiseCanExecuteChanged();
+        }
 
         private void AutoShowSidebar()
         {
@@ -2358,9 +2453,11 @@ namespace Prisc.UI.VideoEditor
         // Render
         // ====================================================================
 
-        private async void RenderClicked(bool sendToTelegram = false)
+        private bool _renderOptionsOpen;
+
+        private async void RenderClicked(bool sendToTelegram = false, bool showOptions = false)
         {
-            if (sendToTelegram && !TelegramShare.IsEnabled)
+            if (_renderOptionsOpen || sendToTelegram && !TelegramShare.IsEnabled)
                 return;
             // while a render is in flight the button doubles as its cancel
             if (_trackedRender != null)
@@ -2410,7 +2507,10 @@ namespace Prisc.UI.VideoEditor
 
             // the pre-checks above run before the menu opens, so it never offers a render that
             // would fail the moment it was picked.
-            renderMenu.Open(sendToTelegram ? btnTelegramVideo : btnRender, CreateRenderMenuSource(sendToTelegram));
+            if (showOptions)
+                await ShowRenderOptionsAsync(sendToTelegram);
+            else
+                renderMenu.Open(sendToTelegram ? btnTelegramVideo : btnRender, CreateRenderMenuSource(sendToTelegram));
         }
 
         private void TelegramVideo_Click(object sender, RoutedEventArgs e) => RenderClicked(sendToTelegram: true);
@@ -2522,8 +2622,16 @@ namespace Prisc.UI.VideoEditor
             if (IsRecentsSession)
                 initial = initial with { Container = RenderTarget.ContainerFor(SaveDestination, InitialFilePath, initial.Container) };
             // the session's own file is rendered over again without asking
-            var request = await RenderOptionsDialog.ShowAsync(this, Settings, info, initial,
-                SuggestedRenderOutputPath(initial.Container), IsRecentsSession ? SaveDestination : null, IsRecentsSession);
+            if (_renderOptionsOpen)
+                return;
+            _renderOptionsOpen = true;
+            RenderRequest request;
+            try
+            {
+                request = await RenderOptionsDialog.ShowAsync(this, Settings, info, initial,
+                    SuggestedRenderOutputPath(initial.Container), IsRecentsSession ? SaveDestination : null, IsRecentsSession);
+            }
+            finally { _renderOptionsOpen = false; }
             if (request == null)
                 return; // canceled
 
@@ -2679,6 +2787,7 @@ namespace Prisc.UI.VideoEditor
         /// without creating any Recents entry.</summary>
         private async Task RunDevRenderAsync(RenderRequest request)
         {
+            var copyAllowed = WindowNativeExtensions.ClipboardGesture(this);
             var project = RenderFrameRate.Apply(_editor.SnapshotForPlayer(), request.MaxFps);
             var outputPath = String.IsNullOrEmpty(request.OutputPath)
                 ? DefaultRenderOutputPath(request.Container)
@@ -2738,7 +2847,7 @@ namespace Prisc.UI.VideoEditor
 
                         // the same after-render actions (and the same toast) a real render runs
                         await RenderAfterActions.RunAsync(this, written,
-                            request.CopyToClipboard, request.ShowInFolder, request.SendToTelegram);
+                            request.CopyToClipboard, request.ShowInFolder, request.SendToTelegram, copyAllowed);
                         break;
                     case JobOutcome.Canceled:
                         DeleteTempRender(renderPath, outputPath);

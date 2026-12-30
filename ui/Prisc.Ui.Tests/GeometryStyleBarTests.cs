@@ -178,6 +178,50 @@ namespace Prisc.Ui.Tests
                     Assert.Equal(LineDashStyle.Solid, defaults.DashStyle);
                 }
 
+                var headRow = Row(Skill.ArrowHead);
+                var headSizeRow = Row(Skill.ArrowHeadSize);
+                Assert.Equal(tool == ToolType.Arrow, headRow.IsVisible);
+                Assert.Equal(tool == ToolType.Arrow, headSizeRow.IsVisible);
+                if (shape is GraphicArrow selectedArrow)
+                {
+                    var picker = headRow.Children.OfType<ThemedDropDown>().Single();
+                    Assert.Equal(new[]{ ArrowHeadStyle.Tapered, ArrowHeadStyle.Open, ArrowHeadStyle.DoubleEnded, ArrowHeadStyle.StraightFilled }, picker.ItemsSource.Cast<ArrowHeadStyle>().ToArray());
+                    Assert.Equal(ArrowHeadStyle.Tapered, picker.SelectedItem);
+                    picker.IsModern = true; Pump();
+                    var combo = picker.GetVisualDescendants().OfType<ComboBox>().Single();
+                    combo.Focus();
+                    root.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, "");
+                    root.KeyRelease(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, "");
+                    Pump();
+                    Assert.Equal(ArrowHeadStyle.Open, selectedArrow.HeadStyle);
+                    Assert.Equal(ArrowHeadStyle.Tapered, ((GraphicArrow)other).HeadStyle);
+                    Assert.Equal(ArrowHeadStyle.Tapered, defaults.ArrowHeadStyle);
+                    Assert.NotEqual(LineDashStyle.Solid, selectedArrow.DashStyle); // separate field
+                    var originalDash = selectedArrow.DashStyle;
+                    picker.SetCurrentValue(ThemedDropDown.SelectedItemProperty, ArrowHeadStyle.StraightFilled);
+                    Pump();
+                    Assert.Equal(ArrowHeadStyle.StraightFilled, selectedArrow.HeadStyle);
+                    var sizeSpinner = headSizeRow.Children.OfType<ThemedSpinner>().Single();
+                    Assert.Equal(50d, sizeSpinner.Min); Assert.Equal(200d, sizeSpinner.Max); Assert.Equal("%", sizeSpinner.Suffix);
+                    Assert.Equal(100d, sizeSpinner.Value);
+                    var entry = sizeSpinner.GetVisualDescendants().OfType<TextBox>()
+                        .Single(c => c.Name == "PART_TextBox" && c.IsEffectivelyVisible);
+                    entry.Focus();
+                    root.KeyPress(Key.Up, RawInputModifiers.None, PhysicalKey.ArrowUp, "");
+                    root.KeyRelease(Key.Up, RawInputModifiers.None, PhysicalKey.ArrowUp, "");
+                    Pump(); Assert.Equal(101d, selectedArrow.HeadSizePercent);
+                    sizeSpinner.SetCurrentValue(ThemedSpinner.ValueProperty, 175d); Pump();
+                    Assert.Equal(175d, selectedArrow.HeadSizePercent);
+                    Assert.Equal(4d, selectedArrow.LineWidth); Assert.Equal(originalDash, selectedArrow.DashStyle);
+                    Assert.Equal(100d, ((GraphicArrow)other).HeadSizePercent); Assert.Equal(100d, defaults.ArrowHeadSizePercent);
+                    var reset = headSizeRow.Children.OfType<ResetDefaultButton>().Single();
+                    Assert.Equal(100d, reset.DefaultValue); Assert.True(reset.IsVisible);
+                    // Routed reset restores only this selected arrow's head size and leaves its kind/dash unchanged.
+                    var resetPoint = reset.TranslatePoint(new Point(reset.Bounds.Width/2,reset.Bounds.Height/2), root)!.Value;
+                    root.MouseDown(resetPoint, MouseButton.Left); root.MouseUp(resetPoint, MouseButton.Left); Pump();
+                    Assert.Equal(100d, selectedArrow.HeadSizePercent);Assert.Equal(ArrowHeadStyle.StraightFilled,selectedArrow.HeadStyle);Assert.Equal(originalDash,selectedArrow.DashStyle);
+                    sizeSpinner.SetCurrentValue(ThemedSpinner.ValueProperty, 175d); Pump();
+                }
                 Assert.Same(shape, Assert.Single(canvas.GraphicsList.SelectedItems));
                 Draw(new Point(400, 320), new Point(575, 435));
                 Assert.Equal(3, canvas.GraphicsList.Count);
@@ -186,6 +230,24 @@ namespace Prisc.Ui.Tests
                 Assert.Equal(Colors.Red, next.ObjectColor);
                 Assert.Equal(otherWidth, next.LineWidth);
                 Assert.Equal(otherDash, next.DashStyle);
+                if (next is GraphicArrow nextArrow)
+                {
+                    Assert.Equal(ArrowHeadStyle.Tapered, nextArrow.HeadStyle); Assert.Equal(100d,nextArrow.HeadSizePercent);
+                    var picker = headRow.Children.OfType<ThemedDropDown>().Single();
+                    Assert.Equal(ArrowHeadStyle.Tapered, picker.SelectedItem);
+                    picker.SelectedItem = ArrowHeadStyle.DoubleEnded;
+                    Pump();
+                    Assert.Equal(ArrowHeadStyle.DoubleEnded, defaults.ArrowHeadStyle);
+                    var sizeSpinner=headSizeRow.Children.OfType<ThemedSpinner>().Single();
+                    Assert.Equal(100d,sizeSpinner.Value);sizeSpinner.SetCurrentValue(ThemedSpinner.ValueProperty,125d);Pump();
+                    Assert.Equal(125d,defaults.ArrowHeadSizePercent);
+                    Draw(new Point(400, 500), new Point(575, 540));
+                    Assert.Equal(ArrowHeadStyle.DoubleEnded, ((GraphicArrow)canvas.GraphicsList.Last()).HeadStyle);
+                    Assert.Equal(125d, ((GraphicArrow)canvas.GraphicsList.Last()).HeadSizePercent);
+                    Assert.False(canvas.GraphicsList.Last().IsSelected);
+                    Assert.Equal(ArrowHeadStyle.StraightFilled, ((GraphicArrow)shape).HeadStyle);
+                    Assert.Equal(175d,((GraphicArrow)shape).HeadSizePercent);
+                }
                 Assert.Equal(tool, canvas.Tool);
 
                 if (tool == ToolType.Rectangle)
@@ -245,7 +307,7 @@ namespace Prisc.Ui.Tests
             CultureInfo.CurrentUICulture = new CultureInfo(language);
             PriscRuAcceptanceLocalizationTests.IncludeApplicationResources();
             // The desktop registers control themes once; each headless case has a new app.
-            foreach (var name in new[] { "CompactDropDown", "ThemedDropDown" })
+            foreach (var name in new[] { "CompactDropDown", "ThemedDropDown", "CompactSpinner", "ThemedSpinner" })
             {
                 var uri = new Uri("avares://Prisc.Ui/Controls/" + name + ".axaml");
                 Application.Current.Resources.MergedDictionaries.Add(
@@ -320,7 +382,22 @@ namespace Prisc.Ui.Tests
                 sharedPicker.SetCurrentValue(ThemedDropDown.SelectedItemProperty, BrushInkStyle.Artistic);
                 Assert.Equal(BrushInkStyle.Artistic, editor.BrushStyle);
                 Assert.True(config.HasChanges);
+                Expand(ToolType.Arrow);
+                var headLabel=language=="ru"?"Наконечник":"Arrowhead";
+                var arrowLabel=language=="ru"?"Ровная заполненная":"Straight filled arrow";
+                Assert.Equal(arrowLabel, CompactDropDown.DropdownDisplay(ArrowHeadStyle.StraightFilled));
+                var arrowPicker = config.GetVisualDescendants().OfType<ThemedDropDown>()
+                    .Single(d => d.ItemsSource.Cast<object>().Any(v => v is ArrowHeadStyle));
+                var headSize = config.GetVisualDescendants().OfType<ThemedSpinner>().Single(sp=>
+                    Avalonia.Automation.AutomationProperties.GetName(sp)==headLabel);
+                Assert.Equal(100d,headSize.Value);
+                arrowPicker.SetCurrentValue(ThemedDropDown.SelectedItemProperty,ArrowHeadStyle.StraightFilled);
+                headSize.SetCurrentValue(ThemedSpinner.ValueProperty,150d); Pump();
+                Assert.Equal(ArrowHeadStyle.StraightFilled,editor.GetToolSettings(ToolType.Arrow).ArrowHeadStyle);
+                Assert.Equal(150d,editor.GetToolSettings(ToolType.Arrow).ArrowHeadSizePercent);
                 config.ResetAll(); Pump();
+                Assert.Equal(ArrowHeadStyle.Tapered,editor.GetToolSettings(ToolType.Arrow).ArrowHeadStyle);
+                Assert.Equal(100d,editor.GetToolSettings(ToolType.Arrow).ArrowHeadSizePercent);
                 Assert.Equal(BrushInkStyle.Solid, editor.BrushStyle);
                 Assert.True(editor.GetToolSettings(ToolType.Rectangle).DropShadowEffect);
                 Assert.False(config.HasChanges);

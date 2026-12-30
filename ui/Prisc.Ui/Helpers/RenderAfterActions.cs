@@ -29,23 +29,23 @@ namespace Prisc.UI.Helpers
         /// <param name="outputPath">The file the render wrote.</param>
         /// <param name="copyToClipboard">Put the file on the clipboard as a file-drop list.</param>
         /// <param name="showInFolder">Reveal the file in the file manager.</param>
-        public static async Task RunAsync(Window host, string outputPath, bool copyToClipboard, bool showInFolder, bool sendToTelegram = false)
+        public static async Task RunAsync(Window host, string outputPath, bool copyToClipboard, bool showInFolder, bool sendToTelegram = false, Func<bool> copyAllowed = null)
         {
+            var clipboardHost = host;
             host ??= PickHost();
 
             var exists = !String.IsNullOrEmpty(outputPath) && File.Exists(outputPath);
             var copied = false;
 
-            if (copyToClipboard && exists)
+            copyAllowed ??= WindowNativeExtensions.ClipboardGesture(clipboardHost);
+            if (copyToClipboard && exists && copyAllowed())
             {
                 try
                 {
-                    // no window needed on Windows — SetClipboardFiles goes straight to CF_HDROP
-                    // there and ignores both arguments, so a render that outlived its editor (or
-                    // finished in a tray-only session) still copies. The other platforms need a
-                    // top-level and quietly do nothing without one.
-                    await ClipboardImpl.SetClipboardFiles(host?.Clipboard, host?.StorageProvider, outputPath);
-                    copied = true;
+                    // This is a deferred optional action, not an explicit new Copy click.
+                    // The origin window must still be foreground when the clipboard opens.
+                    copied = await ClipboardImpl.SetClipboardFiles(clipboardHost.Clipboard, clipboardHost.StorageProvider,
+                        copyAllowed, outputPath);
                 }
                 catch (Exception ex)
                 {

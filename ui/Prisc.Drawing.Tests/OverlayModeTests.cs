@@ -216,8 +216,9 @@ namespace Prisc.Drawing.Tests
         [AvaloniaFact]
         public void Eraser_InTheEditor_AlsoStaysActive_AndADoubleClickIsTwoClicks()
         {
-            // the eraser is overlay-only in practice, but its gates must not depend on the mode
+            // Explicitly exercise the preserved whole-object mode in the normal editor.
             var canvas = new DrawingCanvas { Tool = ToolType.Eraser };
+            canvas.ToolEraser.WholeObjectsForTest = true;
             var window = Host(canvas);
             var a = Rect(10, 10, 30, 30);
             canvas.GraphicsList.Add(a);

@@ -12,6 +12,10 @@ namespace Prisc.Drawing.Tools
         private readonly Action<T> _end;
 
         private T _instance;
+        internal override Point? KeyboardStrokeTip => _instance != null && !HasDelegatedPress ? LastMouseMovePt : null;
+
+        internal override Vector? DrawnDirection => _instance is GraphicLine line
+            ? line.LineEnd - line.LineStart : null;
 
         public ToolDraggable(Func<Cursor> cursor, Func<Point, T> create, Action<Point, T> update, Action<T> end = null, SnapMode snapMode = SnapMode.None)
             : base(cursor, snapMode)
@@ -46,6 +50,7 @@ namespace Prisc.Drawing.Tools
             // to a render frame. A new shape must read the tool defaults, not the shape we left.
             if (canvas.SubjectType == "Selection" && canvas.KeepDrawingToolSelected && !canvas.IsOverlayMode)
                 canvas.ResyncToolSettings();
+            LastMouseMovePt = pt;
             _instance = _create(pt);
             _instance.IsSelected = true;
             canvas.GraphicsList.Add(_instance);

@@ -92,6 +92,10 @@ namespace Prisc.UI.DrawOnScreen
                     new DoubleTransition { Property = OpacityProperty, Duration = HideFade },
                 },
             };
+            // A click-through/no-activate ink window leaves the other app's clipboard alone.
+            // Only the explicit text-editing exception can grant this real TextBox a paste.
+            FocusedTextClipboard.Attach(this, () => !ClickThrough && Canvas.IsTextEditing
+                && WindowNativeExtensions.CanAccessClipboard(this));
             // the keystroke rows ride above the ink as a sibling, outside the canvas: hiding the ink
             // fades the canvas alone, and the keys are never a graphic the user could erase
             Keystrokes = new KeystrokeOverlay();

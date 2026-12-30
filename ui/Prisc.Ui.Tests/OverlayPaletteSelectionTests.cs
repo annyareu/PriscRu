@@ -16,6 +16,8 @@ using Prisc.Config;
 using Prisc.Drawing;
 using Prisc.Drawing.Graphics;
 using Prisc.UI.Controls.Tray;
+using Prisc.UI.Controls;
+using Avalonia.VisualTree;
 using Prisc.UI.Dialogs.ColorPicker;
 using Prisc.UI.DrawOnScreen;
 using Prisc.UI.Helpers;
@@ -89,6 +91,8 @@ public class OverlayPaletteSelectionTests
         public void Color(int i) => Click(Field<List<TraySwatch>>(Toolbar, "_swatches")[i]);
         public void Size(int i) => Click(Field<List<TrayDotButton>>(Toolbar, "_sizes")[i]);
         public void Custom() => Click(Field<TraySwatch>(Toolbar, "_customColor"));
+        public TrayButton DeleteTile => Field<TrayButton>(Toolbar, "_deleteSelection");
+        public void DeleteSelected() => Click(DeleteTile);
         public TrayButton Tile(ToolType tool) => Field<List<(ToolType Tool, TrayButton Button)>>(Toolbar, "_tools")
             .Single(x => x.Tool == tool).Button;
         public void PickTool(ToolType tool) => Click(Tile(tool));
@@ -110,6 +114,39 @@ public class OverlayPaletteSelectionTests
                 new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.RightButtonReleased),
                 KeyModifiers.None, MouseButton.Right));
             Pump();
+        }
+        private MenuFlyout OpenArrowMenu()
+        {
+            var button = Tile(ToolType.Arrow);
+            var pointer = new Avalonia.Input.Pointer(52, PointerType.Mouse, true);
+            var point = button.TranslatePoint(new Point(5, 5), Toolbar)!.Value;
+            button.RaiseEvent(new PointerPressedEventArgs(button, pointer, Toolbar, point, 0,
+                new PointerPointProperties(RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed),
+                KeyModifiers.None, 1));
+            Pump();
+            var menu = Field<MenuFlyout>(Toolbar, "_toolStyleMenu");
+            Assert.NotNull(menu);
+            return menu;
+        }
+        public void PickArrowHeadFromMenu(ArrowHeadStyle style)
+        {
+            var menu=OpenArrowMenu();
+            Assert.Equal(5,menu.Items.OfType<MenuItem>().Count()); // four kinds and one size submenu
+            var item = menu.Items.OfType<MenuItem>().ElementAt((int)style);
+            Assert.Equal(Session.ArrowStyleForMenu == style, item.IsChecked);
+            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            menu.Hide(); Pump();
+        }
+        public void PickArrowHeadSizeFromMenu(double percent)
+        {
+            var menu=OpenArrowMenu();
+            var sizeMenu=menu.Items.OfType<MenuItem>().Last();
+            var items=sizeMenu.Items.OfType<MenuItem>().ToArray();
+            Assert.Equal(7,items.Length);
+            var item=items.Single(i => (string)i.Header==$"{percent:0}%");
+            Assert.Equal(Session.ArrowHeadSizeForMenu==percent,item.IsChecked);
+            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            menu.Hide(); Pump();
         }
         public ColorDialog Picker => Field<ColorDialog>(Session, "_colorDialog");
         public DrawingCanvas Canvas(int i = 0) => Windows[i].Canvas;
@@ -168,6 +205,161 @@ public class OverlayPaletteSelectionTests
             Pump();
             SettingsRoot.Current = _oldSettings;
         }
+    }
+
+    [AvaloniaFact]
+    public void CtrlASelectsOverlayObjectsAndDeleteTileMatchesDeleteShortcutAcrossScreens()
+    {
+        using var f = new Fixture(two: true);
+        f.PickTool(ToolType.Rectangle);
+        f.Draw(0, new Point(24, 24), new Point(125, 100));
+        f.Draw(1, new Point(35, 38), new Point(140, 110));
+        Assert.False(f.DeleteTile.IsEnabled);
+        f.RightClickSelectionTile();
+        f.Key(Key.None, RawInputModifiers.Control, PhysicalKey.A, "ф");
+        Assert.True(f.Session.State.SelectionLocked);
+        Assert.Single(f.Canvas(0).GraphicsList.SelectedItems);
+        Assert.Single(f.Canvas(1).GraphicsList.SelectedItems);
+        Assert.True(f.DeleteTile.IsEnabled);
+        f.DeleteSelected();
+        Assert.Empty(f.Canvas(0).GraphicsList);
+        Assert.Empty(f.Canvas(1).GraphicsList);
+        Assert.False(f.DeleteTile.IsEnabled);
+        f.Key(Key.None, RawInputModifiers.Control, PhysicalKey.Z, "я");
+        Assert.Single(f.Canvas(0).GraphicsList);
+        Assert.Single(f.Canvas(1).GraphicsList);
+        f.PickTool(ToolType.Rectangle);
+        f.Key(Key.A, RawInputModifiers.Control, PhysicalKey.A, "a");
+        f.Key(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, "");
+        Assert.Empty(f.Canvas(0).GraphicsList);
+        Assert.Empty(f.Canvas(1).GraphicsList);
+    }
+
+    [AvaloniaFact]
+    public void ApprovedBrushExplicitPointerAndGreenSControlSelectionChangeOnlySelectedInkWidth()
+    {
+        using var f = new Fixture();
+        f.PickTool(ToolType.Brush);
+        f.Size(0);
+        f.Draw(0, new Point(40, 50), new Point(210, 50));
+        f.Draw(0, new Point(40, 150), new Point(210, 150));
+        var strokes = f.Canvas().GraphicsList.Cast<GraphicBrush>().ToArray();
+        Assert.Equal(2, strokes.Length);
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+        var narrow = strokes[1].Bounds.Height;
+        var unchanged = strokes[0].Bounds.Height;
+
+        // The click of S tile selects Pointer persistently. Hit frontmost brush in
+        // fake-headless geometry; companion Skia test verifies precise actual hit/pixels.
+        f.PickTool(ToolType.Pointer);
+        Assert.Same(strokes[1], f.Select(0, new Point(90, 150)));
+        f.Size(2);
+        Assert.Equal(DrawPalette.LineWidthFor(ToolType.Brush, DrawPalette.Sizes[2]), strokes[1].LineWidth);
+        Assert.True(strokes[1].Bounds.Height > narrow * 2, $"render outline height {narrow} -> {strokes[1].Bounds.Height}");
+        Assert.Equal(unchanged, strokes[0].Bounds.Height);
+        var thick = strokes[1].Bounds.Height;
+
+        // Approved green S lock persists with Brush as original drawing tool. Ctrl click
+        // explicitly selects an existing freehand stroke; it never creates another dab.
+        f.PickTool(ToolType.Brush);
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+        f.RightClickSelectionTile();
+        Assert.True(f.Session.State.SelectionLocked);
+        f.CtrlClick(0, new Point(90, 150));
+        Assert.Same(strokes[1], Assert.Single(f.Canvas().GraphicsList.SelectedItems));
+        Assert.Equal(2, f.Canvas().GraphicsList.Count);
+        Assert.True(f.Session.State.SelectionLocked);
+        Assert.Equal(ToolType.Brush, f.Session.State.EffectiveTool);
+        f.Size(3);
+        Assert.True(strokes[1].Bounds.Height > thick);
+        Assert.Equal(unchanged, strokes[0].Bounds.Height);
+        f.Draw(0, new Point(40, 260), new Point(210, 260));
+        Assert.Equal(3, f.Canvas().GraphicsList.Count);
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+    }
+
+    [AvaloniaFact]
+    public void ApprovedUnlockedCtrlDrawsAsBeforeAndDoesNotActivateSelectionMode()
+    {
+        using var f = new Fixture();
+        f.PickTool(ToolType.Rectangle);
+        f.Draw(0, new Point(40, 30), new Point(130, 110));
+        var p = f.Press(0, new Point(180, 130), KeyModifiers.Control);
+        Assert.False(f.Session.State.SelectionLocked);
+        Assert.False(f.Session.State.ControlSelectionGesture);
+        Assert.Equal(ToolType.Rectangle, f.Session.State.EffectiveTool);
+        f.Move(0, p, new Point(260, 200), KeyModifiers.None);
+        f.Release(0, p, new Point(260, 200), KeyModifiers.None);
+        Assert.Equal(2, f.Canvas().GraphicsList.Count);
+        Assert.All(f.Canvas().GraphicsList, item => Assert.IsType<GraphicRectangle>(item));
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+    }
+
+    [AvaloniaFact]
+    public void ApprovedHeldSSelectsBrushUntilKeyReleaseAndCanChangeWidthWhileHeld()
+    {
+        using var f = new Fixture();
+        f.PickTool(ToolType.Brush);
+        f.Size(0);
+        f.Draw(0, new Point(40, 50), new Point(210, 50));
+        var stroke = Assert.IsType<GraphicBrush>(Assert.Single(f.Canvas().GraphicsList));
+        var narrow = stroke.Bounds.Height;
+        f.Toolbar.KeyPress(Key.S, RawInputModifiers.None, PhysicalKey.S, "s");
+        Assert.True(f.Session.State.SelectionHeld);
+        Assert.Equal(ToolType.Pointer, f.Session.State.EffectiveTool);
+        Assert.Same(stroke, f.Select(0, new Point(90, 50)));
+        f.Size(2);
+        Assert.True(stroke.Bounds.Height > narrow * 2);
+        f.Toolbar.KeyRelease(Key.S, RawInputModifiers.None, PhysicalKey.S, "s");
+        Fixture.Pump();
+        Assert.False(f.Session.State.SelectionHeld);
+        Assert.Equal(ToolType.Brush, f.Session.State.EffectiveTool);
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+    }
+
+    [AvaloniaFact]
+    public void ExistingSizeDotsChangeCommittedSelectedTextAndNotOtherText()
+    {
+        using var f = new Fixture();
+        f.PickTool(ToolType.Text);
+        f.Size(0);
+        GraphicText AddText(Point point, string value)
+        {
+            f.Draw(0, point, point);
+            Assert.True(f.Canvas().IsTextEditing);
+            Assert.Single(f.Canvas().Children.OfType<TextBox>()).Text = value;
+            f.Canvas().CommitTextEdit(); Fixture.Pump();
+            return Assert.IsType<GraphicText>(f.Canvas().GraphicsList.Last());
+        }
+        var a = AddText(new Point(120, 80), "Text A");
+        var b = AddText(new Point(120, 240), "Text B");
+        Assert.Equal(DrawPalette.Sizes[0].TextSize, a.FontSize);
+        Assert.Equal(a.FontSize, b.FontSize);
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+        f.Size(1); // no selection edits the future text default, not either committed text
+        Assert.Equal(DrawPalette.Sizes[0].TextSize, a.FontSize);
+        Assert.Equal(a.FontSize, b.FontSize);
+        f.PickTool(ToolType.Pointer);
+        Assert.Same(a, f.Select(0, a.Bounds.Center));
+        int appends = 0;
+        f.Canvas().HistoryAppended += (_, _) => appends++;
+        var priorBounds = a.Bounds;
+        f.Size(2);
+        Assert.Equal(DrawPalette.Sizes[2].TextSize, a.FontSize);
+        Assert.True(a.Bounds.Width > priorBounds.Width);
+        Assert.Equal(DrawPalette.Sizes[0].TextSize, b.FontSize);
+        Assert.Equal(1, appends);
+        Assert.True(a.IsSelected);
+        Assert.False(f.Canvas().IsTextEditing);
+        f.Size(2);
+        Assert.Equal(1, appends);
+        f.Session.Undo(); Assert.Equal(DrawPalette.Sizes[0].TextSize, a.FontSize);
+        f.PickTool(ToolType.Text);
+        f.Size(3);
+        var c = AddText(new Point(300, 180), "New");
+        Assert.Equal(DrawPalette.Sizes[3].TextSize, c.FontSize);
+        Assert.Equal(DrawPalette.Sizes[0].TextSize, a.FontSize);
+        Assert.Equal(DrawPalette.Sizes[0].TextSize, b.FontSize);
     }
 
     [AvaloniaFact]
@@ -310,6 +502,68 @@ public class OverlayPaletteSelectionTests
         Assert.False(newer.IsSelected);
         Assert.Equal(DrawPalette.Colors[3], newer.ObjectColor);
         Assert.Equal(DrawPalette.Sizes[0].Stroke, newer.LineWidth);
+    }
+
+    [AvaloniaFact]
+    public void ArrowStyleMenuChangesSelectedArrowsOnlyAndPreservesGreenLockAndDefault()
+    {
+        using var f = new Fixture();
+        f.PickTool(ToolType.Arrow);
+        f.PickArrowHeadFromMenu(ArrowHeadStyle.Open);
+        Assert.Equal(ArrowHeadStyle.Open, f.Session.State.ArrowStyle);
+        for (int i = 0; i < 4; i++)
+            f.Draw(0, new Point(45, 50 + 45 * i), new Point(215, 50 + 45 * i));
+        var arrows = f.Canvas().GraphicsList.Cast<GraphicArrow>().ToArray();
+        Assert.All(arrows, a => Assert.Equal(ArrowHeadStyle.Open, a.HeadStyle));
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+        f.RightClickSelectionTile();
+        f.Draw(0, new Point(15, 15), new Point(260, 140), KeyModifiers.Control);
+        Assert.Equal(arrows.Take(2).Cast<GraphicBase>(), f.Canvas().GraphicsList.SelectedItems);
+        f.PickArrowHeadFromMenu(ArrowHeadStyle.DoubleEnded);
+        Assert.True(f.Session.State.SelectionLocked);
+        Assert.Equal(ArrowHeadStyle.Open, f.Session.State.ArrowStyle);
+        Assert.Equal(ArrowHeadStyle.DoubleEnded, f.Session.ArrowStyleForMenu);
+        Assert.Equal(arrows.Take(2).Cast<GraphicBase>(), f.Canvas().GraphicsList.SelectedItems);
+        Assert.All(arrows.Take(2), a => Assert.Equal(ArrowHeadStyle.DoubleEnded, a.HeadStyle));
+        Assert.All(arrows.Skip(2), a => Assert.Equal(ArrowHeadStyle.Open, a.HeadStyle));
+        f.Session.Undo();
+        Assert.All(arrows, a => Assert.Equal(ArrowHeadStyle.Open, a.HeadStyle));
+        f.PickTool(ToolType.Arrow);
+        f.Draw(0, new Point(45, 255), new Point(215, 255));
+        Assert.Equal(ArrowHeadStyle.Open, ((GraphicArrow)f.Canvas().GraphicsList.Last()).HeadStyle);
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+    }
+
+    [AvaloniaFact]
+    public void ArrowHeadSizeMenu_ChangesOnlySelectedArrowsAndKeepsNextArrowSettingsAndLock()
+    {
+        using var f=new Fixture();
+        f.PickTool(ToolType.Arrow);
+        f.PickArrowHeadSizeFromMenu(125);
+        Assert.Equal(125d,f.Session.State.ArrowHeadSizePercent);
+        for(int i=0;i<4;i++) f.Draw(0,new Point(45,50+45*i),new Point(215,50+45*i));
+        var arrows=f.Canvas().GraphicsList.Cast<GraphicArrow>().ToArray();
+        Assert.All(arrows,a=>Assert.Equal(125d,a.HeadSizePercent));
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
+        f.RightClickSelectionTile();
+        f.Draw(0,new Point(15,3),new Point(260,140),KeyModifiers.Control);
+        Assert.Equal(arrows.Take(2).Cast<GraphicBase>(),f.Canvas().GraphicsList.SelectedItems);
+        var width=arrows[0].LineWidth;
+        f.PickArrowHeadFromMenu(ArrowHeadStyle.StraightFilled);
+        f.PickArrowHeadSizeFromMenu(175);
+        Assert.True(f.Session.State.SelectionLocked);
+        Assert.Equal(ArrowHeadStyle.Tapered,f.Session.State.ArrowStyle);
+        Assert.Equal(125d,f.Session.State.ArrowHeadSizePercent);
+        Assert.Equal(175d,f.Session.ArrowHeadSizeForMenu);
+        Assert.All(arrows.Take(2),a=>{Assert.Equal(ArrowHeadStyle.StraightFilled,a.HeadStyle);Assert.Equal(175d,a.HeadSizePercent);Assert.Equal(width,a.LineWidth);});
+        Assert.All(arrows.Skip(2),a=>{Assert.Equal(ArrowHeadStyle.Tapered,a.HeadStyle);Assert.Equal(125d,a.HeadSizePercent);});
+        Assert.Equal(arrows.Take(2).Cast<GraphicBase>(),f.Canvas().GraphicsList.SelectedItems);
+        f.Session.Undo(); Assert.All(arrows,a=>Assert.Equal(125d,a.HeadSizePercent));
+        f.Session.Undo(); Assert.All(arrows,a=>Assert.Equal(ArrowHeadStyle.Tapered,a.HeadStyle));
+        f.PickTool(ToolType.Arrow);f.Draw(0,new Point(45,255),new Point(215,255));
+        var newest=Assert.IsType<GraphicArrow>(f.Canvas().GraphicsList.Last());
+        Assert.Equal(ArrowHeadStyle.Tapered,newest.HeadStyle);Assert.Equal(125d,newest.HeadSizePercent);
+        Assert.Empty(f.Canvas().GraphicsList.SelectedItems);
     }
 
     [AvaloniaFact]
@@ -732,6 +986,47 @@ public class OverlayPaletteSelectionTests
     }
 
     [AvaloniaFact]
+    public void KeyboardStrokeTopSettingAcceptsEveryPositiveIntegerAndStoresSinglePixelSteps()
+    {
+        using var f=new Fixture();
+        f.PickTool(ToolType.Brush);
+        var field=Assert.Single(f.Toolbar.GetVisualDescendants().OfType<KeyboardStrokeStepField>());
+        Assert.True(field.IsVisible);
+        Assert.Equal(1d,field.StepSpinner.SpinAmount);
+        Assert.True(field.StepSpinner.SnapToWholeNumber);
+        Assert.Equal(1d,field.StepSpinner.Min);
+        foreach (var n in new[]{1,17,100,513,2160})
+        {
+            field.StepSpinner.Value=n;
+            Assert.Equal(n,field.StepSpinner.Value);
+        }
+        f.PickTool(ToolType.Text); Assert.False(field.IsVisible);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1.0)] [InlineData(1.5)] [InlineData(2.0)]
+    public void KeyboardStrokeViaToolbarAtMonitorScaling(double dpi)
+    {
+        using var f = new Fixture(two: true);
+        f.Windows[1].SetRenderScaling(dpi);
+        f.PickTool(ToolType.Brush);
+        var a = new Point(50,90); var b = new Point(74,72);
+        var pointer = f.Press(1,a);
+        f.Move(1,pointer,b);
+        f.Toolbar.KeyPress(Key.LeftShift, RawInputModifiers.Shift, PhysicalKey.ShiftLeft, "");
+        for (int i=0;i<6;i++) f.Toolbar.KeyPress(Key.Right, RawInputModifiers.Shift, PhysicalKey.ArrowRight, "");
+        f.Toolbar.KeyRelease(Key.Right,RawInputModifiers.Shift,PhysicalKey.ArrowRight,"");
+        f.Release(1,pointer,b,KeyModifiers.Shift);
+        f.Toolbar.KeyRelease(Key.LeftShift,RawInputModifiers.None,PhysicalKey.ShiftLeft,"");
+        Assert.Empty(f.Canvas(0).GraphicsList);
+        var ink=Assert.IsType<GraphicBrush>(Assert.Single(f.Canvas(1).GraphicsList));
+        var end=ink.Origin+ink.Samples[^1].P;
+        Assert.Equal(b.X+0.8*6/dpi,end.X,5); Assert.Equal(b.Y-0.6*6/dpi,end.Y,5);
+        Assert.True(f.Session.CanUndo); f.Session.Undo();
+        Assert.Empty(f.Canvas(1).GraphicsList);
+    }
+
+    [AvaloniaFact]
     public void CtrlPressedMidDrawNeverBecomesSelectionAndShiftSnapStillWorks()
     {
         using var f = new Fixture();
@@ -863,5 +1158,32 @@ public class OverlayPaletteSelectionTests
         f.Color(5);
         Assert.Equal(ToolType.Brush, f.Session.State.Tool); // historical no-selection behavior
         Assert.Equal(before.ActiveColor, r.ObjectColor);
+    }
+
+    [AvaloniaFact]
+    public void AllOverlayEraserTemporarilyOwnsControlPressWithoutChangingGreenS()
+    {
+        using var f=new Fixture();
+        SettingsRoot.Current=new SettingsRoot();
+        SettingsRoot.Current.Editor.EraserAllOverlays=true;
+        f.PickTool(ToolType.Rectangle);
+        f.Draw(0,new Point(35,40),new Point(160,150));
+        var graphic=Assert.Single(f.Canvas().GraphicsList);
+        f.RightClickSelectionTile();
+        Assert.True(f.Session.State.SelectionLocked);
+        f.PickTool(ToolType.Eraser);
+        var press=f.Press(0,new Point(35,80),KeyModifiers.Control);
+        Assert.False(f.Session.State.ControlSelectionGesture);
+        Assert.Equal(ToolType.Eraser,f.Session.State.EffectiveTool);
+        Assert.False(graphic.IsSelected);
+        f.Release(0,press,new Point(35,80));
+        using(var json=System.Text.Json.JsonDocument.Parse(GraphicsSerializer.SerializeToUtf8Bytes(new[]{graphic})))
+            Assert.Equal(1,json.RootElement[0].GetProperty("eraseStrokes").GetArrayLength());
+        Assert.False(graphic.Locked);
+        Assert.True(f.Session.State.SelectionLocked);
+        f.PickTool(ToolType.Rectangle);
+        f.CtrlClick(0,new Point(35,120));
+        Assert.True(graphic.IsSelected);
+        Assert.True(f.Session.State.SelectionLocked);
     }
 }

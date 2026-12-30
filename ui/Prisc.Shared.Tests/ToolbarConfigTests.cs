@@ -51,15 +51,12 @@ namespace Prisc.Shared.Tests
         [Fact]
         public void ResolveToolbarOrder_StaleRasterEraNames_DroppedAsUnknown()
         {
-            // "Raster"/"Eraser" stand in for ToolType members of the removed raster v1 build that may
-            // linger in persisted settings; they must drop silently ("Raster" no longer parses, and
-            // "Eraser" is live again only as the overlay-only Draw on Screen eraser, which the
-            // resolver scrubs; the raster era's "Brush" is the vector brush tool now, so it stays)
+            // The old Raster name still drops; Eraser is now an editor tool again.
             var editor = new SettingsEditor { ToolbarOrder = new List<string> { "Raster", "Eraser", "Rectangle" } };
             var resolved = ToolbarConfig.ResolveToolbarOrder(editor);
 
-            var expected = new List<ToolType> { ToolType.Rectangle };
-            expected.AddRange(ToolbarConfig.DefaultOrder.Where(t => t != ToolType.Rectangle));
+            var expected = new List<ToolType> { ToolType.Eraser, ToolType.Rectangle };
+            expected.AddRange(ToolbarConfig.DefaultOrder.Where(t => t is not (ToolType.Rectangle or ToolType.Eraser)));
             Assert.Equal(expected, resolved);
         }
 
@@ -110,7 +107,7 @@ namespace Prisc.Shared.Tests
         public void ResolveHiddenTools_StaleRasterEraNames_DroppedAsUnknown()
         {
             var editor = new SettingsEditor { HiddenTools = new List<string> { "Raster", "Eraser" } };
-            Assert.Empty(ToolbarConfig.ResolveHiddenTools(editor));
+            Assert.Equal(new[] { ToolType.Eraser }, ToolbarConfig.ResolveHiddenTools(editor));
         }
     }
 }

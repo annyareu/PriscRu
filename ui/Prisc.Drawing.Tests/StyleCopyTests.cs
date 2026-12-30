@@ -70,7 +70,7 @@ namespace Prisc.Drawing.Tests
         [AvaloniaFact]
         public void CopyStyleToSimilar_ReachesSameTypeOnly_AsOneUndoStep()
         {
-            var source = new GraphicArrow(Colors.Lime, 9, new Point(0, 0), new Point(50, 0)) { DashStyle = LineDashStyle.Dashed, DropShadowEffect = false };
+            var source = new GraphicArrow(Colors.Lime, 9, new Point(0, 0), new Point(50, 0)) { DashStyle = LineDashStyle.Dashed, DropShadowEffect = false, HeadStyle = ArrowHeadStyle.Open };
             var arrow = new GraphicArrow(Colors.Red, 3, new Point(0, 10), new Point(50, 10));
             var line = new GraphicLine(Colors.Red, 3, new Point(0, 20), new Point(50, 20));
             var canvas = MakeCanvas(source, arrow, line);
@@ -82,12 +82,15 @@ namespace Prisc.Drawing.Tests
             Assert.Equal(9, arrow.LineWidth);
             Assert.Equal(LineDashStyle.Dashed, arrow.DashStyle);
             Assert.False(arrow.DropShadowEffect);
+            Assert.Equal(ArrowHeadStyle.Open, arrow.HeadStyle);
             Assert.True(line.DropShadowEffect);
             var defaults = new SavedToolSettings();
             Assert.True(canvas.CopyStyleToSettings(defaults));
             Assert.False(defaults.Clone().DropShadowEffect);
+            Assert.Equal(ArrowHeadStyle.Open, defaults.Clone().ArrowHeadStyle);
             defaults.ResetToDefault(ToolType.Arrow);
             Assert.True(defaults.DropShadowEffect);
+            Assert.Equal(ArrowHeadStyle.Tapered, defaults.ArrowHeadStyle);
             // an arrow is a line, but not the same kind of graphic
             Assert.Equal(Colors.Red, line.ObjectColor);
             Assert.Equal(3, line.LineWidth);
@@ -95,6 +98,7 @@ namespace Prisc.Drawing.Tests
             canvas.Undo();
             var restored = Assert.IsType<GraphicArrow>(canvas.GraphicsList[1]);
             Assert.True(restored.DropShadowEffect);
+            Assert.Equal(ArrowHeadStyle.Tapered, restored.HeadStyle);
             Assert.Equal(Colors.Red, restored.ObjectColor);
             Assert.Equal(3, restored.LineWidth);
         }

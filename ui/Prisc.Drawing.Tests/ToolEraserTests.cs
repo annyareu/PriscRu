@@ -40,6 +40,7 @@ namespace Prisc.Drawing.Tests
             foreach (var g in graphics)
                 canvas.GraphicsList.Add(g);
             canvas.AddCommandToHistory(false); // baseline, so a deletion is undoable
+            canvas.ToolEraser.WholeObjectsForTest = true;
             canvas.Tool = ToolType.Eraser;
             return canvas;
         }

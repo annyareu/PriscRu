@@ -52,15 +52,43 @@ namespace Prisc.Drawing.Graphics
     internal sealed class ImageRegionMarquee : GraphicSelectionRectangle
     {
         internal const int Outside = -1, Body = 0;
-        internal override int HandleCount => 8;
+        internal RegionShape Shape { get; }
+        internal override int HandleCount => Shape?.IsPolygon == true ? Shape.Vertices.Count : 8;
+        protected override bool IsRotationTracker(int handleNum) => false;
 
-        internal ImageRegionMarquee(Rect rect) : base(rect) { }
+        internal ImageRegionMarquee(RegionShape shape) : base(shape.Bounds) { Shape = shape; }
+        internal override Point GetHandle(int number, DpiScale scale) =>
+            Shape?.IsPolygon == true ? Shape.Vertices[number - 1] : base.GetHandle(number, scale);
+        internal override Avalonia.Input.Cursor GetHandleCursor(int number) =>
+            Shape?.IsPolygon == true ? CursorResources.Move : base.GetHandleCursor(number);
+        internal override void Draw(DrawingContext context, DpiScale scale)
+        {
+            if (!Shape.IsPolygon) { base.Draw(context, scale); return; }
+            var geometry = Shape.Geometry;
+            context.DrawGeometry(null, RenderResources.GetPen(Colors.White, scale.DpiScaleX), geometry);
+            context.DrawGeometry(null, RenderResources.GetPen(Colors.Black, scale.DpiScaleX, RenderResources.Dash4x4), geometry);
+        }
+
+        internal ImageRegionMarquee(Rect rect) : this(RegionShape.Rectangle(rect)) { }
 
         internal void DrawHandles(DrawingContext context, DpiScale scale) => DrawTrackers(context, scale);
 
         internal int HitPart(Point pt, DpiScale scale)
         {
             var r = UnrotatedBounds;
+            if (Shape.IsPolygon)
+            {
+                int hit = Shape.Contains(pt) ? Body : Outside;
+                double best = double.PositiveInfinity;
+                for (int i = 1; i <= HandleCount; i++)
+                {
+                    if (!GetHandleRectangle(i, scale).Contains(pt)) continue;
+                    var d = pt - GetHandle(i, scale);
+                    var distance = d.X * d.X + d.Y * d.Y;
+                    if (distance < best) { best = distance; hit = i; }
+                }
+                return hit;
+            }
             // Keep a movable centre even when a tiny region's handles overlap.
             if (Math.Abs(pt.X - r.Center.X) < r.Width / 4 && Math.Abs(pt.Y - r.Center.Y) < r.Height / 4)
                 return Body;

@@ -18,8 +18,9 @@ namespace Prisc.Drawing.Graphics
     /// that <see cref="FreehandStroke"/> rebuilds from them, a pure function, so what you saw while
     /// drawing is exactly what gets saved and a lift never changes the stroke. The outline is local
     /// to the origin, so Move is a translation of the origin and the geometry survives it. There
-    /// are no handles (nothing to resize without re-widening the ink); the selection chrome is a
-    /// dashed marquee, like text.
+    /// are normally no handles: the selection chrome is a dashed marquee. Double-clicking an
+    /// existing stroke enables a transient transform frame; its persisted affine transform moves
+    /// the finished outline without rewriting the timed samples or recomputing pressure.
     ///
     /// The outline is kept by a <see cref="FreehandStrokeBuilder"/> that only redoes the few points
     /// at the tip per pointer event, whether the stroke is being drawn or was just loaded (a cold
@@ -85,6 +86,64 @@ namespace Prisc.Drawing.Graphics
 
         private Point _origin;
         private Sample[] _samples = Array.Empty<Sample>();
+        // Identity defaults preserve all existing session, history and clipboard strokes.
+        private double _strokeScaleX = 1, _strokeScaleY = 1, _strokeAngle;
+        [Transient] private bool _transformEditing;
+        [Transient] private Geometry _worldOutline;
+        [Transient] private Geometry _worldOutlineLocal;
+        [Transient] private Matrix _worldOutlineTransform;
+
+        private static double ValidScale(double value) => double.IsFinite(value) && value > 0 ? Math.Clamp(value, 0.001, 1000) : 1;
+        private static double ValidAngle(double value) => double.IsFinite(value) ? ((value % 360 + 540) % 360) - 180 : 0;
+        internal double StrokeScaleX => ValidScale(_strokeScaleX);
+        internal double StrokeScaleY => ValidScale(_strokeScaleY);
+        internal double StrokeAngle => ValidAngle(_strokeAngle);
+        internal bool HasStrokeTransform => StrokeScaleX != 1 || StrokeScaleY != 1 || StrokeAngle != 0;
+        internal Matrix StrokeOrientation => Matrix.CreateRotation(StrokeAngle * Math.PI / 180) * Matrix.CreateTranslation(_origin.X, _origin.Y);
+        internal Matrix StrokeTransform => Matrix.CreateScale(StrokeScaleX, StrokeScaleY) * StrokeOrientation;
+        internal bool TransformEditing => _transformEditing && ShowsHandles && !Hidden;
+
+        public override bool IsSelected
+        {
+            get => base.IsSelected;
+            set { if (!value) EndTransformEditing(); base.IsSelected = value; }
+        }
+        public override bool Locked
+        {
+            get => base.Locked;
+            set { if (value) EndTransformEditing(); base.Locked = value; }
+        }
+        public override bool Hidden
+        {
+            get => base.Hidden;
+            set { if (value) EndTransformEditing(); base.Hidden = value; }
+        }
+
+        internal void EndTransformEditing(bool notify = true)
+        {
+            if (!_transformEditing) return;
+            _transformEditing = false;
+            if (notify) OnPropertyChanged(nameof(TransformEditing));
+        }
+
+        internal override void Activate(DrawingCanvas canvas)
+        {
+            if (Locked || Hidden || SampleCount == 0) return;
+            canvas.UnselectAllExcept(this);
+            IsSelected = true;
+            _transformEditing = !_transformEditing;
+            OnPropertyChanged(nameof(TransformEditing));
+        }
+
+        private void SetStrokeTransform(Point origin, double sx, double sy, double angle)
+        {
+            if (!double.IsFinite(origin.X) || !double.IsFinite(origin.Y)) return;
+            sx = ValidScale(sx); sy = ValidScale(sy); angle = ValidAngle(angle);
+            if (origin == _origin && sx == StrokeScaleX && sy == StrokeScaleY && angle == StrokeAngle) return;
+            _origin = origin; _strokeScaleX = sx; _strokeScaleY = sy; _strokeAngle = angle;
+            // Single cache/view notification; the pointer gesture commits one undo step.
+            OnPropertyChanged(nameof(StrokeTransform));
+        }
 
         // not persisted by GraphicsSerializer: the stroke being drawn grows here (amortized
         // appends) and is published to _samples once by EndStroke, so a long stroke is not
@@ -142,6 +201,8 @@ namespace Prisc.Drawing.Graphics
             base.DeclarePropertyEffects(map);
             map[nameof(Origin)] = InvalidationAspects.Bounds; // the outline is local: only where it sits changes
             map[nameof(Samples)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry;
+            map[nameof(StrokeTransform)] = InvalidationAspects.Bounds;
+            map[nameof(TransformEditing)] = InvalidationAspects.None;
         }
 
         // the geometry is local to the origin, so a translation stales nothing (see Move)
@@ -230,32 +291,121 @@ namespace Prisc.Drawing.Graphics
                 _stroke = null;
         }
 
-        // ---- handles: none --------------------------------------------------------------------
+        // ---- explicit transform handles -------------------------------------------------------
 
-        internal override int HandleCount => 0;
+        internal override int HandleCount => TransformEditing ? 9 : 0;
 
-        internal override Point GetHandle(int handleNumber, DpiScale uiscale) => _origin;
+        private Rect LocalInkBounds => SampleCount == 0
+            ? new Rect(-Size / 2, -Size / 2, Size, Size) : GetOutline().Bounds;
 
-        internal override Cursor GetHandleCursor(int handleNumber) => HelperFunctions.DefaultCursor;
+        private static Point FramePoint(Rect r, int handle) => handle switch
+        {
+            1 => r.TopLeft, 2 => new Point(r.Center.X, r.Top), 3 => r.TopRight,
+            4 => new Point(r.Right, r.Center.Y), 5 => r.BottomRight,
+            6 => new Point(r.Center.X, r.Bottom), 7 => r.BottomLeft,
+            8 => new Point(r.Left, r.Center.Y), _ => r.Center,
+        };
+
+        internal override Point GetHandle(int handleNumber, DpiScale uiscale)
+        {
+            var r = LocalInkBounds;
+            if (handleNumber == 9)
+            {
+                // Rotation knob is 32 canvas UI units outside the right edge, never itself scaled.
+                var local = new Point(r.Right + 32 * uiscale.DpiScaleX / StrokeScaleX, r.Center.Y);
+                return local * StrokeTransform;
+            }
+            return FramePoint(r, handleNumber) * StrokeTransform;
+        }
+
+        internal override Cursor GetHandleCursor(int handleNumber)
+        {
+            if (handleNumber < 1 || handleNumber > 9) return HelperFunctions.DefaultCursor;
+            if (handleNumber == 9) return CursorResources.Rotate;
+            int cursor = (int)Math.Floor((45 * handleNumber + StrokeAngle + 272.5) / 5);
+            return CursorResources.GetResizeCursor((cursor % 36 + 36) % 36);
+        }
+
+        internal sealed record TransformDrag(int Handle, Rect Local, Point Grab, Point Pressed,
+            Point Anchor, Point AnchorWorld, Point CenterWorld, double X, double Y, double Angle);
+
+        internal TransformDrag BeginTransformDrag(int handle, Point pressed, DpiScale dpi)
+        {
+            if (!TransformEditing || handle is < 1 or > 9) return null;
+            var r = LocalInkBounds;
+            if (r.Width <= 1e-8 || r.Height <= 1e-8) return null;
+            var anchor = handle == 9 ? r.Center : FramePoint(r, (handle + 3) % 8 + 1);
+            return new TransformDrag(handle, r, GetHandle(handle, dpi), pressed, anchor,
+                anchor * StrokeTransform, r.Center * StrokeTransform, StrokeScaleX, StrokeScaleY, StrokeAngle);
+        }
+
+        internal void MoveTransformTo(Point point, TransformDrag drag, KeyModifiers modifiers)
+        {
+            if (drag == null || Locked || Hidden || !TransformEditing) return;
+            bool shift = (modifiers & KeyModifiers.Shift) != 0;
+            if (drag.Handle == 9)
+            {
+                double Phase(Point p) => Math.Atan2(p.Y - drag.CenterWorld.Y, p.X - drag.CenterWorld.X) * 180 / Math.PI;
+                double angle = drag.Angle + Phase(point) - Phase(drag.Pressed);
+                if (shift) angle = Math.Round(angle / 15) * 15;
+                var centerOffset = drag.Local.Center * (Matrix.CreateScale(drag.X, drag.Y) * Matrix.CreateRotation(angle * Math.PI / 180));
+                SetStrokeTransform(drag.CenterWorld - new Vector(centerOffset.X, centerOffset.Y), drag.X, drag.Y, angle);
+                return;
+            }
+
+            // Use the original local frame and opposite anchor throughout the entire drag. Correct
+            // for pressing anywhere inside the knob rather than teleporting it to the cursor.
+            var desiredWorld = point - (drag.Pressed - drag.Grab);
+            var displacement = desiredWorld - drag.AnchorWorld;
+            var oriented = new Point(displacement.X, displacement.Y) * Matrix.CreateRotation(-drag.Angle * Math.PI / 180);
+            var delta = FramePoint(drag.Local, drag.Handle) - drag.Anchor;
+            double sx = drag.X, sy = drag.Y;
+            double minX = Math.Min(1000, Math.Max(0.001, 1 / drag.Local.Width));
+            double minY = Math.Min(1000, Math.Max(0.001, 1 / drag.Local.Height));
+            if (shift && drag.Handle is 1 or 3 or 5 or 7)
+            {
+                double ix = delta.X * drag.X, iy = delta.Y * drag.Y;
+                double factor = (oriented.X * ix + oriented.Y * iy) / (ix * ix + iy * iy);
+                var upper = Math.Min(1000 / drag.X, 1000 / drag.Y);
+                var lower = Math.Min(upper, Math.Max(minX / drag.X, minY / drag.Y));
+                factor = Math.Clamp(factor, lower, upper);
+                sx *= factor; sy *= factor;
+            }
+            else
+            {
+                if (Math.Abs(delta.X) > 1e-8) sx = Math.Clamp(oriented.X / delta.X, minX, 1000);
+                if (Math.Abs(delta.Y) > 1e-8) sy = Math.Clamp(oriented.Y / delta.Y, minY, 1000);
+            }
+            var offset = drag.Anchor * (Matrix.CreateScale(sx, sy) * Matrix.CreateRotation(drag.Angle * Math.PI / 180));
+            SetStrokeTransform(drag.AnchorWorld - new Vector(offset.X, offset.Y), sx, sy, drag.Angle);
+        }
 
         internal override void MoveHandleTo(Point point, int handleNumber)
-        { }
+        {
+            var dpi = new DpiScale(1, 1);
+            MoveTransformTo(point, BeginTransformDrag(handleNumber, GetHandle(handleNumber, dpi), dpi), KeyModifiers.None);
+        }
 
         // ---- hit testing ----------------------------------------------------------------------
 
-        private Point ToLocal(Point point) => new Point(point.X - _origin.X, point.Y - _origin.Y);
+        private Point ToLocal(Point point) => HasStrokeTransform
+            ? point * StrokeTransform.Invert() : new Point(point.X - _origin.X, point.Y - _origin.Y);
 
         internal override bool Contains(Point point) => GetOutline().FillContains(ToLocal(point));
 
-        // the ink itself, plus a margin so a thin, fast stroke stays clickable
+        // The ink itself, plus the same canvas-sized margin so shrinking or stretching the
+        // object doesn't make a huge or unclickably narrow selection tolerance.
         internal override int MakeHitTest(Point point, DpiScale uiscale)
         {
+            if (TransformEditing)
+                for (int i = 1; i <= HandleCount; i++)
+                    if (GetHandleRectangle(i, uiscale).Contains(point)) return i;
             var local = ToLocal(point);
             var stroke = GetOutline();
-            if (stroke.FillContains(local) ||
-                stroke.StrokeContains(RenderResources.GetPen(Colors.Black, 8 * uiscale.DpiScaleX), local))
+            var hitPen = RenderResources.GetPen(Colors.Black, 8 * uiscale.DpiScaleX);
+            if (stroke.FillContains(local) || (HasStrokeTransform
+                ? WorldOutline().StrokeContains(hitPen, point) : stroke.StrokeContains(hitPen, local)))
                 return 0;
-
             return -1;
         }
 
@@ -290,6 +440,7 @@ namespace Prisc.Drawing.Graphics
         {
             base.TrimTransientCaches();
             _stroke = null;
+            _worldOutline = _worldOutlineLocal = null;
         }
 
         // ---- geometry / rendering -------------------------------------------------------------
@@ -327,6 +478,7 @@ namespace Prisc.Drawing.Graphics
                 return new Rect(_origin.X - size / 2, _origin.Y - size / 2, size, size);
             }
 
+            if (HasStrokeTransform) return WorldOutline().Bounds;
             return GetOutline().Bounds.Translate(new Vector(_origin.X, _origin.Y));
         }
 
@@ -336,7 +488,7 @@ namespace Prisc.Drawing.Graphics
                 return;
 
             var stroke = GetOutline();
-            using (ctx.PushTransform(Matrix.CreateTranslation(_origin.X, _origin.Y)))
+            using (ctx.PushTransform(StrokeTransform))
             {
                 if (stroke.Settled == null)
                 {
@@ -365,11 +517,8 @@ namespace Prisc.Drawing.Graphics
             }
         }
 
-        internal override void DrawHoverOutline(DrawingContext ctx, IPen pen)
+        private Geometry LocalOutline()
         {
-            if (SampleCount == 0)
-                return;
-
             var stroke = GetOutline();
             if (_hoverOutline == null || _hoverOutlineStroke != stroke || _hoverOutlineSamples != stroke.SampleCount)
             {
@@ -378,17 +527,48 @@ namespace Prisc.Drawing.Graphics
                 _hoverOutlineSamples = stroke.SampleCount;
             }
 
-            using (ctx.PushTransform(Matrix.CreateTranslation(_origin.X, _origin.Y)))
-                ctx.DrawGeometry(null, pen, _hoverOutline);
+            return _hoverOutline;
+        }
+
+        private Geometry WorldOutline()
+        {
+            var local = LocalOutline();
+            var matrix = StrokeTransform;
+            if (_worldOutline == null || !ReferenceEquals(_worldOutlineLocal, local) || _worldOutlineTransform != matrix)
+            {
+                _worldOutline = local.Clone();
+                _worldOutline.Transform = new MatrixTransform(matrix);
+                _worldOutlineLocal = local;
+                _worldOutlineTransform = matrix;
+            }
+            return _worldOutline;
+        }
+
+        internal override void DrawHoverOutline(DrawingContext ctx, IPen pen)
+        {
+            if (SampleCount == 0) return;
+            if (HasStrokeTransform) ctx.DrawGeometry(null, pen, WorldOutline());
+            else using (ctx.PushTransform(Matrix.CreateTranslation(_origin.X, _origin.Y)))
+                ctx.DrawGeometry(null, pen, LocalOutline());
         }
 
         internal override void Draw(DrawingContext ctx, DpiScale uiscale)
         {
-            DrawObject(ctx);
+            if (HasEraseMask) DrawMasked(ctx, () => DrawObject(ctx));
+            else DrawObject(ctx);
 
-            // no handles to show, so the selection is the text-style marquee
-            if (ShowsHandles)
-                DrawDashedBorder(ctx, Bounds.Inflate(2 * uiscale.DpiScaleX), 1 * uiscale.DpiScaleX);
+            if (TransformEditing)
+            {
+                var r = LocalInkBounds;
+                // Scale the frame coordinates, not its chrome pen or the knob sizes.
+                var scaled = new Rect(r.Left * StrokeScaleX, r.Top * StrokeScaleY,
+                    r.Width * StrokeScaleX, r.Height * StrokeScaleY);
+                using (ctx.PushTransform(StrokeOrientation))
+                    DrawDashedBorder(ctx, scaled, uiscale.DpiScaleX);
+                DrawTrackers(ctx, uiscale);
+            }
+            else if (ShowsHandles)
+                DrawDashedBorder(ctx, Bounds.Inflate(2 * uiscale.DpiScaleX), uiscale.DpiScaleX);
         }
     }
 }

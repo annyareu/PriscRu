@@ -33,6 +33,8 @@
         <!--  The playback-speed picker: a ToolButton is icon-only, and this one has to show which
               speed is active, so it is a labeled button wearing the same transparent fill and
               white hover veil as the transport buttons beside it.  -->
+        <StreamGeometry x:Key="IconTimelineCut">M6,3 A3,3 0 1 1 3,6 A3,3 0 0 1 6,3 Z M6,15 A3,3 0 1 1 3,18 A3,3 0 0 1 6,15 Z M7,8 L19,20 L21,18 L9,6 Z M7,16 L19,4 L21,6 L9,18 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconTimelinePaste">M8,3 H10 V1 H14 V3 H16 V7 H8 Z M5,4 H7 V8 H17 V4 H19 V22 H5 Z M8,12 H16 V14 H8 Z M8,16 H16 V18 H8 Z</StreamGeometry>
         <ControlTheme x:Key="SpeedButtonTheme" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="White" />
@@ -365,6 +367,19 @@
                     ToolTip.Tip="{loc:T Ui_ScaleThePreviewToFillTheWindowOffCapsItAt100_17996ce0}" />
             </StackPanel>
 
+            <!--  Existing clip operations on the timeline, reachable without a context menu.
+                  One compact group wraps as a unit with the rest of the top bar. -->
+            <StackPanel>
+                <controls:ToolButton x:Name="btnCutClip" Classes="wide" Command="{Binding CommandCut}"
+                    IconPath="{StaticResource IconTimelineCut}" ToolTip.Tip="{Binding CutTip}" AutomationProperties.Name="{Binding CutTip}" />
+                <controls:ToolButton x:Name="btnCopyClip" Classes="wide" Command="{Binding CommandCopy}"
+                    IconPath="{StaticResource IconCopySmall}" ToolTip.Tip="{Binding CopyTip}" AutomationProperties.Name="{Binding CopyTip}" />
+                <controls:ToolButton x:Name="btnPasteClip" Classes="wide" Command="{Binding CommandPaste}"
+                    IconPath="{StaticResource IconTimelinePaste}" ToolTip.Tip="{Binding PasteTip}" AutomationProperties.Name="{Binding PasteTip}" />
+                <controls:ToolButton x:Name="btnDeleteClip" Classes="wide" Command="{Binding CommandDelete}"
+                    IconPath="{StaticResource IconDelete}" ToolTip.Tip="{Binding DeleteTip}" AutomationProperties.Name="{Binding DeleteTip}" />
+            </StackPanel>
+
             <!--  Rename this session (renamePopup) — first in the docked group so it lands
                   leftmost in the right-hand cluster, beside the star. The tooltip names the
                   session, so it is pushed from code (SyncSessionName) like the star's.  -->
@@ -438,7 +453,7 @@
                 IconPath="{StaticResource IconProcess}"
                 Theme="{StaticResource AccentActionButtonTheme}"
                 AutomationProperties.Name="{loc:T VideoSave_MenuButton}"
-                ToolTip.Tip="{loc:T VideoSave_MenuTooltip}" />
+                ToolTip.Tip="{Binding SaveVideoTip}" />
 
         </controls:DockAndWrapPanel>
 

@@ -1051,6 +1051,7 @@ namespace Prisc.UI
 
             public bool CanUndo => _strokes > 0;
             public bool CanClear => _strokes > 0;
+            public bool CanDeleteSelection => false;
             public event EventHandler Changed;
 
             /// <summary>Close, which the spike answers by leaving.</summary>
@@ -1071,6 +1072,7 @@ namespace Prisc.UI
             public void PickTool(ToolType tool) => Set(State.PickTool(tool));
             public void ClickTool(ToolType tool) => Set(State.ClickTool(tool));
             public void PickArrowStyle(Prisc.Drawing.Graphics.ArrowHeadStyle style) => Set(State.PickArrowStyle(style));
+            public void PickArrowHeadSize(double percent) => Set(State.PickArrowHeadSize(percent));
             public void PickBrushStyle(Prisc.Config.BrushInkStyle style) => Set(State.PickBrushStyle(style));
             public void BeginTemporarySelection() => Set(State.BeginSelection());
             public void EndTemporarySelection() => Set(State.EndSelection());
@@ -1085,6 +1087,7 @@ namespace Prisc.UI
             public void ToggleClickThrough() => Set(State.ToggleClickThrough());
             public void StopDrawing() => Set(State.StopDrawing());
             public void DeleteSelection() { }
+            public void SelectAll() { }
             public void ToggleHide() => Set(State.ToggleHide());
             public void ToggleKeys() => Set(State.ToggleKeys());
             public void SelectColor(int index) => Set(State.SelectColor(index));

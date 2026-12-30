@@ -204,14 +204,18 @@ namespace Prisc.UI.Pages
                 return;
             }
 
-            var clipboard = window?.Clipboard ?? Toast.GetPrimaryClipboard();
+            var allowed = WindowNativeExtensions.ClipboardGesture(window);
+            if (!allowed())
+                return;
+            var clipboard = window.Clipboard;
             if (clipboard == null)
             {
                 await NiceDialog.ShowNoticeAsync(this, NiceDialogIcon.Error, Prisc.Localization.Loc.T("SettingsExtra_0e49443263e8"), Prisc.Localization.Loc.T("SettingsExtra_2428cdff9cb4"));
                 return;
             }
 
-            await ClipboardImpl.SetClipboardText(clipboard, text);
+            if (!await ClipboardImpl.SetClipboardText(clipboard, text, allowed))
+                return;
             Toast.Show(window, chosen.Length == 1
                 ? Prisc.Localization.Loc.T("SettingsExtra_b5f8135a4397")
                 : Prisc.Localization.Loc.T("SettingsExtra_83c343f2bcad", chosen.Length));
@@ -222,13 +226,16 @@ namespace Prisc.UI.Pages
             var window = TopLevel.GetTopLevel(this) as Window;
             var uploads = SettingsRoot.Current.Uploads;
 
-            var clipboard = window?.Clipboard ?? Toast.GetPrimaryClipboard();
+            var allowed = WindowNativeExtensions.ClipboardGesture(window);
+            if (!allowed())
+                return;
+            var clipboard = window.Clipboard;
             string text = null;
             if (clipboard != null)
             {
                 try
                 {
-                    text = await clipboard.TryGetTextAsync();
+                    text = await ClipboardImpl.GetClipboardText(clipboard, allowed);
                 }
                 catch
                 {
@@ -236,6 +243,8 @@ namespace Prisc.UI.Pages
                 }
             }
 
+            if (!allowed())
+                return;
             if (!UploadSettingsTransfer.TryDecode(text, out var payload) || payload.Providers.Count == 0)
             {
                 Toast.Show(window, Prisc.Localization.Loc.T("SettingsExtra_ee91c43f5f3e"), NotificationType.Warning);

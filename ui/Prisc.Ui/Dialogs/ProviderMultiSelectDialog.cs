@@ -4,7 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
+using Prisc.UI.Controls;
 using Avalonia.Media.Imaging;
 
 namespace Prisc.UI.Dialogs
@@ -162,6 +164,18 @@ namespace Prisc.UI.Dialogs
 
                 syncing = false;
                 RefreshActionState();
+            };
+
+            // Select the available rows in this checklist. Import/export still requires its
+            // separate explicit action; Ctrl+A must never read or write provider secrets.
+            wnd.KeyDown += (_, e) =>
+            {
+                if (e.Handled || !wnd.IsActive || !selectAll.IsEnabled || e.Source is TextBox ||
+                    e.KeyModifiers != (OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control) ||
+                    !AcceleratedButton.MatchesAccelerator(e, Key.A))
+                    return;
+                e.Handled = true;
+                selectAll.IsChecked = true;
             };
 
             RefreshActionState();

@@ -197,6 +197,14 @@ namespace Prisc
             set => Set(value);
         }
 
+        /// <summary>Stable identity of the initially opened/captured image. Empty means this
+        /// document had no original image to track; null means a legacy session not yet classified.</summary>
+        public string OriginalImageGraphicId
+        {
+            get => Get<string>();
+            set => Set(value);
+        }
+
         public string CursorImgPath
         {
             get => Get<string>();

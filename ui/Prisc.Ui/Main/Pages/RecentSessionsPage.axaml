@@ -270,6 +270,54 @@
     <controls:FadeEdgeScrollViewer x:Name="SessionScroller" Grid.Row="1">
         <StackPanel Margin="0,0,16,16">
 
+            <!-- The session settings live here, above the list and any empty-state hint.
+                 Use the same compact header/chevron pattern as the preset settings; the
+                 native toggle also supports Tab, Space and Enter. Only this page scrolls. -->
+            <StackPanel x:Name="SessionSettingsPanel" IsVisible="False"
+                        Margin="12,0,0,8" Spacing="6">
+                <ToggleButton x:Name="SessionSettingsToggle" HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch" MinHeight="36" Padding="10,6"
+                              AutomationProperties.Name="{loc:T Tray_Settings}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{loc:T Tray_Settings}" VerticalAlignment="Center" />
+                        <PathIcon x:Name="SessionSettingsChevron" Grid.Column="1"
+                                  Width="10" Height="10" Opacity="0.65"
+                                  VerticalAlignment="Center" Data="{StaticResource IconChevronDown}" />
+                    </Grid>
+                </ToggleButton>
+                <ContentControl x:Name="SessionSettingsBody" IsVisible="False">
+                    <StackPanel Spacing="12">
+                        <ContentControl x:Name="SessionSettingsRows" />
+                        <HeaderedContentControl Header="{loc:T RecentCleanup_Title}" Theme="{StaticResource GroupBox}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="{loc:T RecentCleanup_Description}" TextWrapping="Wrap" Opacity="0.7" />
+                                <WrapPanel ItemSpacing="12" LineSpacing="8">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{loc:T RecentCleanup_From}" />
+                                        <CalendarDatePicker x:Name="CleanupFrom" Width="160"
+                                                            AutomationProperties.Name="{loc:T RecentCleanup_From}"
+                                                            PlaceholderText="{loc:T RecentCleanup_SinceBeginning}" />
+                                    </StackPanel>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{loc:T RecentCleanup_Through}" />
+                                        <CalendarDatePicker x:Name="CleanupThrough" Width="160"
+                                                            AutomationProperties.Name="{loc:T RecentCleanup_Through}"
+                                                            PlaceholderText="{loc:T RecentCleanup_ChooseDate}" />
+                                    </StackPanel>
+                                </WrapPanel>
+                                <TextBlock x:Name="CleanupPreview" TextWrapping="Wrap" />
+                                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                    <Button x:Name="CleanupRangeButton" IsEnabled="False"
+                                            Content="{loc:T RecentCleanup_DeleteRange}" Click="CleanupClicked" />
+                                    <Button x:Name="CleanupAllButton"
+                                            Content="{loc:T RecentCleanup_DeleteAll}" Click="CleanupClicked" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ContentControl>
+            </StackPanel>
+
             <!-- zero state: shown until the first capture exists, and again whenever the header's
                  filter matches nothing. Its wording is set by UpdateEmptyState, which knows which of
                  the two it is. -->

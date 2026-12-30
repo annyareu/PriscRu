@@ -55,6 +55,7 @@ namespace Prisc.UI
         private int _nudgeRepeatCount;
         private ScreenRect _normalBounds; // tracked manually while WindowState == Normal (decision table #55)
         private readonly HashSet<Key> _pressedKeys = new HashSet<Key>(); // repeat tracker (decision table #37)
+        private long _clipboardActivationEpoch;
         private bool _stickyEscapeHeld; // one physical press cannot cancel both stages
 
         // the swatch that opened the mini color picker, so closing the popup puts keyboard focus
@@ -106,6 +107,8 @@ namespace Prisc.UI
         public RelayCommand CommandCopy { get; }
         public RelayCommand CommandCut { get; }
         public RelayCommand CommandPaste { get; }
+        public RelayCommand CommandDeleteSelection { get; }
+        private TextBox _clipboardTextBox;
         public RelayCommand CommandUpload { get; }
 
         // satisfies the XAML compiler's runtime-loader check (AVLN3001); an editor is only
@@ -126,13 +129,15 @@ namespace Prisc.UI
             CommandSave = new RelayCommand { Executed = SaveCommandExecuted, Text = Loc.T("Ui_Save_a0723606"), Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control) };
             CommandSaveAs = new RelayCommand { Executed = SaveAsCommandExecuted, Text = Loc.T("Ui_SaveAs_04c37c25"), Gesture = new SimpleKeyGesture(Key.S, KeyModifiers.Control | KeyModifiers.Shift) };
             CommandCopy = new RelayCommand { Executed = CopyCommandExecuted, Text = Loc.T("Ui_Copy_8e8d126f"), Gesture = new SimpleKeyGesture(Key.C, KeyModifiers.Control) };
-            CommandCut = new RelayCommand { Executed = CutCommandExecuted, Text = Loc.T("Ui_CuT_763e7132"), Gesture = new SimpleKeyGesture(Key.X, KeyModifiers.Control) };
+            CommandCut = new RelayCommand { Executed = CutCommandExecuted, CanExecute = _ => CanCutSelection(), Text = Loc.T("Ui_CuT_763e7132"), Gesture = new SimpleKeyGesture(Key.X, KeyModifiers.Control) };
             CommandPaste = new RelayCommand { Executed = PasteCommandExecuted, Text = Loc.T("Ui_Paste_4bd7e5ee"), Gesture = new SimpleKeyGesture(Key.V, KeyModifiers.Control) };
+            CommandDeleteSelection = new RelayCommand { Executed = _ => DeleteEditorSelection(), CanExecute = _ => CanDeleteSelection(), Text = Loc.T("Ui_Delete_e2d0a549"), Gesture = new SimpleKeyGesture(Key.Delete) };
             CommandUpload = new RelayCommand { Executed = UploadCommandExecuted, Text = Loc.T("Ui_Upload_0b13e21c"), Gesture = new SimpleKeyGesture(Key.U, KeyModifiers.Control) };
 
             DataContext = this;
 
             InitializeComponent();
+            FocusedTextClipboard.Attach(this, () => HasClipboardKeyboardFocus);
 
             ApplyChrome();
             ApplyToolbarOverflow();
@@ -162,9 +167,39 @@ namespace Prisc.UI
             drawingCanvas.ZoomSampling = _settings.Editor.ZoomSampling;
             drawingCanvas.KeepDrawingToolSelected = _settings.Editor.KeepDrawingToolSelected;
             drawingCanvas.NewBrushStyle = _settings.Editor.BrushStyle;
+            drawingCanvas.UsePolygonRegions = _settings.Editor.UsePolygonRegions;
             drawingCanvas.HandleColor = AppStyles.AccentColor;
             drawingCanvas.StateUpdated += drawingCanvas_StateUpdated;
+            drawingCanvas.GraphicLockChangedByUser += (graphic, locked) => {
+                if (OriginalImageLockPolicy.RememberPreference(_settings.Editor, _session?.OriginalImageGraphicId, graphic, locked))
+                    TrySaveSettings();
+            };
+            drawingCanvas.CommandLock.CanExecuteChanged += (_, _) => SyncSelectionLockButton();
+            drawingCanvas.CommandUnlock.CanExecuteChanged += (_, _) => SyncSelectionLockButton();
+            drawingCanvas.TextEditingChanged += (_, _) => {
+                // In-place text fields commit when focus leaves them. A mouse click on an
+                // edit-action button must not first commit the field and change its meaning
+                // to a whole-object Cut/Delete. Outside editing the buttons remain tab stops.
+                var focusable = !drawingCanvas.IsTextEditing;
+                btnCopy.Focusable = btnCut.Focusable = btnPaste.Focusable = btnDeleteSelection.Focusable = focusable;
+                if (_clipboardTextBox != null)
+                    _clipboardTextBox.PropertyChanged -= ClipboardTextSelectionChanged;
+                _clipboardTextBox = ActiveTextEditBox();
+                if (_clipboardTextBox != null)
+                    _clipboardTextBox.PropertyChanged += ClipboardTextSelectionChanged;
+                CommandCut.RaiseCanExecuteChanged();
+                CommandDeleteSelection.RaiseCanExecuteChanged();
+            };
+            drawingCanvas.CommandDelete.CanExecuteChanged += (_, _) => {
+                CommandCut.RaiseCanExecuteChanged();
+                CommandDeleteSelection.RaiseCanExecuteChanged();
+            };
+            drawingCanvas.PropertyChanged += (_, e) => {
+                if (e.Property == DrawingCanvas.ImageRegionReadyProperty || e.Property == DrawingCanvas.ToolProperty)
+                    CommandCut.RaiseCanExecuteChanged();
+            };
             LoadSessionState();
+            InitMergeIntoImageMenu();
             // a blank "new document" window (no capture, no restored graphics) that is still
             // blank when it closes is discarded rather than persisted to the recent list
             _openedEmpty = drawingCanvas.GraphicsList.Count == 0;
@@ -174,15 +209,12 @@ namespace Prisc.UI
             // Modifier-carrying command gestures become Window.KeyBindings (§2.4). Bare gestures
             // (Escape/Delete/Home/End and the tool letters) are routed exclusively by the tunnel
             // KeyDown handler below — RelayCommand.CreateKeyBinding returns null for those.
-            AddCommandKeyBinding(drawingCanvas.CommandSelectAll);
             AddCommandKeyBinding(drawingCanvas.CommandUnselectAll);
             AddCommandKeyBinding(drawingCanvas.CommandDelete);
             AddCommandKeyBinding(drawingCanvas.CommandMoveToFront);
             AddCommandKeyBinding(drawingCanvas.CommandMoveToBack);
             AddCommandKeyBinding(drawingCanvas.CommandMoveForward);
             AddCommandKeyBinding(drawingCanvas.CommandMoveBackward);
-            AddCommandKeyBinding(drawingCanvas.CommandUndo);
-            AddCommandKeyBinding(drawingCanvas.CommandRedo);
             AddKeyBinding(drawingCanvas.CommandZoomPanAuto, Key.D0);
             AddKeyBinding(drawingCanvas.CommandZoomPanAuto, Key.NumPad0);
             AddKeyBinding(drawingCanvas.CommandZoomPanActualSize, Key.D1);
@@ -195,11 +227,8 @@ namespace Prisc.UI
             AddKeyBinding(drawingCanvas.CommandZoomIn, Key.Add);
             AddKeyBinding(drawingCanvas.CommandZoomOut, Key.OemMinus);
             AddKeyBinding(drawingCanvas.CommandZoomOut, Key.Subtract);
-            AddKeyBinding(CommandSave, Key.S);
-            AddCommandKeyBinding(CommandSaveAs); // Ctrl+Shift+S (Cmd+Shift+S on macOS)
-            // Clipboard shortcuts are handled by the local tunnel route below. In particular,
-            // Ctrl+C/X must perform the region tool's own Copy/Cut when a region is selected.
-            AddKeyBinding(CommandUpload, Key.U);
+            // The common document/clipboard shortcuts are handled together by the local tunnel
+            // route below (including Cyrillic physical keys and the active region's Copy/Cut).
 
             AddHandler(KeyDownEvent, OnTunnelKeyDown, RoutingStrategies.Tunnel);
             AddHandler(KeyUpEvent, OnTunnelKeyUp, RoutingStrategies.Tunnel);
@@ -218,6 +247,8 @@ namespace Prisc.UI
                 UpdateSessionInfo();
             };
             Deactivated += (_, _) => {
+                _clipboardActivationEpoch++;
+                drawingCanvas.CancelKeyboardStroke();
                 _pressedKeys.Clear();
                 _stickyEscapeHeld = false;
                 if (_panPreviousTool != null) {
@@ -255,6 +286,7 @@ namespace Prisc.UI
             miniColor.ParentWindow = this;
             miniColor.Canceled += (_, _) => miniColorPopup.IsOpen = false;
             InitStyleFields();
+            InitRegionFormField();
             InitImageRegionControls();
 
             // covers every close path, light dismiss included
@@ -297,6 +329,10 @@ namespace Prisc.UI
                 CommandCopy.Text = Loc.T("Ui_Copy_8e8d126f");
                 CommandCut.Text = Loc.T("Ui_CuT_763e7132");
                 CommandPaste.Text = Loc.T("Ui_Paste_4bd7e5ee");
+                CommandDeleteSelection.Text = Loc.T("Ui_Delete_e2d0a549");
+                SyncEditActionTips();
+                RefreshRegionFormField();
+                SyncSelectionLockButton();
                 CommandUpload.Text = Loc.T("Ui_Upload_0b13e21c");
                 RebuildToolStrip();
                 SyncSaveButton();
@@ -316,6 +352,43 @@ namespace Prisc.UI
             InitSaveMenu();
             SyncSaveButton();
             SyncCopyTip();
+            SyncEditActionTips();
+            SyncSelectionLockButton();
+        }
+
+        private GraphicImage OriginalImage => OriginalImageLockPolicy.Find(drawingCanvas.GraphicsList, _session?.OriginalImageGraphicId);
+
+        private void ApplyOriginalImageLockPreference()
+        {
+            if (_session == null)
+                return;
+            var original = OriginalImage;
+            if (original != null)
+                drawingCanvas.ApplyOriginalImageLock(original, _settings.Editor.LockOriginalImage);
+            SyncSelectionLockButton();
+        }
+
+        private void SyncSelectionLockButton()
+        {
+            if (btnSelectionLock == null || drawingCanvas == null)
+                return;
+            var original = OriginalImage;
+            var hasSelection = drawingCanvas.SelectedCount > 0;
+            var canLock = ((System.Windows.Input.ICommand)drawingCanvas.CommandLock).CanExecute(null);
+            var locked = hasSelection ? !canLock : original?.Locked == true;
+            btnSelectionLock.IsVisible = hasSelection || original != null;
+            btnSelectionLock.IconPath = FindIconGeometry(locked ? "IconLock" : "IconLockOpen");
+            var tip = hasSelection
+                ? Loc.T(locked ? "Editor_UnlockSelection" : "Editor_LockSelection")
+                : Loc.T(locked ? "Editor_UnlockOriginal" : "Editor_LockOriginal");
+            Avalonia.Automation.AutomationProperties.SetName(btnSelectionLock, tip);
+            ToolTip.SetTip(btnSelectionLock, tip);
+        }
+
+        private void selectionLock_Click(object sender, RoutedEventArgs e)
+        {
+            OriginalImageLockPolicy.ToggleSelectionOrOriginal(drawingCanvas, OriginalImage);
+            SyncSelectionLockButton();
         }
 
         private void Session_PropertyChanged(object sender, PropertyChangedEventArgs e)
@@ -699,8 +772,13 @@ namespace Prisc.UI
         internal static System.Windows.Input.ICommand GateEditorKeyCommand(System.Windows.Input.ICommand command, Func<bool> textEditing)
             => new GatedKeyCommand(command, () => !textEditing());
 
-        private bool HasClipboardKeyboardFocus => IsActive &&
-            (!(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) || WindowNativeExtensions.IsForeground(this));
+        private bool HasClipboardKeyboardFocus => WindowNativeExtensions.CanAccessClipboard(this);
+
+        internal Func<bool> ClipboardAccessLease(Func<bool> context = null)
+        {
+            var epoch = _clipboardActivationEpoch;
+            return () => epoch == _clipboardActivationEpoch && HasClipboardKeyboardFocus && (context?.Invoke() ?? true);
+        }
 
         private void AddKeyBinding(System.Windows.Input.ICommand command, Key key, object parameter = null)
         {
@@ -730,12 +808,37 @@ namespace Prisc.UI
         // key is already spoken for inside the canvas as the aspect/snap constrain modifier.
         private static bool IsPanKey(Key key) => key is Key.Space;
 
+        // A routed event that arrived before deactivation can still be queued on the old
+        // Window. Returning false without handling a clipboard chord would let a stale focused
+        // TextBox execute its native Paste/Copy/Cut. Consume the stale *local* event only, not
+        // a system-wide key: the real foreground application gets its own OS key event.
+        internal static bool SuppressInactiveClipboardKey(KeyEventArgs e, bool hasForeground)
+        {
+            if (e.Handled || (hasForeground && e.Source is not TextBox { IsFocused: false }))
+                return false;
+            var mods = e.KeyModifiers;
+            var primary = OperatingSystem.IsMacOS() && (mods & KeyModifiers.Meta) != 0
+                ? KeyModifiers.Meta : KeyModifiers.Control;
+            var standard = (mods == primary || mods == (primary | KeyModifiers.Shift))
+                && (AcceleratedButton.MatchesAccelerator(e, Key.C)
+                    || AcceleratedButton.MatchesAccelerator(e, Key.X)
+                    || AcceleratedButton.MatchesAccelerator(e, Key.V));
+            var insertDelete = (mods == KeyModifiers.Control && e.Key == Key.Insert)
+                || (mods == KeyModifiers.Shift && e.Key is Key.Insert or Key.Delete);
+            if (!standard && !insertDelete)
+                return false;
+            e.Handled = true;
+            return true;
+        }
+
         // The active region's toolbar buttons are NOT the general canvas clipboard commands.
         // Route physical Cyrillic-layout shortcuts through the same local handler as Latin
         // shortcuts, while leaving ordinary TextBoxes to the native Avalonia editing commands.
         internal static bool HandleClipboardKey(KeyEventArgs e, bool hasForeground, bool textEditing,
             bool regionTool, bool regionReady, bool isRepeat, Action<Key> canvasCommand, Action<bool> regionCommand)
         {
+            if (SuppressInactiveClipboardKey(e, hasForeground))
+                return true;
             if (e.Handled || !hasForeground || textEditing)
                 return false;
             if (e.KeyModifiers != KeyModifiers.Control
@@ -769,8 +872,61 @@ namespace Prisc.UI
             }
         }
 
+        internal enum StandardEditorAction { SelectAll, Undo, Redo, Save, SaveAs, Upload }
+
+        // Match the Latin logical gesture as usual, with the same Cyrillic physical fallback as
+        // clipboard keys. Native text editing retains its selection/history; only explicit save
+        // is document-wide even while an in-place text editor is focused.
+        internal static bool HandleStandardEditorKey(KeyEventArgs e, bool hasForeground, bool textEditing,
+            bool isRepeat, Action<StandardEditorAction> execute)
+        {
+            if (e.Handled || !hasForeground)
+                return false;
+            var mods = e.KeyModifiers;
+            var command = OperatingSystem.IsMacOS() && (mods & KeyModifiers.Meta) != 0
+                ? KeyModifiers.Meta : KeyModifiers.Control;
+            if (mods != command && mods != (command | KeyModifiers.Shift))
+                return false;
+
+            var shift = (mods & KeyModifiers.Shift) != 0;
+            StandardEditorAction? action = AcceleratedButton.MatchesAccelerator(e, Key.S)
+                ? (shift ? StandardEditorAction.SaveAs : StandardEditorAction.Save)
+                : !textEditing && AcceleratedButton.MatchesAccelerator(e, Key.Z)
+                    ? (shift ? StandardEditorAction.Redo : StandardEditorAction.Undo)
+                : !textEditing && !shift && AcceleratedButton.MatchesAccelerator(e, Key.Y)
+                    ? StandardEditorAction.Redo
+                : !textEditing && !shift && AcceleratedButton.MatchesAccelerator(e, Key.A)
+                    ? StandardEditorAction.SelectAll
+                : !textEditing && !shift && AcceleratedButton.MatchesAccelerator(e, Key.U)
+                    ? StandardEditorAction.Upload : null;
+            if (action == null)
+                return false;
+            e.Handled = true;
+            if (!isRepeat || action is StandardEditorAction.Undo or StandardEditorAction.Redo)
+                execute(action.Value);
+            return true;
+        }
+
+        private void ExecuteStandardEditorAction(StandardEditorAction action)
+        {
+            switch (action)
+            {
+                case StandardEditorAction.SelectAll: ExecuteCommand(drawingCanvas.CommandSelectAll); break;
+                case StandardEditorAction.Undo: ExecuteCommand(drawingCanvas.CommandUndo); break;
+                case StandardEditorAction.Redo: ExecuteCommand(drawingCanvas.CommandRedo); break;
+                case StandardEditorAction.Save: ExecuteCommand(CommandSave); break;
+                case StandardEditorAction.SaveAs: ExecuteCommand(CommandSaveAs); break;
+                case StandardEditorAction.Upload: ExecuteCommand(CommandUpload); break;
+            }
+        }
+
         private void OnTunnelKeyDown(object sender, KeyEventArgs e)
         {
+            // Do this even before popup handling or the text-editor bail-out: a queued
+            // local Ctrl+V must not reach a TextBox after another app gained the keyboard.
+            if (SuppressInactiveClipboardKey(e, HasClipboardKeyboardFocus))
+                return;
+
             // pressed-set repeat tracker (decision table #37)
             bool isRepeat = !_pressedKeys.Add(e.Key);
 
@@ -787,25 +943,31 @@ namespace Prisc.UI
             // underneath (Escape cancels the in-progress drawing operation). Checked ahead of the
             // TextBox bail-out so the keys still work from the hex field. The picker hooks its own
             // popup root as well — that path handles the usual case where the popup holds focus.
-            if (miniColorPopup.IsOpen && (e.Key == Key.Escape || e.Key == Key.Enter)) {
-                if (e.Key == Key.Enter)
-                    miniColor.Accept();
-                else
-                    miniColor.Cancel();
-                e.Handled = true;
+            if (miniColorPopup.IsOpen) {
+                if (e.Key is Key.Escape or Key.Enter) {
+                    if (e.Key == Key.Enter)
+                        miniColor.Accept();
+                    else
+                        miniColor.Cancel();
+                    e.Handled = true;
+                }
                 return;
             }
 
             // the measure units popup owns its keys too (its own KeyDown handles them when it holds
             // focus); none of them may reach the canvas while it is open
-            if (measureUnitsPopup.IsOpen && (e.Key == Key.Escape || e.Key == Key.Enter)) {
-                measureUnitsPopup_KeyDown(sender, e);
+            if (measureUnitsPopup.IsOpen) {
+                if (e.Key is Key.Escape or Key.Enter)
+                    measureUnitsPopup_KeyDown(sender, e);
                 return;
             }
 
             // likewise the rename flyout, before its posted focus has landed in its field
-            if (renamePopup.IsOpen && renamePopup.HandleKey(e))
+            if (renamePopup.IsOpen) {
+                // Leave text editing keys to the flyout's TextBox, never the canvas below it.
+                renamePopup.HandleKey(e);
                 return;
+            }
 
             if (e.Key == Key.Escape)
             {
@@ -835,6 +997,8 @@ namespace Prisc.UI
                 drawingCanvas.Tool == ToolType.ImageRegion, drawingCanvas.ImageRegionReady, isRepeat,
                 ExecuteClipboardKey, ApplyRegion))
                 return;
+            if (HandleStandardEditorKey(e, HasClipboardKeyboardFocus, textEditing, isRepeat, ExecuteStandardEditorAction))
+                return;
             if (textEditing)
                 return;
 
@@ -863,6 +1027,8 @@ namespace Prisc.UI
             if (x != 0 || y != 0) {
                 e.Handled = true;
 
+                if (drawingCanvas.TryStepStroke(e.Key, e.KeyModifiers))
+                    return;
                 var ctrl = (e.KeyModifiers & KeyModifiers.Control) != 0;
                 if (OperatingSystem.IsMacOS())
                     ctrl |= (e.KeyModifiers & KeyModifiers.Meta) != 0;
@@ -883,6 +1049,15 @@ namespace Prisc.UI
             if (e.KeyModifiers != KeyModifiers.None)
                 return;
 
+            // Delete is a single explicit action even on an auto-repeating key. The active
+            // path can handle it first (remove one anchor) just like the trash button.
+            if (e.Key == Key.Delete) {
+                if (!isRepeat)
+                    DeleteEditorSelection();
+                e.Handled = true;
+                return;
+            }
+
             // tools get first refusal on bare keys (the pen finishes on Enter, drops anchors on Backspace)
             if (drawingCanvas.HandleToolKey(e.Key)) {
                 e.Handled = true;
@@ -893,10 +1068,6 @@ namespace Prisc.UI
             case Key.Escape:
                 _panPreviousTool = null; // Escape leaves the drawing tool even during temporary pan
                 drawingCanvas.CancelCurrentOperation();
-                e.Handled = true;
-                return;
-            case Key.Delete:
-                ExecuteCommand(drawingCanvas.CommandDelete);
                 e.Handled = true;
                 return;
             case Key.Home:
@@ -1025,10 +1196,13 @@ namespace Prisc.UI
                 Description = "Press and drag to paint a freehand stroke. Stroke in the bar above sets its width." },
             new ToolRegistryEntry { Tool = ToolType.Highlighter, DisplayName = "Highlighter", Shortcut = Key.H, IconKey = "IconToolHighlighter", DemoName = "highlighter",
                 Description = "Press and drag to mark over text or detail with translucent ink, flat-tipped like a marker. Stroke in the bar above sets its height." },
+            new ToolRegistryEntry { Tool = ToolType.Eraser, DisplayName = "Eraser", Shortcut = Key.X, IconKey = "IconToolEraser",
+                Description = "Erase parts of annotations and obscuring effects. Right-click for mode, width and shape. The original image stays intact.",
+                Bullets = new[] { "To erase a specific overlapping effect, select it with the pointer (Alt cycles effects), then use Erase part." } },
             new ToolRegistryEntry { Tool = ToolType.Count, DisplayName = "Step Count", Shortcut = Key.C, IconKey = "IconToolNumericCount", DemoName = "count",
                 Description = "Click to drop the next numbered step. Drag before letting go to pull an arrow out of it." },
             new ToolRegistryEntry { Tool = ToolType.Text, DisplayName = "Text", Shortcut = Key.T, IconKey = "IconToolText", DemoName = "text",
-                Description = "Click to center an auto-sized field at that point, or drag a wrapping frame. Enter commits; Shift+Enter adds a line. Corners scale the text and frame; side handles change width." },
+                Description = "Click to place the midpoint of the left edge of an auto-sized field, or drag a wrapping frame. Enter commits; Shift+Enter adds a line. Corners scale the text and frame; side handles change width." },
             new ToolRegistryEntry { Tool = ToolType.StickyNote, DisplayName = "Sticky Note", Shortcut = Key.N, IconKey = "IconToolStickyNote", DemoName = "note",
                 Description = "Click to place a note and type. Enter commits; Shift+Enter adds a line. Side handles resize the paper without scaling its text; corners scale both." },
             new ToolRegistryEntry { Tool = ToolType.Pixelate, DisplayName = "Obscure", Shortcut = Key.O, IconKey = "IconToolPixelate", DemoName = "obscure",
@@ -1146,6 +1320,13 @@ namespace Prisc.UI
                 drawingCanvas.KeepDrawingToolSelected = _settings.Editor.KeepDrawingToolSelected;
             if (e.PropertyName is null or nameof(SettingsEditor.BrushStyle))
                 drawingCanvas.NewBrushStyle = _settings.Editor.BrushStyle;
+            if (e.PropertyName is null or nameof(SettingsEditor.LockOriginalImage))
+                ApplyOriginalImageLockPreference();
+            if (e.PropertyName is null or nameof(SettingsEditor.UsePolygonRegions))
+            {
+                drawingCanvas.UsePolygonRegions = _settings.Editor.UsePolygonRegions;
+                RefreshRegionFormField();
+            }
             if (e.PropertyName is null or nameof(SettingsEditor.CustomImageSavePresets) or nameof(SettingsEditor.DefaultCopyPresetId)
                 or nameof(SettingsEditor.LastSavePresetId))
             {
@@ -1299,8 +1480,8 @@ namespace Prisc.UI
                     Description = entry.Description,
                     Bullets = entry.Tool switch
                     {
-                        ToolType.Brush => new[] { Loc.T("Ink_Straight_Tip"), Loc.T("Brush_Style_Tip") },
-                        ToolType.Highlighter => new[] { Loc.T("Ink_Straight_Tip") },
+                        ToolType.Brush => new[] { Loc.T("Ink_Straight_Tip"), Loc.T("Brush_Style_Tip"), Loc.T("BrushTransform_Tip") },
+                        ToolType.Highlighter => new[] { Loc.T("Ink_Straight_Tip"), Loc.T("BrushTransform_Tip") },
                         _ => entry.Bullets,
                     },
                     ImageDemoName = entry.DemoName,
@@ -1312,15 +1493,32 @@ namespace Prisc.UI
             button.Bind(ToggleButton.IsCheckedProperty, CompiledBinding.Create<DrawingCanvas, ToolType>(c => c.Tool,
                 source: drawingCanvas, mode: BindingMode.OneWay, converter: new ToolTypeConverter(), converterParameter: name));
 
-            if (entry.Tool == ToolType.Brush)
+            if (entry.Tool is ToolType.Brush or ToolType.Eraser)
                 button.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
                 {
                     if (e.GetCurrentPoint(button).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed)
                         return;
                     e.Handled = true;
-                    OpenBrushStyleMenu(button);
+                    if (entry.Tool == ToolType.Eraser) OpenEraserMenu(button);
+                    else OpenBrushStyleMenu(button);
                 }, RoutingStrategies.Tunnel);
             return button;
+        }
+
+        private void OpenEraserMenu(Control anchor)
+        {
+            _brushStyleMenu?.Hide();
+            var menu = EraserMenu.Create(_settings.Editor, () =>
+            {
+                if (drawingCanvas.IsToolDragActive) return;
+                SelectTool(ToolType.Eraser, toggleIfActive: false);
+                TrySaveSettings();
+            });
+            menu.Placement = PlacementMode.RightEdgeAlignedTop;
+            _brushStyleMenu = menu;
+            menu.Closed += (_, _) => { if (ReferenceEquals(_brushStyleMenu, menu)) _brushStyleMenu = null; };
+            try { menu.ShowAt(anchor); }
+            catch { _brushStyleMenu = null; throw; }
         }
 
         private MenuFlyout _brushStyleMenu;
@@ -1559,6 +1757,11 @@ namespace Prisc.UI
                     var state = (JsonObject) JsonNode.Parse(File.ReadAllText(_graphicsPath));
                     drawingCanvas.RestoreState(state);
                     RestoreHistoryFile(state);
+                    // Classify once in a legacy session using the captured/imported source path,
+                    // not arbitrary layer order; a remembered ID is never reassigned to a paste.
+                    if (_session.OriginalImageGraphicId == null)
+                        _session.OriginalImageGraphicId = OriginalImageLockPolicy.FindLegacy(drawingCanvas.GraphicsList, _session.DesktopImgPath)?.Id ?? "";
+                    ApplyOriginalImageLockPreference();
                     return true;
                 } catch {; }
             }
@@ -1585,8 +1788,10 @@ namespace Prisc.UI
                 if (_session.CornerRadius > 0)
                     graphic.CornerRadius = _session.CornerRadius;
 
-                // add image
+                // Reserve its identity before adding, then apply the external preference.
+                _session.OriginalImageGraphicId = graphic.Id;
                 drawingCanvas.AddGraphic(graphic);
+                ApplyOriginalImageLockPreference();
             }
 
             return false;
@@ -1619,6 +1824,9 @@ namespace Prisc.UI
             if (e.State == null)
                 return; // never enqueue empty bytes — a truncated graphics.json silently loses the whole session
 
+            // Undo can reintroduce a newly deserialized original image. Its global lock is
+            // an external preference, not part of the serialized history state.
+            ApplyOriginalImageLockPreference();
             _previewStale = true;
             if (!IsActive)
                 SchedulePreviewRefresh();
@@ -1877,6 +2085,7 @@ namespace Prisc.UI
             if (_session == null)
                 return;
 
+            var clipboardAllowed = ClipboardAccessLease();
             var bitmap = drawingCanvas.DrawGraphicsToBitmap();
             if (bitmap == null)
                 return;
@@ -1924,8 +2133,8 @@ namespace Prisc.UI
                 if (clipboardPng != null) {
                     try {
                         var graphics = GraphicsSerializer.SerializeToUtf8Bytes(drawingCanvas.GraphicsList.GetGraphicList(false));
-                        await ClipboardImpl.SetClipboardCanvasData(Clipboard, StorageProvider, clipboardPng, graphics, path);
-                        copied = true;
+                        copied = await ClipboardImpl.SetClipboardCanvasData(Clipboard, StorageProvider, clipboardPng, graphics, path,
+                            clipboardAllowed);
                     } catch (Exception ex) {
                         Debug.WriteLine("Copying the saved image failed: " + ex);
                         SentryConfig.CaptureHandled(ex, "editor.save-copy");
@@ -2070,7 +2279,77 @@ namespace Prisc.UI
 
         private async void CopyCommandExecuted(object parameter)
         {
+            if (!HasClipboardKeyboardFocus)
+                return;
+            if (TryExecuteTextEditAction(ActiveTextEditBox(), Key.C) || drawingCanvas.IsTextEditing)
+                return;
+            // The persistent Copy-preset button still copies the whole artwork/graphics.
+            // A selected raster region has its own existing Copy button and Ctrl+C route.
             await CopyCommandImpl();
+        }
+
+        private bool CanCutSelection() => drawingCanvas != null &&
+            (drawingCanvas.IsTextEditing ? TextSelectionExists() : CanCutSelectedGraphics(drawingCanvas));
+
+        // Raster-region Cut already has a dedicated button, with fill options, and is reached
+        // through HandleClipboardKey. The persistent object Cut button must not duplicate it.
+        internal static bool CanCutSelectedGraphics(DrawingCanvas canvas) =>
+            canvas.Tool != ToolType.ImageRegion && canvas.GraphicsList.GetGraphicList(true).Length > 0;
+
+        private bool CanDeleteSelection() => drawingCanvas != null &&
+            (drawingCanvas.IsTextEditing ? TextSelectionExists() : drawingCanvas.SelectedCount > 0);
+
+        private bool TextSelectionExists() => ActiveTextEditBox() is { IsReadOnly: false } box
+            && box.SelectionStart != box.SelectionEnd;
+
+        private void ClipboardTextSelectionChanged(object sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == TextBox.SelectionStartProperty || e.Property == TextBox.SelectionEndProperty
+                || e.Property == TextBox.IsReadOnlyProperty) {
+                CommandCut.RaiseCanExecuteChanged();
+                CommandDeleteSelection.RaiseCanExecuteChanged();
+            }
+        }
+
+        private TextBox ActiveTextEditBox() => drawingCanvas.IsTextEditing
+            ? drawingCanvas.Children.OfType<TextBox>().FirstOrDefault() : null;
+
+        // Only explicit mouse/menu edit actions use these native TextBox methods. The ordinary
+        // text KeyDown route remains Avalonia's (including its caret and undo behavior).
+        internal static bool TryExecuteTextEditAction(TextBox editBox, Key key)
+        {
+            if (editBox is not { IsFocused: true })
+                return false;
+            switch (key) {
+                case Key.C: editBox.Copy(); break;
+                case Key.X: editBox.Cut(); break;
+                case Key.V: editBox.Paste(); break;
+                case Key.Delete:
+                    if (!editBox.IsReadOnly && editBox.SelectionStart != editBox.SelectionEnd)
+                        editBox.SelectedText = String.Empty;
+                    break;
+                default: return false;
+            }
+            return true;
+        }
+
+        private void DeleteEditorSelection()
+        {
+            if (!HasClipboardKeyboardFocus || drawingCanvas.IsToolDragActive)
+                return;
+            if (TryExecuteTextEditAction(ActiveTextEditBox(), Key.Delete))
+                return;
+            if (drawingCanvas.IsTextEditing)
+                return;
+            if (!drawingCanvas.HandleToolKey(Key.Delete))
+                ExecuteCommand(drawingCanvas.CommandDelete);
+        }
+
+        private void SyncEditActionTips()
+        {
+            ToolTip.SetTip(btnCut, CommandCut.Text.Replace("_", "") + " (" + CommandCut.GestureText + ")");
+            ToolTip.SetTip(btnPaste, CommandPaste.Text.Replace("_", "") + " (" + CommandPaste.GestureText + ")");
+            ToolTip.SetTip(btnDeleteSelection, CommandDeleteSelection.Text + " (" + CommandDeleteSelection.GestureText + ")");
         }
 
         /// <summary>
@@ -2084,8 +2363,10 @@ namespace Prisc.UI
         /// <returns>Whether the clipboard now holds the copy (Cut deletes only then).</returns>
         private async Task<bool> CopyCommandImpl(byte[] selectionBytes = null)
         {
+            if (!HasClipboardKeyboardFocus || _copying)
+                return false;
             drawingCanvas.CommitTextEdit();
-            if (!VerifyArtworkExists() || _copying)
+            if (!VerifyArtworkExists())
                 return false;
             if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1) && Clipboard == null)
                 return false;
@@ -2093,7 +2374,9 @@ namespace Prisc.UI
             // Both the pixel-exact default and encoded presets await clipboard I/O. Serialize
             // every copy, and treat any failed clipboard write as a failure (including Cut).
             _copying = true;
+            var clipboardAllowed = ClipboardAccessLease();
             Bitmap bitmap = null;
+            string pendingCopyFile = null;
             try {
                 bitmap = drawingCanvas.DrawGraphicsToBitmap();
                 if (bitmap == null)
@@ -2104,7 +2387,8 @@ namespace Prisc.UI
 
                 var preset = _settings.Editor.ResolveCopyPreset();
                 if (preset.Format == ImageSaveFormat.Png && preset.IsPixelExact) {
-                    await ClipboardImpl.SetClipboardCanvasData(Clipboard, bitmap, bytes);
+                    if (!await ClipboardImpl.SetClipboardCanvasData(Clipboard, bitmap, bytes, clipboardAllowed))
+                        return false;
                     Toast.Show(this, Loc.T("Editor_CopiedClipboard"));
                     return true;
                 }
@@ -2129,7 +2413,12 @@ namespace Prisc.UI
                     return (clipboardPng, path, encoded);
                 });
 
-                await ClipboardImpl.SetClipboardCanvasData(Clipboard, StorageProvider, png, bytes, file);
+                pendingCopyFile = file;
+                if (!await ClipboardImpl.SetClipboardCanvasData(Clipboard, StorageProvider, png, bytes, file,
+                    clipboardAllowed))
+                    return false;
+                pendingCopyFile = null; // now owned by a successful clipboard publication
+                PruneClipboardFiles(folder, file);
 
                 Toast.Show(this, result.FitsSizeLimit
                     ? Loc.T("Editor_CopiedAs", ImageSaveFormats.Label(preset.Format), FormatKB(result.Data.Length))
@@ -2143,6 +2432,8 @@ namespace Prisc.UI
                 return false;
             } finally {
                 _copying = false;
+                if (pendingCopyFile != null)
+                    DiscardClipboardFile(pendingCopyFile);
                 btnCopy.ShowProgress = false;
                 bitmap?.Dispose();
             }
@@ -2169,18 +2460,50 @@ namespace Prisc.UI
             return name + "." + ImageSaveFormats.Extension(preset.Format);
         }
 
-        private static string WriteClipboardFile(string folder, string fileName, byte[] data)
+        internal static string WriteClipboardFile(string folder, string fileName, byte[] data)
         {
-            Directory.CreateDirectory(folder);
-
-            // the last copy's file is no longer on the clipboard once this one is; one at a time
-            foreach (var old in Directory.EnumerateFiles(folder)) {
-                try { File.Delete(old); } catch {; }
+            // Stage a unique copy. The previous clipboard can still reference its file if
+            // this new copy loses focus, fails to open, or encounters an encoding error.
+            var stage = Path.Combine(folder, "copy-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(stage);
+            var path = Path.Combine(stage, fileName);
+            try {
+                File.WriteAllBytes(path, data);
+                return path;
+            } catch {
+                DiscardClipboardFile(path);
+                throw;
             }
+        }
 
-            var path = Path.Combine(folder, fileName);
-            File.WriteAllBytes(path, data);
-            return path;
+        internal static void DiscardClipboardFile(string path)
+        {
+            try { File.Delete(path); } catch {; }
+            // The folder is a unique stage owned by this copy, never another operation.
+            try { Directory.Delete(Path.GetDirectoryName(path), recursive: false); } catch {; }
+        }
+
+        internal static void PruneClipboardFiles(string folder, string published)
+        {
+            // Preserve the formerly referenced file until the new clipboard write succeeds.
+            // Match old flat-file copies and the unique, one-file directories created above.
+            try {
+                foreach (var old in Directory.EnumerateFiles(folder)) {
+                    try { File.Delete(old); } catch {; }
+                }
+                var publishedDirectory = Path.GetDirectoryName(published);
+                foreach (var directory in Directory.EnumerateDirectories(folder, "copy-*")) {
+                    if (String.Equals(directory, publishedDirectory, StringComparison.OrdinalIgnoreCase)
+                        || !Guid.TryParseExact(Path.GetFileName(directory).Substring(5), "N", out _))
+                        continue;
+                    var old = Directory.GetFiles(directory);
+                    if (old.Length == 1)
+                        DiscardClipboardFile(old[0]);
+                    else if (old.Length == 0) {
+                        try { Directory.Delete(directory, recursive: false); } catch {; }
+                    }
+                }
+            } catch {; } // failure to prune a transient file is not a failed clipboard copy
         }
 
         // The captured references and serialized contents must still match after the await.
@@ -2198,9 +2521,16 @@ namespace Prisc.UI
 
         private async void CutCommandExecuted(object parameter)
         {
-            if (!HasClipboardKeyboardFocus || drawingCanvas.IsTextEditing || drawingCanvas.IsToolDragActive)
+            if (!HasClipboardKeyboardFocus || drawingCanvas.IsToolDragActive)
+                return;
+            if (TryExecuteTextEditAction(ActiveTextEditBox(), Key.X))
+                return;
+            if (drawingCanvas.IsTextEditing)
+                return;
+            if (!CanCutSelectedGraphics(drawingCanvas))
                 return;
             // Cut never clears an unselected document. Explicit Delete All is a separate command.
+            var clipboardAllowed = ClipboardAccessLease();
             var targets = drawingCanvas.GraphicsList.GetGraphicList(true);
             if (targets.Length == 0)
                 return;
@@ -2209,7 +2539,7 @@ namespace Prisc.UI
                 if (!await CopyCommandImpl(bytes))
                     return;
                 if (CutSelectionStillMatches(targets, bytes, drawingCanvas.GraphicsList.GetGraphicList(true),
-                    HasClipboardKeyboardFocus && !drawingCanvas.IsTextEditing && !drawingCanvas.IsToolDragActive))
+                    clipboardAllowed() && !drawingCanvas.IsTextEditing && !drawingCanvas.IsToolDragActive))
                     drawingCanvas.DeleteGraphics(targets);
             } catch (Exception ex) {
                 Debug.WriteLine("Cut could not complete: " + ex.Message);
@@ -2237,6 +2567,17 @@ namespace Prisc.UI
                 if (graphics.OfType<GraphicImage>().Any(img => !File.Exists(img.BitmapFilePath)
                     || (!String.IsNullOrEmpty(img.CursorFilePath) && !File.Exists(img.CursorFilePath))))
                     return null;
+                // The editable image payload keeps its embedded redactions. Pasted effects
+                // must not share operation identities with the originals or other pastes.
+                var operations = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var img in graphics.OfType<GraphicImage>())
+                    img.ObscuredShapes = (img.ObscuredShapes ?? Array.Empty<GraphicImage.ObscuredShape>()).Select(shape =>
+                    {
+                        if (shape.OperationId == null) return shape;
+                        if (!operations.TryGetValue(shape.OperationId, out var replacement))
+                            operations.Add(shape.OperationId, replacement = Guid.NewGuid().ToString());
+                        return shape with { OperationId = replacement };
+                    }).ToArray();
                 return graphics;
             } catch (Exception ex) {
                 Debug.WriteLine("Invalid clipboard graphics: " + ex.Message);
@@ -2252,26 +2593,24 @@ namespace Prisc.UI
         {
             if (!HasClipboardKeyboardFocus)
                 return;
-            // The window command must never interpret plain text as an image while editing.
-            // Modifier bindings yield to the native TextBox; this also handles direct invocation.
+            // A draft's existence is not permission to read the clipboard. Only the
+            // actual focused text field can handle text editing; an unfocused draft
+            // blocks the canvas fallback until its focus/commit settles.
             var editBox = FocusManager?.GetFocusedElement() as TextBox;
-            if (editBox == null && drawingCanvas.IsTextEditing)
-                editBox = drawingCanvas.Children.OfType<TextBox>().FirstOrDefault();
-            if (editBox != null) {
-                editBox.Paste();
+            if (TryExecuteTextEditAction(editBox, Key.V) || drawingCanvas.IsTextEditing)
                 return;
-            }
 
             if (!CanPasteCanvasNow)
                 return;
+            var clipboardAllowed = ClipboardAccessLease(() => CanPasteCanvasNow);
             byte[] clipGraphics = null;
             Bitmap clipBitmap = null;
 
             try {
-                (clipBitmap, clipGraphics) = await ClipboardImpl.GetClipboardCanvasData(Clipboard);
+                (clipBitmap, clipGraphics) = await ClipboardImpl.GetClipboardCanvasData(Clipboard, clipboardAllowed);
             } catch {; }
 
-            if (!CanPasteCanvasNow) {
+            if (!clipboardAllowed()) {
                 clipBitmap?.Dispose();
                 return;
             }
@@ -2294,6 +2633,7 @@ namespace Prisc.UI
                         }
                     }
 
+                    OriginalImageLockPolicy.ReserveIdentityForPaste(graphics, _session.OriginalImageGraphicId);
                     foreach (var graphic in graphics) {
                         // Evaluate geometry before AddGraphics can mutate the document.
                         var bounds = graphic.Bounds;
@@ -2334,10 +2674,9 @@ namespace Prisc.UI
             // plain text is the fallback, so screenshots and cross-editor layer paste stay intact.
             string clipText = null;
             try {
-                if (Clipboard != null)
-                    clipText = await Clipboard.TryGetTextAsync();
+                clipText = await ClipboardImpl.GetClipboardText(Clipboard, clipboardAllowed);
             } catch {; }
-            if (!CanPasteCanvasNow)
+            if (!clipboardAllowed())
                 return;
             if (!String.IsNullOrWhiteSpace(clipText)) {
                 drawingCanvas.AddGraphic(new GraphicText(drawingCanvas, new Point(0, 0)) { Body = clipText });
@@ -2547,6 +2886,11 @@ namespace Prisc.UI
             var at = PropertiesBar.Children.IndexOf(canvasBackgroundItem) + 1;
             foreach (var item in BuildPropertyBarFields(drawingCanvas, _settings.Editor, OpenColorPicker))
                 PropertiesBar.Children.Insert(at++, item);
+            var step = new KeyboardStrokeStepField(_settings.Editor, TrySaveSettings);
+            void UpdateStep() => step.IsVisible = KeyboardStrokeStepField.Applies(drawingCanvas.Tool);
+            UpdateStep();
+            drawingCanvas.PropertyChanged += (_, e) => { if (e.Property == DrawingCanvas.ToolProperty) UpdateStep(); };
+            PropertiesBar.Children.Insert(at, step);
         }
 
         internal static IEnumerable<StackPanel> BuildPropertyBarFields(DrawingCanvas canvas, SettingsEditor editor,

@@ -499,6 +499,7 @@ namespace Prisc.UI.Controls
             menu.Items.Add(CreateRowMenuItem(canvas.CommandMoveToBack, g));
             menu.Items.Add(new Separator());
             menu.Items.Add(CreateRowMenuItem(canvas.CommandDelete, g));
+            menu.Items.Add(canvas.CreateRestoreErasedAppearanceMenuItem(menu, g));
             return menu;
         }
 

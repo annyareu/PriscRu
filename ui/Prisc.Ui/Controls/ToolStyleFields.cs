@@ -35,11 +35,16 @@ namespace Prisc.UI.Controls
         Scale,
         Angle,
         BlurRadius,
+        BlurFeather,
         CornerRadius,
         DashStyle,
+        ArrowHead,
         Shadow,
         BrushStyle,
         ObscureMode,
+        ImageOpacity,
+        FillOpacity,
+        ArrowHeadSize,
     }
 
     /// <summary>One field of a style: the skill that brings it on, its label, the values it edits
@@ -56,7 +61,7 @@ namespace Prisc.UI.Controls
     /// <remarks>
     /// Sizes and chrome are left to the host's styles, keyed on the classes the controls carry
     /// (<c>swatchOuter</c>/<c>colorSwatch</c>/<c>colorFill</c>, <c>fieldButton</c>,
-    /// <c>wideField</c>): the editor sizes them per chrome (Modern/Compact), which a local value
+    /// <c>shortNumeric</c>/<c>unitNumeric</c>): the editor sizes them per chrome (Modern/Compact), which a local value
     /// set here would outrank.
     /// </remarks>
     public sealed class ToolStyleFields
@@ -66,15 +71,20 @@ namespace Prisc.UI.Controls
         {
             new(Skill.Stroke, "Stroke", new[] { StyleValue.Stroke }),
             new(Skill.Color, "Color", new[] { StyleValue.Color }),
-            new(Skill.Fill, "Fill", new[] { StyleValue.Fill, StyleValue.AutoFill }),
+            new(Skill.Fill, "Background", new[] { StyleValue.Fill, StyleValue.AutoFill }),
             new(Skill.Font, "Font", new[] { StyleValue.FontFamily, StyleValue.FontSize, StyleValue.FontStyle, StyleValue.FontWeight, StyleValue.FontStretch }),
             new(Skill.FontFamily, "Font", new[] { StyleValue.FontFamily }),
             new(Skill.Scale, "Scale", new[] { StyleValue.Scale }, BarDefault: 1d),
             new(Skill.Angle, "Angle", new[] { StyleValue.Angle }, BarDefault: 0d),
+            new(Skill.ImageOpacity, "Opacity", new[] { StyleValue.ImageOpacity }, BarDefault: 100d),
+            new(Skill.FillOpacity, "Opacity", new[] { StyleValue.FillOpacity }, BarDefault: 100d),
             new(Skill.BlurRadius, "Blur", new[] { StyleValue.BlurRadius }),
+            new(Skill.BlurFeather, "Edge softness", new[] { StyleValue.BlurFeather }, BarDefault: SavedToolSettings.DefaultBlurFeatherPercent),
             new(Skill.Radius, "Radius", new[] { StyleValue.CornerRadius }),
             new(Skill.DashStyle, "Dash", new[] { StyleValue.DashStyle }),
             new(Skill.Shadow, "Shadow", new[] { StyleValue.Shadow }),
+            new(Skill.ArrowHead, "Arrow type", new[] { StyleValue.ArrowHead }),
+            new(Skill.ArrowHeadSize, "Arrowhead", new[] { StyleValue.ArrowHeadSize }, BarDefault: ArrowHeadSizing.DefaultPercent),
             new(Skill.BrushStyle, "Brush type", new[] { StyleValue.BrushStyle }),
             new(Skill.ObscureMode, "Mode", new[] { StyleValue.ObscureMode }),
         };
@@ -93,15 +103,20 @@ namespace Prisc.UI.Controls
             [StyleValue.FontStretch] = nameof(DrawingCanvas.TextFontStretch),
             [StyleValue.Scale] = nameof(DrawingCanvas.ObjectScale),
             [StyleValue.Angle] = nameof(DrawingCanvas.ObjectAngle),
+            [StyleValue.ImageOpacity] = nameof(DrawingCanvas.ObjectImageOpacity),
+            [StyleValue.FillOpacity] = nameof(DrawingCanvas.ObjectFillOpacity),
             [StyleValue.BlurRadius] = nameof(DrawingCanvas.BlurRadius),
+            [StyleValue.BlurFeather] = nameof(DrawingCanvas.BlurFeatherPercent),
             [StyleValue.CornerRadius] = nameof(DrawingCanvas.CornerRadius),
             [StyleValue.DashStyle] = nameof(DrawingCanvas.DashStyle),
+            [StyleValue.ArrowHead] = nameof(DrawingCanvas.ObjectArrowHeadStyle),
+            [StyleValue.ArrowHeadSize] = nameof(DrawingCanvas.ObjectArrowHeadSizePercent),
             [StyleValue.Shadow] = nameof(DrawingCanvas.ShapeShadow),
             [StyleValue.ObscureMode] = nameof(DrawingCanvas.ObscureMode),
         };
 
-        /// <summary>Where the values live on a <see cref="SavedToolSettings"/> (no angle: a tool
-        /// cannot preset one).</summary>
+        /// <summary>Where the values live on a <see cref="SavedToolSettings"/> (angle and image
+        /// opacity are per-object only, never creation defaults).</summary>
         public static readonly IReadOnlyDictionary<StyleValue, string> SettingsPaths = new Dictionary<StyleValue, string>
         {
             [StyleValue.Color] = nameof(SavedToolSettings.ObjectColor),
@@ -114,9 +129,13 @@ namespace Prisc.UI.Controls
             [StyleValue.FontWeight] = nameof(SavedToolSettings.FontWeight),
             [StyleValue.FontStretch] = nameof(SavedToolSettings.FontStretch),
             [StyleValue.Scale] = nameof(SavedToolSettings.Scale),
+            [StyleValue.FillOpacity] = nameof(SavedToolSettings.FillOpacityPercent),
             [StyleValue.BlurRadius] = nameof(SavedToolSettings.BlurRadius),
+            [StyleValue.BlurFeather] = nameof(SavedToolSettings.BlurFeatherPercent),
             [StyleValue.CornerRadius] = nameof(SavedToolSettings.CornerRadius),
             [StyleValue.DashStyle] = nameof(SavedToolSettings.DashStyle),
+            [StyleValue.ArrowHead] = nameof(SavedToolSettings.ArrowHeadStyle),
+            [StyleValue.ArrowHeadSize] = nameof(SavedToolSettings.ArrowHeadSizePercent),
             [StyleValue.Shadow] = nameof(SavedToolSettings.DropShadowEffect),
             [StyleValue.ObscureMode] = nameof(SavedToolSettings.ObscureMode),
         };
@@ -160,8 +179,22 @@ namespace Prisc.UI.Controls
         public StackPanel BuildBarItem(ToolStyleField field)
         {
             var item = new StackPanel();
-            item.Bind(Visual.IsVisibleProperty, _hasSkill(field.Skill));
+            if (field.Skill == Skill.BlurFeather)
+                item.Bind(Visual.IsVisibleProperty, new MultiBinding
+                {
+                    Converter = new FuncMultiValueConverter<object, bool>(values => values.All(v => v is true)),
+                    Bindings = { _hasSkill(field.Skill), BlurModeVisibility() },
+                });
+            else
+                item.Bind(Visual.IsVisibleProperty, _hasSkill(field.Skill));
             var control = BuildEditor(field);
+            // Only the top property bar gets dense numeric controls; the settings form keeps
+            // the normal field layout. Units still need room beside three-digit values.
+            if (control is ThemedSpinner numeric)
+            {
+                item.Classes.Add("shortNumericField");
+                numeric.Classes.Add((String.IsNullOrEmpty(numeric.Suffix) || field.Skill == Skill.BlurFeather) ? "shortNumeric" : "unitNumeric");
+            }
             if (control is CheckBox check)
                 check.Content = Loc.Translate(field.Label); // the whole caption toggles the setting
             else
@@ -177,6 +210,11 @@ namespace Prisc.UI.Controls
 
             return item;
         }
+
+        // The same condition is used by the tool-defaults form; no Mosaic/Solid softness
+        // controls appear and the last Blur value remains stored when switching mode.
+        internal Binding BlurModeVisibility() => Bind(StyleValue.ObscureMode, BindingMode.OneWay,
+            new FuncValueConverter<ObscureMode, bool>(mode => mode == ObscureMode.Blur));
 
         /// <summary>The control that edits <paramref name="field"/>, without a label.</summary>
         public Control BuildEditor(ToolStyleField field)
@@ -196,19 +234,50 @@ namespace Prisc.UI.Controls
                 case Skill.Scale:
                     return Spinner(StyleValue.Scale, GraphicStickyNote.MinScale, GraphicStickyNote.MaxScale, 0.1, "×", snap: false);
                 case Skill.Angle:
-                    return Spinner(StyleValue.Angle, min: -180, max: 180, step: 10, suffix: "°");
+                {
+                    var spinner = Spinner(StyleValue.Angle, min: -180, max: 180, step: 10, suffix: "");
+                    return spinner;
+                }
+                case Skill.ImageOpacity:
+                {
+                    var spinner = Spinner(StyleValue.ImageOpacity, min: 0, max: 100, step: 1, suffix: "%");
+                    Avalonia.Automation.AutomationProperties.SetName(spinner, Loc.Translate(field.Label));
+                    return spinner;
+                }
+                case Skill.FillOpacity:
+                {
+                    var spinner = Spinner(StyleValue.FillOpacity, min: 0, max: 100, step: 1, suffix: "%");
+                    Avalonia.Automation.AutomationProperties.SetName(spinner, Loc.Translate(field.Label));
+                    return spinner;
+                }
                 case Skill.BlurRadius:
                     return Spinner(StyleValue.BlurRadius, min: 1, max: null, step: 1, suffix: "px");
+                case Skill.BlurFeather:
+                {
+                    var spinner = Spinner(StyleValue.BlurFeather, min: 0, max: SavedToolSettings.MaxBlurFeatherPercent, step: 1, suffix: "%");
+                    Avalonia.Automation.AutomationProperties.SetName(spinner, Loc.Translate(field.Label));
+                    ToolTip.SetTip(spinner, Loc.T("BlurFeather_Tooltip"));
+                    return spinner;
+                }
                 case Skill.Radius:
                 {
-                    // a window's corner radius runs to three digits plus the unit, which sits
-                    // tight at the default field width
-                    var spinner = Spinner(StyleValue.CornerRadius, min: 0, max: null, step: 1, suffix: "px");
-                    spinner.Classes.Add("wideField");
+                    // Radius is still pixels. A new edit is limited to 0..360; do not silently
+                    // change an older source file merely because it contains a larger value.
+                    var spinner = Spinner(StyleValue.CornerRadius, min: 0, max: 360, step: 1, suffix: "");
+                    spinner.PreserveLegacyValue = true;
                     return spinner;
                 }
                 case Skill.DashStyle:
                     return DropDown(StyleValue.DashStyle, DrawingCanvas.DashStyleValues, tip: null);
+                case Skill.ArrowHead:
+                    return DropDown(StyleValue.ArrowHead, new[] { ArrowHeadStyle.Tapered, ArrowHeadStyle.Open, ArrowHeadStyle.DoubleEnded, ArrowHeadStyle.StraightFilled }, tip: null);
+                case Skill.ArrowHeadSize:
+                {
+                    var spinner = Spinner(StyleValue.ArrowHeadSize, ArrowHeadSizing.MinPercent, ArrowHeadSizing.MaxPercent, 1, "%");
+                    Avalonia.Automation.AutomationProperties.SetName(spinner, Loc.Translate(field.Label));
+                    ToolTip.SetTip(spinner, Loc.T("ArrowHeadSize_Tooltip"));
+                    return spinner;
+                }
                 case Skill.Shadow:
                     var check = new CheckBox { VerticalAlignment = VerticalAlignment.Center, MinWidth = 0, MinHeight = 0 };
                     Avalonia.Automation.AutomationProperties.SetName(check, Loc.Translate(field.Label));

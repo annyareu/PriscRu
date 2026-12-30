@@ -11,11 +11,10 @@ namespace Prisc.Shared.Tests
     /// A settings file written by the (never-released, since removed) raster-v1 build may still
     /// exist locally. It carries the removed "RasterToolsEnabled" flag, a stale "Eraser" name in
     /// the toolbar lists, and Tools dictionary entries keyed by removed enum members. (The raster
-    /// era also had a "Brush" and an "Eraser"; both names are live again, for the vector brush and
-    /// the Draw on Screen eraser, so stale entries for them now simply bind. The eraser takes no
-    /// saved settings, so its entry is inert.) Loading it must degrade gracefully: unknown
-    /// properties and unparseable dictionary keys are dropped, everything else binds, and the
-    /// toolbar resolvers scrub the stale names (the overlay-only "Eraser" included).
+    /// era also had a "Brush" and an "Eraser"; both names are now live again as annotation tools,
+    /// so entries for them simply bind. The old per-tool Eraser entry remains inert: mode and width
+    /// are independent annotation-eraser preferences. Unknown raster properties and keys still drop;
+    /// the non-destructive Eraser is available in both editors and its toolbar preference survives.
     /// </summary>
     public class RasterRemovalCompatTests : IDisposable
     {
@@ -75,27 +74,27 @@ namespace Prisc.Shared.Tests
         }
 
         [Fact]
-        public void ResolveToolbarOrder_ScrubsEraser_KeepsRectangleThenDefaults()
+        public void ResolveToolbarOrder_KeepsAnnotationEraserAndRectangleThenDefaults()
         {
             WriteRasterEraSettings();
             var loaded = SettingsService.Load(_path);
 
             var resolved = ToolbarConfig.ResolveToolbarOrder(loaded.Editor);
 
-            var expected = new List<ToolType> { ToolType.Rectangle };
-            expected.AddRange(ToolbarConfig.DefaultOrder.Where(t => t != ToolType.Rectangle));
+            var expected = new List<ToolType> { ToolType.Eraser, ToolType.Rectangle };
+            expected.AddRange(ToolbarConfig.DefaultOrder.Where(t => t is not (ToolType.Eraser or ToolType.Rectangle)));
             Assert.Equal(expected, resolved);
         }
 
         [Fact]
-        public void ResolveHiddenTools_ScrubsEraser_YieldsEmpty()
+        public void ResolveHiddenTools_RespectsAnnotationEraserPreference()
         {
             WriteRasterEraSettings();
             var loaded = SettingsService.Load(_path);
 
             var hidden = ToolbarConfig.ResolveHiddenTools(loaded.Editor);
 
-            Assert.Empty(hidden);
+            Assert.Equal(new[] { ToolType.Eraser }, hidden);
         }
     }
 }

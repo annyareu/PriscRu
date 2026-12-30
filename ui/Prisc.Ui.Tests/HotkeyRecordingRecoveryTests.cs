@@ -33,13 +33,13 @@ namespace Prisc.Ui.Tests
             var field = rig.Editor.GetLogicalDescendants().OfType<GestureField>().First();
 
             Assert.False(field.BeginListening());
-            Assert.Equal("Error", StatusText(field));
+            Assert.Equal(Prisc.Localization.Loc.T("SettingsExtra_d3090e91a3b9"), StatusText(field));
             Assert.Equal(Denied, StatusTip(field));
 
             rig.Host.Recover();
 
             Assert.Null(field.RecordingError);
-            Assert.Equal("Active", StatusText(field));
+            Assert.Equal(Prisc.Localization.Loc.T("SettingsExtra_a2e2914c25bd"), StatusText(field));
             Assert.Contains("active", StatusDot(field).Classes);
             Assert.DoesNotContain("error", StatusDot(field).Classes);
             Assert.Null(StatusTip(field));
@@ -49,7 +49,7 @@ namespace Prisc.Ui.Tests
         public void The_add_button_drops_its_recording_error_once_the_hook_is_back()
         {
             using var rig = new Rig();
-            var add = rig.Editor.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "+ Add shortcut"));
+            var add = rig.Editor.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, Prisc.Localization.Loc.T("SettingsExtra_cfd3fa102320")));
 
             add.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal(Denied, ToolTip.GetTip(add));
@@ -81,12 +81,12 @@ namespace Prisc.Ui.Tests
             var (button, tip, word) = Listen(secureInput: true);
             Assert.Equal(GestureField.SecureInputPrompt, button);
             Assert.Equal(GestureField.SecureInputMessage, tip);
-            Assert.Equal("Listening", word);
+            Assert.Equal(Prisc.Localization.Loc.T("SettingsExtra_1816df2a5b4e"), word);
 
             (button, tip, word) = Listen(secureInput: false);
-            Assert.Equal("Press a key combination…", button);
+            Assert.Equal(Prisc.Localization.Loc.T("SettingsExtra_9e9cacca2249"), button);
             Assert.Null(tip);
-            Assert.Equal("Listening", word);
+            Assert.Equal(Prisc.Localization.Loc.T("SettingsExtra_1816df2a5b4e"), word);
 
             static (object Button, object Tip, string Word) Listen(bool secureInput)
             {

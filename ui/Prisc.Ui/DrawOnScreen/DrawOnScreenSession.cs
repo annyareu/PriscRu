@@ -118,7 +118,9 @@ namespace Prisc.UI.DrawOnScreen
             {
                 foreach (var overlay in _overlays)
                     overlay.Canvas.ReplayOverlayInkShift(down);
-            });
+            }, (key, mods) => !_closing && State.IsDrawing && _colorDialog == null
+                && _toolbar?.IsToolStyleMenuOpen != true && HasKeyboard
+                && _overlays.Any(o => o.Canvas.TryStepStroke(key, mods)));
         }
 
         public DrawOnScreenState State { get; private set; } = DrawOnScreenState.Initial;
@@ -128,8 +130,28 @@ namespace Prisc.UI.DrawOnScreen
         public bool IsFocused => _focused;
 
         public bool CanUndo => _history.CanUndo;
+        internal bool HasCapturedStroke => _overlays.Any(o => o.Canvas.IsToolDragActive);
 
         public bool CanClear { get; private set; }
+
+        private bool CanEditSelection => !_closing && _colorDialog == null && State.IsDrawing &&
+            !_overlays.Any(o => o.Canvas.IsToolDragActive || o.Canvas.IsTextEditing);
+
+        public bool CanDeleteSelection => CanEditSelection && _overlays.Any(o => o.Canvas.SelectedCount > 0);
+
+        public void SelectAll()
+        {
+            if (!CanEditSelection)
+                return;
+
+            // Enter the explicit Pointer mode if necessary. A green S lock remains in its
+            // existing hybrid mode (and multi-monitor selection is still one Delete/undo).
+            if (!State.IsToolLit(ToolType.Pointer))
+                Apply(State.PickTool(ToolType.Pointer));
+            foreach (var overlay in _overlays)
+                overlay.Canvas.SelectAll();
+            OnChanged();
+        }
 
         public event EventHandler Changed;
 
@@ -306,12 +328,51 @@ namespace Prisc.UI.DrawOnScreen
             Apply(State.ClickTool(tool));
         }
 
+        public ArrowHeadStyle? ArrowStyleForMenu
+        {
+            get
+            {
+                if (!HasPaletteSelection) return State.ArrowStyle;
+                var styles = _overlays.SelectMany(o => o.Canvas.GraphicsList.SelectedItems)
+                    .OfType<GraphicArrow>().Where(a => !a.Locked && !a.Hidden)
+                    .Select(a => a.HeadStyle).Distinct().Take(2).ToArray();
+                return styles.Length == 1 ? styles[0] : null;
+            }
+        }
+
         public void PickArrowStyle(ArrowHeadStyle style)
         {
-            if (_closing || LockedGestureActive)
+            if (!CanEditPalette || !Enum.IsDefined(style))
                 return;
             CommitTextEdits();
-            Apply(State.PickArrowStyle(style));
+            bool selected = HasPaletteSelection;
+            if (selected)
+                ApplyPalette(State, true, canvas => canvas.ApplyOverlaySelectionArrowHead(style));
+            else
+                Apply(State.PickArrowStyle(style));
+            Dispatcher.UIThread.Post(() => { if (!_closing) TakeKeyboard(); }, DispatcherPriority.Background);
+        }
+
+        public double? ArrowHeadSizeForMenu
+        {
+            get
+            {
+                if (!HasPaletteSelection) return State.ArrowHeadSizePercent;
+                var sizes = _overlays.SelectMany(o => o.Canvas.GraphicsList.SelectedItems)
+                    .OfType<GraphicArrow>().Where(a => !a.Locked && !a.Hidden)
+                    .Select(a => a.HeadSizePercent).Distinct().Take(2).ToArray();
+                return sizes.Length == 1 ? sizes[0] : null;
+            }
+        }
+
+        public void PickArrowHeadSize(double percent)
+        {
+            if (!CanEditPalette || !double.IsFinite(percent)) return;
+            CommitTextEdits();
+            if (HasPaletteSelection)
+                ApplyPalette(State, true, canvas => canvas.ApplyOverlaySelectionArrowHeadSize(percent));
+            else
+                Apply(State.PickArrowHeadSize(percent));
             Dispatcher.UIThread.Post(() => { if (!_closing) TakeKeyboard(); }, DispatcherPriority.Background);
         }
 
@@ -510,8 +571,8 @@ namespace Prisc.UI.DrawOnScreen
             bool selected = HasPaletteSelection;
             var next = State.SelectSize(index, selected);
             var size = DrawPalette.Sizes[next.SizeIndex];
-            ApplyPalette(next, selected, canvas => canvas.ApplyOverlaySelectionStrokeWidth(
-                tool => DrawPalette.LineWidthFor(tool, size)));
+            ApplyPalette(next, selected, canvas => canvas.ApplyOverlaySelectionSize(
+                tool => DrawPalette.LineWidthFor(tool, size), tool => DrawPalette.FontSizeFor(tool, size)));
         }
 
         // The global history must not begin Undo while a delegated move is still uncommitted,
@@ -521,6 +582,7 @@ namespace Prisc.UI.DrawOnScreen
 
         public void Undo()
         {
+            if (!_closing && _overlays.Any(o => o.Canvas.CancelKeyboardStroke())) return;
             if (_closing || LockedGestureActive)
                 return;
 
@@ -561,7 +623,7 @@ namespace Prisc.UI.DrawOnScreen
         /// in hand for the next pick. A selection only lives while that tool is (see <see cref="PushState"/>).</summary>
         public void DeleteSelection()
         {
-            if (_closing || LockedGestureActive || !_overlays.Any(o => o.Canvas.SelectedCount > 0))
+            if (!CanDeleteSelection)
                 return;
 
             // a selection on several monitors is one undo, as for clear
@@ -725,6 +787,7 @@ namespace Prisc.UI.DrawOnScreen
             if (!State.IsToolLit(ToolType.Pointer))
                 overlay.Canvas.UnselectAll();
             overlay.Canvas.NewArrowHeadStyle = State.ArrowStyle;
+            overlay.Canvas.NewArrowHeadSizePercent = State.ArrowHeadSizePercent;
             overlay.Canvas.NewBrushStyle = State.BrushStyle;
             overlay.Canvas.OverlaySelectionLockActive = State.SelectionLocked;
             overlay.Canvas.OverlayHybridGeometrySelection = State.HybridGeometry;
@@ -1225,7 +1288,9 @@ namespace Prisc.UI.DrawOnScreen
             // beat it. Settle the prior finished pointer gesture before latching this one.
             if (State.ControlSelectionGesture || _releaseSelectionAfterDrag)
                 FinishTemporarySelection();
-            if (!State.SelectionLocked)
+            if (!State.SelectionLocked || State.EffectiveTool == ToolType.Eraser &&
+                SettingsRoot.Current?.Editor?.EraserAllOverlays == true &&
+                SettingsRoot.Current?.Editor?.EraserWholeObjects != true)
                 return;
 
             // This handler tunnels ahead of DrawingCanvas.OnPointerPressed. Ctrl at the
@@ -1250,10 +1315,10 @@ namespace Prisc.UI.DrawOnScreen
         private void OnCanvasHotkeyDown(KeyEventArgs e)
         {
             if (!_closing && _colorDialog == null)
-                _canvasHotkeys.KeyDown(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
+                _canvasHotkeys.KeyDown(DrawHotkeys.CommandKey(e), e.KeyModifiers);
         }
 
-        private void OnCanvasHotkeyUp(KeyEventArgs e) => _canvasHotkeys.KeyUp(DrawHotkeys.SelectionKey(e.Key, e.PhysicalKey), e.KeyModifiers);
+        private void OnCanvasHotkeyUp(KeyEventArgs e) => _canvasHotkeys.KeyUp(e);
 
         /// <summary>A canvas window closed by something other than this session (App.CloseAllWindows
         /// at exit): the session cannot carry on with a hole in it.</summary>
@@ -1371,6 +1436,7 @@ namespace Prisc.UI.DrawOnScreen
             public void Attach()
             {
                 Canvas.HistoryAppended += OnHistoryAppended;
+                Canvas.GraphicsList.PropertyChanged += OnGraphicsChanged;
                 Canvas.TextEditingChanged += OnTextEditingChanged;
                 Window.RightClicked += OnRightClicked;
                 Window.HotkeyDown += OnHotkeyDown;
@@ -1387,6 +1453,7 @@ namespace Prisc.UI.DrawOnScreen
             public void Detach()
             {
                 Canvas.HistoryAppended -= OnHistoryAppended;
+                Canvas.GraphicsList.PropertyChanged -= OnGraphicsChanged;
                 Canvas.TextEditingChanged -= OnTextEditingChanged;
                 Window.RightClicked -= OnRightClicked;
                 Window.HotkeyDown -= OnHotkeyDown;
@@ -1402,6 +1469,11 @@ namespace Prisc.UI.DrawOnScreen
             }
 
             private void OnHistoryAppended(object sender, EventArgs e) => _session.OnHistoryAppended(this);
+            private void OnGraphicsChanged(object sender, PropertyChangedEventArgs e)
+            {
+                if (e.PropertyName == nameof(GraphicCollection.SelectedItems))
+                    _session.OnChanged();
+            }
             private void OnTextEditingChanged(object sender, EventArgs e) => _session.OnTextEditingChanged(this);
             private void OnRightClicked(object sender, EventArgs e) => _session.OnRightClicked(this);
             private void OnClosed(object sender, EventArgs e) => _session.OnWindowClosed(this);
@@ -1410,10 +1482,17 @@ namespace Prisc.UI.DrawOnScreen
             private void OnReleased(object sender, PointerReleasedEventArgs e)
             {
                 if (e.InitialPressMouseButton == MouseButton.Left)
+                {
                     _session.FinishTemporarySelection();
+                    _session.OnChanged();
+                }
             }
             private void OnCaptureLost(object sender, PointerCaptureLostEventArgs e) =>
-                Dispatcher.UIThread.Post(_session.FinishTemporarySelection, DispatcherPriority.Background);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    _session.FinishTemporarySelection();
+                    _session.OnChanged();
+                }, DispatcherPriority.Background);
             private void OnHotkeyDown(object sender, KeyEventArgs e) => _session.OnCanvasHotkeyDown(e);
             private void OnHotkeyUp(object sender, KeyEventArgs e) => _session.OnCanvasHotkeyUp(e);
 

@@ -32,6 +32,10 @@ namespace Prisc.Drawing.Tools
         private GraphicText.CornerResize _textCornerResize;
         private GraphicText.SpacingResize _textSpacingResize;
         private GraphicStickyNote.PaperResize _notePaperResize;
+        private GraphicObscureHandle.TransformDrag _obscureTransform;
+        internal bool HasPendingObscureTransform => _obscureTransform != null;
+        private GraphicBrush.TransformDrag _brushTransformDrag;
+        internal bool HasBrushTransformDrag => _brushTransformDrag != null;
 
         // Keep state about last and current point (used to edit objects via dragging, e.g. move and resize).
         // Drag bookkeeping is root-window space in DOUBLE precision. The previous screen-space scheme
@@ -63,7 +67,7 @@ namespace Prisc.Drawing.Tools
         /// handle there. Locked graphics are skipped unless <paramref name="includeLocked"/>, in
         /// which case only their body can hit (<see cref="GraphicBase.ShowsHandles"/> is false).</summary>
         public GraphicBase MakeHitTest(DrawingCanvas drawingCanvas, Point point, out int handleNumber,
-            bool includeLocked = false, Func<GraphicBase, bool> handleFilter = null)
+            bool includeLocked = false, Func<GraphicBase, bool> handleFilter = null, bool includeObscureHandle = false)
         {
             // runs on every hover pointer-move, so it is a plain top-most-first loop (no LINQ).
             // a selected graphic's handle wins over any object body, even a body above it in
@@ -75,6 +79,20 @@ namespace Prisc.Drawing.Tools
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 var g = list[i];
+
+                // The transient redaction chrome gets priority only for a real tracker hit.
+                // The body is resolved through its actual source image below, so annotations
+                // drawn above the masked pixels remain selectable, not blocked by the proxy.
+                if (g is GraphicObscureHandle obscure)
+                {
+                    var tracker = includeObscureHandle ? obscure.MakeHitTest(point, dpi) : -1;
+                    if (tracker > 0)
+                    {
+                        handleNumber = tracker;
+                        return obscure;
+                    }
+                    continue;
+                }
 
                 // hidden graphics are invisible to hit-testing; locked graphics only for the callers
                 // that select (the pointer tool, the right-click menu), never for the eraser.
@@ -94,6 +112,7 @@ namespace Prisc.Drawing.Tools
                     continue;
 
                 var hit = g.MakeHitTest(point, dpi);
+                if (hit == 0 && g.IsErasedAt(point)) continue; // a transparent hole has no body
 
                 // Test if we start dragging a handle (e.g. resize, rotate, etc.; only if control is selected and cursor is on the handle)
                 if (g.IsSelected && hit > 0 && (handleFilter == null || handleFilter(g)))
@@ -126,7 +145,16 @@ namespace Prisc.Drawing.Tools
         /// </summary>
         public override void OnMouseDown(DrawingCanvas drawingCanvas, PointerState s, int clickCount)
         {
-            var graphic = MakeHitTest(drawingCanvas, s.Position, out var handleNumber, includeLocked: true);
+            var graphic = MakeHitTest(drawingCanvas, s.Position, out var handleNumber, includeLocked: true, includeObscureHandle: true);
+            // Alt can cycle exactly overlapping masks without inventing a separate selection mode.
+            // Ctrl/Shift retain their ordinary multi-selection behavior.
+            if (handleNumber == 0 && (s.Modifiers & (KeyModifiers.Control | KeyModifiers.Shift)) == KeyModifiers.None)
+                graphic = drawingCanvas.ResolveObscureSelection(graphic, s.Position, (s.Modifiers & KeyModifiers.Alt) != 0);
+            if (graphic is GraphicObscureHandle { Locked: true })
+            {
+                _selectMode = SelectionMode.None;
+                return; // still selected for ordinary context-menu Unlock; no drag.
+            }
             BeginExistingGesture(drawingCanvas, s, graphic, handleNumber);
         }
 
@@ -136,9 +164,12 @@ namespace Prisc.Drawing.Tools
         internal void BeginExistingGesture(DrawingCanvas drawingCanvas, PointerState s, GraphicBase graphic, int handleNumber)
         {
             var wpfPt = s.Position;
+            if (graphic is not GraphicObscureHandle) drawingCanvas.ClearObscureSelectionForPointer();
             _textCornerResize = null;
             _textSpacingResize = null;
             _notePaperResize = null;
+            _obscureTransform = null;
+            _brushTransformDrag = null;
             _lastPointRoot = CanvasToRoot(drawingCanvas, s.Position);
             drawingCanvas.SetHoveredGraphic(null); // the hover cue is for the mouse-up state only
 
@@ -218,6 +249,11 @@ namespace Prisc.Drawing.Tools
                             _notePaperResize = note.BeginPaperResize(handleNumber, wpfPt, drawingCanvas.CanvasUiElementScale);
                     }
 
+                    if (graphic is GraphicObscureHandle obscure)
+                        _obscureTransform=obscure.BeginTransform(handleNumber,wpfPt,drawingCanvas.CanvasUiElementScale);
+                    if (graphic is GraphicBrush brush)
+                        _brushTransformDrag = brush.BeginTransformDrag(handleNumber, wpfPt, drawingCanvas.CanvasUiElementScale);
+
                     // initial aspect ratio
                     var rotatableGraphic = graphic as GraphicRectangle;
                     if (rotatableGraphic != null)
@@ -251,7 +287,13 @@ namespace Prisc.Drawing.Tools
         private void SetHitTest(DrawingCanvas drawingCanvas, Point point)
         {
             int handleNumber;
-            var graphic = MakeHitTest(drawingCanvas, point, out handleNumber, includeLocked: true);
+            var graphic = MakeHitTest(drawingCanvas, point, out handleNumber, includeLocked: true, includeObscureHandle: true);
+            if (handleNumber == 0 && graphic is GraphicImage image && image.ObscuresAt(point) is { Length: > 0 } hits)
+            {
+                drawingCanvas.SetHoveredGraphic(null);
+                drawingCanvas.Cursor = image.ObscuredShapes[hits[0]].Locked ? HelperFunctions.DefaultCursor : CursorResources.Move;
+                return;
+            }
             SetHitCursor(drawingCanvas, graphic, handleNumber);
         }
 
@@ -319,7 +361,13 @@ namespace Prisc.Drawing.Tools
                         // text and step badges number their handles differently (rotation / arrow
                         // tip), so the rectangle's corner-resize aspect lock must not apply to them
                         var rotatableGraphic = _handleGrabbedObject is GraphicText ? null : _handleGrabbedObject as GraphicRectangle;
-                        if (_textCornerResize != null && _handleGrabbedObject is GraphicText text)
+                        if (_obscureTransform != null && _handleGrabbedObject is GraphicObscureHandle obscure)
+                        {
+                            obscure.MoveTransformTo(wpfPt,_obscureTransform,s.Modifiers);
+                        }
+                        else if (_brushTransformDrag != null && _handleGrabbedObject is GraphicBrush brush)
+                            brush.MoveTransformTo(wpfPt, _brushTransformDrag, s.Modifiers);
+                        else if (_textCornerResize != null && _handleGrabbedObject is GraphicText text)
                         {
                             text.MoveCornerTo(wpfPt, _textCornerResize);
                         }
@@ -395,7 +443,16 @@ namespace Prisc.Drawing.Tools
         public override void OnMouseUp(DrawingCanvas drawingCanvas, PointerState s)
         {
             // The final physical release may arrive before another move event. Use its
-            // coordinates while the paper-side snapshot is still live.
+            // coordinates for a redaction drag too, preserving the existing single undo step.
+            if (drawingCanvas.IsMouseCaptured && (_handleGrabbedObject is GraphicObscureHandle ||
+                (_selectMode == SelectionMode.Move && drawingCanvas.GraphicsList.SelectedItems.Any(g => g is GraphicObscureHandle))) &&
+                GraphicLine.Distance(s.Position, RootToCanvas(drawingCanvas, _lastPointRoot)) > 1e-8)
+                OnMouseMove(drawingCanvas, s with { LeftPressed = true });
+            // Apply the final release point before dropping the transform snapshot.
+            if (_brushTransformDrag != null && _handleGrabbedObject is GraphicBrush && drawingCanvas.IsMouseCaptured &&
+                GraphicLine.Distance(s.Position, RootToCanvas(drawingCanvas, _lastPointRoot)) > 1e-8)
+                OnMouseMove(drawingCanvas, s with { LeftPressed = true });
+            // Use the paper-side snapshot while it is still live.
             if (_notePaperResize != null && _handleGrabbedObject is GraphicStickyNote note &&
                 drawingCanvas.IsMouseCaptured && GraphicLine.Distance(s.Position, RootToCanvas(drawingCanvas, _lastPointRoot)) > 1e-8)
             {
@@ -405,6 +462,8 @@ namespace Prisc.Drawing.Tools
             _textCornerResize = null;
             _textSpacingResize = null;
             _notePaperResize = null;
+            _obscureTransform = null;
+            _brushTransformDrag = null;
             if (!drawingCanvas.IsMouseCaptured)
             {
                 drawingCanvas.Cursor = HelperFunctions.DefaultCursor;
@@ -498,12 +557,23 @@ namespace Prisc.Drawing.Tools
             _textCornerResize = null;
             _textSpacingResize = null;
             _notePaperResize = null;
+            _obscureTransform = null;
+            _brushTransformDrag = null;
             _lockedPress = null;
             _selectMode = SelectionMode.None;
             canvas.GraphicsList.RequestValidation();
             if (_wasEdit)
                 canvas.AddCommandToHistory(false);
             _wasEdit = false;
+        }
+
+        public override void CommitPending(DrawingCanvas canvas)
+        {
+            // Save and history commands finish a real advanced transform exactly like the
+            // Pointer's usual completed gesture. No captured draft survives to the next press.
+            if (!HasBrushTransformDrag && !HasPendingObscureTransform) return;
+            EndDelegatedGesture(canvas);
+            canvas.EndPendingPointerTransformDrag();
         }
 
         public override void SetCursor(DrawingCanvas drawingCanvas)

@@ -14,6 +14,7 @@ using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Prisc;
+using Prisc.Localization;
 using Prisc.UI;
 using Prisc.UI.Config;
 using Prisc.UI.Controls;
@@ -88,6 +89,35 @@ namespace Prisc.Ui.Tests
                         });
                     }
                 });
+        }
+
+        [AvaloniaFact]
+        public void TextAndEraserTooltipsMatchTheActualClickAnchorAndEraserModes()
+        {
+            IncludeApplicationResources();
+            var entries = (Array)typeof(EditorWindow).GetField("ToolRegistry",
+                BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            string Description(ToolType tool)
+            {
+                var entry=entries.Cast<object>().Single(e=>(ToolType)e.GetType().GetField("Tool").GetValue(e)==tool);
+                return (string)entry.GetType().GetProperty("Description").GetValue(entry);
+            }
+            UnderCulture("ru-RU",() =>
+            {
+                Assert.Contains("середину левого края",Description(ToolType.Text));
+                Assert.Equal(Loc.T("Eraser_Description"),Description(ToolType.Eraser));
+                Assert.Contains("форма",Description(ToolType.Eraser));
+                Assert.Contains("маски скрытия",Description(ToolType.Eraser));
+                Assert.Contains("Исходный снимок",Description(ToolType.Eraser));
+            });
+            UnderCulture("en-US",() =>
+            {
+                Assert.Contains("midpoint of the left edge",Description(ToolType.Text));
+                Assert.Equal(Loc.T("Eraser_Description"),Description(ToolType.Eraser));
+                Assert.Contains("shape",Description(ToolType.Eraser));
+                Assert.Contains("obscuring effects",Description(ToolType.Eraser));
+                Assert.Contains("original image",Description(ToolType.Eraser));
+            });
         }
 
         [AvaloniaFact]

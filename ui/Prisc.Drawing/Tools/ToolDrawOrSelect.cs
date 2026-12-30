@@ -44,7 +44,7 @@ namespace Prisc.Drawing.Tools
             return IsEligible(hit) ? hit : null;
         }
 
-        private void RefreshHover(DrawingCanvas canvas, Point point)
+        protected virtual void RefreshHover(DrawingCanvas canvas, Point point)
         {
             var graphic = ExistingAt(canvas, point, out var handle);
             if (graphic != null)
@@ -58,16 +58,28 @@ namespace Prisc.Drawing.Tools
 
         public override void OnMouseDown(DrawingCanvas canvas, PointerState s, int clickCount)
         {
+            if (!TryDelegateMouseDown(canvas, s, clickCount))
+                base.OnMouseDown(canvas, s, clickCount);
+        }
+
+        // Freehand tools decide whether to attempt delegation from the modifiers at press.
+        // Single-selection delegation intentionally strips any earlier group before movement.
+        protected bool TryDelegateMouseDown(DrawingCanvas canvas, PointerState s, int clickCount,
+            bool singleSelection = false, bool attemptDelegation = true)
+        {
             _activatedExisting = false;
             _completedByCommit = false;
-            if (s.LeftPressed && CanDelegate(canvas) && ExistingAt(canvas, s.Position, out var handle) is { } graphic)
+            if (attemptDelegation && s.LeftPressed && CanDelegate(canvas) && ExistingAt(canvas, s.Position, out var handle) is { } graphic)
             {
                 // A pointer move applies to every selected unlocked object. Strip ineligible
                 // selections first so Ctrl/Shift or a previous mixed selection cannot drag the
                 // screenshot, freehand ink, or other annotation families by accident.
-                foreach (var existing in canvas.GraphicsList.SelectedItems)
-                    if (!IsEligible(existing))
-                        existing.IsSelected = false;
+                if (singleSelection)
+                    canvas.UnselectAllExcept(graphic);
+                else
+                    foreach (var existing in canvas.GraphicsList.SelectedItems)
+                        if (!IsEligible(existing))
+                            existing.IsSelected = false;
 
                 if (clickCount == 2 && handle == 0 && TryActivateExisting(canvas, graphic))
                     _activatedExisting = true;
@@ -78,9 +90,9 @@ namespace Prisc.Drawing.Tools
                     // would let an old selected bitmap handle steal a real geometry gesture.
                     canvas.ToolPointer.BeginExistingGesture(canvas, s, graphic, handle);
                 }
-                return;
+                return true;
             }
-            base.OnMouseDown(canvas, s, clickCount);
+            return false;
         }
 
         public override void OnMouseMove(DrawingCanvas canvas, PointerState s)

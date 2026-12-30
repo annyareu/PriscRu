@@ -113,6 +113,7 @@ namespace Prisc.Drawing.Tests
             Assert.Equal("7", count.Body);
 
             var image = Assert.IsType<GraphicImage>(canvas.GraphicsList[7]);
+            Assert.Equal(100d, image.OpacityPercent); // older sessions did not persist opacity
             Assert.Equal(@"C:\sessions\abc\desktop.png", image.BitmapFilePath);
             Assert.Equal(@"C:\sessions\abc\cursor.png", image.CursorFilePath);
             Assert.Equal(new PixelRect(40, 50, 32, 32), image.CursorPosition);

@@ -1,3 +1,6 @@
+using Avalonia;
+using System;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Media;
 
@@ -44,11 +47,32 @@ namespace Prisc.Drawing.Rendering
                 HoveredSet: _canvas.HoveredGraphics);
 
             SceneRenderer.Render(context, list.GraphicsSnapshot(), in options);
+            if (_canvas.KeyboardStrokeIndicator is { } p)
+            {
+                // Screen-only crosshair: the hardware cursor stays parked during keyboard steps.
+                var d = list.Dpi.DpiScaleX;
+                foreach (var pen in new[] { RenderResources.GetPen(Colors.White, 3*d), RenderResources.GetPen(Colors.Black, d) })
+                {
+                    context.DrawLine(pen, p - new Vector(5*d, 0), p + new Vector(5*d, 0));
+                    context.DrawLine(pen, p - new Vector(0, 5*d), p + new Vector(0, 5*d));
+                }
+            }
             // The raster region is ephemeral UI chrome, never part of GraphicsList or export.
             if (_canvas.ImageRegionOutline is { } outline)
             {
                 outline.Draw(context, list.Dpi);
                 if (_canvas.ImageRegionReady) outline.DrawHandles(context, list.Dpi);
+            }
+            if (_canvas.RegionPolygonPreview is { HasPending: true } draft)
+            {
+                var points = draft.Points.Concat(draft.Preview is { } tip ? new[] { tip } : Array.Empty<Point>()).ToArray();
+                var path = RegionShape.GeometryOf(points, false);
+                var w = list.Dpi.DpiScaleX;
+                context.DrawGeometry(null, RenderResources.GetPen(Colors.White, w), path);
+                context.DrawGeometry(null, RenderResources.GetPen(Colors.Black, w, RenderResources.Dash4x4), path);
+                foreach (var vertex in draft.Points)
+                    context.DrawEllipse(Brushes.White, RenderResources.GetPen(Colors.Black, w),
+                        vertex, 3 * w, 3 * w);
             }
         }
     }

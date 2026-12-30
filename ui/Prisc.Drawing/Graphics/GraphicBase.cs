@@ -86,6 +86,54 @@ namespace Prisc.Drawing.Graphics
         private bool _dropShadowEffect;
         private bool _hidden;
         private bool _locked;
+        private EraseStroke[] _eraseStrokes;
+        [Transient] private EraseStroke[] _eraseCacheKey;
+        [Transient] private EraseMask.Frame _eraseCacheFrame;
+        [Transient] private Geometry _eraseHoles;
+        [Transient] private Geometry _eraseVisible;
+        [Transient] private Rect _eraseClipBounds;
+
+        internal EraseStroke[] EraseStrokes
+        {
+            get => _eraseStrokes;
+            set => Set(ref _eraseStrokes, value);
+        }
+
+        internal Geometry ErasureHoles()
+        {
+            if (_eraseStrokes is not { Length: > 0 } || !EraseMask.Supports(this)) return null;
+            var frame = EraseMask.GetFrame(this);
+            if (!ReferenceEquals(_eraseCacheKey, _eraseStrokes) || frame != _eraseCacheFrame)
+            {
+                _eraseHoles = EraseMask.BuildHoles(frame, _eraseStrokes);
+                _eraseVisible = null;
+                _eraseCacheKey = _eraseStrokes;
+                _eraseCacheFrame = frame;
+            }
+            return _eraseHoles;
+        }
+
+        internal bool HasEraseMask => _eraseStrokes is { Length: > 0 };
+
+        internal bool IsErasedAt(Point point) => ErasureHoles()?.FillContains(point) == true;
+
+        // Only this object's ink is clipped. Do not erase the composed artwork or its selection
+        // chrome, and use exactly the same clip for the live view, shadow and exported artwork.
+        internal void DrawMasked(DrawingContext ctx, Action body)
+        {
+            var holes = ErasureHoles();
+            if (holes == null) { body(); return; }
+            // Rectangles and ellipses store their path bounds, not the widened stroke.
+            var bounds = Bounds.Inflate(Math.Max(4, LineWidth + 4));
+            if (_eraseVisible == null || bounds != _eraseClipBounds)
+            {
+                _eraseVisible = new CombinedGeometry(GeometryCombineMode.Exclude,
+                    new RectangleGeometry(bounds), holes);
+                _eraseClipBounds = bounds;
+            }
+            using (ctx.PushGeometryClip(_eraseVisible)) body();
+        }
+
         private LineDashStyle _dashStyle = LineDashStyle.Solid; // absent from JSON → Solid
         [Transient] private bool _isSelected; // not persisted by GraphicsSerializer
 
@@ -304,7 +352,8 @@ namespace Prisc.Drawing.Graphics
 
         internal virtual void Draw(DrawingContext ctx, DpiScale uiscale)
         {
-            DrawObject(ctx);
+            if (HasEraseMask) DrawMasked(ctx, () => DrawObject(ctx));
+            else DrawObject(ctx);
             if (ShowsHandles)
                 DrawTrackers(ctx, uiscale);
         }

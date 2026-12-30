@@ -159,6 +159,12 @@ namespace Prisc.UI.Controls.Presets
                     FocusRow(_focusIndex);
                     break;
 
+                // Let the focused row finish the Delete on key-up. Before focus lands in
+                // the popup, or with a modifier, keep this key away from the editor below.
+                case Key.Delete when e.KeyModifiers == KeyModifiers.None &&
+                    _focusIndex >= 0 && _focusIndex < _rows.Count && _rows[_focusIndex].IsFocused:
+                    break;
+
                 case Key.Enter:
                 case Key.Space:
                     if (!popupRoot.IsKeyboardFocusWithin)
@@ -207,6 +213,8 @@ namespace Prisc.UI.Controls.Presets
             var deletedIndex = (_source.GetItems() ?? Array.Empty<PresetMenuItem>()).Where(i => !i.IsBuiltIn).ToList()
                 .FindIndex(i => String.Equals(i.Id, id, StringComparison.OrdinalIgnoreCase));
 
+            if (deletedIndex < 0)
+                return; // a stale, built-in or non-preset row never reaches the source
             _source.Delete(id);
             if (!popup.IsOpen)
                 return;
@@ -346,6 +354,7 @@ namespace Prisc.UI.Controls.Presets
             AutomationProperties.SetName(row, title);
             var index = _rows.Count;
             row.Click += (_, _) => Activate(index);
+            PresetDeleteGesture.Bind(row, () => { if (deletable && popup.IsOpen) Delete(id); });
             // a row focused by the pointer or Tab is where the arrows step from next
             row.GotFocus += (_, _) => _focusIndex = index;
 

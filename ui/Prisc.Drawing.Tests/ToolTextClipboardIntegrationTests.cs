@@ -101,10 +101,12 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData(TextDraftHintPlacement.Above, false)]
-        [InlineData(TextDraftHintPlacement.Inside, true)]
-        [InlineData(TextDraftHintPlacement.Off, false)]
-        public void ClickCreatesCenteredStarter_AndLiveTextKeepsThatCenter(TextDraftHintPlacement placement, bool autoFill)
+        [InlineData(TextDraftHintPlacement.Above, false, 1)]
+        [InlineData(TextDraftHintPlacement.Inside, true, 1)]
+        [InlineData(TextDraftHintPlacement.Off, false, 1)]
+        [InlineData(TextDraftHintPlacement.Above, false, 0.5)]
+        [InlineData(TextDraftHintPlacement.Above, false, 2)]
+        public void ClickAnchorsLeftEdgeMidpoint_AndLiveTextExpandsRight(TextDraftHintPlacement placement, bool autoFill,double zoom)
         {
             var previous = SettingsRoot.Current;
             SettingsRoot.Current = new SettingsRoot();
@@ -115,55 +117,61 @@ namespace Prisc.Drawing.Tests
             try
             {
                 canvas.ObjectFillAuto = autoFill;
-                var anchor = new Point(420, 230);
+                canvas.ContentScale = zoom;
+                var anchor = new Point(420 / zoom, 230 / zoom);
                 // Sub-threshold pointer jitter is still a click at the original press point.
                 var pointer = BeginPointer(window, canvas, anchor);
                 ReleasePointer(window, canvas, pointer, anchor + new Vector(1, 1));
                 var text = Assert.IsType<GraphicText>(Assert.Single(canvas.GraphicsList));
                 var editor = Assert.Single(canvas.Children.OfType<TextBox>());
                 var initialAngle = text.Angle;
-                void CheckCentered()
+                void CheckLeftAnchor()
                 {
                     window.UpdateLayout();
-                    EqualPoint(anchor, editor.TranslatePoint(new Point(editor.Bounds.Width / 2, editor.Bounds.Height / 2), canvas).Value);
-                    EqualPoint(anchor, text.CenterOfRotation, 1e-5);
+                    EqualPoint(anchor, editor.TranslatePoint(new Point(0, editor.Bounds.Height / 2), canvas).Value);
+                    EqualPoint(anchor, text.ApplyRotation(new Point(text.Left,(text.Top+text.Bottom)/2)), 1e-5);
+                    if (text.Angle == 0) Assert.Equal(anchor.X,text.Left,5);
                     Assert.Equal(0, text.WrapWidth);
                     Assert.Equal(0, text.MinimumBodyHeight);
                     Assert.Equal(initialAngle, text.Angle);
+                    var presenter=editor.GetVisualDescendants().OfType<TextPresenter>().Single();
+                    var bodyLeft=presenter.TranslatePoint(new Point(0,presenter.Bounds.Height/2), editor).Value;
+                    Assert.InRange(Math.Abs(bodyLeft.X-text.Padding),0,1e-5);
                     var hint = canvas.Children.OfType<Border>().SingleOrDefault(b => b.Name == "TextDraftHint" && b.IsVisible);
                     if (hint != null)
                     {
                         var hintCenter = hint.TranslatePoint(new Point(hint.Bounds.Width / 2, 0), canvas).Value;
-                        Assert.InRange(Math.Abs(anchor.X - hintCenter.X), 0, 1);
+                        var fieldCenter = editor.TranslatePoint(new Point(editor.Bounds.Width / 2,editor.Bounds.Height / 2), canvas).Value;
+                        Assert.InRange(Math.Abs(fieldCenter.X - hintCenter.X), 0, 1);
                     }
                 }
-                CheckCentered();
+                CheckLeftAnchor();
                 Assert.True(editor.Bounds.Width >= text.FontSize * 9);
                 window.KeyTextInput("Ж");
                 Dispatcher.UIThread.RunJobs();
-                CheckCentered();
-                Assert.InRange(editor.Bounds.Width, 1, text.FontSize * 3);
+                CheckLeftAnchor();
+                Assert.InRange(editor.Bounds.Width - 2 * text.Padding, 1, text.FontSize * 3);
                 window.KeyTextInput(" строка becomes much wider without wrapping");
                 Dispatcher.UIThread.RunJobs();
                 Assert.Equal(1, VisibleLines(window, editor));
-                CheckCentered();
+                CheckLeftAnchor();
                 Press(window, Key.Enter, RawInputModifiers.Shift, PhysicalKey.Enter, "\r");
                 window.KeyTextInput("Вторая строка");
                 Dispatcher.UIThread.RunJobs();
                 Assert.Equal(2, VisibleLines(window, editor));
-                CheckCentered();
+                CheckLeftAnchor();
                 Press(window, Key.A, RawInputModifiers.Control, PhysicalKey.A, "a");
                 Press(window, Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, "");
-                CheckCentered();
+                CheckLeftAnchor();
                 Assert.True(editor.Bounds.Width >= text.FontSize * 9);
                 window.KeyTextInput("сохраняем");
                 Press(window, Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
                 Assert.False(canvas.IsTextEditing);
-                EqualPoint(anchor, text.CenterOfRotation, 1e-5);
+                EqualPoint(anchor, text.ApplyRotation(new Point(text.Left,(text.Top+text.Bottom)/2)), 1e-5);
                 Assert.Equal("сохраняем", text.Body);
                 var saved = Assert.IsType<GraphicText>(Assert.Single(GraphicsSerializer.DeserializeFromUtf8Bytes(
                     GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[] { text }))));
-                EqualPoint(anchor, saved.CenterOfRotation, 1e-5);
+                EqualPoint(anchor, saved.ApplyRotation(new Point(saved.Left,(saved.Top+saved.Bottom)/2)), 1e-5);
             }
             finally
             {
@@ -356,7 +364,7 @@ namespace Prisc.Drawing.Tests
                 var next = Assert.IsType<GraphicText>(Assert.Single(canvas.GraphicsList));
                 Assert.Equal(0, next.WrapWidth);
                 Assert.Equal(0, next.MinimumBodyHeight);
-                EqualPoint(start, next.CenterOfRotation, 1e-5);
+                EqualPoint(start, next.ApplyRotation(new Point(next.Left,(next.Top+next.Bottom)/2)), 1e-5);
             }
             finally { window.Close(); }
         }

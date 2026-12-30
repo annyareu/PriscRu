@@ -469,6 +469,8 @@ namespace Prisc.UI.Config
 
                 foreach (var field in _fields)
                 {
+                    if (field.Skill == Skill.BlurFeather && s.Get(StyleValue.ObscureMode) is not ObscureMode.Blur)
+                        continue;
                     switch (field.Skill)
                     {
                         case Skill.Color:
@@ -526,10 +528,18 @@ namespace Prisc.UI.Config
                         return UiCorrectionText.T("StyleScale", $"{s.Get(StyleValue.Scale):0.##}");
                     case Skill.BlurRadius:
                         return Prisc.Localization.Loc.T("SettingsExtra_1f2f597ebba2", s.Get(StyleValue.BlurRadius));
+                    case Skill.BlurFeather:
+                        return $"{Loc.Translate(field.Label)}: {s.Get(StyleValue.BlurFeather):0}%";
                     case Skill.Radius:
                         return Prisc.Localization.Loc.T("SettingsExtra_fb36ca752d11", s.Get(StyleValue.CornerRadius));
+                    case Skill.FillOpacity:
+                        return $"{s.Get(StyleValue.FillOpacity):0}%";
                     case Skill.DashStyle:
                         return UiCorrectionText.EnumLabel((LineDashStyle)s.Get(StyleValue.DashStyle)).ToLowerInvariant();
+                    case Skill.ArrowHead:
+                        return UiCorrectionText.EnumLabel((Prisc.Drawing.Graphics.ArrowHeadStyle)s.Get(StyleValue.ArrowHead));
+                    case Skill.ArrowHeadSize:
+                        return $"{Loc.Translate(field.Label)}: {s.Get(StyleValue.ArrowHeadSize):0}%";
                     case Skill.Shadow:
                         return Loc.T(s.Get(StyleValue.Shadow) is true ? "Shape_Shadow_On" : "Shape_Shadow_Off");
                     case Skill.BrushStyle:
@@ -605,12 +615,22 @@ namespace Prisc.UI.Config
 
                     Grid.SetRow(label, i);
                     Grid.SetRow(editor, i);
-                    Grid.SetRow(dot, i);
                     Grid.SetColumn(editor, 1);
-                    Grid.SetColumn(dot, 2);
+                    Control dotCell = dot;
+                    if (field.Skill == Skill.BlurFeather)
+                    {
+                        label.Bind(Visual.IsVisibleProperty, fields.BlurModeVisibility());
+                        editor.Bind(Visual.IsVisibleProperty, fields.BlurModeVisibility());
+                        // ResetDefaultButton manages its own visibility; hide its parent without
+                        // overriding that rule in the other two modes.
+                        dotCell = new Border { Child = dot };
+                        dotCell.Bind(Visual.IsVisibleProperty, fields.BlurModeVisibility());
+                    }
+                    Grid.SetRow(dotCell, i);
+                    Grid.SetColumn(dotCell, 2);
                     grid.Children.Add(label);
                     grid.Children.Add(editor);
-                    grid.Children.Add(dot);
+                    grid.Children.Add(dotCell);
                 }
 
                 return grid;

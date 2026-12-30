@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -8,6 +9,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Prisc.UI.Converters;
+using Prisc.UI.Controls;
+using Prisc.UI.Helpers;
 using Prisc.Util;
 
 namespace Prisc.UI.Dialogs.ColorPicker
@@ -74,6 +77,9 @@ namespace Prisc.UI.Dialogs.ColorPicker
             IsDialogMode = asDialog;
 
             InitializeComponent();
+            if (GuardWindowsTextClipboard)
+                FocusedTextClipboard.Attach(this, () => HasClipboardForeground);
+            Deactivated += (_, _) => _clipboardEpoch++;
 
             foreach (var tab in Tabs)
             {
@@ -116,6 +122,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
             AddHandler(PointerPressedEvent, OnPreviewPointerPressed, RoutingStrategies.Tunnel);
             AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+            KeyDown += OnCopyKeyDown; // bubble: a focused field or picker control goes first
 
             SyncSelection();
         }
@@ -182,8 +189,20 @@ namespace Prisc.UI.Dialogs.ColorPicker
             Close(true);
         }
 
+        // The color dialog has explicit local clipboard controls too. Headless route tests
+        // replace only the native window predicate/backend, not keyboard routing.
+        internal Func<Window, bool> ClipboardForeground { get; set; } = WindowNativeExtensions.CanAccessClipboard;
+        internal bool HasClipboardForeground => ClipboardForeground(this);
+        private long _clipboardEpoch;
+        internal Func<bool> ClipboardAccessLease()
+        {
+            var epoch = _clipboardEpoch;
+            return () => epoch == _clipboardEpoch && HasClipboardForeground;
+        }
+        internal virtual bool GuardWindowsTextClipboard => true;
+
         /// <summary>Puts <paramref name="text"/> on the clipboard (the tabs' Copy buttons).</summary>
-        public Task CopyTextAsync(string text) => ClipboardImpl.SetClipboardText(Clipboard, text);
+        public virtual Task<bool> CopyTextAsync(string text) => ClipboardImpl.SetClipboardText(Clipboard, text, ClipboardAccessLease());
 
         /// <summary>
         /// Shows the dialog: modal (ShowDialog) when an owner is supplied, otherwise non-modal
@@ -244,6 +263,7 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
         private void OnActiveTabChanged()
         {
+            _clipboardEpoch++;
             var active = ActiveTabControl;
             foreach (var tab in Tabs)
                 tab.IsVisible = ReferenceEquals(tab, active);
@@ -290,7 +310,8 @@ namespace Prisc.UI.Dialogs.ColorPicker
 
         private async Task CopySelectedHex()
         {
-            await CopyTextAsync(ColorTextHelper.GetHex(SelectedColor));
+            if (!HasClipboardForeground || !await CopyTextAsync(ColorTextHelper.GetHex(SelectedColor)))
+                return;
 
             // the icon turns into a check for a moment, as the Simple tab's copy buttons do
             if (_copiedTimer == null)
@@ -380,6 +401,26 @@ namespace Prisc.UI.Dialogs.ColorPicker
             {
                 e.Handled = true;
             }
+        }
+
+        // The window's Copy action puts the selected HEX on the clipboard, just like
+        // the top button. Native text selection and secondary popups keep their keys.
+        internal static bool IsTextTarget(object element) => element is Visual v &&
+            (v.FindAncestorOfType<TextBox>(true) != null || v.FindAncestorOfType<SelectableTextBlock>(true) != null);
+
+        private async void OnCopyKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Handled || !HasClipboardForeground || btnEyedropper.IsSampling || !btnCopy.IsEffectivelyEnabled ||
+                IsTextTarget(e.Source) || IsTextTarget(FocusManager?.GetFocusedElement()) ||
+                e.Source is Visual origin && TopLevel.GetTopLevel(origin) != this)
+                return;
+            var gestures = this.GetPlatformSettings()?.HotkeyConfiguration.Copy;
+            var matches = gestures?.Any(g => g.Matches(e)) == true ||
+                (e.KeyModifiers == (OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control) &&
+                 AcceleratedButton.MatchesAccelerator(e, Key.C));
+            if (!matches) return;
+            e.Handled = true;
+            await CopySelectedHex();
         }
 
         private void OnPreviewPointerPressed(object sender, PointerPressedEventArgs e)

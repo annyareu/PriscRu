@@ -51,7 +51,7 @@ namespace Prisc.Drawing.Graphics
                 return;
 
             var outline = (ChiselStrokeBuilder)GetOutline();
-            using (ctx.PushTransform(Matrix.CreateTranslation(Origin.X, Origin.Y)))
+            using (ctx.PushTransform(StrokeTransform))
                 ctx.Custom(new HighlighterDrawOperation(outline.Runs, outline.Bounds, ObjectColor));
         }
     }

@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use winit::application::ApplicationHandler;
 use winit::event::{ElementState, KeyEvent, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
 use winit::event_loop::ActiveEventLoop;
-use winit::keyboard::{Key, NamedKey};
+use winit::keyboard::{Key, ModifiersState, NamedKey};
 #[cfg(windows)]
 use winit::platform::windows::WindowAttributesExtWindows;
 use winit::window::{CursorIcon, Window, WindowId};
@@ -46,6 +46,9 @@ const MOMENTUM_GAP: Duration = Duration::from_millis(50);
 /// windows, surfaces and render workers.
 pub struct App {
     windows: WindowSet,
+    // Modifier snapshots belong to the receiving window. A late focus-loss event from
+    // another display must not clear the new foreground window's keyboard state.
+    keyboard_modifiers: HashMap<WindowId, ModifiersState>,
     monitors: Vec<MonitorInfo>,
     /// `monitors` mapped to the UI-state shape, built once — cloned into
     /// every `UiSharedState` instead of re-collected per mouse event.
@@ -422,6 +425,44 @@ fn default_action(input: &InteractionState) -> Option<Command> {
     }
 }
 
+// Keep platform event handling separate from the testable shortcut decision. Only a
+// visible normal/OCR action can be dispatched; the existing feature switches still apply.
+fn standard_capture_shortcut(input: &InteractionState, features: panel::model::PanelFeatures,
+    c: char, modifiers: ModifiersState) -> Option<CaptureShortcut> {
+    let primary = if cfg!(target_os = "macos") && modifiers.super_key() {
+        ModifiersState::SUPER
+    } else {
+        ModifiersState::CONTROL
+    };
+    if modifiers != primary && modifiers != (primary | ModifiersState::SHIFT) {
+        return None;
+    }
+    use crate::keyboard::{standard_shortcut, CaptureKeyboardContext, StandardShortcut};
+    let active = active_panel_set(input.captured, input.scroll_pick_mode, &input.ocr);
+    let context = if input.mouse_down || input.dragging || input.scroll_pick_mode {
+        CaptureKeyboardContext::Blocked
+    } else {
+        match active {
+            Some(panel::model::PanelButtonSet::Normal) => CaptureKeyboardContext::Normal,
+            Some(panel::model::PanelButtonSet::Ocr) => CaptureKeyboardContext::Ocr,
+            None if !input.captured && !input.ocr.active() => CaptureKeyboardContext::Selecting,
+            _ => CaptureKeyboardContext::Blocked,
+        }
+    };
+    match standard_shortcut(context, c, modifiers.shift_key())? {
+        StandardShortcut::SelectAll => Some(CaptureShortcut::SelectAll),
+        StandardShortcut::Copy | StandardShortcut::Save => {
+            panel::lookup_command_by_key(active?, features, c).map(CaptureShortcut::Dispatch)
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CaptureShortcut {
+    SelectAll,
+    Dispatch(Command),
+}
+
 /// How long panel-aimed mouse dispatch stays ignored after the visible
 /// button set changes: the OS double-click time on Windows — exactly the
 /// interval within which the second press of one physical double-click can
@@ -770,6 +811,7 @@ impl App {
 
         Self {
             windows: WindowSet::new(),
+            keyboard_modifiers: HashMap::new(),
             monitors,
             ui_monitors,
             vd_bounds,
@@ -2287,7 +2329,14 @@ impl ApplicationHandler for App {
             return;
         };
 
+        let modifiers = self.keyboard_modifiers.get(&id).copied().unwrap_or_default();
         match event {
+            WindowEvent::ModifiersChanged(current) => {
+                self.keyboard_modifiers.insert(id, current.state());
+            }
+            WindowEvent::Focused(false) => {
+                self.keyboard_modifiers.remove(&id);
+            }
             WindowEvent::CloseRequested => {
                 self.finish_cycle(event_loop, CycleAction::Canceled);
             }
@@ -2296,10 +2345,12 @@ impl ApplicationHandler for App {
                     KeyEvent {
                         state: ElementState::Pressed,
                         logical_key: Key::Named(NamedKey::Escape),
+                        repeat: false,
                         ..
                     },
+                is_synthetic: false,
                 ..
-            } => {
+            } if modifiers.is_empty() => {
                 // Escape backs out one step at a time: OCR mode unwinds
                 // through its own ladder (Scanning cancels, Lifted starts
                 // the retract, Retracting skips it), picking a scroll point
@@ -2320,10 +2371,12 @@ impl ApplicationHandler for App {
                     KeyEvent {
                         state: ElementState::Pressed,
                         logical_key: Key::Named(NamedKey::Enter),
+                        repeat: false,
                         ..
                     },
+                is_synthetic: false,
                 ..
-            } => {
+            } if modifiers.is_empty() => {
                 // Mirrors the Dx capturer: Return acts as the default
                 // accept once a selection is made — "open in editor"
                 // normally, COPY while OCR lines are lifted. Which (if
@@ -2341,9 +2394,20 @@ impl ApplicationHandler for App {
                         repeat: false,
                         ..
                     },
+                is_synthetic: false,
                 ..
             } => {
                 if let Some(c) = crate::language::accelerator_char(ch.as_str(), physical_key) {
+                    // Modifier chords do not fall through to the normal one-letter commands.
+                    // Preserve Shift alone (historical case-insensitive bare letters).
+                    if !modifiers.is_empty() && modifiers != ModifiersState::SHIFT {
+                        match standard_capture_shortcut(&cycle.input, cycle.settings.panel_features, c, modifiers) {
+                            Some(CaptureShortcut::SelectAll) => self.finalize_selection(self.vd_bounds, event_loop, id),
+                            Some(CaptureShortcut::Dispatch(cmd)) => self.dispatch_command(cmd, event_loop, id),
+                            None => {}
+                        }
+                        return;
+                    }
                     let c_lower = c.to_ascii_lowercase();
                     if c_lower == 'd' {
                         cycle.input.debug_visible = !cycle.input.debug_visible;
@@ -3008,6 +3072,49 @@ mod tests {
             full_text: String::new(),
             text_angle: 0.0,
         })
+    }
+
+    #[test]
+    fn standard_capture_keys_dispatch_only_the_visible_intended_operation() {
+        use panel::model::PanelFeatures;
+        let mut i = input();
+        let ctrl = ModifiersState::CONTROL;
+        let press = |i: &InteractionState, c, mods| standard_capture_shortcut(i, PanelFeatures::ALL, c, mods);
+        assert_eq!(press(&i, 'a', ctrl), Some(CaptureShortcut::SelectAll));
+        assert_eq!(press(&i, 'c', ctrl), None);
+        assert_eq!(press(&i, 's', ctrl), None);
+        i.captured = true;
+        assert_eq!(press(&i, 'a', ctrl), Some(CaptureShortcut::SelectAll));
+        assert_eq!(press(&i, 'c', ctrl), Some(CaptureShortcut::Dispatch(Command::Copy)));
+        assert_eq!(press(&i, 's', ctrl), Some(CaptureShortcut::Dispatch(Command::Save)));
+        assert_eq!(press(&i, 's', ctrl | ModifiersState::SHIFT), Some(CaptureShortcut::Dispatch(Command::Save)));
+        for c in ['x', 'v', 't', 'u', 'r', 'e'] {
+            assert_eq!(press(&i, c, ctrl), None);
+        }
+        assert_eq!(press(&i, 'c', ctrl | ModifiersState::ALT), None);
+        i.mouse_down = true;
+        assert_eq!(press(&i, 'c', ctrl), None);
+        i.mouse_down = false;
+        i.scroll_pick_mode = true;
+        assert_eq!(press(&i, 'c', ctrl), None);
+        assert_eq!(press(&i, 'a', ctrl), None);
+        i.scroll_pick_mode = false;
+        i.ocr = OcrState::Lifted {
+            anchor: Instant::now(),
+            req: 1,
+            region: ScreenRect::from_xy_size(0, 0, 10, 10),
+            dpi_scale: 1.0,
+            outcome: dummy_outcome(),
+        };
+        assert_eq!(press(&i, 'c', ctrl), Some(CaptureShortcut::Dispatch(Command::OcrCopy)));
+        assert_eq!(press(&i, 's', ctrl), None);
+        assert_eq!(press(&i, 'a', ctrl), None);
+        i.ocr = OcrState::Scanning {
+            anchor: Instant::now(),
+            req: 1,
+            region: ScreenRect::from_xy_size(0, 0, 10, 10),
+        };
+        assert_eq!(press(&i, 'c', ctrl), None);
     }
 
     #[test]

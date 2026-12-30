@@ -58,7 +58,8 @@ namespace Prisc.Ui.Tests
             AssertRuns(DrawHotkeys.Undo, "Undo");
             AssertRuns(DrawHotkeys.ClearAll, "ClearAll");
             AssertRuns(DrawHotkeys.Close, "Close");
-            AssertRuns(new SimpleKeyGesture(Key.Delete), "DeleteSelection");
+            AssertRuns(DrawHotkeys.DeleteSelection, "DeleteSelection");
+            AssertRuns(DrawHotkeys.SelectAll, "SelectAll");
             AssertRuns(new SimpleKeyGesture(Key.Back), "DeleteSelection");
 
             foreach (var tool in DrawPalette.Tools)
@@ -79,6 +80,21 @@ namespace Prisc.Ui.Tests
             Assert.False(hotkeys.KeyDown(Key.B, AppControl));
             Assert.False(hotkeys.KeyDown(Key.D1, KeyModifiers.Alt));
             Assert.Empty(controller.Calls);
+        }
+
+        [Fact]
+        public void BareCyrillicKeysAndReleaseAfterCtrlDoNotPoisonNextShortcut()
+        {
+            var c = new RecordingController();
+            var keys = new DrawHotkeys(c);
+            var bare = new KeyEventArgs { Key = Key.None, PhysicalKey = PhysicalKey.A, KeySymbol = "ф" };
+            var ctrl = new KeyEventArgs { Key = Key.None, PhysicalKey = PhysicalKey.A, KeySymbol = "ф", KeyModifiers = AppControl };
+            Assert.False(keys.KeyDown(DrawHotkeys.CommandKey(bare), KeyModifiers.None));
+            keys.KeyUp(bare);
+            Assert.True(keys.KeyDown(DrawHotkeys.CommandKey(ctrl), AppControl));
+            keys.KeyUp(bare); // Ctrl released before A
+            Assert.True(keys.KeyDown(DrawHotkeys.CommandKey(ctrl), AppControl));
+            Assert.Equal(new[] { "SelectAll", "SelectAll" }, c.Calls);
         }
 
         [Fact]
@@ -246,10 +262,12 @@ namespace Prisc.Ui.Tests
             public bool IsFocused => true;
             public bool CanUndo => true;
             public bool CanClear => true;
+            public bool CanDeleteSelection => true;
             public event EventHandler Changed { add { } remove { } }
             public void PickTool(ToolType tool) => Calls.Add("PickTool " + tool);
             public void ClickTool(ToolType tool) => Calls.Add("ClickTool " + tool);
             public void PickArrowStyle(Prisc.Drawing.Graphics.ArrowHeadStyle style) => Calls.Add("PickArrowStyle " + style);
+            public void PickArrowHeadSize(double percent) => Calls.Add("PickArrowHeadSize " + percent);
             public void PickBrushStyle(Prisc.Config.BrushInkStyle style) => Calls.Add("PickBrushStyle " + style);
             public void BeginTemporarySelection() => Calls.Add("BeginTemporarySelection");
             public void EndTemporarySelection() => Calls.Add("EndTemporarySelection");
@@ -272,6 +290,7 @@ namespace Prisc.Ui.Tests
             public void Undo() => Calls.Add("Undo");
             public void ClearAll() => Calls.Add("ClearAll");
             public void DeleteSelection() => Calls.Add("DeleteSelection");
+            public void SelectAll() => Calls.Add("SelectAll");
             public void Close() => Calls.Add("Close");
         }
     }

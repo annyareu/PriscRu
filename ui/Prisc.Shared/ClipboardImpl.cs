@@ -61,27 +61,51 @@ public static class ClipboardImpl
         }
     }
 
-    public static async Task SetClipboardCanvasData(IClipboard clipboard, AvaBitmap bitmap, byte[] canvasData)
+    // An editor or deferred action can revoke clipboard access while an OS open or
+    // file lookup is awaiting. The supplied guard is rechecked on its original
+    // (UI) context immediately before each read/write. Explicit callers that have
+    // no editable window (capture Copy, deliberate tray actions) keep their own authorization.
+    private static bool Permitted(Func<bool> canAccess) => canAccess?.Invoke() ?? true;
+
+    [SupportedOSPlatform("windows")]
+    private static async Task<ClipboardHandleGdi> OpenClipboardAsync(Func<bool> canAccess)
+        => canAccess == null ? await ClipboardGdi.OpenAsync().ConfigureAwait(false) :
+            await ClipboardAccessRetry.OpenAsync(canAccess, () => GuardedClipboardHandle.TryOpen(canAccess),
+                () => Task.Delay(100), 10).ConfigureAwait(true);
+
+    public static async Task<bool> SetClipboardCanvasData(IClipboard clipboard, AvaBitmap bitmap, byte[] canvasData, Func<bool> canAccess = null)
     {
+        if (!Permitted(canAccess))
+            return false;
         using var ms = new MemoryStream();
         bitmap.Save(ms);
+        if (!Permitted(canAccess))
+            return false;
         if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
-            using var handle = await ClipboardGdi.OpenAsync().ConfigureAwait(false);
+            using var handle = await OpenClipboardAsync(canAccess).ConfigureAwait(canAccess != null);
+            if (handle == null)
+                return false;
             ms.Position = 0;
             using var gdi = new Bitmap(ms);
-            handle.SetImage(gdi);
-            handle.SetFormat(canvasFormat, canvasData);
+            if (!Permitted(canAccess))
+                return false;
+            try {
+                handle.SetImage(gdi);
+                handle.SetFormat(canvasFormat, canvasData);
+                return true;
+            } catch (OperationCanceledException) when (!Permitted(canAccess)) { return false; }
         } else {
-            if (clipboard == null)
-                return;
+            if (clipboard == null || !Permitted(canAccess))
+                return false;
 
             var item = new DataTransferItem();
             item.Set(pngDataFormat, ms.ToArray());
             item.Set(canvasDataFormat, canvasData);
             using var data = new DataTransfer();
             data.Add(item);
-            await clipboard.SetDataAsync(data).ConfigureAwait(false);
+            await clipboard.SetDataAsync(data).ConfigureAwait(canAccess != null);
         }
+        return true;
     }
 
     /// <summary>
@@ -94,69 +118,111 @@ public static class ClipboardImpl
     /// </summary>
     /// <param name="clipboard">The clipboard of a live top-level; unused on Windows.</param>
     /// <param name="storage">Resolves <paramref name="filePath"/> off Windows; unused on Windows.</param>
-    public static async Task SetClipboardCanvasData(IClipboard clipboard, IStorageProvider storage, byte[] pngBytes,
-        byte[] canvasData, string filePath)
+    public static async Task<bool> SetClipboardCanvasData(IClipboard clipboard, IStorageProvider storage, byte[] pngBytes,
+        byte[] canvasData, string filePath, Func<bool> canAccess = null)
     {
+        if (!Permitted(canAccess))
+            return false;
         if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
-            using var handle = await ClipboardGdi.OpenAsync().ConfigureAwait(false);
+            using var handle = await OpenClipboardAsync(canAccess).ConfigureAwait(canAccess != null);
+            if (handle == null)
+                return false;
             using var ms = new MemoryStream(pngBytes);
             using var gdi = new Bitmap(ms);
-            handle.SetImage(gdi);
-            handle.SetFormat(canvasFormat, canvasData);
-            if (!String.IsNullOrEmpty(filePath))
-                handle.SetFileDropList(new[] { filePath });
-            return;
+            if (!Permitted(canAccess))
+                return false;
+            try {
+                handle.SetImage(gdi);
+                handle.SetFormat(canvasFormat, canvasData);
+                if (!String.IsNullOrEmpty(filePath))
+                    handle.SetFileDropList(new[] { filePath });
+                return true;
+            } catch (OperationCanceledException) when (!Permitted(canAccess)) { return false; }
         }
 
         if (clipboard == null)
-            return;
+            return false;
 
         var item = new DataTransferItem();
         item.Set(pngDataFormat, pngBytes);
         item.Set(canvasDataFormat, canvasData);
         if (!String.IsNullOrEmpty(filePath) && storage != null) {
-            var file = await storage.TryGetFileFromPathAsync(filePath).ConfigureAwait(false);
+            var file = await storage.TryGetFileFromPathAsync(filePath).ConfigureAwait(canAccess != null);
             if (file != null)
                 item.SetFile(file);
         }
 
         using var data = new DataTransfer();
         data.Add(item);
-        await clipboard.SetDataAsync(data).ConfigureAwait(false);
+        if (!Permitted(canAccess))
+            return false;
+        await clipboard.SetDataAsync(data).ConfigureAwait(canAccess != null);
+        return true;
     }
 
-    public static async Task<(AvaBitmap bitmap, byte[] canvasData)> GetClipboardCanvasData(IClipboard clipboard)
+    [SupportedOSPlatform("windows")]
+    private static AvaBitmap ReadWindowsBitmap(ClipboardHandleGdi handle)
     {
+        if (!handle.ContainsImage())
+            return null;
+        using var gdi = handle.GetImage();
+        var bitmapData = gdi.LockBits(
+            new Rectangle(0, 0, gdi.Width, gdi.Height),
+            ImageLockMode.ReadOnly,
+            PixelFormat.Format32bppPArgb);
+        try {
+            return new AvaBitmap(
+                Avalonia.Platform.PixelFormat.Bgra8888,
+                Avalonia.Platform.AlphaFormat.Premul,
+                bitmapData.Scan0,
+                new Avalonia.PixelSize(bitmapData.Width, bitmapData.Height),
+                new Avalonia.Vector(gdi.HorizontalResolution, gdi.VerticalResolution),
+                bitmapData.Stride);
+        } finally {
+            gdi.UnlockBits(bitmapData);
+        }
+    }
+
+    /// <summary>A deliberate "Upload clipboard" tray click takes one immediate snapshot.
+    /// No waiting for another application's next copy; both formats come from the same
+    /// Win32 lock. The network operation receives only the completed snapshot.</summary>
+    [SupportedOSPlatform("windows")]
+    public static (bool available, AvaBitmap bitmap, string text) TakeExplicitUploadSnapshot() =>
+        TakeUploadSnapshot(() => GuardedClipboardHandle.TryOpen(() => true), ReadWindowsBitmap,
+            handle => handle.ContainsText() ? handle.GetText() : null);
+
+    internal static (bool available, AvaBitmap bitmap, string text) TakeUploadSnapshot<T>(
+        Func<T> openNow, Func<T, AvaBitmap> image, Func<T, string> text) where T : class, IDisposable
+    {
+        using var handle = openNow();
+        if (handle == null)
+            return (false, null, null);
+        AvaBitmap bitmap = null;
+        try { bitmap = image(handle); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex.GetType().Name); }
+        return (true, bitmap, bitmap == null ? text(handle) : null);
+    }
+
+    public static async Task<(AvaBitmap bitmap, byte[] canvasData)> GetClipboardCanvasData(IClipboard clipboard, Func<bool> canAccess = null)
+    {
+        if (!Permitted(canAccess))
+            return (null, null);
         if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
-            using var handle = await ClipboardGdi.OpenAsync().ConfigureAwait(false);
+            using var handle = await OpenClipboardAsync(canAccess).ConfigureAwait(canAccess != null);
+            if (handle == null || !Permitted(canAccess))
+                return (null, null);
             byte[] clipGraphics = null;
             AvaBitmap clipImage = null;
             // Each format is independent: a malformed/stale private graphics format must not
             // discard an otherwise valid bitmap, nor a bad bitmap discard valid editable data.
             try {
-                if (handle.ContainsFormat(canvasFormat))
+                if (Permitted(canAccess) && handle.ContainsFormat(canvasFormat))
                     clipGraphics = handle.GetFormatBytes(canvasFormat);
             } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
 
             try {
-                if (handle.ContainsImage()) {
-                    using var gdi = handle.GetImage();
-                    var bitmapData = gdi.LockBits(
-                        new Rectangle(0, 0, gdi.Width, gdi.Height),
-                        ImageLockMode.ReadOnly,
-                        PixelFormat.Format32bppPArgb);
-                    try {
-                        clipImage = new AvaBitmap(
-                            Avalonia.Platform.PixelFormat.Bgra8888,
-                            Avalonia.Platform.AlphaFormat.Premul,
-                            bitmapData.Scan0,
-                            new Avalonia.PixelSize(bitmapData.Width, bitmapData.Height),
-                            new Avalonia.Vector(gdi.HorizontalResolution, gdi.VerticalResolution),
-                            bitmapData.Stride);
-                    } finally {
-                        gdi.UnlockBits(bitmapData);
-                    }
-                }
+                if (Permitted(canAccess))
+                    clipImage = ReadWindowsBitmap(handle);
             } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
 
             return (clipImage, clipGraphics);
@@ -168,17 +234,17 @@ public static class ClipboardImpl
             AvaBitmap clipImage = null;
 
             try {
-                using var data = await clipboard.TryGetDataAsync().ConfigureAwait(false);
-                if (data != null) {
+                using var data = await clipboard.TryGetDataAsync().ConfigureAwait(canAccess != null);
+                if (data != null && Permitted(canAccess)) {
                     try {
-                        if (data.Contains(canvasDataFormat))
-                            clipGraphics = await data.TryGetValueAsync(canvasDataFormat).ConfigureAwait(false);
+                        if (data.Contains(canvasDataFormat) && Permitted(canAccess))
+                            clipGraphics = await data.TryGetValueAsync(canvasDataFormat).ConfigureAwait(canAccess != null);
                     } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
                     // Fetch the bitmap even when private JSON is present; its validity (including
                     // referenced files) is checked by the receiving editor, which may need fallback.
                     try {
-                        if (data.Contains(DataFormat.Bitmap))
-                            clipImage = await data.TryGetValueAsync(DataFormat.Bitmap).ConfigureAwait(false);
+                        if (data.Contains(DataFormat.Bitmap) && Permitted(canAccess))
+                            clipImage = await data.TryGetValueAsync(DataFormat.Bitmap).ConfigureAwait(canAccess != null);
                     } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
                 }
             } catch {; }
@@ -187,21 +253,29 @@ public static class ClipboardImpl
         }
     }
 
-    public static async Task SetClipboardImage(IClipboard clipboard, byte[] pngBytes)
+    public static async Task<bool> SetClipboardImage(IClipboard clipboard, byte[] pngBytes, Func<bool> canAccess = null)
     {
+        if (!Permitted(canAccess))
+            return false;
         if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
-            using var handle = await ClipboardGdi.OpenAsync().ConfigureAwait(false);
+            using var handle = await OpenClipboardAsync(canAccess).ConfigureAwait(canAccess != null);
+            if (handle == null)
+                return false;
             using var ms = new MemoryStream(pngBytes);
             using var gdi = new Bitmap(ms);
-            handle.SetImage(gdi);
+            if (!Permitted(canAccess))
+                return false;
+            try { handle.SetImage(gdi); return true; }
+            catch (OperationCanceledException) when (!Permitted(canAccess)) { return false; }
         } else {
-            if (clipboard == null)
-                return;
+            if (clipboard == null || !Permitted(canAccess))
+                return false;
 
             using var data = new DataTransfer();
             data.Add(DataTransferItem.Create(pngDataFormat, pngBytes));
-            await clipboard.SetDataAsync(data).ConfigureAwait(false);
+            await clipboard.SetDataAsync(data).ConfigureAwait(canAccess != null);
         }
+        return true;
     }
 
     /// <summary>
@@ -218,41 +292,93 @@ public static class ClipboardImpl
     /// Windows. Null (or a path it cannot resolve) means nothing is copied.</param>
     /// <param name="paths">Full paths of files that exist. An empty list is a no-op — the
     /// clipboard is never cleared over nothing.</param>
-    public static async Task SetClipboardFiles(IClipboard clipboard, IStorageProvider storage, params string[] paths)
+    public static Task SetClipboardFiles(IClipboard clipboard, IStorageProvider storage, params string[] paths)
+        => SetClipboardFiles(clipboard, storage, null, paths);
+
+    public static async Task<bool> SetClipboardFiles(IClipboard clipboard, IStorageProvider storage, Func<bool> canAccess, params string[] paths)
     {
-        if (paths == null || paths.Length == 0)
-            return;
+        if (paths == null || paths.Length == 0 || !Permitted(canAccess))
+            return false;
 
         if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
-            await ClipboardGdi.SetFileDropListAsync(paths).ConfigureAwait(false);
-            return;
+            using var handle = await OpenClipboardAsync(canAccess).ConfigureAwait(canAccess != null);
+            if (handle == null || !Permitted(canAccess))
+                return false;
+            try { handle.SetFileDropList(paths); return true; }
+            catch (OperationCanceledException) when (!Permitted(canAccess)) { return false; }
         }
 
         if (clipboard == null || storage == null)
-            return;
+            return false;
 
         using var data = new DataTransfer();
         foreach (var path in paths) {
-            var file = await storage.TryGetFileFromPathAsync(path).ConfigureAwait(false);
+            if (!Permitted(canAccess))
+                return false;
+            var file = await storage.TryGetFileFromPathAsync(path).ConfigureAwait(canAccess != null);
             if (file != null)
                 data.Add(DataTransferItem.CreateFile(file));
         }
 
-        if (data.Items.Count == 0)
-            return;
+        if (data.Items.Count == 0 || !Permitted(canAccess))
+            return false;
 
-        await clipboard.SetDataAsync(data).ConfigureAwait(false);
+        await clipboard.SetDataAsync(data).ConfigureAwait(canAccess != null);
+        return true;
     }
 
-    public async static Task SetClipboardText(IClipboard clipboard, string text)
+    public static async Task<string[]> GetClipboardFilePaths(IClipboard clipboard, Func<bool> canAccess = null)
     {
+        if (!Permitted(canAccess))
+            return null;
         if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
-            await ClipboardGdi.SetTextAsync(text).ConfigureAwait(false);
-        } else {
-            if (clipboard == null)
-                return;
-
-            await clipboard.SetTextAsync(text).ConfigureAwait(false);
+            using var handle = await OpenClipboardAsync(canAccess).ConfigureAwait(canAccess != null);
+            if (handle == null || !Permitted(canAccess))
+                return null;
+            var paths = handle.GetFileDropList();
+            return Permitted(canAccess) ? paths : null;
         }
+        if (clipboard == null || !Permitted(canAccess))
+            return null;
+        var files = await clipboard.TryGetFilesAsync().ConfigureAwait(canAccess != null);
+        return Permitted(canAccess) ? files?.Select(f => f.TryGetLocalPath()).ToArray() : null;
+    }
+
+    public static async Task<string> GetClipboardText(IClipboard clipboard, Func<bool> canAccess = null)
+    {
+        if (!Permitted(canAccess))
+            return null;
+        if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
+            using var handle = await OpenClipboardAsync(canAccess).ConfigureAwait(canAccess != null);
+            if (handle == null || !Permitted(canAccess))
+                return null;
+            // Clowd.GetText reads CF_UNICODETEXT. Keep its exact converter; no ANSI or
+            // byte/string reinterpretation. Recheck permission after a potentially slow read.
+            var text = handle.GetText();
+            return Permitted(canAccess) ? text : null;
+        }
+        if (clipboard == null || !Permitted(canAccess))
+            return null;
+        var result = await clipboard.TryGetTextAsync().ConfigureAwait(canAccess != null);
+        return Permitted(canAccess) ? result : null;
+    }
+
+    public static async Task<bool> SetClipboardText(IClipboard clipboard, string text, Func<bool> canAccess = null)
+    {
+        if (!Permitted(canAccess))
+            return false;
+        if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
+            using var handle = await OpenClipboardAsync(canAccess).ConfigureAwait(canAccess != null);
+            if (handle == null || !Permitted(canAccess))
+                return false;
+            try { handle.SetText(text); return true; }
+            catch (OperationCanceledException) when (!Permitted(canAccess)) { return false; }
+        } else {
+            if (clipboard == null || !Permitted(canAccess))
+                return false;
+
+            await clipboard.SetTextAsync(text).ConfigureAwait(canAccess != null);
+        }
+        return true;
     }
 }

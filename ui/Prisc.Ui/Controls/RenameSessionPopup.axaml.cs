@@ -92,8 +92,14 @@ namespace Prisc.UI.Controls
         /// instead of acting on them itself; returns whether the key was one of them.</summary>
         public bool HandleKey(KeyEventArgs e)
         {
-            if (e.Key == Key.Enter)
-                Save();
+            if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
+            {
+                // A user who tabs to Cancel and presses Enter has chosen Cancel, not Save.
+                if (btnCancel.IsFocused)
+                    Close();
+                else
+                    Save();
+            }
             else if (e.Key == Key.Escape)
                 Close();
             else

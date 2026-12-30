@@ -13,6 +13,8 @@ namespace Prisc.UI.DrawOnScreen
     public interface IDrawOnScreenController
     {
         DrawOnScreenState State { get; }
+        ArrowHeadStyle? ArrowStyleForMenu => State.ArrowStyle;
+        double? ArrowHeadSizeForMenu => State.ArrowHeadSizePercent;
 
         /// <summary>Whether the session has the keyboard: its toolbar or one of its canvas windows is
         /// focused. Settled, so the keyboard moving between the session's own windows never reads as
@@ -21,10 +23,12 @@ namespace Prisc.UI.DrawOnScreen
 
         bool CanUndo { get; }
         bool CanClear { get; }
+        bool CanDeleteSelection { get; }
         event EventHandler Changed;
         void PickTool(ToolType tool);
         void ClickTool(ToolType tool);
         void PickArrowStyle(ArrowHeadStyle style);
+        void PickArrowHeadSize(double percent);
         void PickBrushStyle(BrushInkStyle style);
         void BeginTemporarySelection();
         void EndTemporarySelection();
@@ -45,6 +49,7 @@ namespace Prisc.UI.DrawOnScreen
 
         /// <summary>Deletes whatever the select tool has selected, on every canvas, as one undo step.</summary>
         void DeleteSelection();
+        void SelectAll();
 
         void Close();
     }

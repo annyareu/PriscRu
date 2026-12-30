@@ -100,6 +100,10 @@ namespace Prisc.UI.Controls
             set => SetValue(IsModernProperty, value);
         }
 
+        /// <summary>Show a legacy model value above the new user-edit limit unchanged on bind.
+        /// New edits are still clamped to Min/Max. Used for radius, whose old range was unbounded.</summary>
+        public bool PreserveLegacyValue { get; set; }
+
         private CompactSpinner _compact;
         private ScrollableUrsaSpinner _modern;
 
@@ -132,7 +136,10 @@ namespace Prisc.UI.Controls
             base.OnApplyTemplate(e);
 
             if (_modern != null)
+            {
                 _modern.ValueChanged -= OnModernValueChanged;
+                _modern.TemplateApplied -= OnModernTemplateApplied;
+            }
 
             _compact = e.NameScope.Find<CompactSpinner>("PART_Compact");
             _modern = e.NameScope.Find<ScrollableUrsaSpinner>("PART_Modern");
@@ -150,10 +157,28 @@ namespace Prisc.UI.Controls
             }
 
             if (_modern != null)
+            {
                 _modern.ValueChanged += OnModernValueChanged;
+                _modern.TemplateApplied += OnModernTemplateApplied;
+            }
 
             SyncModern();
             SyncVisibility();
+        }
+
+        // A style outside the two nested templates cannot reach Ursa's TextBox: the
+        // default 12px insets would leave very little room for a number in the narrow bar.
+        // These classes are applied only by ToolStyleFields.BuildBarItem, never in forms.
+        private void OnModernTemplateApplied(object sender, TemplateAppliedEventArgs e)
+        {
+            if (!(Classes.Contains("shortNumeric") || Classes.Contains("unitNumeric")) ||
+                e.NameScope.Find<TextBox>("PART_TextBox") is not { } entry)
+                return;
+
+            entry.Padding = Classes.Contains("unitNumeric")
+                ? new Thickness(3, 0, 0, 0)
+                : new Thickness(3, 0, 3, 0);
+            entry.MinWidth = 0;
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -182,7 +207,13 @@ namespace Prisc.UI.Controls
             if (_syncing || e.NewValue is not { } shown)
                 return;
 
-            SetCurrentValue(ValueProperty, shown / Scale);
+            var value = shown / Scale;
+            if (PreserveLegacyValue)
+            {
+                if (Min is { } min) value = Math.Max(min, value);
+                if (Max is { } max) value = Math.Min(max, value);
+            }
+            SetCurrentValue(ValueProperty, value);
         }
 
         /// <summary>Everything Ursa is given is in display units, since that is the only unit it
@@ -200,8 +231,8 @@ namespace Prisc.UI.Controls
             try
             {
                 // Ursa clamps against these, so they go in before the value does.
-                _modern.Minimum = Min is { } min ? min * scale : double.MinValue;
-                _modern.Maximum = Max is { } max ? max * scale : double.MaxValue;
+                _modern.Minimum = Min is { } min && (!PreserveLegacyValue || Value >= min) ? min * scale : double.MinValue;
+                _modern.Maximum = Max is { } max && (!PreserveLegacyValue || Value <= max) ? max * scale : double.MaxValue;
                 _modern.Step = SpinAmount * scale;
                 _modern.SnapToWholeNumber = SnapToWholeNumber;
 

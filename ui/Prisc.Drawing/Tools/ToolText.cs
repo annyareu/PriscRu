@@ -28,7 +28,7 @@ namespace Prisc.Drawing.Tools
 
         private GraphicText _newText;
         private bool _drewRectangle;
-        private Point? _clickCenter;
+        private Point? _clickLeftMidpoint;
         private GraphicText _editText;
         private TextBox _txtBox;
         private string _oldText;
@@ -62,6 +62,9 @@ namespace Prisc.Drawing.Tools
         protected override bool AcceptsGraphic(GraphicBase graphic) =>
             graphic is GraphicText and not GraphicCount;
 
+        internal override bool EditsExistingStyle(GraphicBase graphic)
+            => !graphic.Locked && !graphic.Hidden && AcceptsGraphic(graphic);
+
         protected override bool TryActivateExisting(DrawingCanvas canvas, GraphicBase graphic)
         {
             if (graphic is not GraphicText text)
@@ -77,6 +80,10 @@ namespace Prisc.Drawing.Tools
         protected override void OnMouseDownImpl(DrawingCanvas canvas, Point pt)
         {
             _drewRectangle = false;
+            // A blank-space creation leaves the prior selection. Rebind before reading
+            // settings, since the selection notification can be deferred to a render frame.
+            if (canvas.SubjectType == "Selection" && canvas.KeepDrawingToolSelected && !canvas.IsOverlayMode)
+                canvas.ResyncToolSettings();
             _newText = CreateGraphic(canvas, pt);
             _newText.IsSelected = true;
             canvas.GraphicsList.Add(_newText);
@@ -91,7 +98,7 @@ namespace Prisc.Drawing.Tools
                 PlaceGraphic(_newText, pt);
         }
 
-        // A click places the starter at its center. Once the pointer passes the same small
+        // A click places the starter by the midpoint of its left edge. Once the pointer passes the same small
         // drag threshold used by the eraser, the two corners define a wrapping rectangle.
         private void PlacePlainDraft(DrawingCanvas canvas, Point pt)
         {
@@ -103,7 +110,7 @@ namespace Prisc.Drawing.Tools
 
             if (!_drewRectangle)
             {
-                CenterOn(_newText, LastMouseDownPt);
+                AnchorLeftMidpoint(_newText, LastMouseDownPt);
                 return;
             }
 
@@ -139,22 +146,27 @@ namespace Prisc.Drawing.Tools
             {
                 var graphic = _newText;
                 _newText = null;
-                Point? center = graphic.GetType() == typeof(GraphicText) && !_drewRectangle
+                Point? leftMidpoint = graphic.GetType() == typeof(GraphicText) && !_drewRectangle
                     ? LastMouseDownPt : null;
-                CreateTextBox(graphic, canvas, true, center);
+                CreateTextBox(graphic, canvas, true, leftMidpoint);
             }
         }
 
-        private static void CenterOn(GraphicText text, Point center)
-            => text.Move(center.X - text.CenterOfRotation.X, center.Y - text.CenterOfRotation.Y);
+        private static void AnchorLeftMidpoint(GraphicText text, Point anchor)
+        {
+            // The local edge follows any existing AutoFill tilt. Both the unrotated plain
+            // object and the tilted object keep the actual world position under the click.
+            var midpoint = text.ApplyRotation(new Point(text.Left, (text.Top + text.Bottom) / 2));
+            text.Move(anchor.X - midpoint.X, anchor.Y - midpoint.Y);
+        }
 
         public void CreateTextBox(GraphicText graphicsText, DrawingCanvas drawingCanvas, bool newGraphic = false,
-            Point? clickCenter = null)
+            Point? clickLeftMidpoint = null)
         {
             if (_txtBox != null || _editText != null)
                 AbortOperation(drawingCanvas);
 
-            _clickCenter = clickCenter;
+            _clickLeftMidpoint = clickLeftMidpoint;
             graphicsText.Editing = true;
             _editText = graphicsText;
 
@@ -221,7 +233,7 @@ namespace Prisc.Drawing.Tools
                 {
                     if (!ReferenceEquals(sender, _txtBox))
                         return;
-                    CenterLiveField(e.NewSize);
+                    AnchorLiveField(e.NewSize);
                     if (_draftHint is { IsVisible: true })
                         PositionDraftHint(graphicsText, e.NewSize);
                 };
@@ -300,6 +312,15 @@ namespace Prisc.Drawing.Tools
         private void UpdatePlainTextFrame(GraphicText text, DrawingCanvas canvas, bool opening = false)
         {
             ApplyLineSpacing(text);
+            if (_clickLeftMidpoint.HasValue)
+            {
+                // In the click-only mode the live border and the final object's left edge
+                // coincide. Keep the existing object padding inside that border, so the
+                // first glyph stays at the same x when Enter commits it. The outline is a
+                // sibling in the template and consumes no layout space.
+                var padding = _txtBox.Padding;
+                _txtBox.Padding = new Thickness(text.Padding, padding.Top, text.Padding, padding.Bottom);
+            }
             bool empty = String.IsNullOrEmpty(text.Body);
             if (text.WrapWidth > 0)
             {
@@ -329,8 +350,8 @@ namespace Prisc.Drawing.Tools
                 }
             }
 
-            if (_clickCenter is Point center)
-                CenterOn(text, center);
+            if (_clickLeftMidpoint is Point anchor)
+                AnchorLeftMidpoint(text, anchor);
             PlaceOverPlainText(text);
             if (_draftHint is { IsVisible: true })
                 PositionDraftHint(text, _txtBox.DesiredSize);
@@ -412,16 +433,17 @@ namespace Prisc.Drawing.Tools
             Canvas.SetLeft(_txtBox, text.Left);
             Canvas.SetTop(_txtBox, text.Top);
             _txtBox.Measure(new Size(Double.PositiveInfinity, Double.PositiveInfinity));
-            CenterLiveField(_txtBox.DesiredSize);
+            AnchorLiveField(_txtBox.DesiredSize);
         }
 
-        private void CenterLiveField(Size size)
+        private void AnchorLiveField(Size size)
         {
-            if (_clickCenter is Point anchor)
+            if (_clickLeftMidpoint is Point anchor)
             {
-                // The empty starter may be wider than the underlying text (especially with
-                // an Inside hint). The whole live field, not its top-left, belongs on the click.
-                var mid = _txtBox.RenderTransform.Value.Transform(new Point(size.Width / 2, size.Height / 2));
+                // The empty starter and the text's natural box need not have the same size.
+                // Keep the live border's actual left-edge midpoint fixed across the empty,
+                // typing, multiline and clear states (even if AutoFill rotates the draft).
+                var mid = _txtBox.RenderTransform.Value.Transform(new Point(0, size.Height / 2));
                 Canvas.SetLeft(_txtBox, anchor.X - mid.X);
                 Canvas.SetTop(_txtBox, anchor.Y - mid.Y);
             }
@@ -471,7 +493,7 @@ namespace Prisc.Drawing.Tools
         public override void AbortOperation(DrawingCanvas canvas)
         {
             base.AbortOperation(canvas);
-            _clickCenter = null;
+            _clickLeftMidpoint = null;
             _drewRectangle = false;
             if (_newText != null)
             {
@@ -534,11 +556,11 @@ namespace Prisc.Drawing.Tools
 
             var newText = _editText.GetType() == typeof(GraphicText) ? _txtBox.Text : _txtBox.Text.Trim();
             _editText.Body = newText;
-            if (_clickCenter is Point anchor)
+            if (_clickLeftMidpoint is Point anchor)
             {
                 _editText.Editing = false;
                 _editText.Normalize();
-                CenterOn(_editText, anchor);
+                AnchorLeftMidpoint(_editText, anchor);
             }
 
             if (newText != _oldText)
@@ -554,7 +576,7 @@ namespace Prisc.Drawing.Tools
             var txtBox = _txtBox;
             _txtBox = null;
             _editText = null;
-            _clickCenter = null;
+            _clickLeftMidpoint = null;
             _drewRectangle = false;
             DetachDeactivated();
             RemoveDraftHint(drawingCanvas);

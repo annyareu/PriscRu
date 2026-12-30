@@ -440,7 +440,11 @@ namespace Prisc.Drawing
 
         /// <summary>Render a pixel-aligned subregion of the document without selection chrome.
         /// Shares the exact export scene, preserving composite artwork and alpha.</summary>
-        internal Bitmap DrawGraphicsRegionToBitmap(Rect bounds, IBrush background)
+        internal Bitmap DrawGraphicsRegionToBitmap(Rect bounds, IBrush background) =>
+            DrawGraphicsRegionToBitmap(_graphics, bounds, background);
+
+        // A selected-object merge uses the same scene renderer without mutating the live list.
+        internal static Bitmap DrawGraphicsRegionToBitmap(IReadOnlyList<GraphicBase> graphics, Rect bounds, IBrush background)
         {
             var width = checked((int)bounds.Width);
             var height = checked((int)bounds.Height);
@@ -459,7 +463,7 @@ namespace Prisc.Drawing
                 ArtworkBackground: default,
                 ContentBounds: bounds);
 
-            var visual = new SceneVisual(width, height, _graphics, in options);
+            var visual = new SceneVisual(width, height, graphics, in options);
             visual.Measure(new Size(width, height));
             visual.Arrange(new Rect(0, 0, width, height));
 

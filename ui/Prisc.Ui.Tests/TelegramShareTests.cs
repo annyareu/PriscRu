@@ -160,6 +160,30 @@ namespace Prisc.Ui.Tests
             Assert.False(RenderPresets.Create(RenderPreset.Share, settings).SendToTelegram);
         }
 
+        [Theory]
+        [InlineData(true, true, true, "launched")]
+        [InlineData(true, true, false, "manual")]
+        [InlineData(true, false, true, "missing")]
+        [InlineData(false, true, true, "")]
+        public async Task ShareIsOnlyAFileHandoffWithAnExplicitFallbackPath(
+            bool enabled, bool exists, bool launchWorks, string expected)
+        {
+            var path = Path.Combine(_root, "Проверка 6 — тест.png");
+            if (exists)
+                File.WriteAllBytes(path, new byte[] { 4, 2 });
+            var outcome = "";
+            var attempts = 0;
+            await TelegramShare.ShareFileAsync(path, enabled,
+                file => { Assert.Equal(path, file); attempts++; return launchWorks; },
+                () => { outcome += "missing"; return Task.CompletedTask; },
+                () => outcome += "launched",
+                file => { Assert.Equal(path, file); outcome += "manual"; return Task.CompletedTask; });
+            Assert.Equal(enabled && exists ? 1 : 0, attempts);
+            Assert.Equal(expected, outcome);
+            if (exists)
+                Assert.Equal(new byte[] { 4, 2 }, File.ReadAllBytes(path));
+        }
+
         [Fact]
         public void The_button_and_all_outcomes_have_accurate_russian_localization()
         {
@@ -168,8 +192,8 @@ namespace Prisc.Ui.Tests
             {
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ru-RU");
                 Assert.Equal("Отправить в Telegram", Loc.T("Telegram_Send"));
-                Assert.Contains("Ctrl+V", Loc.T("Telegram_ManualPaste"));
-                Assert.Contains("подтвердите отправку", Loc.T("Telegram_ManualPaste"));
+                Assert.Contains("скрепку", Loc.T("Telegram_ManualAttach", "test.png"));
+                Assert.DoesNotContain("буфер", Loc.T("Telegram_ManualAttach", "test.png"));
                 Assert.Contains("Выберите чат", Loc.T("Telegram_ChooseRecipient"));
                 Assert.Contains("C:\\test.png", Loc.T("Telegram_ManualAttach", "C:\\test.png"));
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");

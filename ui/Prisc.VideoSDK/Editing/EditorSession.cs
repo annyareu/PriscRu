@@ -827,6 +827,9 @@ namespace Prisc.VideoSDK.Editing
         /// </summary>
         private static string s_clipboard;
 
+        /// <summary>Notifies open video editors that the process-wide clip clipboard changed.</summary>
+        public static event EventHandler ClipboardChanged;
+
         /// <summary>The <see cref="_clipboardIdentity"/> of the session that filled
         /// <see cref="s_clipboard"/>.</summary>
         private static Guid s_clipboardOwner;
@@ -841,6 +844,7 @@ namespace Prisc.VideoSDK.Editing
 
             s_clipboard = clip.ToJson();
             s_clipboardOwner = _clipboardIdentity;
+            ClipboardChanged?.Invoke(this, EventArgs.Empty);
             return true;
         }
 

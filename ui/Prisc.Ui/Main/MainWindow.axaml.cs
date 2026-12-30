@@ -261,7 +261,7 @@ namespace Prisc.UI
 
             Control created = tab switch
             {
-                SettingsPageTab.RecentSessions => new RecentSessionsPage(),
+                SettingsPageTab.RecentSessions => CreateRecentPage(getWindow),
                 SettingsPageTab.SettingsSystem => CreateSystemPage(),
                 // saves nothing itself: every hotkey change is saved by HotkeyManager as it is made
                 SettingsPageTab.SettingsHotkeys => new HotkeySettingsPage(),
@@ -269,7 +269,7 @@ namespace Prisc.UI
                 SettingsPageTab.SettingsRecording => CreateFactoryPage(getWindow, SettingsRoot.Current.Recording),
                 SettingsPageTab.SettingsShareRegion => CreateFactoryPage(getWindow, SettingsRoot.Current.ShareRegion),
                 SettingsPageTab.SettingsDrawOnScreen => CreateFactoryPage(getWindow, SettingsRoot.Current.DrawOnScreen),
-                SettingsPageTab.SettingsEditor => CreateFactoryPage(getWindow, SettingsRoot.Current.Editor),
+                SettingsPageTab.SettingsEditor => CreateEditorPage(getWindow),
                 SettingsPageTab.SettingsUploads => CreateUploadsPage(),
                 SettingsPageTab.About => CreateAboutPage(),
                 _ => null,
@@ -279,6 +279,26 @@ namespace Prisc.UI
                 _pages[tab] = created;
 
             return created;
+        }
+
+        private Control CreateRecentPage(Func<Window> getWindow)
+        {
+            var settings = SettingsRoot.Current.Editor;
+            var page = new RecentSessionsPage();
+            page.SetSessionSettingsContent(new SettingsControlFactory(getWindow, settings, QueueSave)
+                .GetSessionSettingsContent());
+            // The same nested TimeOption and restore flag are auto-saved even when the editor
+            // settings tab has never been opened this run.
+            AttachAutoSave(settings);
+            return page;
+        }
+
+        private Control CreateEditorPage(Func<Window> getWindow)
+        {
+            var settings = SettingsRoot.Current.Editor;
+            var panel = new SettingsControlFactory(getWindow, settings, QueueSave).GetEditorSettingsPanel();
+            AttachAutoSave(settings);
+            return panel;
         }
 
         private Control CreateSystemPage()

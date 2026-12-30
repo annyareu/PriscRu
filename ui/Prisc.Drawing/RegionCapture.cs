@@ -15,8 +15,8 @@ namespace Prisc.Drawing
     {
         private const int RingWidth = 8;
         private const int MaxSideSamples = 256;
-        private const int MaxDimension = 16384;
-        private const long MaxPixels = 64L * 1024 * 1024;
+        internal const int MaxDimension = 16384;
+        internal const long MaxPixels = 64L * 1024 * 1024;
 
         internal static Rect? ClipToArtwork(Rect region, Rect artwork)
         {
@@ -74,6 +74,126 @@ namespace Prisc.Drawing
             }
 
             return fill;
+        }
+
+        // A single, shared pixel-center rasterization is used for both extraction and
+        // the opaque cover. The shape may be concave; no bounding-box leak/cut.
+        internal static IEnumerable<(int Y, int Left, int Right)> PolygonRows(RegionShape shape, Rect bounds)
+        {
+            var points = shape.Vertices;
+            var crossings = new List<double>(points.Count);
+            for (int y = 0; y < (int)bounds.Height; y++)
+            {
+                double scan = bounds.Y + y + 0.5;
+                crossings.Clear();
+                for (int i = 0, j = points.Count - 1; i < points.Count; j = i++)
+                {
+                    var a = points[j]; var b = points[i];
+                    if ((a.Y > scan) != (b.Y > scan))
+                        crossings.Add(a.X + (b.X - a.X) * (scan - a.Y) / (b.Y - a.Y));
+                }
+                crossings.Sort();
+                for (int i = 0; i + 1 < crossings.Count; i += 2)
+                {
+                    int left = (int)Math.Clamp(Math.Ceiling(crossings[i] - bounds.X - 0.5), 0, bounds.Width);
+                    int right = (int)Math.Clamp(Math.Floor(crossings[i + 1] - bounds.X - 0.5) + 1, 0, bounds.Width);
+                    if (right > left) yield return (y, left, right);
+                }
+            }
+        }
+
+        internal static StreamGeometry PolygonPixelGeometry(RegionShape shape, Rect bounds)
+        {
+            var result = new StreamGeometry();
+            using var ctx = result.Open();
+            foreach (var (y, l, r) in PolygonRows(shape, bounds))
+            {
+                var rect = new Rect(bounds.X + l, bounds.Y + y, r - l, 1);
+                ctx.BeginFigure(rect.TopLeft, true);
+                ctx.LineTo(rect.TopRight); ctx.LineTo(rect.BottomRight); ctx.LineTo(rect.BottomLeft);
+                ctx.EndFigure(true);
+            }
+            return result;
+        }
+
+        internal static Color WritePolygon(GraphicCollection graphics, RegionShape shape, Rect bounds,
+            IBrush background, Color artworkBackground, string destination, bool cut, Color? manualFill)
+        {
+            CheckDimensions(bounds);
+            var fill = cut ? manualFill.HasValue ? Opaque(manualFill.Value)
+                : SuggestPolygonBackground(graphics, shape, background, artworkBackground)
+                : OpaqueFallback(artworkBackground);
+            using var rendered = graphics.DrawGraphicsRegionToBitmap(bounds, background);
+            using var encoded = new MemoryStream();
+            rendered.Save(encoded, PngBitmapEncoderOptions.Default);
+            encoded.Position = 0;
+            using var source = SKBitmap.Decode(encoded) ?? throw new InvalidOperationException("The selected polygon could not be decoded.");
+            using var fragment = new SKBitmap(source.Width, source.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+            using (var ctx = new SKCanvas(fragment))
+            {
+                ctx.Clear(SKColors.Transparent);
+                using var paint = new SKPaint { BlendMode = SKBlendMode.Src, IsAntialias = false };
+                foreach (var (y,l,r) in PolygonRows(shape,bounds))
+                {
+                    var rect = new SKRect(l,y,r,y+1);
+                    ctx.DrawBitmap(source, rect, rect, paint);
+                }
+                ctx.Flush();
+            }
+            bool created = false;
+            try
+            {
+                using var image = SKImage.FromBitmap(fragment);
+                using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+                if (png == null) throw new InvalidOperationException("The selected polygon could not be encoded.");
+                using var stream = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                created = true;
+                png.SaveTo(stream);
+            }
+            catch
+            {
+                if (created) { try { File.Delete(destination); } catch { } }
+                throw;
+            }
+            return fill;
+        }
+
+        internal static Color SuggestPolygonBackground(GraphicCollection graphics, RegionShape shape,
+            IBrush background, Color artworkBackground)
+        {
+            var outer = ClipToArtwork(shape.Bounds.Inflate(RingWidth), graphics.ContentBounds);
+            if (outer is not { } bounds) return OpaqueFallback(artworkBackground);
+            CheckDimensions(bounds);
+            using var rendered = graphics.DrawGraphicsRegionToBitmap(bounds, background);
+            using var encoded = new MemoryStream();
+            rendered.Save(encoded, PngBitmapEncoderOptions.Default);
+            encoded.Position = 0;
+            using var pixels = SKBitmap.Decode(encoded);
+            if (pixels == null) return OpaqueFallback(artworkBackground);
+            var histogram = new BackgroundHistogram();
+            var visited = new HashSet<(int X, int Y)>();
+            var points = shape.Vertices;
+            var orientation = Math.Sign(RegionShape.SignedArea(points));
+            for (int i = 0; i < points.Count; i++)
+            {
+                var a = points[i]; var b = points[(i+1) % points.Count];
+                var d = new Vector(b.X-a.X,b.Y-a.Y);
+                double length = d.Length;
+                if (length <= 0) continue;
+                var normal = new Vector(d.Y / length, -d.X / length) * orientation;
+                int count = Math.Clamp((int)Math.Ceiling(length),1,MaxSideSamples);
+                for (int t = 0; t < count; t++)
+                for (int step = 1; step <= RingWidth; step++)
+                {
+                    var q = a + d * ((t + .5) / count) + normal * step;
+                    int x = (int)Math.Floor(q.X - bounds.X), y = (int)Math.Floor(q.Y - bounds.Y);
+                    if (x < 0 || y < 0 || x >= pixels.Width || y >= pixels.Height ||
+                        shape.Contains(new Point(bounds.X+x+.5,bounds.Y+y+.5)) || !visited.Add((x,y))) continue;
+                    var c = pixels.GetPixel(x,y);
+                    if (c.Alpha >= 240) histogram.Add(Color.FromRgb(c.Red,c.Green,c.Blue),1);
+                }
+            }
+            return histogram.Dominant(OpaqueFallback(artworkBackground));
         }
 
         internal static Color SuggestBackground(GraphicCollection graphics, Rect region, IBrush background,
