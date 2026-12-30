@@ -17,6 +17,8 @@ from pathlib import Path
 import sys
 import subprocess
 import time
+import re
+import uuid
 from types import SimpleNamespace
 
 
@@ -27,6 +29,104 @@ PRODUCT_CASES = ["packaged tray: idle delayed text untouched, Ctrl+V/C/X",
                  "packaged tray: preheld Ctrl across startup, Ctrl+V/C/X"]
 SCOPE = "native hook and packaged tray app, separate foreground Windows EDIT"
 KEY_V, CONTROL = 65, 2  # prisc_hotkeys Key::V, Modifiers::CONTROL, not Win32 virtual keys
+STARTUP_PREFIX = "[clipboard-acceptance-startup-v1]"
+STARTUP_FLAGS = ("auto", "tray", "recentV", "colorC", "imageX")
+STAGE_PREFIX = "[clipboard-acceptance-stage-v1]"
+STARTUP_STAGES = ["mutex", "settings", "hotkeys", "tray", "processor"]
+STAGE_RE = re.compile(r"nonce=([0-9a-f]{32}) pid=([1-9][0-9]*) stage=([a-z]+)")
+STARTUP_RE = re.compile(r"nonce=([0-9a-f]{32}) pid=([1-9][0-9]*) " +
+                        " ".join(name + r"=([01])" for name in STARTUP_FLAGS))
+
+
+def startup_marker(text, nonce, pid):
+    """Only an intact marker with this process's fresh nonce can grant readiness."""
+    matching = []
+    for line in text.splitlines(keepends=True):
+        # AppLog may be writing concurrently. Only a complete record can be
+        # parsed, not the last partial line of a valid startup marker.
+        if not line.endswith("\n") or STARTUP_PREFIX not in line:
+            continue
+        payload = line.split(STARTUP_PREFIX, 1)[1].strip()
+        if not payload.startswith("nonce=" + nonce + " "):
+            continue
+        m = STARTUP_RE.fullmatch(payload)
+        require(m is not None, "malformed packaged startup proof")
+        require(int(m[2]) == pid, "startup proof PID does not match packaged process")
+        matching.append({"nonce": m[1], "pid": int(m[2]),
+                         **{name: m[i + 3] == "1" for i, name in enumerate(STARTUP_FLAGS)}})
+    require(len(matching) <= 1, "duplicate packaged startup proof")
+    return matching[0] if matching else None
+
+
+def startup_stages(text, nonce, pid):
+    stages = []
+    for line in text.splitlines(keepends=True):
+        if not line.endswith("\n"):
+            continue
+        # The final marker must FOLLOW all five milestones in the real log.
+        # Stages written after it cannot retroactively authorize that marker.
+        if STARTUP_PREFIX in line and line.split(STARTUP_PREFIX, 1)[1].strip().startswith("nonce=" + nonce + " "):
+            break
+        if STAGE_PREFIX not in line:
+            continue
+        payload = line.split(STAGE_PREFIX, 1)[1].strip()
+        if not payload.startswith("nonce=" + nonce + " "):
+            continue
+        m = STAGE_RE.fullmatch(payload)
+        require(m is not None and int(m[2]) == pid, "invalid packaged startup stage")
+        stages.append(m[3])
+    return stages
+
+
+def startup_ready(marker):
+    return marker is not None and all(marker.get(name) is True for name in STARTUP_FLAGS)
+
+
+def validate_shell_rect(rect):
+    require(isinstance(rect, dict) and rect.get("status") in ("rect_available", "not_proven"),
+            "shell rectangle diagnostic missing")
+    if "error" in rect:
+        require(set(rect) == {"status", "error"} and rect["status"] == "not_proven" and
+                isinstance(rect["error"], str) and bool(rect["error"].strip()),
+                "invalid shell rectangle diagnostic error")
+        return
+    require(set(rect) == {"status", "taskbar_window_present", "attempts"} and
+            type(rect["taskbar_window_present"]) is bool and isinstance(rect["attempts"], list),
+            "incomplete shell rectangle diagnostic")
+    for attempt in rect["attempts"]:
+        require(isinstance(attempt, dict) and set(attempt) == {"hwnd", "hresult"} and
+                isinstance(attempt["hwnd"], str) and re.fullmatch(r"0x[0-9a-f]+", attempt["hwnd"]) and
+                int(attempt["hwnd"], 16) > 0 and type(attempt["hresult"]) is int and
+                -2**31 <= attempt["hresult"] < 2**31,
+                "invalid shell rectangle HWND/HRESULT diagnostic")
+    require((rect["status"] == "rect_available") == any(a["hresult"] == 0 for a in rect["attempts"]),
+            "shell rectangle status does not match the recorded HRESULT")
+
+
+def validate_pass(data):
+    require(set(data) == {"result", "cases", "scope", "startup_proofs"} and
+            data["result"] == "PASS" and data["cases"] == NATIVE_CASES + PRODUCT_CASES and
+            data["scope"] == SCOPE, "External clipboard proof missing or incomplete")
+    proofs = data["startup_proofs"]
+    require(isinstance(proofs, list) and len(proofs) == len(PRODUCT_CASES),
+            "packaged startup proofs missing")
+    nonces = set()
+    for label, proof in zip(PRODUCT_CASES, proofs):
+        marker = proof.get("startup")
+        require(proof.get("case") == label and startup_ready(marker) and
+                proof.get("startup_stages") == STARTUP_STAGES and
+                type(proof.get("pid")) is int and proof["pid"] > 0 and
+                marker.get("pid") == proof["pid"] and
+                marker.get("nonce") == proof.get("nonce") and
+                isinstance(proof.get("nonce"), str) and
+                re.fullmatch(r"[0-9a-f]{32}", proof["nonce"]) and
+                proof["nonce"] not in nonces and proof.get("bare_v_dispatched") is True,
+                "packaged startup or actual hotkey dispatch proof incomplete")
+        nonces.add(proof["nonce"])
+        # A shell geometry result is deliberately not a startup/clipboard
+        # criterion. Do not equate its absence with icon creation or visibility.
+        validate_shell_rect(proof.get("shell_icon_rect", {}))
+    return True
 
 
 def require(condition, message):
@@ -54,6 +154,7 @@ def winapi():
         ("GetFocus", p, ()), ("SendMessageW", C.c_ssize_t, (p, W.UINT, C.c_size_t, C.c_ssize_t)),
         ("GetWindowThreadProcessId", d, (p, C.POINTER(d))),
         ("IsWindowVisible", b, (p,)), ("EnumWindows", b, (p, C.c_ssize_t)),
+        ("FindWindowW", p, (s, s)),
         ("SetWindowLongPtrW", C.c_ssize_t, (p, i, C.c_ssize_t)),
         ("CallWindowProcW", C.c_ssize_t, (p, p, W.UINT, C.c_size_t, C.c_ssize_t)),
         ("IsClipboardFormatAvailable", b, (W.UINT,)), ("SetWindowTextW", b, (p, s)), ("GetWindowTextW", i, (p, W.LPWSTR, i)),
@@ -350,13 +451,13 @@ def visible_windows(w, process_id):
     return process_windows(w, process_id, visible_only=True)
 
 
-def tray_icon_ready(w, process_id):
+def shell_icon_rect(w, process_id):
     # Avalonia.Win32 12.2.1 TrayIconImpl registers its first icon with
     # hWnd = Win32Platform.Instance.Handle, uID = ++s_nextUniqueId (1).
-    # App.SetupGlobalHotkeys synchronously installs/registers its native
-    # hook before App.SetupTrayIcon. Query the actual registered shell icon
-    # of this PID, without focusing the app or sending any keyboard edge.
-    # An IPC pipe, existing process, or loaded DLL alone proves less.
+    # The shell API reports a rectangle, not general process readiness.
+    # Avalonia's NIM_ADD result is not exposed and may fail, and the shell
+    # need not expose icon geometry. Record it separately; never infer a
+    # visible/registered tray icon if this API cannot supply a rectangle.
     class NotifyIconIdentifier(C.Structure):
         _fields_ = [("cbSize", W.DWORD), ("hWnd", C.c_void_p),
                     ("uID", W.UINT), ("guidItem", C.c_ubyte * 16)]
@@ -364,22 +465,37 @@ def tray_icon_ready(w, process_id):
     shell = C.WinDLL("shell32", use_last_error=True)
     get_rect = sig(shell, "Shell_NotifyIconGetRect", C.c_long,
                    C.POINTER(NotifyIconIdentifier), C.POINTER(W.RECT))
+    observation = {"status": "not_proven", "taskbar_window_present": bool(w.FindWindowW("Shell_TrayWnd", None)),
+                   "attempts": []}
     for hwnd in process_windows(w, process_id):
         icon = NotifyIconIdentifier()
         icon.cbSize = C.sizeof(icon)
         icon.hWnd = hwnd
         icon.uID = 1
         rect = W.RECT()
-        if get_rect(C.byref(icon), C.byref(rect)) == 0:  # S_OK
-            return True
-    return False
+        hr = int(get_rect(C.byref(icon), C.byref(rect)))
+        observation["attempts"].append({"hwnd": hex(hwnd), "hresult": hr})
+        if hr == 0:  # S_OK
+            observation["status"] = "rect_available"
+            break
+    return observation
 
 
-def check_product(package):
+def observe_shell(w, pid):
+    try:
+        return shell_icon_rect(w, pid)
+    except Exception as exc:
+        # Diagnostic failure cannot replace the independent startup proof or
+        # change the six real clipboard/hotkey acceptance cases.
+        return {"status": "not_proven", "error": str(exc)}
+
+
+def check_product(package, completed, proofs):
     # Private disposable runner settings only; never modify a personal profile.
     path = package / "Prisc.Ui.exe"
     require(path.is_file(), "packaged Prisc.Ui.exe missing")
     settings = Path(os.environ["APPDATA"]) / "PriscRu" / "PriscRu.Settings.json"
+    log_path = Path(os.environ["LOCALAPPDATA"]) / "PriscRu" / "logs" / "PriscRu.log"
     backup = settings.read_bytes() if settings.exists() else None
     settings.parent.mkdir(parents=True, exist_ok=True)
     config = {
@@ -434,7 +550,7 @@ def check_product(package):
         require(state() == (True, TEXT, expected_seq, 0),
                 "packaged tray app changed clipboard, rendered stale text, or took focus")
 
-    def exercise(preheld):
+    def exercise(preheld, nonce):
         # Seed an advertised but unrendered value before launch. A read of
         # CF_UNICODETEXT triggers WM_RENDERFORMAT in the independent owner.
         # A write changes the sequence; idle background must do neither.
@@ -444,7 +560,8 @@ def check_product(package):
             send(w, [(CTRL, False)])
             require(pressed_as(w, CTRL, True), "Ctrl not held before packaged app startup")
         process = subprocess.Popen([str(path), "--autostarted"], cwd=package,
-                                   env=dict(os.environ, PRISC_DISABLE_TELEMETRY="1"))
+                                   env=dict(os.environ, PRISC_DISABLE_TELEMETRY="1",
+                                            PRISC_CLIPBOARD_ACCEPTANCE_NONCE=nonce))
         return process, seq
 
     process = None
@@ -459,25 +576,49 @@ def check_product(package):
         send(w, [(CTRL, False), (V, False), (V, True), (CTRL, True)])
         wait_for(lambda: state()[1] == TEXT, "delayed control paste failed")
         require(state()[3] == 1, "delayed clipboard read detector did not observe the control paste")
-        cases = []
         settings.write_text(json.dumps(config), encoding="utf-8")
         for label in PRODUCT_CASES:
             preheld = "preheld" in label
+            proof = {"case": label, "nonce": uuid.uuid4().hex, "startup": None,
+                     "bare_v_dispatched": False}
+            proofs.append(proof)
             try:
-                process, idle_sequence = exercise(preheld)
+                process, idle_sequence = exercise(preheld, proof["nonce"])
+                proof["pid"] = process.pid
                 def idle_untouched():
                     alive_in_background()
                     require(state() == (True, "", idle_sequence, 0),
                             "packaged tray app requested delayed text or changed clipboard while idle")
+                    if preheld:
+                        require(bool(w.GetAsyncKeyState(CTRL) & 0x8000),
+                                "Ctrl was released during packaged startup/idle")
 
-                # A fixed delay could finish before the real hook exists on a
-                # slow runner. First prove Prisc registered its actual tray
-                # icon (after hotkey setup), then start the idle interval.
+                # A fixed delay, loaded DLL, or generic process/pipe presence
+                # cannot prove startup. Require the exact PID/nonce stamp from
+                # completed real App startup, tray attachment and the actual
+                # registered ordinary V/C/X hotkeys. Preserve external focus,
+                # delayed-text ownership and preheld Ctrl during the whole wait.
                 def ready():
                     idle_untouched()
-                    return tray_icon_ready(w, process.pid)
+                    try:
+                        log = log_path.read_text(encoding="utf-8", errors="replace")
+                    except (FileNotFoundError, PermissionError):
+                        return False
+                    proof["startup_stages"] = startup_stages(log, proof["nonce"], process.pid)
+                    marker = startup_marker(log, proof["nonce"], process.pid)
+                    proof["startup"] = marker
+                    if marker is not None:
+                        require(startup_ready(marker),
+                                "packaged startup marker reports disabled/unregistered action or non-tray launch")
+                        require(proof["startup_stages"] == STARTUP_STAGES,
+                                "packaged startup steps missing or out of order")
+                        return True
+                    return False
 
-                wait_for(ready, "packaged app tray readiness was not proven", 45)
+                try:
+                    wait_for(ready, "packaged app startup/hotkey readiness was not proven", 45)
+                finally:
+                    proof["shell_icon_rect"] = observe_shell(w, process.pid)
                 end = time.monotonic() + 8
                 while time.monotonic() < end:
                     idle_untouched()
@@ -517,7 +658,8 @@ def check_product(package):
                          "packaged app bare-V Show Recent positive control did not activate", 10)
                 require(process.poll() is None and state()[1:] == (TEXT, after_seq, 0),
                         "packaged app positive control failed or bare V reached the EDIT")
-                cases.append(label)
+                proof["bare_v_dispatched"] = True
+                completed.append(label)
             finally:
                 # A failure before chord() must not leave the synthetic Ctrl down.
                 if w.GetAsyncKeyState(CTRL) & 0x8000:
@@ -530,7 +672,6 @@ def check_product(package):
             if label != PRODUCT_CASES[-1]:
                 w.AllowSetForegroundWindow(child.pid)
                 require(any(state("focus")[0] for _ in range(5)), "could not refocus independent EDIT before next product case")
-        return cases
     finally:
         try:
             if child.is_alive():
@@ -552,6 +693,7 @@ def main():
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--disposable-runner", action="store_true")
     args = parser.parse_args()
+    completed, proofs = [], []
     try:
         if sys.platform != "win32" or C.sizeof(C.c_void_p) != 8:
             raise Unavailable("requires Windows x64")
@@ -559,14 +701,19 @@ def main():
                 and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"):
             raise Unavailable("refusing to synthesize input or replace clipboard outside an explicitly disposable GitHub-hosted runner")
         package = args.package.resolve(strict=True)
-        cases = check(package / "prisc_interop.dll") + check_product(package)
+        completed.extend(check(package / "prisc_interop.dll"))
+        check_product(package, completed, proofs)
+        result = {"result": "PASS", "cases": completed, "scope": SCOPE,
+                  "startup_proofs": proofs}
+        validate_pass(result)
     except Unavailable as e:
         print(json.dumps({"result": "SKIP", "reason": str(e)}))
         return 77
     except Exception as e:
-        print(json.dumps({"result": "FAIL", "reason": str(e)}))
+        print(json.dumps({"result": "FAIL", "reason": str(e), "completed_cases": completed,
+                          "startup_proofs": proofs}))
         return 1
-    print(json.dumps({"result": "PASS", "cases": cases, "scope": SCOPE}))
+    print(json.dumps(result))
     return 0
 
 

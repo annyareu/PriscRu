@@ -226,6 +226,7 @@ namespace Prisc
                     return;
 
                 await SetupMutex(args);
+                ClipboardAcceptanceStartup.Stage("mutex");
 
                 // only the primary instance gets here. Moves the pre-rename sessions over before
                 // anything (SessionManager, the preview cache, the capture standby) opens the
@@ -237,6 +238,7 @@ namespace Prisc
                         LegacyClowdShellCleanup.HasSeparateLegacyInstall()));
 
                 bool firstRun = await SetupSettings() || Program.IsVelopackFirstRun;
+                ClipboardAcceptanceStartup.Stage("settings");
 
                 // must run before anything resolves a string. An empty Language setting keeps the
                 // OS UI language, which Loc captured on first touch just now.
@@ -247,6 +249,7 @@ namespace Prisc
                 // and the culture; every action they fire is posted to this thread, so none runs
                 // before the rest of this method has set the app up.
                 SetupGlobalHotkeys();
+                ClipboardAcceptanceStartup.Stage("hotkeys");
 
                 DiscoverUploadProviders();
 
@@ -314,6 +317,7 @@ namespace Prisc
                 };
 
                 SetupTrayIcon();
+                ClipboardAcceptanceStartup.Stage("tray");
 
                 // the tray menu also follows the hotkeys — their gestures and whether each one is
                 // registered — but that subscription is made with the manager, in SetupGlobalHotkeys.
@@ -369,6 +373,7 @@ namespace Prisc
 
                 // start receiving command line arguments forwarded from secondary instances
                 _processor.Ready();
+                ClipboardAcceptanceStartup.Stage("processor");
 
                 if (!firstRun && SettingsRoot.Current.Editor.RestoreSessionsOnPriscStart)
                     EditorWindow.ShowAllPreviouslyActiveSessions();
@@ -405,6 +410,14 @@ namespace Prisc
                                 break;
                         }
                 }
+
+                // Reached only after the actual startup body, tray setup, native hotkey
+                // registrations and forwarding processor are ready. The passive marker is
+                // emitted only for an explicitly opted-in disposable Windows runner.
+                ClipboardAcceptanceStartup.Report(Program.IsAutoStarted,
+                    () => _trayIcon is { IsVisible: true } &&
+                          TrayIcon.GetIcons(this)?.Any(icon => ReferenceEquals(icon, _trayIcon)) == true,
+                    _hotkeys);
             }
             catch (Exception ex)
             {

@@ -438,6 +438,40 @@ namespace Prisc.Ui.Tests
             Assert.Equal(new[] { true, false }, states);
         }
 
+        [Fact]
+        public void ClipboardStartupMarkerObservesOnlyActuallyRegisteredBareActions()
+        {
+            const string nonce = "8fdb1df8b38f4f0e93f6b8a2c2d5a719";
+            Assert.True(Prisc.Util.ClipboardAcceptanceStartup.IsAuthorized(true, "true", "github-hosted", nonce));
+            Assert.False(Prisc.Util.ClipboardAcceptanceStartup.IsAuthorized(false, "true", "github-hosted", nonce));
+            Assert.False(Prisc.Util.ClipboardAcceptanceStartup.IsAuthorized(true, "false", "github-hosted", nonce));
+            Assert.False(Prisc.Util.ClipboardAcceptanceStartup.IsAuthorized(true, "true", "self-hosted", nonce));
+            Assert.False(Prisc.Util.ClipboardAcceptanceStartup.IsAuthorized(true, "true", "github-hosted", ""));
+            Assert.False(Prisc.Util.ClipboardAcceptanceStartup.IsAuthorized(true, "true", "github-hosted", "bad"));
+            var (manager, host, settings) = Create();
+            using (manager)
+            {
+                var v = new HotkeyGesture(HotkeyKey.V);
+                var c = new HotkeyGesture(HotkeyKey.C);
+                var x = new HotkeyGesture(HotkeyKey.X);
+                manager.GetEntry(HotkeyId.ShowRecent).Gestures = GestureList.Of(v);
+                manager.GetEntry(HotkeyId.ColorWheel).Gestures = GestureList.Of(c);
+                manager.GetEntry(HotkeyId.NewImageEditor).Gestures = GestureList.Of(x);
+                string Marker(bool auto = true, bool tray = true) =>
+                    Prisc.Util.ClipboardAcceptanceStartup.Describe(nonce, 42, auto, tray, manager);
+                Assert.Contains("pid=42 auto=1 tray=1 recentV=1 colorC=1 imageX=1", Marker());
+                manager.GetEntry(HotkeyId.NewImageEditor).Gestures = GestureList.Empty;
+                host.Refuse(x, "native registration refused");
+                manager.GetEntry(HotkeyId.NewImageEditor).Gestures = GestureList.Of(x);
+                Assert.Contains("pid=42 auto=1 tray=1 recentV=1 colorC=1 imageX=0", Marker());
+                manager.GetEntry(HotkeyId.ColorWheel).Gestures =
+                    GestureList.Of(new HotkeyGesture(HotkeyKey.C, HotkeyModifiers.Control));
+                Assert.Contains("recentV=1 colorC=0 imageX=0", Marker());
+                manager.SetEnabled(HotkeyId.ShowRecent, false);
+                Assert.Contains("auto=0 tray=0 recentV=0 colorC=0 imageX=0", Marker(false, false));
+            }
+        }
+
         private sealed class FakeHost : IGlobalTriggerHost
         {
             public readonly List<FakeRegistration> Live = new();
