@@ -228,8 +228,7 @@ namespace Prisc.UI.Controls
             rowsHost.Children.Clear();
             _rowGraphics.Clear();
 
-            var graphics = _canvas?.GraphicsList?.GetGraphicList(false)
-                .Where(g => g is not GraphicFilledRectangle { IsRegionCover: true }).ToArray();
+            var graphics = _canvas?.GraphicsList?.GetGraphicList(false);
             bool empty = graphics == null || graphics.Length == 0;
             emptyText.IsVisible = empty;
             if (empty)
@@ -292,7 +291,8 @@ namespace Prisc.UI.Controls
 
             // drag grip, leftmost — the cell is reserved on every row so the names stay on one
             // left edge; the dots (and the drag) are only there when there is somewhere to go
-            var grip = _drag.BuildGrip(displayIndex, draggable, GripBrush, GripHoverBrush,
+            bool protectedCover = g is GraphicFilledRectangle { IsRegionCover: true, Locked: true };
+            var grip = _drag.BuildGrip(displayIndex, draggable && !protectedCover, GripBrush, GripHoverBrush,
                 new Thickness(3, 2, 8, 2));
             grid.Children.Add(grip);
 
@@ -306,6 +306,7 @@ namespace Prisc.UI.Controls
                 canvas.ToggleHidden(g);
                 ScheduleRebuild();
             });
+            eye.IsEnabled = !protectedCover;
             Grid.SetColumn(eye, 2);
             grid.Children.Add(eye);
 
@@ -337,7 +338,7 @@ namespace Prisc.UI.Controls
             row.PointerPressed += (s, e) =>
             {
                 // row buttons mark their presses handled, so this only fires on the row itself
-                if (!e.GetCurrentPoint(row).Properties.IsLeftButtonPressed)
+                if (protectedCover || !e.GetCurrentPoint(row).Properties.IsLeftButtonPressed)
                     return;
 
                 bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
@@ -507,11 +508,12 @@ namespace Prisc.UI.Controls
         /// made the sole selection before the command runs (matching the panel-click semantics).</summary>
         private MenuItem CreateRowMenuItem(RelayCommand command, GraphicBase g)
         {
-            var item = new MenuItem { Header = command.Text?.Replace("_", "") };
+            var item = new MenuItem { Header = command.Text?.Replace("_", ""),
+                IsEnabled = g is not GraphicFilledRectangle { IsRegionCover: true, Locked: true } };
             item.Click += (s, e) =>
             {
                 var canvas = _canvas;
-                if (canvas == null)
+                if (canvas == null || g is GraphicFilledRectangle { IsRegionCover: true, Locked: true })
                     return;
 
                 canvas.SetPanelSelection(g, false);
@@ -551,12 +553,14 @@ namespace Prisc.UI.Controls
             GraphicArrow => "IconToolArrow",
             GraphicMeasure => "IconToolMeasure",
             GraphicLine => "IconToolLine",
+            GraphicPolyline => "IconToolLine",
             _ => "IconToolPointer",
         };
 
         private static string GetDisplayName(GraphicBase g)
         {
-            var name = GetTypeDisplayName(g.GetType());
+            var name = g is GraphicFilledRectangle { IsRegionCover: true }
+                ? Prisc.Localization.Loc.T("Editor_RegionCover") : GetTypeDisplayName(g.GetType());
 
             // text-ish rows get a short quoted body preview (GraphicCount derives from GraphicText)
             if (g is GraphicText text && !string.IsNullOrWhiteSpace(text.Body))

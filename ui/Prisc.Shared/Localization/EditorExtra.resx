@@ -166,4 +166,17 @@ Use Shift+Enter for new lines.</value>
   <data name="Extra_BarFilledRectangle" xml:space="preserve"><value>Filled&#10;Rectangle</value></data>
   <data name="Extra_BarStepCount" xml:space="preserve"><value>Step&#10;Count</value></data>
   <data name="Extra_BarStrokeLabel" xml:space="preserve"><value>Line&#10;width</value></data>
+  <data name="Extra_LineMode" xml:space="preserve">
+    <value>Line type</value>
+  </data>
+  <data name="Extra_LineModeSegment" xml:space="preserve">
+    <value>Segment</value>
+  </data>
+  <data name="Extra_LineModePolyline" xml:space="preserve">
+    <value>Polyline</value>
+  </data>
+  <data name="Extra_LineModeTip" xml:space="preserve">
+    <value>Click points or drag the first segment. Enter keeps confirmed segments. Click the first point to close; Escape cancels the draft.</value>
+  </data>
+  <data name="Extra_BarArrowType" xml:space="preserve"><value>Arrow type</value></data>
 </root>

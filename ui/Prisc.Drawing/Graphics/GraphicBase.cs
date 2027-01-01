@@ -34,7 +34,7 @@ namespace Prisc.Drawing.Graphics
         public virtual bool DropShadowEffect
         {
             get => _dropShadowEffect;
-            set => Set(ref _dropShadowEffect, value);
+            set => Set(ref _dropShadowEffect, value, nameof(DropShadowEffect), nameof(ShadowRadius));
         }
 
         /// <summary>
@@ -84,6 +84,26 @@ namespace Prisc.Drawing.Graphics
         private Color _objectColor;
         private double _lineWidth;
         private bool _dropShadowEffect;
+        // The existing bool remains the source of the legacy on/off contract. The old
+        // backing-field JSON lacks this optional radius, so the exact old effect survives.
+        private double _shadowBlurRadius = AnnotationShadow.LegacyRadius;
+        public double ShadowRadius
+        {
+            get => DropShadowEffect ? AnnotationShadow.Normalize(_shadowBlurRadius) : 0;
+            set
+            {
+                if (!Double.IsFinite(value)) return;
+                double n = AnnotationShadow.Normalize(value);
+                if (ShadowRadius.Equals(n)) return;
+                // Set both backing fields before notifying bindings/undo, so every observer
+                // sees an atomic state. Derived silhouette policies still gate the getter.
+                bool before = _dropShadowEffect;
+                _dropShadowEffect = n > 0;
+                _shadowBlurRadius = n > 0 ? n : AnnotationShadow.LegacyRadius;
+                OnPropertyChanged(nameof(ShadowRadius));
+                if (before != _dropShadowEffect) OnPropertyChanged(nameof(DropShadowEffect));
+            }
+        }
         private bool _hidden;
         private bool _locked;
         private EraseStroke[] _eraseStrokes;
@@ -256,6 +276,7 @@ namespace Prisc.Drawing.Graphics
             map[nameof(ObjectColor)] = InvalidationAspects.None; // ink and shadow repaint via the view invalidation
             map[nameof(LineWidth)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry;
             map[nameof(DashStyle)] = InvalidationAspects.Bounds | InvalidationAspects.Geometry;
+            map[nameof(ShadowRadius)] = InvalidationAspects.None;
             map[nameof(DropShadowEffect)] = InvalidationAspects.None; // the shadow is drawn live
         }
 
@@ -396,16 +417,15 @@ namespace Prisc.Drawing.Graphics
 
         protected virtual void DrawSingleTracker(DrawingContext ctx, int handleNum, DpiScale uiscale)
         {
-            var rectangle = GetHandleRectangle(handleNum, uiscale);
-            var scaledline = 1 * uiscale.DpiScaleX;
-            var ellRadius = rectangle.Width / 2;
-            var ellCenter = new Point(rectangle.Left + ellRadius, rectangle.Top + ellRadius);
-
-            ctx.DrawEllipse(HandleBrush, null, ellCenter, ellRadius, ellRadius);
-            ellRadius -= scaledline;
-            ctx.DrawEllipse(HandleBrush2, null, ellCenter, ellRadius, ellRadius);
-            ellRadius -= (scaledline * 2);
-            ctx.DrawEllipse(HandleBrush, null, ellCenter, ellRadius, ellRadius);
+            // Preserve the click area's original diameter independently of the visible dot.
+            if (uiscale.SelectionMarkerSize <= 0) return;
+            var center = GetHandle(handleNum, uiscale);
+            var radius = uiscale.SelectionMarkerSize * uiscale.DpiScaleX / 2;
+            ctx.DrawEllipse(HandleBrush, null, center, radius, radius);
+            var white = radius * (5d / 6d);
+            ctx.DrawEllipse(HandleBrush2, null, center, white, white);
+            var inner = radius / 2;
+            ctx.DrawEllipse(HandleBrush, null, center, inner, inner);
         }
 
         protected virtual Rect GetHandleRectangle(int handleNumber, DpiScale uiscale)

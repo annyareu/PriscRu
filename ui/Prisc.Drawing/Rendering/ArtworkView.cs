@@ -35,7 +35,7 @@ namespace Prisc.Drawing.Rendering
                 return;
 
             var options = new SceneRenderOptions(
-                UiScale: list.Dpi,
+                UiScale: list.Dpi with { SelectionMarkerSize = _canvas.SelectionMarkerSize },
                 DrawChrome: true,
                 Offset: default,
                 Background: null,
@@ -47,6 +47,7 @@ namespace Prisc.Drawing.Rendering
                 HoveredSet: _canvas.HoveredGraphics);
 
             SceneRenderer.Render(context, list.GraphicsSnapshot(), in options);
+            _canvas.LineTool?.DrawPreview(_canvas, context, list.Dpi);
             if (_canvas.KeyboardStrokeIndicator is { } p)
             {
                 // Screen-only crosshair: the hardware cursor stays parked during keyboard steps.

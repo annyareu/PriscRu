@@ -26,7 +26,7 @@ using Xunit;
 namespace Prisc.Ui.Tests;
 
 [Collection(HeadlessApp.Collection)]
-public class OverlayPaletteSelectionTests
+public partial class OverlayPaletteSelectionTests
 {
     // Use real overlay windows, the production session's grouped history, and actual
     // toolbar click events. Only the monitor enumeration/startup shell is replaced:

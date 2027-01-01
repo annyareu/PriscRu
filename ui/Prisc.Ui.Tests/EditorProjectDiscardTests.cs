@@ -165,6 +165,10 @@ public class EditorProjectDiscardTests
         PlatformActivation(f.Window,true);
         Assert.True(f.Window.IsActive);
         Assert.False(Prisc.UI.Helpers.WindowNativeExtensions.IsForeground(f.Window));
+        f.Canvas.AddGraphics([new GraphicRectangle(Avalonia.Media.Colors.Green, 2, new Rect(10,10,50,24))]);
+        f.Canvas.SelectAll(); Pump(); Assert.True(Assert.Single(f.Canvas.GraphicsList).IsSelected);
+        f.Window.KeyPress(Key.Delete,0,PhysicalKey.Delete,null); f.Window.KeyRelease(Key.Delete,0,PhysicalKey.Delete,null);
+        Assert.Single(f.Canvas.GraphicsList); // a logically active headless editor lacks native permission
         f.PressDelete(); Assert.Empty(f.Window.OwnedWindows);
         Assert.True(File.Exists(f.Target.FilePath));
     }
@@ -187,13 +191,29 @@ public class EditorProjectDiscardTests
     public void PlainDeleteAndCtrlZStillEditOnlyTheSelectedShape()
     {
         using var f = new Fixture();
-        f.Canvas.AddGraphics([new GraphicRectangle(Avalonia.Media.Colors.Green, 2, new Rect(10,10,50,24))]);
-        f.Canvas.SelectAll(); Pump(); Assert.Single(f.Canvas.GraphicsList);
+        var first = new GraphicRectangle(Avalonia.Media.Colors.Green, 2, new Rect(10,10,50,24));
+        var second = new GraphicRectangle(Avalonia.Media.Colors.Blue, 2, new Rect(80,10,50,24));
+        f.Canvas.AddGraphics([first,second]);
+        f.Canvas.SetPanelSelection(first,false); Pump();
+        Assert.Equal(2,f.Canvas.GraphicsList.Count);
+        Assert.True(first.IsSelected); Assert.False(second.IsSelected);
+        // Headless windows on Windows and macOS have no native foreground HWND/window.
+        // Our local adapter permits ordinary editor commands only when the owner is active;
+        // an explicitly denied foreground must still suppress plain object deletion.
+        PlatformActivation(f.Window,true);
+        Assert.True(f.Window.IsVisible); Assert.True(f.Window.IsActive); Assert.True(f.Canvas.Focus());
+        f.CommandForeground = false;
         f.Window.KeyPress(Key.Delete,0,PhysicalKey.Delete,null); f.Window.KeyRelease(Key.Delete,0,PhysicalKey.Delete,null);
-        Assert.Empty(f.Canvas.GraphicsList); Assert.Empty(f.Window.OwnedWindows);
+        Assert.Equal(2,f.Canvas.GraphicsList.Count);
+        Assert.Empty(f.Window.OwnedWindows);
+        f.CommandForeground = true;
+        f.Window.KeyPress(Key.Delete,0,PhysicalKey.Delete,null); f.Window.KeyRelease(Key.Delete,0,PhysicalKey.Delete,null);
+        Assert.Equal(second.Id,Assert.Single(f.Canvas.GraphicsList).Id); Assert.Empty(f.Window.OwnedWindows);
         f.Window.KeyPress(Key.Z,RawInputModifiers.Control,PhysicalKey.Z,"z");
         f.Window.KeyRelease(Key.Z,RawInputModifiers.Control,PhysicalKey.Z,"z"); Pump();
-        Assert.Single(f.Canvas.GraphicsList); Assert.Same(f.Target,f.Window.Session);
+        Assert.Equal(new[]{first.Id,second.Id}.Order().ToArray(),
+            f.Canvas.GraphicsList.Select(g => g.Id).Order().ToArray());
+        Assert.Same(f.Target,f.Window.Session);
         Assert.True(File.Exists(f.Target.FilePath));
     }
 

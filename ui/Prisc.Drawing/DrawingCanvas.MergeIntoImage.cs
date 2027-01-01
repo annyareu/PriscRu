@@ -65,7 +65,7 @@ public partial class DrawingCanvas
         // partially transparent base cannot absorb sharp vector ink in native coordinates
         // without changing its appearance or its editable transform/opacity.
         if (source.Angle != 0 || source.FlipX != 1 || source.FlipY != 1 ||
-            source.OpacityPercent != 100 || source.DropShadowEffect ||
+            source.OpacityPercent != 100 || source.FrameWidth > 0 || source.FrameGlow > 0 || source.DropShadowEffect ||
             sourceBounds.Width != crop.Width || sourceBounds.Height != crop.Height ||
             crop.X < 0 || crop.Y < 0 || crop.Right > pixelWidth || crop.Bottom > pixelHeight ||
             pixelWidth > 16384 || pixelHeight > 16384 || (long)pixelWidth * pixelHeight > 64L * 1024 * 1024)
@@ -150,7 +150,7 @@ public partial class DrawingCanvas
 
     private static Rect PaintedBounds(GraphicBase graphic)
         => graphic.Bounds.Inflate(graphic.DropShadowEffect
-            ? SceneRenderer.ShadowPad(graphic.LineWidth) + 2
+            ? SceneRenderer.ShadowPad(graphic.LineWidth, graphic.ShadowRadius) + 2
             : Math.Max(2, graphic.LineWidth + 2));
 
     /// <summary>Absorb exactly one selected overlay into the identified session source.

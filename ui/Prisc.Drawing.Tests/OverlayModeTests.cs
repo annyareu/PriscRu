@@ -466,23 +466,35 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData(TextDraftHintPlacement.Above, 8, "ru-RU")]
-        [InlineData(TextDraftHintPlacement.Above, 64, "ru-RU")]
-        [InlineData(TextDraftHintPlacement.Inside, 8, "ru-RU")]
-        [InlineData(TextDraftHintPlacement.Inside, 64, "ru-RU")]
-        [InlineData(TextDraftHintPlacement.Above, 8, "en-US")]
-        [InlineData(TextDraftHintPlacement.Above, 64, "en-US")]
-        [InlineData(TextDraftHintPlacement.Inside, 8, "en-US")]
-        [InlineData(TextDraftHintPlacement.Inside, 64, "en-US")]
-        [InlineData(TextDraftHintPlacement.Off, 20, "ru-RU")]
+        [InlineData(TextDraftHintPlacement.Above, 8, "ru-RU", false)]
+        [InlineData(TextDraftHintPlacement.Above, 8, "ru-RU", true)]
+        [InlineData(TextDraftHintPlacement.Above, 64, "ru-RU", false)]
+        [InlineData(TextDraftHintPlacement.Above, 64, "ru-RU", true)]
+        [InlineData(TextDraftHintPlacement.Inside, 8, "ru-RU", false)]
+        [InlineData(TextDraftHintPlacement.Inside, 8, "ru-RU", true)]
+        [InlineData(TextDraftHintPlacement.Inside, 64, "ru-RU", false)]
+        [InlineData(TextDraftHintPlacement.Inside, 64, "ru-RU", true)]
+        [InlineData(TextDraftHintPlacement.Above, 8, "en-US", false)]
+        [InlineData(TextDraftHintPlacement.Above, 8, "en-US", true)]
+        [InlineData(TextDraftHintPlacement.Above, 64, "en-US", false)]
+        [InlineData(TextDraftHintPlacement.Above, 64, "en-US", true)]
+        [InlineData(TextDraftHintPlacement.Inside, 8, "en-US", false)]
+        [InlineData(TextDraftHintPlacement.Inside, 8, "en-US", true)]
+        [InlineData(TextDraftHintPlacement.Inside, 64, "en-US", false)]
+        [InlineData(TextDraftHintPlacement.Inside, 64, "en-US", true)]
+        [InlineData(TextDraftHintPlacement.Off, 20, "ru-RU", false)]
+        [InlineData(TextDraftHintPlacement.Off, 20, "ru-RU", true)]
         public void NewText_StartsBlankAndFocused_HintIsTransient(
-            TextDraftHintPlacement placement, int fontSize, string uiCulture)
+            TextDraftHintPlacement placement, int fontSize, string uiCulture, bool overlay)
         {
             var priorCulture = CultureInfo.CurrentUICulture;
             var prior = SettingsRoot.Current.Editor.TextDraftHintPlacement;
             SettingsRoot.Current.Editor.TextDraftHintPlacement = placement;
             var toolSettings = new SavedToolSettings { FontSize = fontSize };
-            var canvas = new DrawingCanvas { ToolSettingsResolver = _ => toolSettings, Tool = ToolType.Text };
+            // Test the formerly ordinary fixture explicitly, alongside the actual overlay.
+            // Old hint preferences still apply to the latter; ordinary click-to-type now has
+            // the confirmed minimal caret-only behavior at every locale and font size.
+            var canvas = new DrawingCanvas { IsOverlayMode = overlay, ToolSettingsResolver = _ => toolSettings, Tool = ToolType.Text };
             var window = Host(canvas);
             try {
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(uiCulture);
@@ -496,10 +508,20 @@ namespace Prisc.Drawing.Tests
                 Assert.Equal((double)fontSize, text.FontSize);
                 Assert.Equal("", text.Body);
                 Assert.Equal("", box.Text);
-                Assert.True(box.MinWidth > text.FontSize * 8);
-                Assert.True(box.MinHeight >= text.FontSize * 2);
                 Assert.True(box.IsFocused);
-                if (placement == TextDraftHintPlacement.Off)
+                if (!overlay)
+                {
+                    Assert.InRange(box.MinWidth,1,text.FontSize);
+                    Assert.Equal(0d,box.MinHeight);
+                    Assert.Equal(new Thickness(0),box.BorderThickness);
+                    Assert.Null(hint);
+                    Assert.InRange(box.Bounds.Width,1,text.FontSize*2+2*text.Padding);
+                }
+                else {
+                    Assert.True(box.MinWidth > text.FontSize * 8);
+                    Assert.True(box.MinHeight >= text.FontSize * 2);
+                }
+                if (!overlay || placement == TextDraftHintPlacement.Off)
                     Assert.Null(hint);
                 else {
                     Assert.NotNull(hint);

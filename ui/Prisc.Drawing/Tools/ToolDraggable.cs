@@ -38,7 +38,8 @@ namespace Prisc.Drawing.Tools
             var type = graphic.GetType();
             return type == typeof(GraphicRectangle) || type == typeof(GraphicEllipse)
                 || (type == typeof(GraphicFilledRectangle) && graphic is GraphicFilledRectangle { IsRegionCover: false })
-                || type == typeof(GraphicLine) || type == typeof(GraphicArrow) || type == typeof(GraphicMeasure);
+                || type == typeof(GraphicLine) || type == typeof(GraphicArrow) || type == typeof(GraphicMeasure)
+                || (!graphic.Hidden && type == typeof(GraphicPolyline));
         }
 
         internal override bool EditsExistingStyle(GraphicBase graphic)

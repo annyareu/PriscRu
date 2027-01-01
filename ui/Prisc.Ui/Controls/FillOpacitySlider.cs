@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 namespace Prisc.UI.Controls;
@@ -17,8 +19,19 @@ internal sealed class FillOpacitySlider : Slider
     private WheelNotchAccumulator _notches;
     protected override Type StyleKeyOverride => typeof(Slider);
 
-    public FillOpacitySlider()
+    public FillOpacitySlider() : this(false) { }
+
+    public FillOpacitySlider(bool useNeutralTrack)
     {
+        if (useNeutralTrack)
+        {
+            // The selected-image control has a neutral line and thumb outline. Override the
+            // Semi slider's own dynamic resources only on this instance; other sliders and the
+            // application's accent/focus resources are intentionally left alone.
+            Resources.ThemeDictionaries[ThemeVariant.Dark] = NeutralTrackColors(dark: true);
+            Resources.ThemeDictionaries[ThemeVariant.Light] = NeutralTrackColors(dark: false);
+        }
+
         Width = 109;
         Height = 24;
         Margin = new Thickness(4, 0, 0, 0);
@@ -34,6 +47,26 @@ internal sealed class FillOpacitySlider : Slider
         IsTabStop = true;
         AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
         LostFocus += (_, _) => _notches = default;
+    }
+
+    private static ResourceDictionary NeutralTrackColors(bool dark)
+    {
+        static IBrush Gray(byte value) => new SolidColorBrush(Color.FromRgb(value, value, value));
+        // A light neutral line on dark chrome; sufficiently darker neutral ink on light chrome
+        // to keep a thin track legible. Retain the original theme's inactive rail and thumb fill.
+        var foreground = Gray(dark ? (byte)230 : (byte)139);
+        var hover = Gray(dark ? (byte)245 : (byte)116);
+        var pressed = Gray(dark ? (byte)208 : (byte)100);
+        var disabled = Gray(dark ? (byte)142 : (byte)170);
+        return new ResourceDictionary
+        {
+            ["SliderTrackForeground"] = foreground,
+            ["SliderTrackDisabledForeground"] = disabled,
+            ["SliderThumbBorderBrush"] = foreground,
+            ["SliderThumbPointeroverBorderBrush"] = hover,
+            ["SliderThumbPressedBorderBrush"] = pressed,
+            ["SliderThumbDisabledBorderBrush"] = disabled,
+        };
     }
 
     private void OnWheel(object sender, PointerWheelEventArgs e)

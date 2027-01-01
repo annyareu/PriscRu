@@ -229,4 +229,133 @@ public sealed class PolygonImageRegionTests
         c.SetImageRegionShape(shape,true);
         Assert.Equal(Colors.DarkSlateGray,c.SuggestImageRegionFill());
     }
+    [AvaloniaFact]
+    public void UnlockedCutPolygonMovesResizesRotatesAndKeepsConcavityAndSavedPixels()
+    {
+        using var s = new Scene(); var c=s.Canvas;
+        s.ClosePolygon();
+        var path=NewPath();
+        try
+        {
+            Assert.True(c.ApplyImageRegion(path,true,Colors.Blue));
+            var cover=Assert.IsType<GraphicFilledRectangle>(c.GraphicsList[2]);
+            var id=cover.Id;
+            var fragment=Assert.IsType<GraphicImage>(c.GraphicsList[3]);
+            fragment.Move(45,0);c.AddCommandToHistory(false);c.UnselectAll();
+            Assert.True(cover.Locked);
+            Assert.Null(c.ToolPointer.MakeHitTest(c,new Point(28,48),out _,includeLocked:true));
+            c.SelectAll();Assert.DoesNotContain(cover,c.GraphicsList.SelectedItems);c.UnselectAll();
+            c.ToggleHidden(cover);Assert.False(cover.Hidden);
+            Assert.False(c.DeleteGraphics(new[]{cover}));
+            c.ToggleLocked(cover);Assert.False(cover.Locked);
+            c.SetPanelSelection(cover,false);Dispatcher.UIThread.RunJobs();
+            Assert.Same(cover,c.ToolPointer.MakeHitTest(c,new Point(28,48),out _));
+            Assert.False(c.SubjectSkill.HasFlag(Skill.Radius));
+            s.Drag(new Point(28,48),new Point(38,58));
+            Assert.Equal(new Rect(30,30,40,40),cover.UnrotatedBounds);
+            Assert.True(cover.Contains(new Point(35,55)));
+            Assert.False(cover.Contains(new Point(55,55)));
+            using(var pixels=Render(c))
+            {
+                Assert.Equal(SKColors.Blue,pixels.GetPixel(35,55));
+                Assert.Equal(SKColors.Red,pixels.GetPixel(55,55)); // hole, not stretched opaque bounding box
+            }
+
+            var corner=cover.GetHandle(5,c.CanvasUiElementScale);
+            s.Drag(corner,corner+new Vector(20,20));
+            Assert.Equal(new Rect(30,30,60,60),cover.UnrotatedBounds);
+            Assert.True(cover.Contains(new Point(40,75)));
+            Assert.False(cover.Contains(new Point(70,75)));
+            c.ObjectAngle=90;Dispatcher.UIThread.RunJobs();
+            Assert.Equal(90,cover.Angle);
+            Assert.True(cover.Contains(cover.ApplyRotation(new Point(40,75))));
+            Assert.False(cover.Contains(cover.ApplyRotation(new Point(70,75))));
+            var document=UndoManager.SerializeDocument(c);
+            var history=(JsonObject)JsonNode.Parse(c.SerializeHistory().ToJsonString())!;
+            var reopened=new DrawingCanvas();
+            reopened.RestoreState(document);Assert.True(reopened.TryRestoreHistory(history,document));
+            var restored=Assert.IsType<GraphicFilledRectangle>(Assert.Single(reopened.GraphicsList,g=>g.Id==id));
+            Assert.False(restored.Locked);Assert.Equal(90,restored.Angle);
+            Assert.Equal(cover.UnrotatedBounds,restored.UnrotatedBounds);
+            using(var first=Render(c))
+            using(var second=Render(reopened))
+            {
+                Assert.Equal(first.Width,second.Width);Assert.Equal(first.Height,second.Height);
+                for(int y=0;y<first.Height;y++)for(int x=0;x<first.Width;x++)
+                    Assert.Equal(first.GetPixel(x,y),second.GetPixel(x,y));
+            }
+            reopened.Undo();
+            // Replaying history restores the prior transformed geometry rather than baking pixels.
+            reopened.Redo();
+            var afterRedo=UndoManager.SerializeDocument(reopened);
+            var diffs=UndoManager.GetChangedNodes(document,afterRedo);
+            // Normalize() on a rotated rectangle can change top by ~3.6e-15 when replayed.
+            // Every non-coordinate field (including original contour, reference frame, id,
+            // lock policy, color and rotation) must match bit-for-bit.
+            Assert.All(diffs, changedPath => Assert.Equal("root/Graphics/" + id + "/top", changedPath));
+            var final=Assert.IsType<GraphicFilledRectangle>(Assert.Single(reopened.GraphicsList,g=>g.Id==id));
+            Assert.InRange(Math.Abs(final.Top-cover.Top),0,1e-12);
+            Assert.False(final.Locked);Assert.Equal(cover.Angle,final.Angle);
+            using(var first=Render(c))
+            using(var second=Render(reopened))
+            {
+                Assert.Equal(first.Width,second.Width);Assert.Equal(first.Height,second.Height);
+                for(int y=0;y<first.Height;y++)for(int x=0;x<first.Width;x++)
+                    Assert.Equal(first.GetPixel(x,y),second.GetPixel(x,y));
+            }
+        }
+        finally { File.Delete(path); }
+    }
+
+    [AvaloniaFact]
+    public void LegacyCoverWithoutNewFieldsIsLockedAndUnlockPersistsWithoutChangingOrdinaryRectangle()
+    {
+        Assert.True(RegionShape.TryPolygon(Outline,out var polygon));
+        var legacy=GraphicFilledRectangle.CreateRegionCover(Colors.Blue,polygon.Bounds,polygon);
+        var ordinary=new GraphicFilledRectangle(Colors.Red,new Rect(0,0,100,100));
+        var array=JsonNode.Parse(GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[]{ordinary,legacy}))!.AsArray();
+        array[1]!.AsObject().Remove("regionCoverUnlocked");
+        array[1]!.AsObject().Remove("regionCoverReferenceBounds");
+        array[1]!["locked"]=false;
+        var loaded=GraphicsSerializer.DeserializeFromUtf8Bytes(System.Text.Encoding.UTF8.GetBytes(array.ToJsonString()));
+        Assert.False(loaded[0].Locked);
+        var cover=Assert.IsType<GraphicFilledRectangle>(loaded[1]);
+        Assert.True(cover.Locked);
+        cover.IsSelected=true;Assert.False(cover.IsSelected);
+        cover.ObjectColor=Colors.Green;Assert.Equal(Colors.Blue,cover.ObjectColor);
+        var c=new DrawingCanvas{Tool=ToolType.Pointer};
+        c.GraphicsList.AddRange(loaded);c.AddCommandToHistory(false);c.ToggleLocked(cover);
+        Assert.False(cover.Locked);c.SetPanelSelection(cover,false);
+        cover.Move(10,10);c.AddCommandToHistory(false);
+        Assert.True(cover.Contains(new Point(35,55)));
+        Assert.False(cover.Contains(new Point(55,55)));
+        var saved=UndoManager.SerializeDocument(c);var reloaded=new DrawingCanvas();reloaded.RestoreState(saved);
+        var after=Assert.IsType<GraphicFilledRectangle>(reloaded.GraphicsList.Last());
+        Assert.False(after.Locked);Assert.True(after.Contains(new Point(35,55)));
+        Assert.False(after.Contains(new Point(55,55)));
+        reloaded.SetPanelSelection(after,false);
+        reloaded.ToggleLocked(after);Assert.True(after.Locked);Assert.False(after.IsSelected);
+        reloaded.Undo();Assert.False(reloaded.GraphicsList.Last().Locked);
+    }
+
+    [AvaloniaFact]
+    public void LockedCutCoverIsExcludedFromStyleBroadcastAndCanBeReorderedOnlyAfterUnlock()
+    {
+        var c=new DrawingCanvas{Tool=ToolType.Pointer};
+        var a=new GraphicFilledRectangle(Colors.Green,new Rect(5,5,20,20));
+        var b=GraphicFilledRectangle.CreateRegionCover(Colors.Blue,new Rect(5,5,20,20));
+        c.GraphicsList.Add(a);c.GraphicsList.Add(b);c.AddCommandToHistory(false);
+        c.SetPanelSelection(a,false);
+        Assert.Equal(0,c.CopyStyleToSimilar());
+        Assert.Equal(Colors.Blue,b.ObjectColor);
+        c.MoveGraphicToIndex(b,0);Assert.Same(b,c.GraphicsList.Last());
+        c.ToggleLocked(b);c.SetPanelSelection(b,false);
+        Assert.Same(b,Assert.Single(c.GraphicsList.SelectedItems));
+        Assert.False(c.HasStyleSubject);
+        c.MoveGraphicToIndex(b,0);Assert.Same(b,c.GraphicsList.First());
+        b.Move(10,10);
+        Assert.Equal(new Rect(15,15,20,20),b.UnrotatedBounds);
+        c.Delete();Assert.DoesNotContain(b,c.GraphicsList);
+        c.Undo();Assert.Contains(c.GraphicsList,g=>g is GraphicFilledRectangle { IsRegionCover: true });
+    }
 }

@@ -192,6 +192,8 @@ struct Gfx {
     /// can never also be the texture being sampled.
     a: *mut prisc_obs_sys::gs_texrender_t,
     b: *mut prisc_obs_sys::gs_texrender_t,
+    // Encoded composite of the full-frame effect, only sized when both modes are used.
+    combined: *mut prisc_obs_sys::gs_texrender_t,
 }
 
 /// One-time initialisation outcome for [`Gfx`].
@@ -284,7 +286,15 @@ pub unsafe extern "C" fn draw(_param: *mut c_void, cx: u32, cy: u32) {
     FRAMES.fetch_add(1, Ordering::Relaxed);
 
     let mode = mode();
-    if mode == Mode::None {
+    let local = crate::local_areas::active_snapshot();
+    let masks = local.is_some();
+    if let Some(s) = &local {
+        let frame_time = unsafe { prisc_obs_sys::obs_get_video_frame_time() };
+        if s.view.is_none() || frame_time < s.ready_after_ns {
+            unsafe { black_frame() }; return;
+        }
+    }
+    if mode == Mode::None && !masks {
         // The fast path, and the one that runs 99% of the time: no texrender,
         // no effect, no allocation, nothing lazily built. Keeping it textually
         // ahead of every other consideration in this function is the point.
@@ -324,6 +334,7 @@ pub unsafe extern "C" fn draw(_param: *mut c_void, cx: u32, cy: u32) {
         // fast path at the top of this function, and the next command is what
         // brings it back here.
         _ => {
+            if masks { unsafe { black_frame() }; return; }
             set_mode(Mode::None);
             crate::status::out().emit(&crate::status::obscure_event(Mode::None));
             unsafe { prisc_obs_sys::obs_render_main_texture() };
@@ -331,13 +342,27 @@ pub unsafe extern "C" fn draw(_param: *mut c_void, cx: u32, cy: u32) {
         }
     };
 
-    match mode {
-        Mode::Hide => unsafe { draw_hide(gfx, cx, cy) },
-        Mode::Blur(s) => unsafe { draw_filtered(gfx, cx, cy, s, true) },
-        Mode::Pixelate(s) => unsafe { draw_filtered(gfx, cx, cy, s, false) },
-        // Unreachable (checked above), but written as a real arm rather than
-        // an `unreachable!()`: a panic here would abort the process.
-        Mode::None => unsafe { prisc_obs_sys::obs_render_main_texture() },
+    // A masked frame is assembled in the back buffer and presented only when this callback
+    // returns. Never present an unfiltered fallback when local filtering failed.
+    unsafe {
+        match mode {
+            Mode::Hide => { if masks { black_frame(); } draw_hide(gfx,cx,cy); return; },
+            Mode::Blur(s) | Mode::Pixelate(s) => {
+                if !draw_filtered(gfx,cx,cy,s,matches!(mode,Mode::Blur(_)),None,None,masks) {
+                    if masks { black_frame(); return; }
+                    prisc_obs_sys::obs_render_main_texture();
+                }
+            },
+            Mode::None => prisc_obs_sys::obs_render_main_texture(),
+        }
+        if masks {
+            // A local overlay must never resample the unfiltered desktop through a
+            // pre-existing whole-window mosaic/blur. Compose from its encoded image.
+            let source = if matches!(mode, Mode::Blur(_) | Mode::Pixelate(_)) {
+                Some(prisc_obs_sys::gs_texrender_get_texture(gfx.combined))
+            } else { None };
+            if !draw_filtered(gfx,cx,cy,75,true,local.as_ref(),source,false) { black_frame(); }
+        }
     }
 }
 
@@ -426,6 +451,7 @@ unsafe fn build_gfx() -> Option<Gfx> {
         p_multiplier: param(c"multiplier"),
         a,
         b,
+        combined: make_target(),
     })
 }
 
@@ -471,21 +497,30 @@ unsafe fn present_multiplier() -> f32 {
 ///
 /// # Safety
 /// Graphics thread, display render target bound and ortho'd to `cx` by `cy`.
-unsafe fn draw_filtered(gfx: &Gfx, cx: u32, cy: u32, strength: u32, blur: bool) {
-    let src = unsafe { prisc_obs_sys::obs_get_main_texture() };
+unsafe fn black_frame() {
+    // All four channels are explicit: the presenter must not see through this fallback.
+    let black = prisc_obs_sys::vec4 { __bindgen_anon_1: prisc_obs_sys::vec4__bindgen_ty_1 { ptr: [0.,0.,0.,1.] } };
+    unsafe {
+        // glClear honours scissor. A failed preceding pass must never leave part
+        // of a previously presented frame visible.
+        prisc_obs_sys::gs_set_scissor_rect(std::ptr::null());
+        prisc_obs_sys::gs_clear(prisc_obs_sys::GS_CLEAR_COLOR,&black,0.,0);
+    }
+}
+
+unsafe fn draw_filtered(gfx: &Gfx, cx:u32, cy:u32, strength:u32, blur:bool, local:Option<&crate::local_areas::Snapshot>, input:Option<*mut prisc_obs_sys::gs_texture_t>, store_global:bool) -> bool {
+    let src = input.unwrap_or_else(|| unsafe { prisc_obs_sys::obs_get_main_texture() });
     if src.is_null() {
         // Returns null until the first composite has happened, which is
         // routine for the first frame or two after a `reset_video`. Show the
         // live path (which no-ops identically in that state) and try again
         // next frame rather than presenting an uninitialised target.
-        unsafe { prisc_obs_sys::obs_render_main_texture() };
-        return;
+        return false;
     }
     let sw = unsafe { prisc_obs_sys::gs_texture_get_width(src) };
     let sh = unsafe { prisc_obs_sys::gs_texture_get_height(src) };
     if sw == 0 || sh == 0 || cx == 0 || cy == 0 {
-        unsafe { prisc_obs_sys::obs_render_main_texture() };
-        return;
+        return false;
     }
 
     let d = divisor(strength);
@@ -541,6 +576,7 @@ unsafe fn draw_filtered(gfx: &Gfx, cx: u32, cy: u32, strength: u32, blur: bool) 
                 set_vec2(gfx.p_dir, 1.0 / dw as f32, 0.0);
                 let horizontal = render_into(gfx, gfx.b, current, dw, dh, c"Blur");
                 if horizontal.is_null() {
+                    if local.is_some() || store_global {current = std::ptr::null_mut();}
                     break;
                 }
                 set_vec2(gfx.p_dir, 0.0, 1.0 / dh as f32);
@@ -548,7 +584,7 @@ unsafe fn draw_filtered(gfx: &Gfx, cx: u32, cy: u32, strength: u32, blur: bool) 
                 if vertical.is_null() {
                     // A is now half-written; `current` still points at a
                     // complete image (B's), so keep showing that.
-                    current = horizontal;
+                    current = if local.is_some() || store_global {std::ptr::null_mut()} else {horizontal};
                     break;
                 }
                 current = vertical;
@@ -560,8 +596,7 @@ unsafe fn draw_filtered(gfx: &Gfx, cx: u32, cy: u32, strength: u32, blur: bool) 
             // size we failed to catch). Nothing valid to upscale.
             prisc_obs_sys::gs_enable_framebuffer_srgb(prev_srgb);
             prisc_obs_sys::gs_blend_state_pop();
-            prisc_obs_sys::obs_render_main_texture();
-            return;
+            return false;
         }
 
         // 3. Back up to the display. Point sampling is the whole of pixelate:
@@ -580,15 +615,42 @@ unsafe fn draw_filtered(gfx: &Gfx, cx: u32, cy: u32, strength: u32, blur: bool) 
         //    encoded output would have washed out. `multiplier` then puts SDR
         //    white where scRGB expects it. See [`present_multiplier`].
         let technique = if blur { c"DrawLinear" } else { c"DrawPoint" };
+        if store_global && (gfx.combined.is_null() || render_into(gfx,gfx.combined,current,sw,sh,technique).is_null()) {
+            prisc_obs_sys::gs_enable_framebuffer_srgb(prev_srgb);
+            prisc_obs_sys::gs_blend_state_pop();
+            return false;
+        }
         prisc_obs_sys::gs_enable_framebuffer_srgb(true);
         prisc_obs_sys::gs_effect_set_texture_srgb(gfx.p_image, current);
         prisc_obs_sys::gs_effect_set_float(gfx.p_multiplier, present_multiplier());
-        while prisc_obs_sys::gs_effect_loop(gfx.effect, technique.as_ptr()) {
-            prisc_obs_sys::gs_draw_sprite(current, 0, cx, cy);
+        let mut ok = true;
+        if let Some(local) = local {
+            if let Some(view) = local.view {
+                for area in local.areas.iter() {
+                    let Some((x,y,w,h))=crate::local_areas::scissor(*area,view,cx,cy) else {continue};
+                    // libobs passes glScissor coordinates through unchanged; unlike D3D11
+                    // (and Metal clips) they have a bottom-left origin on the display target.
+                    let y=if prisc_obs_sys::gs_get_device_type()==prisc_obs_sys::GS_DEVICE_OPENGL as i32 {cy as i32-y-h} else {y};
+                    let clip=prisc_obs_sys::gs_rect{x,y,cx:w,cy:h};
+                    prisc_obs_sys::gs_set_scissor_rect(&clip);
+                    let mut painted=false;
+                    while prisc_obs_sys::gs_effect_loop(gfx.effect,technique.as_ptr()) {
+                        prisc_obs_sys::gs_draw_sprite(current,0,cx,cy);painted=true;
+                    }
+                    ok &= painted;
+                }
+                prisc_obs_sys::gs_set_scissor_rect(std::ptr::null());
+            } else { ok=false; }
+        } else {
+            ok=false;
+            while prisc_obs_sys::gs_effect_loop(gfx.effect,technique.as_ptr()) {
+                prisc_obs_sys::gs_draw_sprite(current,0,cx,cy);ok=true;
+            }
         }
 
         prisc_obs_sys::gs_enable_framebuffer_srgb(prev_srgb);
         prisc_obs_sys::gs_blend_state_pop();
+        ok
     }
 }
 
@@ -673,11 +735,13 @@ unsafe fn render_into(
         // Set on every pass rather than once, because the same effect object —
         // and therefore the same uniform — is what the final blit scales.
         prisc_obs_sys::gs_effect_set_float(gfx.p_multiplier, 1.0);
+        let mut painted=false;
         while prisc_obs_sys::gs_effect_loop(gfx.effect, technique.as_ptr()) {
             prisc_obs_sys::gs_draw_sprite(src, 0, w, h);
+            painted=true;
         }
         prisc_obs_sys::gs_texrender_end(target);
-        prisc_obs_sys::gs_texrender_get_texture(target)
+        if painted { prisc_obs_sys::gs_texrender_get_texture(target) } else { std::ptr::null_mut() }
     }
 }
 

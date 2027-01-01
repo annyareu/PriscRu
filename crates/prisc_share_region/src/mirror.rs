@@ -233,6 +233,7 @@ impl Mirror {
         // Safety: the UI layer hands us the mirror window's HWND / contentView
         // NSView*, which lives until the process exits (the mirror window is
         // never destroyed; closing it exits via events.quit → lifetime::exit).
+        mark_composite_change(crate::local_areas::Area {x:self.region.x,y:self.region.y,w:self.region.w,h:self.region.h});
         let display = match unsafe { ObsDisplay::new(window, self.canvas.0, self.canvas.1) } {
             Ok(d) => d,
             Err(e) => fail(prisc_ipc::ui_format!("Failed to create the OBS display: {e}", "Не удалось создать окно вывода OBS: {e}")),
@@ -283,6 +284,9 @@ impl Mirror {
             Err(e) => return Err(prisc_ipc::ui_format!("move rejected: {e}", "Не удалось переместить область: {e}")),
         };
 
+        // During source/geometry reconfiguration an old desktop-space mask cannot be applied
+        // to a new texture. Black out the mirror when local areas exist until mapping is ready.
+        crate::local_areas::set_view(None, 0);
         // Canvas first: reset_video is safe HERE, unlike in prisc_recorder —
         // there are no outputs and no obs_view mixes to destroy (see
         // crates/prisc_obs/src/view.rs's warning), and obs displays survive
@@ -328,8 +332,20 @@ impl Mirror {
         self.region = region;
         self.canvas = plan.canvas;
         self.monitor_set = new_set;
+        mark_composite_change(crate::local_areas::Area{x:region.x,y:region.y,w:region.w,h:region.h});
         Ok(region)
     }
+}
+
+/// The UI thread can apply the new scene-item positions after OBS composed
+/// an old main texture but before its display callback presents it. While there
+/// are masks, gate on the graphics-frame clock, not a wall-clock sleep: an
+/// old/stalled video frame must never be shown using the new coordinates.
+fn mark_composite_change(view: crate::local_areas::Area) {
+    let now = prisc_obs::time::now_ns();
+    let interval = prisc_obs::time::frame_interval_ns();
+    let guard = if interval == 0 { 100_000_000 } else { interval.saturating_mul(2) };
+    crate::local_areas::set_view(Some(view), now.saturating_add(guard));
 }
 
 /// base == output == canvas: the mirror never downscales (no encoder to feed).

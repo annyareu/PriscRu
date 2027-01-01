@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -11,6 +12,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Prisc.Drawing.Graphics;
 using Prisc.Config;
 using Prisc.Localization;
@@ -35,6 +37,14 @@ namespace Prisc.Drawing.Tools
         private Border _draftHint;
         private WindowBase _topLevel;
         private EventHandler _deactivatedHandler;
+        private bool _interiorPress;
+        private int _selectionAnchor;
+        internal override bool HasDelegatedPress => _interiorPress || base.HasDelegatedPress;
+        internal bool IsEditingPlainText => _editText?.GetType() == typeof(GraphicText);
+
+        private static bool IsPlainTextTool(DrawingCanvas canvas) => !canvas.IsOverlayMode && canvas.Tool == ToolType.Text;
+        private static bool IsOrdinaryPlainText(DrawingCanvas canvas, GraphicText text) =>
+            !canvas.IsOverlayMode && text?.GetType() == typeof(GraphicText);
 
         private static ControlTheme _editTextBoxTheme;
 
@@ -56,8 +66,103 @@ namespace Prisc.Drawing.Tools
         // Text/note share the geometric tools' delegation machinery, but are their own family:
         // placing text ON a screenshot/shape remains a normal creation gesture. Count and the
         // overlay preserve their existing behavior.
-        protected override bool CanDelegate(DrawingCanvas canvas) => base.CanDelegate(canvas)
-            && canvas.Tool is ToolType.Text or ToolType.StickyNote;
+        protected override bool CanDelegate(DrawingCanvas canvas) => IsPlainTextTool(canvas) ||
+            base.CanDelegate(canvas) && canvas.Tool is ToolType.Text or ToolType.StickyNote;
+
+        protected override bool CanDelegateGraphic(DrawingCanvas canvas, GraphicBase graphic) =>
+            canvas.RepeatsDrawingTool || graphic.GetType() == typeof(GraphicText);
+
+        // The circular tracker hit areas may extend over the first or last glyph at high DPI.
+        // In the text tool the actual text interior wins; the visible edge/corner still has
+        // its normal directional tracker cursor and gesture. Pointer mode is unchanged.
+        protected override int RefineExistingHandle(DrawingCanvas canvas, GraphicBase graphic, Point point, int handle)
+        {
+            if (IsPlainTextTool(canvas) && graphic.GetType() == typeof(GraphicText) && handle > 0)
+            {
+                var text = (GraphicText)graphic;
+                var p = text.UnapplyRotation(point);
+                if (p.X > text.Left + text.Padding && p.X < text.Right - text.Padding &&
+                    p.Y > text.Top + text.Padding && p.Y < text.Bottom - text.Padding)
+                    return 0;
+            }
+            return handle;
+        }
+
+        public override void OnMouseDown(DrawingCanvas canvas, PointerState s, int clickCount)
+        {
+            // Text-tool interior is editing from the *first press*, rather than moving the
+            // object until a second click. Ctrl/Shift retains the established pointer selection
+            // and movement gesture. Once focused, the actual TextBox owns subsequent presses.
+            if (IsPlainTextTool(canvas) && s.LeftPressed && clickCount == 1 && s.Modifiers == KeyModifiers.None &&
+                ExistingAt(canvas, s.Position, out var handle) is GraphicText text &&
+                text.GetType() == typeof(GraphicText) && handle == 0)
+            {
+                base.AbortOperation(canvas);
+                canvas.UnselectAllExcept(text);
+                text.IsSelected = true;
+                CreateTextBox(text, canvas, initialCaretPoint: s.Position);
+                if (_txtBox == null)
+                    return;
+                _selectionAnchor = _txtBox.CaretIndex;
+                _interiorPress = true;
+                canvas.CaptureMouse(s.Pointer);
+                return;
+            }
+            base.OnMouseDown(canvas, s, clickCount);
+        }
+
+        protected override void RefreshHover(DrawingCanvas canvas, Point point)
+        {
+            if (IsPlainTextTool(canvas) && ExistingAt(canvas, point, out var handle) is GraphicText text &&
+                text.GetType() == typeof(GraphicText) && handle == 0)
+            {
+                canvas.SetHoveredGraphic(text);
+                SetCursor(canvas);
+                return;
+            }
+            base.RefreshHover(canvas, point);
+        }
+
+        public override void OnMouseMove(DrawingCanvas canvas, PointerState s)
+        {
+            if (_interiorPress)
+            {
+                if (s.LeftPressed)
+                    SelectToPoint(canvas, s.Position, _selectionAnchor);
+                return;
+            }
+            if (IsPlainTextTool(canvas) && !canvas.IsTextEditing && !canvas.IsMouseCaptured &&
+                !s.LeftPressed && !s.RightPressed && !s.MiddlePressed &&
+                (s.Modifiers & (KeyModifiers.Control | KeyModifiers.Shift)) != 0 &&
+                ExistingAt(canvas, s.Position, out var handle) is GraphicText text &&
+                text.GetType() == typeof(GraphicText) && handle == 0)
+            {
+                canvas.ToolPointer.SetHitCursor(canvas, text, handle);
+                return;
+            }
+            base.OnMouseMove(canvas, s);
+        }
+
+        // The first press originated on canvas artwork before the TextBox existed. Use the
+        // *same shaped layout* as its native mouse handler, translated through zoom/rotation,
+        // while the canvas owns this one press. No guessed character widths or synthetic click.
+        private void SelectToPoint(DrawingCanvas canvas, Point point, int? anchor = null)
+        {
+            if (_txtBox == null)
+                return;
+            canvas.UpdateLayout();
+            var presenter = _txtBox.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
+            if (presenter == null || canvas.TranslatePoint(point, presenter) is not Point local)
+                return;
+            presenter.MoveCaretToPoint(local);
+            int index = Math.Clamp(presenter.CaretIndex, 0, (_txtBox.Text ?? "").Length);
+            _txtBox.CaretIndex = index;
+            _txtBox.SelectionStart = anchor ?? index;
+            _txtBox.SelectionEnd = index;
+            // Preserve the actual visual caret affinity at a soft-wrap/bidi boundary;
+            // the same UTF-16 position may be shown on either side of that boundary.
+            presenter.MoveCaretToPoint(local);
+        }
 
         protected override bool AcceptsGraphic(GraphicBase graphic) =>
             graphic is GraphicText and not GraphicCount;
@@ -133,6 +238,13 @@ namespace Prisc.Drawing.Tools
 
         public override void OnMouseUp(DrawingCanvas canvas, PointerState s)
         {
+            if (_interiorPress)
+            {
+                SelectToPoint(canvas, s.Position, _selectionAnchor);
+                _interiorPress = false;
+                canvas.ReleaseMouseCapture();
+                return;
+            }
             // In repeat mode the inherited mouse-move handler interprets a released button as
             // hover, so explicitly apply the final corner even when no final move event arrived.
             if (_newText?.GetType() == typeof(GraphicText) && canvas.IsMouseCaptured)
@@ -161,12 +273,17 @@ namespace Prisc.Drawing.Tools
         }
 
         public void CreateTextBox(GraphicText graphicsText, DrawingCanvas drawingCanvas, bool newGraphic = false,
-            Point? clickLeftMidpoint = null)
+            Point? clickLeftMidpoint = null, Point? initialCaretPoint = null)
         {
             if (_txtBox != null || _editText != null)
                 AbortOperation(drawingCanvas);
 
             _clickLeftMidpoint = clickLeftMidpoint;
+            if (IsOrdinaryPlainText(drawingCanvas, graphicsText))
+            {
+                drawingCanvas.UnselectAllExcept(graphicsText);
+                graphicsText.IsSelected = true;
+            }
             graphicsText.Editing = true;
             _editText = graphicsText;
 
@@ -223,7 +340,12 @@ namespace Prisc.Drawing.Tools
                     _txtBox.TextWrapping = TextWrapping.Wrap;
                 }
                 _txtBox.BorderBrush = new SolidColorBrush(drawingCanvas.HandleColor);
-                _txtBox.BorderThickness = new Thickness(1);
+                // A free-width draft in the ordinary editor displays a real caret/glyphs,
+                // not an oversized border. Explicitly drawn wrapping boxes and overlay keep
+                // their existing visible text-field outline.
+                _txtBox.BorderThickness = IsOrdinaryPlainText(drawingCanvas, graphicsText) && graphicsText.WrapWidth <= 0
+                    ? new Thickness(0) : new Thickness(1);
+                _txtBox.Cursor = CursorResources.Text;
                 _txtBox.AcceptsTab = true;
 
                 UpdatePlainTextFrame(graphicsText, drawingCanvas, true);
@@ -240,14 +362,21 @@ namespace Prisc.Drawing.Tools
             }
 
             var editBox = _txtBox;
-            Dispatcher.UIThread.Post(() =>
+            if (initialCaretPoint is Point initialPoint)
             {
-                if (!ReferenceEquals(_txtBox, editBox))
-                    return; // a stale posted focus must never select text in the next draft
+                // This press must place the caret before any subsequent drag or key input.
+                drawingCanvas.UpdateLayout();
                 editBox.Focus();
-                // all text starts selected, for new graphics and double-click edits alike
-                editBox.SelectAll();
-            });
+                SelectToPoint(drawingCanvas, initialPoint);
+            }
+            else
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!ReferenceEquals(_txtBox, editBox))
+                        return; // a stale posted focus must never select text in the next draft
+                    editBox.Focus();
+                    editBox.SelectAll(); // retain F2/keyboard and existing double-click behavior
+                });
 
             // decision #39: WPF LostFocus + LostKeyboardFocus → LostFocus once + TopLevel.Deactivated
             _txtBox.LostFocus += (_, _) => FinishEdit(drawingCanvas, newGraphic);
@@ -329,6 +458,8 @@ namespace Prisc.Drawing.Tools
                 if (text.MinimumBodyHeight > 0 || text.LineHeightFactor <= 0)
                     _txtBox.MinHeight = Math.Max(text.MinimumBodyHeight,
                         text.LineHeightFactor > 0 ? _txtBox.MinHeight : 0);
+                // An intentional wrapping frame retains its original hint-placement
+                // setting, unlike the free-width caret-only ordinary input.
                 if (empty && (opening || text.MinimumBodyHeight > 0))
                 {
                     RemoveDraftHint(canvas);
@@ -339,14 +470,27 @@ namespace Prisc.Drawing.Tools
             {
                 // The spacious starter frame exists only for blank auto-width text.
                 // Natural presenter dimensions take over as soon as the user types.
-                _txtBox.MinWidth = empty ? text.FontSize * 9 : 0;
-                if (text.LineHeightFactor <= 0)
-                    _txtBox.MinHeight = 0;
-                if (empty)
+                if (IsOrdinaryPlainText(canvas, text))
                 {
-                    _txtBox.MinHeight = Math.Max(_txtBox.MinHeight, text.FontSize * 2.3);
+                    // The insertion caret remains visible and focused with one-line natural
+                    // height even after all characters are removed. A small minimum width is
+                    // only enough for the native presenter/caret; not a text layout width.
+                    _txtBox.MinWidth = empty ? Math.Max(1, text.FontSize / 2) : 0;
+                    if (text.LineHeightFactor <= 0 || empty)
+                        _txtBox.MinHeight = 0;
                     RemoveDraftHint(canvas);
-                    ShowDraftHint(text, canvas);
+                }
+                else
+                {
+                    _txtBox.MinWidth = empty ? text.FontSize * 9 : 0;
+                    if (text.LineHeightFactor <= 0)
+                        _txtBox.MinHeight = 0;
+                    if (empty)
+                    {
+                        _txtBox.MinHeight = Math.Max(_txtBox.MinHeight, text.FontSize * 2.3);
+                        RemoveDraftHint(canvas);
+                        ShowDraftHint(text, canvas);
+                    }
                 }
             }
 
@@ -490,9 +634,21 @@ namespace Prisc.Drawing.Tools
             return true;
         }
 
+        private void EndInteriorPress(DrawingCanvas canvas)
+        {
+            if (!_interiorPress)
+                return;
+            _interiorPress = false;
+            // Escape, focus loss and window deactivation may end editing before the
+            // physical release. Retire that captured press without dispatching it as a
+            // new canvas gesture or re-entering cancellation from capture loss.
+            canvas.EndPendingPointerTransformDrag();
+        }
+
         public override void AbortOperation(DrawingCanvas canvas)
         {
             base.AbortOperation(canvas);
+            EndInteriorPress(canvas);
             _clickLeftMidpoint = null;
             _drewRectangle = false;
             if (_newText != null)
@@ -548,7 +704,16 @@ namespace Prisc.Drawing.Tools
 
         private void FinishEdit(DrawingCanvas drawingCanvas, bool newGraphic)
         {
-            if (_txtBox == null || _editText == null || String.IsNullOrWhiteSpace(_txtBox.Text))
+            if (_txtBox == null || _editText == null)
+            {
+                AbortOperation(drawingCanvas);
+                return;
+            }
+            EndInteriorPress(drawingCanvas);
+            bool ordinaryText = IsOrdinaryPlainText(drawingCanvas, _editText);
+            bool deleteEmpty = ordinaryText && String.IsNullOrWhiteSpace(_txtBox.Text) &&
+                !String.IsNullOrEmpty(_oldText);
+            if (String.IsNullOrWhiteSpace(_txtBox.Text) && !deleteEmpty)
             {
                 AbortOperation(drawingCanvas);
                 return;
@@ -563,14 +728,15 @@ namespace Prisc.Drawing.Tools
                 AnchorLeftMidpoint(_editText, anchor);
             }
 
-            if (newText != _oldText)
-            {
-                drawingCanvas.AddCommandToHistory(false);
-            }
-
             _editText.Editing = false;
-            // a repeat drawing leaves nothing selected, unless edited using the pointer
-            _editText.IsSelected = !drawingCanvas.RepeatsDrawingTool || drawingCanvas.Tool == ToolType.Pointer;
+            if (deleteEmpty)
+                drawingCanvas.GraphicsList.Remove(_editText);
+            else
+                // A finished ordinary text regains its frame. Notes, counts and overlay
+                // retain the previous repeat-mode selection policy.
+                _editText.IsSelected = ordinaryText || !drawingCanvas.RepeatsDrawingTool || drawingCanvas.Tool == ToolType.Pointer;
+            if (deleteEmpty || newText != _oldText)
+                drawingCanvas.AddCommandToHistory(false);
 
             // null the fields before removal so re-entrant LostFocus is a no-op (see AbortOperation)
             var txtBox = _txtBox;

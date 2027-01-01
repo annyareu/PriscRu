@@ -42,9 +42,11 @@ namespace Prisc.UI.Controls
         Shadow,
         BrushStyle,
         ObscureMode,
+        FrameWidth, FrameColor, FrameGlow,
         ImageOpacity,
         FillOpacity,
         ArrowHeadSize,
+        EllipseShape,
     }
 
     /// <summary>One field of a style: the skill that brings it on, its label, the values it edits
@@ -69,6 +71,7 @@ namespace Prisc.UI.Controls
         /// <summary>Every field, in property-bar order.</summary>
         public static readonly IReadOnlyList<ToolStyleField> All = new ToolStyleField[]
         {
+            new(Skill.EllipseShape, "Ellipse form", new[] { StyleValue.EllipseShape }),
             new(Skill.Stroke, "Stroke", new[] { StyleValue.Stroke }),
             new(Skill.Color, "Color", new[] { StyleValue.Color }),
             new(Skill.Fill, "Background", new[] { StyleValue.Fill, StyleValue.AutoFill }),
@@ -76,11 +79,12 @@ namespace Prisc.UI.Controls
             new(Skill.FontFamily, "Font", new[] { StyleValue.FontFamily }),
             new(Skill.Scale, "Scale", new[] { StyleValue.Scale }, BarDefault: 1d),
             new(Skill.Angle, "Angle", new[] { StyleValue.Angle }, BarDefault: 0d),
-            new(Skill.ImageOpacity, "Opacity", new[] { StyleValue.ImageOpacity }, BarDefault: 100d),
             new(Skill.FillOpacity, "Opacity", new[] { StyleValue.FillOpacity }, BarDefault: 100d),
             new(Skill.BlurRadius, "Blur", new[] { StyleValue.BlurRadius }),
             new(Skill.BlurFeather, "Edge softness", new[] { StyleValue.BlurFeather }, BarDefault: SavedToolSettings.DefaultBlurFeatherPercent),
             new(Skill.Radius, "Radius", new[] { StyleValue.CornerRadius }),
+            new(Skill.ImageOpacity, "Opacity", new[] { StyleValue.ImageOpacity }, BarDefault: 100d),
+            new(Skill.ImageFrame, "Frame", new[] { StyleValue.FrameWidth, StyleValue.FrameColor, StyleValue.FrameGlow }),
             new(Skill.DashStyle, "Dash", new[] { StyleValue.DashStyle }),
             new(Skill.Shadow, "Shadow", new[] { StyleValue.Shadow }),
             new(Skill.ArrowHead, "Arrow type", new[] { StyleValue.ArrowHead }),
@@ -102,7 +106,11 @@ namespace Prisc.UI.Controls
             [StyleValue.FontWeight] = nameof(DrawingCanvas.TextFontWeight),
             [StyleValue.FontStretch] = nameof(DrawingCanvas.TextFontStretch),
             [StyleValue.Scale] = nameof(DrawingCanvas.ObjectScale),
+            [StyleValue.EllipseShape] = nameof(DrawingCanvas.ObjectEllipseForm),
             [StyleValue.Angle] = nameof(DrawingCanvas.ObjectAngle),
+            [StyleValue.FrameWidth] = nameof(DrawingCanvas.ObjectFrameWidth),
+            [StyleValue.FrameGlow] = nameof(DrawingCanvas.ObjectFrameGlow),
+            [StyleValue.FrameColor] = nameof(DrawingCanvas.ObjectFrameColor),
             [StyleValue.ImageOpacity] = nameof(DrawingCanvas.ObjectImageOpacity),
             [StyleValue.FillOpacity] = nameof(DrawingCanvas.ObjectFillOpacity),
             [StyleValue.BlurRadius] = nameof(DrawingCanvas.BlurRadius),
@@ -111,7 +119,7 @@ namespace Prisc.UI.Controls
             [StyleValue.DashStyle] = nameof(DrawingCanvas.DashStyle),
             [StyleValue.ArrowHead] = nameof(DrawingCanvas.ObjectArrowHeadStyle),
             [StyleValue.ArrowHeadSize] = nameof(DrawingCanvas.ObjectArrowHeadSizePercent),
-            [StyleValue.Shadow] = nameof(DrawingCanvas.ShapeShadow),
+            [StyleValue.Shadow] = nameof(DrawingCanvas.ShapeShadowRadius),
             [StyleValue.ObscureMode] = nameof(DrawingCanvas.ObscureMode),
         };
 
@@ -119,6 +127,7 @@ namespace Prisc.UI.Controls
         /// opacity are per-object only, never creation defaults).</summary>
         public static readonly IReadOnlyDictionary<StyleValue, string> SettingsPaths = new Dictionary<StyleValue, string>
         {
+            [StyleValue.EllipseShape] = nameof(SavedToolSettings.EllipseShape),
             [StyleValue.Color] = nameof(SavedToolSettings.ObjectColor),
             [StyleValue.Fill] = nameof(SavedToolSettings.FillColor),
             [StyleValue.AutoFill] = nameof(SavedToolSettings.AutoFill),
@@ -136,7 +145,7 @@ namespace Prisc.UI.Controls
             [StyleValue.DashStyle] = nameof(SavedToolSettings.DashStyle),
             [StyleValue.ArrowHead] = nameof(SavedToolSettings.ArrowHeadStyle),
             [StyleValue.ArrowHeadSize] = nameof(SavedToolSettings.ArrowHeadSizePercent),
-            [StyleValue.Shadow] = nameof(SavedToolSettings.DropShadowEffect),
+            [StyleValue.Shadow] = nameof(SavedToolSettings.ShadowRadius),
             [StyleValue.ObscureMode] = nameof(SavedToolSettings.ObscureMode),
         };
 
@@ -193,24 +202,60 @@ namespace Prisc.UI.Controls
             if (control is ThemedSpinner numeric)
             {
                 item.Classes.Add("shortNumericField");
-                if (field.Skill == Skill.FillOpacity)
+                if (field.Skill == Skill.Stroke)
+                {
+                    numeric.Suffix = "";
+                    ToolTip.SetTip(numeric, Loc.T("Stroke_ImagePixelsTip"));
+                    Avalonia.Automation.AutomationProperties.SetName(numeric, Loc.T("Stroke_ImagePixelsTip"));
+                }
+                if (field.Skill is Skill.FillOpacity or Skill.ImageOpacity)
                 {
                     numeric.Suffix = "";
                     numeric.Classes.Add("editorOpacity");
                 }
                 numeric.Classes.Add((String.IsNullOrEmpty(numeric.Suffix) || field.Skill == Skill.BlurFeather) ? "shortNumeric" : "unitNumeric");
             }
-            if (control is CheckBox check)
+            if (field.Skill == Skill.ImageOpacity)
+            {
+                // In the selected-image bar, the label belongs above its own slider,
+                // with the editable number at the right like the user's reference.
+                // Keep the existing reset action and per-object binding; the filled
+                // rectangle's separate opacity group is intentionally unaffected.
+                // A nested panel is already laid out; InitStyleFields must not restack it.
+                var caption = new TextBlock { Text = Loc.Translate(field.Label),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center };
+                var slider = new FillOpacitySlider(useNeutralTrack: true) { Width = 120, Margin = new Thickness(0) };
+                Avalonia.Automation.AutomationProperties.SetName(slider, Loc.Translate(field.Label));
+                slider.Bind(Slider.ValueProperty, Bind(StyleValue.ImageOpacity));
+                item.Orientation = Orientation.Horizontal;
+                item.Height = 60;
+                item.VerticalAlignment = VerticalAlignment.Center;
+                var track = new StackPanel { Orientation = Orientation.Vertical,
+                    Height = 60, Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
+                track.Children.Add(new Border { Height = 28, Child = caption });
+                track.Children.Add(new Border { Height = 32, Child = slider });
+                item.Children.Add(track);
+                control.VerticalAlignment = VerticalAlignment.Center;
+            }
+            else if (control is CheckBox check)
                 check.Content = Loc.Translate(field.Label); // the whole caption toggles the setting
             else if (field.Skill == Skill.Stroke)
                 // Only this long upper-bar label gets the deliberate two-line caption. Keep the
-                // normal font/number control and its existing px unit, and leave the settings
+                // normal font/number control; units move to its tooltip. Leave the settings
                 // form and other labels alone.
                 item.Children.Add(new TextBlock { Text = EditorText.T("Extra_BarStrokeLabel"),
                     VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center,
                     TextWrapping = TextWrapping.NoWrap, LineHeight = 14 });
+            else if (field.Skill == Skill.ImageFrame) { } // the button carries its own caption
+            else if (field.Skill == Skill.BrushStyle)
+                // The selected option already reads "Solid brush"/"Artistic brush".
+                Avalonia.Automation.AutomationProperties.SetName(control, Loc.Translate(field.Label));
             else
-                item.Children.Add(new TextBlock { Text = Loc.Translate(field.Label), VerticalAlignment = VerticalAlignment.Center });
+                item.Children.Add(new TextBlock {
+                    Text = field.Skill == Skill.ArrowHead ? EditorText.T("Extra_BarArrowType") : Loc.Translate(field.Label),
+                    VerticalAlignment = VerticalAlignment.Center });
+            if (field.Skill == Skill.Shadow) item.Classes.Add("editorShadowField");
             if (field.Skill == Skill.FillOpacity)
             {
                 // Only the filled rectangle's upper-bar row gains this compact scrubber.
@@ -257,7 +302,23 @@ namespace Prisc.UI.Controls
                 case Skill.Angle:
                 {
                     var spinner = Spinner(StyleValue.Angle, min: -180, max: 180, step: 10, suffix: "");
+                    ToolTip.SetTip(spinner,Loc.T("ImgAngleTip"));
                     return spinner;
+                }
+                case Skill.ImageFrame:
+                {
+                    var panel = new StackPanel { Spacing = 6 };
+                    foreach (var (key, value) in new[] { ("ImgFrameBorder", StyleValue.FrameWidth), ("ImgFrameGlow", StyleValue.FrameGlow) })
+                    {
+                        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+                        row.Children.Add(new TextBlock { Text=Loc.T(key), VerticalAlignment=VerticalAlignment.Center, Width=86 });
+                        var n = Spinner(value,0,128,1,""); n.Width=64;
+                        Avalonia.Automation.AutomationProperties.SetName(n, Loc.T(key));
+                        row.Children.Add(n);
+                        if (value==StyleValue.FrameWidth) row.Children.Add(Swatch(StyleValue.FrameColor));
+                        panel.Children.Add(row);
+                    }
+                    return new Button { Content=Loc.T("ImgFrameMenu"), Flyout=new Flyout { Content=panel } };
                 }
                 case Skill.ImageOpacity:
                 {
@@ -286,8 +347,11 @@ namespace Prisc.UI.Controls
                     // change an older source file merely because it contains a larger value.
                     var spinner = Spinner(StyleValue.CornerRadius, min: 0, max: 360, step: 1, suffix: "");
                     spinner.PreserveLegacyValue = true;
+                    ToolTip.SetTip(spinner,Loc.T("ImgRadiusTip"));
                     return spinner;
                 }
+                case Skill.EllipseShape:
+                    return DropDown(StyleValue.EllipseShape, Enum.GetValues<EllipseForm>(), Loc.T("EllipseForm_Tip"));
                 case Skill.DashStyle:
                     return DropDown(StyleValue.DashStyle, DrawingCanvas.DashStyleValues, tip: null);
                 case Skill.ArrowHead:
@@ -300,10 +364,12 @@ namespace Prisc.UI.Controls
                     return spinner;
                 }
                 case Skill.Shadow:
-                    var check = new CheckBox { VerticalAlignment = VerticalAlignment.Center, MinWidth = 0, MinHeight = 0 };
-                    Avalonia.Automation.AutomationProperties.SetName(check, Loc.Translate(field.Label));
-                    check.Bind(ToggleButton.IsCheckedProperty, Bind(StyleValue.Shadow));
-                    return check;
+                {
+                    var spinner = Spinner(StyleValue.Shadow, 0, AnnotationShadow.MaxRadius, 1, "");
+                    Avalonia.Automation.AutomationProperties.SetName(spinner, Loc.Translate(field.Label));
+                    ToolTip.SetTip(spinner, Loc.T("Shadow_RadiusTip"));
+                    return spinner;
+                }
                 case Skill.BrushStyle:
                     return DropDown(StyleValue.BrushStyle, new[] { BrushInkStyle.Solid, BrushInkStyle.Artistic }, tip: null);
                 case Skill.ObscureMode:

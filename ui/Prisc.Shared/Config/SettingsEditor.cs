@@ -152,7 +152,13 @@ namespace Prisc.Config
         public bool DropShadowEffect
         {
             get => _dropShadowEffect ?? true;
-            set => Set(ref _dropShadowEffect, value);
+            set => Set(ref _dropShadowEffect, value, nameof(DropShadowEffect), nameof(ShadowRadius));
+        }
+
+        public EllipseForm EllipseShape
+        {
+            get => _ellipseShape ?? EllipseForm.Full;
+            set => Set(ref _ellipseShape, Enum.IsDefined(value) ? value : EllipseForm.Full);
         }
 
         public LineDashStyle DashStyle
@@ -261,8 +267,9 @@ namespace Prisc.Config
             BlurRadius = d.BlurRadius;
             BlurFeatherPercent = d.BlurFeatherPercent;
             CornerRadius = d.CornerRadius;
-            DropShadowEffect = d.DropShadowEffect;
+            ShadowRadius = d.ShadowRadius;
             DashStyle = d.DashStyle;
+            EllipseShape = d.EllipseShape;
             ArrowHeadStyle = d.ArrowHeadStyle;
             ArrowHeadSizePercent = d.ArrowHeadSizePercent;
             ObscureMode = d.ObscureMode;
@@ -286,7 +293,9 @@ namespace Prisc.Config
             _blurFeatherPercent = _blurFeatherPercent,
             _cornerRadius = _cornerRadius,
             _dropShadowEffect = _dropShadowEffect,
+            _shadowBlurRadius = _shadowBlurRadius,
             _dashStyle = _dashStyle,
+            _ellipseShape = _ellipseShape,
             _arrowHeadStyle = _arrowHeadStyle,
             _arrowHeadSizePercent = _arrowHeadSizePercent,
             _obscureMode = _obscureMode,
@@ -306,6 +315,23 @@ namespace Prisc.Config
         private double? _blurFeatherPercent;
         private double? _cornerRadius;
         private bool? _dropShadowEffect;
+        private double? _shadowBlurRadius;
+        public double ShadowRadius
+        {
+            get => DropShadowEffect ? AnnotationShadow.Normalize(_shadowBlurRadius ?? AnnotationShadow.LegacyRadius) : 0;
+            set
+            {
+                if (!Double.IsFinite(value)) return;
+                var n = AnnotationShadow.Normalize(value);
+                if (n == ShadowRadius) return;
+                bool before = DropShadowEffect;
+                _dropShadowEffect = n > 0;
+                _shadowBlurRadius = n > 0 ? n : null;
+                OnPropertyChanged(nameof(ShadowRadius));
+                if (before != DropShadowEffect) OnPropertyChanged(nameof(DropShadowEffect));
+            }
+        }
+        private EllipseForm? _ellipseShape;
         private LineDashStyle? _dashStyle;
         private ArrowHeadStyle? _arrowHeadStyle;
         private double? _arrowHeadSizePercent;
@@ -372,6 +398,19 @@ namespace Prisc.Config
             set => Set(ref _captureMediaKeys, value);
         }
 
+        public const int DefaultSelectionMarkerSize = 12;
+        private int _selectionMarkerSize = DefaultSelectionMarkerSize;
+
+        [Category("Image Editor")]
+        [DisplayName("Selection marker size")]
+        [Description("Set to 0 to hide the blue and white markers. Drag the sides and corners as usual.")]
+        [System.ComponentModel.DataAnnotations.Range(0, int.MaxValue)]
+        public int SelectionMarkerSize
+        {
+            get => _selectionMarkerSize;
+            set => Set(ref _selectionMarkerSize, Math.Max(0, value));
+        }
+
         [Category("Image Editor")]
         [DisplayName("Canvas background")]
         [Description("Color shown behind transparent areas of an image.")]
@@ -419,6 +458,15 @@ namespace Prisc.Config
         {
             get => _lockOriginalImage;
             set => Set(ref _lockOriginalImage, value);
+        }
+
+        private bool _useContinuousLine;
+
+        [Browsable(false)]
+        public bool UseContinuousLine
+        {
+            get => _useContinuousLine;
+            set => Set(ref _useContinuousLine, value);
         }
 
         // A single selection-form preference is shared by the region and obscure tools.

@@ -21,6 +21,8 @@ namespace Prisc.UI.DrawOnScreen
         /// leaving.</summary>
         bool IsFocused { get; }
 
+        bool CanMirrorBlur => false;
+        void SetShadeOpacity(int value) { }
         bool CanUndo { get; }
         bool CanClear { get; }
         bool CanDeleteSelection { get; }

@@ -39,6 +39,7 @@ pub enum Command {
     /// Change what the preview draws. Handled entirely by the graphics-thread
     /// draw callback.
     Obscure(Mode),
+    BlurAreas(Vec<crate::local_areas::Area>),
     /// A line that was refused, carrying the reason the UI thread puts on the
     /// wire as `error{code:"bad_command"}`.
     ///
@@ -62,6 +63,10 @@ pub fn from_wire(inbound: Inbound<wire::Command>) -> Command {
         Inbound::Malformed { reason } => return Command::Malformed(reason),
     };
     let validated = match command {
+        wire::Command::BlurAreas { areas } if areas.iter().any(|r| r.w == 0 || r.h == 0) =>
+            Err("blur_areas: expected non-empty rectangles".to_string()),
+        wire::Command::BlurAreas { areas } => Ok(Command::BlurAreas(areas.into_iter().map(|r| crate::local_areas::Area {
+            x: r.x, y: r.y, w: r.w, h: r.h }).collect())),
         wire::Command::Move { region } => validate_region(region).map(Command::Move),
         wire::Command::Obscure { mode, strength } => validate_obscure(mode, strength).map(Command::Obscure),
     };

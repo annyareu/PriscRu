@@ -5,6 +5,7 @@
     xmlns:loc="using:Prisc.Localization"
     xmlns:colors="clr-namespace:Prisc.UI.Dialogs.ColorPicker"
     xmlns:controls="clr-namespace:Prisc.UI.Controls"
+    xmlns:config="using:Prisc.Config"
     xmlns:conv="clr-namespace:Prisc.UI.Converters"
     xmlns:draw="clr-namespace:Prisc.Drawing;assembly=Prisc.Drawing"
     xmlns:local="clr-namespace:Prisc.UI"
@@ -682,6 +683,8 @@
                     <Panel>
                         <draw:DrawingCanvas
                             x:Name="drawingCanvas"
+                            EditorUsesAllOverlayEraser="True"
+                            SelectionMarkerSize="{ReflectionBinding Editor.SelectionMarkerSize, Source={x:Static config:SettingsRoot.Current}, Mode=OneWay}"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch" />
 
@@ -697,7 +700,7 @@
                             BorderBrush="{DynamicResource SemiColorBorder}"
                             BorderThickness="1"
                             CornerRadius="6"
-                            IsVisible="{Binding ElementName=drawingCanvas, Path=ImageRegionReady}">
+                            IsVisible="False">
                             <WrapPanel Orientation="Horizontal">
                                 <Button x:Name="btnRegionCopy" Margin="2"
                                     Content="{loc:T Region_Copy}"
@@ -707,6 +710,7 @@
                                     Content="{loc:T Region_Cut}"
                                     AutomationProperties.Name="{loc:T Region_Cut}"
                                     Click="RegionCut_Click" />
+                                <WrapPanel x:Name="regionAppearanceField" Orientation="Horizontal" />
                                 <CheckBox x:Name="regionAutoFill" Margin="6,2"
                                     IsChecked="True" VerticalAlignment="Center"
                                     Content="{loc:T Region_AutoFill}"
@@ -727,6 +731,7 @@
                                     Click="RegionCancel_Click" />
                             </WrapPanel>
                         </Border>
+                        <Panel x:Name="regionAppearanceOverlay" IsVisible="False" ZIndex="10" />
 
                         <!--  Zoom, floating in the canvas's corner so it is always there without
                               costing the properties bar any room. A sibling of the canvas, not a

@@ -166,4 +166,17 @@ Shift+Enter — новая строка.</value>
   <data name="Extra_BarFilledRectangle" xml:space="preserve"><value>Закрашенный&#10;прямоугольник</value></data>
   <data name="Extra_BarStepCount" xml:space="preserve"><value>Нумерация&#10;шагов</value></data>
   <data name="Extra_BarStrokeLabel" xml:space="preserve"><value>Толщина&#10;линии</value></data>
+  <data name="Extra_LineMode" xml:space="preserve">
+    <value>Вид линии</value>
+  </data>
+  <data name="Extra_LineModeSegment" xml:space="preserve">
+    <value>Отрезок</value>
+  </data>
+  <data name="Extra_LineModePolyline" xml:space="preserve">
+    <value>Ломаная</value>
+  </data>
+  <data name="Extra_LineModeTip" xml:space="preserve">
+    <value>Ставьте точки щелчками или протяните первый отрезок. Enter сохраняет готовые отрезки. Щелчок по первой точке замыкает, Esc отменяет черновик.</value>
+  </data>
+  <data name="Extra_BarArrowType" xml:space="preserve"><value>Вид</value></data>
 </root>

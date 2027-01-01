@@ -38,6 +38,7 @@ namespace Prisc.UI.DrawOnScreen
         /// part of the mode: the keys are not ink, so hiding, click-through and the tools leave
         /// them alone, and they show whether or not the user is drawing.</summary>
         public bool ShowKeys { get; init; }
+        public int ShadeOpacity { get; init; } = 50;
 
         // The drawing tool remains picked underneath a temporary or latched selection mode.
         public bool SelectionHeld { get; init; }
@@ -61,7 +62,7 @@ namespace Prisc.UI.DrawOnScreen
         public ToolType EffectiveTool => SelectionHeld || ControlSelectionGesture ? ToolType.Pointer : Tool;
 
         public bool HybridGeometry => IsDrawing && SelectionLocked &&
-            EffectiveTool is ToolType.Arrow or ToolType.Line or ToolType.Rectangle or ToolType.Ellipse;
+            EffectiveTool is ToolType.Arrow or ToolType.Line or ToolType.Rectangle or ToolType.FilledRectangle or ToolType.Ellipse;
 
         public DrawOnScreenState BeginSelection() => !IsDrawing ? PickTool(ToolType.Pointer)
             : Tool == ToolType.Pointer && !SelectionLocked ? this : this with { SelectionHeld = true };
@@ -91,13 +92,13 @@ namespace Prisc.UI.DrawOnScreen
         public DrawOnScreenState Freeze(ToolType? lastTool = null) => this with
         {
             Frozen = true, ClickThrough = false, Hidden = false, ShowKeys = false,
-            Tool = lastTool is { } t && IsDrawingTool(t) ? t : DrawPalette.DefaultTool,
+            Tool = lastTool is { } t && t != ToolType.Pixelate && IsDrawingTool(t) ? t : DrawPalette.DefaultTool,
         };
 
         /// <summary>Whether <paramref name="tool"/> is a toolbar tool that puts ink down: not the
         /// select tool or the eraser, which have nothing to work on when a session opens.</summary>
         public static bool IsDrawingTool(ToolType tool) =>
-            tool is not (ToolType.Pointer or ToolType.Eraser) && DrawPalette.Tools.Contains(tool);
+            tool is not (ToolType.Pointer or ToolType.Eraser) && (DrawPalette.Tools.Contains(tool) || tool is ToolType.FilledRectangle or ToolType.Pixelate);
 
         /// <summary>Picking a tool always resumes drawing: the ink comes back and the canvas takes the mouse.</summary>
         public DrawOnScreenState PickTool(ToolType tool) =>

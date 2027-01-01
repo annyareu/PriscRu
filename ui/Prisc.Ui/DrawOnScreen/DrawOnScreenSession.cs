@@ -131,6 +131,13 @@ namespace Prisc.UI.DrawOnScreen
         /// <see cref="FocusSettle"/> has shown it is not the keyboard moving between our own windows.</summary>
         public bool IsFocused => _focused;
 
+        public bool CanMirrorBlur => !State.Frozen && MirrorBlurOutput.Active;
+        public void SetShadeOpacity(int value)
+        {
+            if (_closing || State.Tool != ToolType.FilledRectangle || _overlays.Any(o => o.Canvas.IsToolDragActive)) return;
+            Apply(State with { ShadeOpacity = Math.Clamp(value, 0, 100) });
+        }
+
         public bool CanUndo => _history.CanUndo;
         internal bool HasCapturedStroke => _overlays.Any(o => o.Canvas.IsToolDragActive);
 
@@ -266,9 +273,20 @@ namespace Prisc.UI.DrawOnScreen
                     return;
                 }
 
+                _restoringMirrorAreas = true;
+                var prior = MirrorBlurOutput.Last;
                 for (var i = 0; i < screens.Count; i++)
                 {
                     var overlay = AddOverlay(screens[i], backdrops?[i]);
+                    if (CanMirrorBlur && prior.Length != 0)
+                    {
+                        foreach (var r in prior)
+                        {
+                            var bounds = screens[i].Bounds;
+                            var cut = MirrorBlurOutput.ToCanvas(r, bounds, MirrorCanvasSize(overlay));
+                            if (cut.Width > 0 && cut.Height > 0) overlay.Canvas.GraphicsList.Add(new GraphicMirrorBlurRegion(cut));
+                        }
+                    }
 
                     // opened zoomed in on the mouse (the screen's middle if it could not be read)
                     if (_frozen && _keySettings is { } settings)
@@ -279,6 +297,8 @@ namespace Prisc.UI.DrawOnScreen
                     }
                 }
 
+                _restoringMirrorAreas = false;
+                RecomputeCanClear();
                 if (anchor != null)
                     _toolbar.ShowAtBottomOf(anchor.WorkingArea);
                 else
@@ -314,7 +334,7 @@ namespace Prisc.UI.DrawOnScreen
 
         public void PickTool(ToolType tool)
         {
-            if (_closing || LockedGestureActive)
+            if (_closing || LockedGestureActive || tool == ToolType.Pixelate && !CanMirrorBlur)
                 return;
             CommitTextEdits();
             Apply(State.PickTool(tool));
@@ -324,7 +344,7 @@ namespace Prisc.UI.DrawOnScreen
         {
             // As in the image editor, do not switch a captured pointer gesture underneath
             // the user. An in-place text editor is committed by an explicit toolbar choice.
-            if (_closing || _overlays.Any(o => o.Canvas.IsToolDragActive))
+            if (_closing || _overlays.Any(o => o.Canvas.IsToolDragActive) || tool == ToolType.Pixelate && !CanMirrorBlur)
                 return;
             CommitTextEdits();
             Apply(State.ClickTool(tool));
@@ -660,6 +680,8 @@ namespace Prisc.UI.DrawOnScreen
             if (_closing)
                 return Task.CompletedTask;
             _closing = true;
+            // Closing the ink strip must not remove areas already visible in a live
+            // mirror. A reopened strip restores their guides, so Delete/Clear can remove them.
 
             _hotplug?.Stop();
             _hotplug = null;
@@ -794,6 +816,8 @@ namespace Prisc.UI.DrawOnScreen
             overlay.Canvas.OverlaySelectionLockActive = State.SelectionLocked;
             overlay.Canvas.OverlayHybridGeometrySelection = State.HybridGeometry;
             overlay.Canvas.OverlayControlSelectionGesture = State.ControlSelectionGesture;
+            overlay.Canvas.AllowMirrorBlur = CanMirrorBlur;
+            overlay.Canvas.OverlayShadeOpacity = State.ShadeOpacity;
             overlay.Canvas.Tool = State.EffectiveTool;
             overlay.Canvas.Opacity = State.Hidden ? 0 : 1;
         }
@@ -875,7 +899,32 @@ namespace Prisc.UI.DrawOnScreen
             CanClear = _overlays.Any(o => o.Canvas.GraphicsList.Count > 0);
         }
 
-        private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
+        // Opened/layout can run asynchronously, including when restoring a still-live
+        // mirror. Size the guides from the same monitor units as DrawOnScreenWindow.
+        private static Size MirrorCanvasSize(Overlay overlay)
+        {
+            var size = overlay.Canvas.Bounds.Size;
+            if (size.Width > 0 && size.Height > 0) return size;
+            var monitor = overlay.Window.Screen;
+            var scale = OperatingSystem.IsMacOS() || monitor.Scaling <= 0 ? 1 : monitor.Scaling;
+            return new Size(monitor.Bounds.Width / scale, monitor.Bounds.Height / scale);
+        }
+        private bool _restoringMirrorAreas;
+        private void OnChanged()
+        {
+            // Hidden affects ink and local guides, never the received mirror's existing masks.
+            if (CanMirrorBlur && !_closing && !_restoringMirrorAreas)
+                MirrorBlurOutput.Publish(
+                    _overlays.SelectMany(o => o.Canvas.GraphicsList.OfType<GraphicMirrorBlurRegion>()
+                        .Where(g => !g.Hidden).Select(g => MirrorBlurOutput.ToDesktop(g.Bounds, o.Window.Screen.Bounds, MirrorCanvasSize(o)))).Where(r => r != null).ToArray());
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        internal void MirrorCapabilityChanged()
+        {
+            if (!CanMirrorBlur && State.Tool == ToolType.Pixelate) Apply(State.PickTool(ToolType.Pointer));
+            else Apply(State);
+        }
 
         /// <summary>Re-asserts every window above its topmost peers, the toolbar last so it stays
         /// above the canvases.</summary>
@@ -1114,6 +1163,8 @@ namespace Prisc.UI.DrawOnScreen
             if (_closing || State.ClickThrough || tool == State.EffectiveTool)
                 return;
 
+            overlay.Canvas.AllowMirrorBlur = CanMirrorBlur;
+            overlay.Canvas.OverlayShadeOpacity = State.ShadeOpacity;
             overlay.Canvas.Tool = State.EffectiveTool;
         }
 

@@ -48,10 +48,11 @@ namespace Prisc.Drawing.Rendering
         internal const double ShadowOffsetY = 1.414;
         // Avalonia's Skia backend turns a blur radius into sigma = 0.288675·r + 0.5, so r = 10
         // gives sigma ≈ 3.39 — the blur of the original look
-        internal const double ShadowBlurRadius = 10;
+        internal const double ShadowBlurRadius = AnnotationShadow.LegacyRadius;
         internal const byte ShadowAlpha = 0x80;
 
-        private static readonly IEffect ShadowBlur = new ImmutableBlurEffect(ShadowBlurRadius);
+        // Each permitted whole radius needs at most one immutable effect across all exports.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, IEffect> ShadowBlurs = new();
 
         // the shadow color as a 1x1 bitmap, so it can be drawn SourceIn over the silhouette:
         // DrawingContext has no color filter, but bitmaps take a blend mode. Created on first
@@ -68,8 +69,8 @@ namespace Prisc.Drawing.Rendering
 
         /// <summary>The margin around a graphic's bounds, in canvas units, that holds its whole
         /// shadow: the blur falloff (3 sigma), any stroke drawn outside Bounds, and the offset.</summary>
-        internal static double ShadowPad(double lineWidth) =>
-            Math.Ceiling((0.288675 * ShadowBlurRadius + 0.5) * 3 + lineWidth + 2);
+        internal static double ShadowPad(double lineWidth, double radius = ShadowBlurRadius) =>
+            Math.Ceiling((0.288675 * radius + 0.5) * 3 + lineWidth + 2);
 
         public static void Render(DrawingContext ctx, IReadOnlyList<GraphicBase> graphics,
                                   in SceneRenderOptions o)
@@ -93,12 +94,15 @@ namespace Prisc.Drawing.Rendering
 
         private static void DrawShadow(DrawingContext ctx, GraphicBase g)
         {
-            var layer = g.Bounds.Inflate(ShadowPad(g.LineWidth));
+            var radius = g.ShadowRadius;
+            if (radius <= 0) return;
+            var blur = ShadowBlurs.GetOrAdd((int)radius, static r => new ImmutableBlurEffect(r));
+            var layer = g.Bounds.Inflate(ShadowPad(g.LineWidth, radius));
 
             // the layer collects the silhouette at its own alpha, SourceIn then replaces its color
             // with the shadow color (keeping the coverage), and the blur runs as the layer is restored
             using (ctx.PushTransform(Matrix.CreateTranslation(ShadowOffsetX, ShadowOffsetY)))
-            using (ctx.PushEffect(ShadowBlur, layer))
+            using (ctx.PushEffect(blur, layer))
             {
                 if (g.HasEraseMask) g.DrawMasked(ctx, () => g.DrawShadowSilhouette(ctx));
                 else g.DrawShadowSilhouette(ctx);

@@ -52,7 +52,7 @@ public class FillOpacitySliderTests
         var items=EditorWindow.BuildPropertyBarFields(canvas,editor,(_,_,_)=>{}).ToArray();
         StackPanel Row(Skill skill)=>items[Array.FindIndex(ToolStyleFields.All.ToArray(),f=>f.Skill==skill)];
         var row=Row(Skill.FillOpacity);var slider=row.Children.OfType<FillOpacitySlider>().Single();var numeric=row.Children.OfType<ThemedSpinner>().Single();
-        var imageRow=Row(Skill.ImageOpacity);var imageNumber=imageRow.Children.OfType<ThemedSpinner>().Single();Assert.Empty(imageRow.Children.OfType<Slider>());
+        var imageRow=Row(Skill.ImageOpacity);var imageNumber=imageRow.Children.OfType<ThemedSpinner>().Single();var imageSlider=imageRow.Children.OfType<StackPanel>().Single().Children.OfType<Border>().Select(b=>b.Child).OfType<Slider>().Single();Assert.NotSame(slider,imageSlider);Assert.Equal(120d,imageSlider.Width);
         var bar=new DockAndWrapPanel{Name="PropertiesBar",Orientation=Orientation.Horizontal,ItemHeight=modern?32:30};
         var caption=new TextBlock{VerticalAlignment=VerticalAlignment.Center,TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.NoWrap,FontWeight=FontWeight.Bold,LineHeight=14,FontSize=13};
         caption.Bind(TextBlock.TextProperty,new Avalonia.Data.Binding(nameof(DrawingCanvas.SubjectDisplayName)){Source=canvas});
@@ -113,8 +113,8 @@ public class FillOpacitySliderTests
             Assert.True(entry.Focus());entry.SelectAll();window.KeyTextInput("0");KeyPress(Key.Enter,PhysicalKey.Enter);Assert.Equal(0d,slider.Value);Assert.Equal((byte)0,rect.ObjectColor.A);
             entry.SelectAll();window.KeyTextInput("100");KeyPress(Key.Enter,PhysicalKey.Enter);Assert.Equal(100d,slider.Value);Assert.Equal((byte)255,rect.ObjectColor.A);
             canvas.ObjectColor=Color.FromArgb(51,10,20,30);Pump();Assert.Equal(20d,slider.Value);Assert.Equal(20d,numeric.Value);
-            canvas.SetPanelSelection(image,false);Pump();Assert.False(row.IsVisible);Assert.True(imageRow.IsVisible);Assert.Equal(61d,imageNumber.Value);
-            imageNumber.SetCurrentValue(ThemedSpinner.ValueProperty,75d);Pump();Assert.Equal(75d,image.OpacityPercent);Assert.Equal((byte)51,rect.ObjectColor.A);
+            canvas.SetPanelSelection(image,false);Pump();Assert.False(row.IsVisible);Assert.True(imageRow.IsVisible);Assert.Equal(61d,imageNumber.Value);Assert.Equal(61d,imageSlider.Value);
+            imageNumber.SetCurrentValue(ThemedSpinner.ValueProperty,75d);Pump();Assert.Equal(75d,image.OpacityPercent);Assert.Equal(75d,imageSlider.Value);Assert.Equal((byte)51,rect.ObjectColor.A);
             canvas.UnselectAll();canvas.Tool=ToolType.Count;Pump();Assert.Equal(language.StartsWith("ru")?"Нумерация\nшагов":"Step\nCount",caption.Text);
             Assert.False(row.IsVisible);Assert.InRange(caption.Bounds.Height,25,30);
             canvas.Tool=ToolType.Rectangle;Pump();Assert.DoesNotContain("\n",caption.Text);Assert.False(row.IsVisible);

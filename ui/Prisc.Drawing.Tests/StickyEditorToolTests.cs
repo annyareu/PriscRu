@@ -834,10 +834,17 @@ namespace Prisc.Drawing.Tests
                 first.Text = "12";
                 Dispatcher.UIThread.RunJobs();
 
-                // The next press outside commits the old edit and starts the next draft with a
-                // single click, rather than losing the typed text or reactivating the first object.
+                // Ordinary text first exits to its frame; a separate press starts another
+                // annotation. Notes and count retain their old one-click repeat workflow.
                 Draw(canvas, window, new Point(400, 300), new Point(400, 300));
                 Dispatcher.UIThread.RunJobs();
+                if (tool == ToolType.Text)
+                {
+                    Assert.False(canvas.IsTextEditing);
+                    Assert.True(((GraphicText)Assert.Single(canvas.GraphicsList)).IsSelected);
+                    Draw(canvas, window, new Point(400, 300), new Point(400, 300));
+                    Dispatcher.UIThread.RunJobs();
+                }
                 Assert.Equal(tool, canvas.Tool);
                 Assert.Equal(2, canvas.GraphicsList.Count);
                 Assert.Equal("12", ((GraphicText)canvas.GraphicsList[0]).Body);
@@ -850,7 +857,7 @@ namespace Prisc.Drawing.Tests
                 Assert.Empty(canvas.Children.OfType<TextBox>());
                 Assert.Equal(tool, canvas.Tool);
                 Assert.Equal("34", ((GraphicText)canvas.GraphicsList[1]).Body);
-                Assert.Equal(0, canvas.SelectedCount);
+                Assert.Equal(tool == ToolType.Text ? 1 : 0, canvas.SelectedCount);
                 canvas.Undo();
                 Assert.Single(canvas.GraphicsList);
                 Assert.Equal("12", ((GraphicText)canvas.GraphicsList[0]).Body);
@@ -891,10 +898,11 @@ namespace Prisc.Drawing.Tests
                 var point = before.Center;
                 var target = point + new Vector(60, 40);
                 var pointer = Pointer();
-                Press(canvas, window, pointer, point);
+                var moveModifier = tool == ToolType.Text ? KeyModifiers.Control : KeyModifiers.None;
+                Press(canvas, window, pointer, point, modifiers:moveModifier);
                 Assert.True(text.IsSelected);
                 Assert.False(canvas.IsTextEditing);
-                Move(canvas, window, pointer, target);
+                Move(canvas, window, pointer, target, modifiers:moveModifier);
                 Release(canvas, window, pointer, target);
                 Assert.Equal(2, canvas.Count);
                 Assert.Equal(tool, canvas.Tool);
@@ -1071,7 +1079,7 @@ namespace Prisc.Drawing.Tests
                 var fresh = Assert.IsAssignableFrom<GraphicText>(canvas.GraphicsList[1]);
                 Assert.Equal(activeTool == ToolType.StickyNote, fresh is GraphicStickyNote);
                 Assert.Equal("Второй текст", fresh.Body);
-                Assert.Equal(0, canvas.SelectedCount);
+                Assert.Equal(activeTool == ToolType.Text ? 1 : 0, canvas.SelectedCount);
                 Assert.Equal(activeTool, canvas.Tool);
                 if (fresh is GraphicStickyNote freshNote)
                     Assert.Equal(noteDefault, freshNote.Scale);

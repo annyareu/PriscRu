@@ -32,13 +32,13 @@ namespace Prisc.Ui.Tests
         public void Tools_never_offer_per_object_angle_or_image_opacity()
         {
             foreach (ToolType tool in Enum.GetValues(typeof(ToolType)))
-                Assert.Equal(Skill.None, DrawingCanvas.GetToolSettingSkills(tool) & (Skill.Angle | Skill.ImageOpacity));
+                Assert.Equal(Skill.None, DrawingCanvas.GetToolSettingSkills(tool) & (Skill.Angle | Skill.ImageOpacity | Skill.ImageFrame));
         }
 
         [Fact]
         public void Every_tool_field_value_has_a_settings_property()
         {
-            foreach (var field in ToolStyleFields.All.Where(f => f.Skill is not (Skill.Angle or Skill.ImageOpacity)))
+            foreach (var field in ToolStyleFields.All.Where(f => f.Skill is not (Skill.Angle or Skill.ImageOpacity or Skill.ImageFrame)))
             {
                 foreach (var value in field.Values)
                 {

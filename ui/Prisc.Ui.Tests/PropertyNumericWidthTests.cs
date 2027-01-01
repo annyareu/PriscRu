@@ -80,7 +80,7 @@ public class PropertyNumericWidthTests
         var fields = ToolStyleFields.All.Where(f => numericSkills.Contains(f.Skill)).ToArray();
         var items = fields.Select(factory.BuildBarItem).ToArray();
         var bar = new DockAndWrapPanel { Name = "PropertiesBar", Orientation = Orientation.Horizontal,
-            ItemHeight = modern ? 32 : 30 };
+            ItemHeight = 60 };
         foreach (var item in items)
         {
             item.Orientation = Orientation.Horizontal; // the existing bar's direct-child layout
@@ -108,7 +108,7 @@ public class PropertyNumericWidthTests
                 var wideUnit = hasUnit && field.Skill != Skill.BlurFeather;
                 Assert.Contains(wideUnit ? "unitNumeric" : "shortNumeric", spinner.Classes);
                 Assert.Contains("shortNumericField", item.Classes);
-                var expectedWidth = field.Skill == Skill.FillOpacity ? (modern ? 57d : 45d) : wideUnit ? (modern ? 80d : 62d) : (modern ? 66d : 52d);
+                var expectedWidth = field.Skill is Skill.FillOpacity or Skill.ImageOpacity ? (modern ? 57d : 45d) : wideUnit ? (modern ? 80d : 62d) : (modern ? 66d : 52d);
                 Assert.Equal(expectedWidth, spinner.Width);
                 Assert.Equal(expectedWidth, spinner.Bounds.Width, 0.8);
                 Assert.Equal(modern, spinner.IsModern);
@@ -158,12 +158,17 @@ public class PropertyNumericWidthTests
             flatStroke.Measure(Size.Infinity);Assert.True(strokeLabel.Bounds.Width < flatStroke.DesiredSize.Width);
             var fillRow=items[Array.FindIndex(fields,f=>f.Skill==Skill.FillOpacity)];
             Assert.Equal(109d,fillRow.Children.OfType<FillOpacitySlider>().Single().Bounds.Width,.8);
-            Assert.Empty(items[Array.FindIndex(fields,f=>f.Skill==Skill.ImageOpacity)].Children.OfType<Slider>());
+            var imageRow = items[Array.FindIndex(fields,f=>f.Skill==Skill.ImageOpacity)];
+            var imageSlider = imageRow.GetVisualDescendants().OfType<FillOpacitySlider>().Single();
+            Assert.Equal(120d, imageSlider.Width);
+            Assert.Equal(120d, imageSlider.Bounds.Width, .8);
+            Assert.Equal("", imageRow.Children.OfType<ThemedSpinner>().Single().Suffix);
             var stroke = items[Array.FindIndex(fields, f => f.Skill == Skill.Stroke)].Children.OfType<ThemedSpinner>().Single();
             Assert.Equal(0d, stroke.Min);
             Assert.Null(stroke.Max);
             Assert.Equal(1d, stroke.SpinAmount);
-            Assert.Equal("px", stroke.Suffix);
+            Assert.Equal("", stroke.Suffix);
+            Assert.Equal(Prisc.Localization.Loc.T("Stroke_ImagePixelsTip"), ToolTip.GetTip(stroke));
             var strokeEntry = stroke.GetVisualDescendants().OfType<TextBox>()
                 .Single(c => c.Name == "PART_TextBox" && c.IsEffectivelyVisible);
             Assert.True(strokeEntry.Focus());

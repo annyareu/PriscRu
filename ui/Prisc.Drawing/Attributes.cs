@@ -33,10 +33,12 @@ namespace Prisc.Drawing
         Fill = 1 << 15,
         Shadow = 1 << 16,
         BrushStyle = 1 << 17, // new strokes only; not a skill of an existing GraphicBrush
+        ImageFrame = 1 << 19, // selected image only
         ImageOpacity = 1 << 18, // per-image property only
         ArrowHead = 1 << 25,
         ArrowHeadSize = 1 << 27,
         BlurFeather = 1 << 26, // inward blur edge transition, percent of rectangle short side
+        EllipseShape = 1 << 29,
         FillOpacity = 1 << 24, // direct alpha of a solid rectangle, no separate data
     }
 

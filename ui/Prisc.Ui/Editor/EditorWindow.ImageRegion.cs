@@ -14,6 +14,7 @@ namespace Prisc.UI
 
         private void InitImageRegionControls()
         {
+            InitRegionAppearance();
             drawingCanvas.PropertyChanged += (_, e) =>
             {
                 if (e.Property != Prisc.Drawing.DrawingCanvas.ImageRegionReadyProperty || drawingCanvas.ImageRegionReady)

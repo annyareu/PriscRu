@@ -11,7 +11,7 @@ using Prisc.Drawing.Rendering;
 
 namespace Prisc.Drawing.Graphics
 {
-    [GraphicDesc("Image", Skills = Skill.Angle | Skill.Crop | Skill.Cursor | Skill.Radius | Skill.ImageOpacity)]
+    [GraphicDesc("Image", Skills = Skill.Angle | Skill.Crop | Skill.Cursor | Skill.Radius | Skill.ImageOpacity | Skill.ImageFrame)]
     public class GraphicImage : GraphicRectangle
     {
         public bool Editing => !_editingAnchor.IsEmptyRect();
@@ -202,6 +202,16 @@ namespace Prisc.Drawing.Graphics
         private int _scaleX = 1;
         private int _scaleY = 1;
         private PixelRect _crop;
+        private double _frameWidth, _frameGlow;
+        private Color _frameColor = Colors.Black;
+        public double FrameWidth { get => FrameValue(_frameWidth); set => Set(ref _frameWidth, FrameValue(value)); }
+        public double FrameGlow { get => FrameValue(_frameGlow); set => Set(ref _frameGlow, FrameValue(value)); }
+        public Color FrameColor { get => _frameColor; set => Set(ref _frameColor, value); }
+        private static double FrameValue(double n) => double.IsFinite(n) ? Math.Clamp(n, 0, 128) : 0;
+        // The glow is outside the insertion; the solid border runs wholly inside the crop.
+        // Handles and hit-testing stay on the original insertion rectangle.
+        private double GlowPad => FrameGlow == 0 ? 0 : Math.Ceiling(FrameGlow * 2 + 2);
+        protected override Rect ComputeBounds() => base.ComputeBounds().Inflate(GlowPad);
         private double _opacityPercent = 100; // persisted by GraphicsSerializer; absent in legacy documents
         private Size _originalSize;
         private ObscuredShape[] _obscuredShapes = new ObscuredShape[0];
@@ -270,6 +280,9 @@ namespace Prisc.Drawing.Graphics
             map[nameof(CursorPosition)] = sourceAspects;
             map[nameof(CursorVisible)] = sourceAspects;
             map[nameof(ObscuredShapes)] = InvalidationAspects.ImageCache;
+            map[nameof(FrameColor)] = InvalidationAspects.None;
+            map[nameof(FrameWidth)] = InvalidationAspects.None;
+            map[nameof(FrameGlow)] = InvalidationAspects.Bounds;
             map[nameof(OpacityPercent)] = InvalidationAspects.None; // repaint only; opacity does not change hit bounds or decoded pixels
             map[nameof(Crop)] = InvalidationAspects.Bounds;
             map[nameof(FlipX)] = InvalidationAspects.Bounds;
@@ -347,7 +360,7 @@ namespace Prisc.Drawing.Graphics
                 flipX:FlipX,flipY:FlipY,cursorFilePath:CursorFilePath,
                 cursorPosition:CursorPosition,cursorVisible:CursorVisible)
             { Angle=Angle,CenterOfRotation=CenterOfRotation,OpacityPercent=OpacityPercent,
-              CornerRadius=CornerRadius,EraseStrokes=EraseStrokes };
+              CornerRadius=CornerRadius,EraseStrokes=EraseStrokes,FrameGlow=FrameGlow,FrameWidth=FrameWidth,FrameColor=FrameColor };
 
         internal override void DrawObject(DrawingContext drawingContext)
         {
@@ -375,8 +388,11 @@ namespace Prisc.Drawing.Graphics
             // clip is pushed inside the rotate/flip transforms the body runs under, so it follows
             // them for free. No clip at all for 0: the plain path stays byte-identical.
             var radius = DrawnCornerRadius(r, src);
-            DrawWithImageOpacity(ctx, r, _obscuredShapes?.Length > 0, body =>
+            DrawWithImageOpacity(ctx, r.Inflate(GlowPad), _obscuredShapes?.Length > 0 || FrameGlow > 0 || FrameWidth > 0, body =>
             {
+                if (FrameGlow > 0 && FrameColor.A > 0)
+                    body.DrawRectangle(Brushes.Transparent, null, new RoundedRect(r, radius),
+                        new BoxShadows(new BoxShadow { Color = FrameColor, Blur = FrameGlow, Spread = FrameGlow / 4 }));
                 if (radius > 0)
                 {
                     using (body.PushClip(new RoundedRect(r, radius)))
@@ -385,6 +401,14 @@ namespace Prisc.Drawing.Graphics
                 else
                 {
                     DrawImagePixels(body, src, r);
+                }
+                var width = Math.Min(FrameWidth, Math.Min(r.Width, r.Height)/2);
+                if (width > 0 && FrameColor.A > 0)
+                {
+                    var path = r.Deflate(width / 2);
+                    var rr = Math.Max(0, radius-width/2);
+                    using (body.PushClip(new RoundedRect(r, radius)))
+                        body.DrawRectangle(null, new Pen(RenderResources.GetBrush(FrameColor), width), path, rr, rr);
                 }
             });
         }

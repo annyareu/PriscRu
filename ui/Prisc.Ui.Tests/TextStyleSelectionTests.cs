@@ -101,7 +101,12 @@ public class TextStyleSelectionTests
             var secondPaper = second.ObjectColor;
             var secondInk = second.Foreground;
             if (!persistentTool) { canvas.Tool = ToolType.Pointer; Pump(); }
-            Click(first.UnrotatedBounds.Center);
+            // The persistent ordinary text tool now opens text from a bare body press.
+            // Explicit object selection for property styling is the existing Ctrl gesture
+            // (or a plain pointer click in Pointer mode). The previous text retains its
+            // frame, so clear that previous selection before testing a single Ctrl selection.
+            if (persistentTool && tool == ToolType.Text) { canvas.UnselectAll(); Pump(); }
+            Click(first.UnrotatedBounds.Center, persistentTool && tool == ToolType.Text ? KeyModifiers.Control : KeyModifiers.None);
             Assert.Same(first, Assert.Single(canvas.GraphicsList.SelectedItems));
             Assert.Equal(persistentTool ? tool : ToolType.Pointer, canvas.Tool);
             Assert.Equal("Selection", canvas.SubjectType);
@@ -211,6 +216,13 @@ public class TextStyleSelectionTests
                 Assert.False(Row(Skill.Fill).IsEffectivelyVisible);
             }
 
+            // A committed ordinary text now visibly returns to its selected frame. Deselect
+            // explicitly before testing the existing empty-selection default editors.
+            if (tool == ToolType.Text)
+            {
+                Assert.Same(third, Assert.Single(canvas.GraphicsList.SelectedItems));
+                canvas.UnselectAll(); Pump();
+            }
             // In the empty selection, the very same bar edits defaults and never
             // changes already-created objects. The next actual annotation inherits them.
             Assert.Equal(0, canvas.SelectedCount);
@@ -245,7 +257,7 @@ public class TextStyleSelectionTests
                 // Explicit multi-selection (including mixed text/note) must not show
                 // future-tool defaults as though they belonged to these objects.
                 canvas.UnselectAll(); Pump();
-                Click(first.UnrotatedBounds.Center);
+                Click(first.UnrotatedBounds.Center, tool == ToolType.Text ? KeyModifiers.Control : KeyModifiers.None);
                 Click(second.UnrotatedBounds.Center, KeyModifiers.Control);
                 Assert.Equal(2, canvas.SelectedCount);
                 Assert.Equal("Selection", canvas.SubjectType);
@@ -257,7 +269,7 @@ public class TextStyleSelectionTests
                 var mixed = Assert.IsAssignableFrom<GraphicText>(canvas.GraphicsList.Last());
                 canvas.Tool = tool; Pump();
                 canvas.UnselectAll(); Pump();
-                Click(first.UnrotatedBounds.Center);
+                Click(first.UnrotatedBounds.Center, tool == ToolType.Text ? KeyModifiers.Control : KeyModifiers.None);
                 Click(mixed.UnrotatedBounds.Center, KeyModifiers.Control);
                 Assert.Equal(2, canvas.SelectedCount);
                 Assert.Equal("Selection", canvas.SubjectType);

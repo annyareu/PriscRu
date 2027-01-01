@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -105,10 +106,20 @@ namespace Prisc.Drawing
                 var prop = info.CreateJsonPropertyInfo(slot.FieldType, slot.JsonName);
                 prop.Get = slot.Get;
                 prop.Set = slot.Set;
+                if (slot.JsonName is "frameWidth" or "frameGlow")
+                    prop.ShouldSerialize = (_, value) => (double)value != 0;
+                if (slot.JsonName == "frameColor")
+                    prop.ShouldSerialize = (_, value) => (Color)value != Colors.Black;
+                if (slot.JsonName == "shadowBlurRadius")
+                    prop.ShouldSerialize = (_, value) => (double)value != AnnotationShadow.LegacyRadius;
                 // Legacy projects have no mask member; preserve their serialized shape and
                 // history replay parity when none has been applied.
-                if (slot.JsonName is "eraseStrokes" or "regionCoverPolygon")
+                if (slot.JsonName is "eraseStrokes" or "regionCoverPolygon" or "regionCoverReferenceBounds")
                     prop.ShouldSerialize = (_, value) => value != null;
+                if (slot.JsonName == "form" && info.Type == typeof(GraphicEllipse))
+                    prop.ShouldSerialize = (_, value) => (EllipseForm)value != EllipseForm.Full;
+                if (slot.JsonName == "regionCoverUnlocked")
+                    prop.ShouldSerialize = (_, value) => (bool)value;
                 // The historical arrow size needs no new field in old/default sessions.
                 if (slot.JsonName == "headSizePercent")
                     prop.ShouldSerialize = (_, value) => (double)value != ArrowHeadSizing.DefaultPercent;

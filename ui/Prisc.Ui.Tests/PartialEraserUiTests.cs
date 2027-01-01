@@ -50,7 +50,7 @@ public class PartialEraserUiTests
         Assert.True(settings.EraserAllOverlays);
     }
     [Fact]
-    public void ActualEraserTooltipDescribesEffectAndHowToPinIt_InRussianAndEnglish()
+    public void ActualEditorEraserTooltipDescribesTopFields_InRussianAndEnglish()
     {
         var registry=(Array)typeof(EditorWindow).GetField("ToolRegistry", BindingFlags.Static|BindingFlags.NonPublic)!.GetValue(null)!;
         var entry=Assert.Single(registry.Cast<object>(),x=>(ToolType)x.GetType().GetField("Tool")!.GetValue(x)! == ToolType.Eraser);
@@ -62,11 +62,18 @@ public class PartialEraserUiTests
                 System.Globalization.CultureInfo.CurrentUICulture=System.Globalization.CultureInfo.GetCultureInfo(name);
                 var description=(string)entry.GetType().GetProperty("Description")!.GetValue(entry)!;
                 var tips=(string[])entry.GetType().GetProperty("Bullets")!.GetValue(entry)!;
-                Assert.Equal(Prisc.Localization.Loc.T("Eraser_Description"),description);
-                Assert.Equal(Prisc.Localization.Loc.T("Eraser_EffectTip"),Assert.Single(tips));
-                Assert.Contains("Alt",Assert.Single(tips));
-                if(name=="ru-RU") {Assert.Contains("маски",description);Assert.Contains("Фрагмент",tips[0]);}
-                else {Assert.Contains("effects",description);Assert.Contains("Erase part",tips[0]);}
+                Assert.Equal(Prisc.Localization.Loc.T("Editor_Eraser_BarDescription"),description);
+                Assert.Null(tips);
+                if (name == "ru-RU")
+                {
+                    Assert.Contains("маски", description);
+                    Assert.Contains("верхней панели", description);
+                }
+                else
+                {
+                    Assert.Contains("effects", description);
+                    Assert.Contains("bar above", description);
+                }
             }
         }
         finally {System.Globalization.CultureInfo.CurrentUICulture=previous;}

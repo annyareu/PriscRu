@@ -1134,6 +1134,7 @@ unsafe fn drain_commands(app: *mut App) {
                     }
                 }
             }
+            Command::BlurAreas(areas) => crate::local_areas::replace(areas),
             Command::Obscure(mode) => {
                 (*app).events.set_obscure(mode);
                 // Acked from the state that was actually stored, not from the

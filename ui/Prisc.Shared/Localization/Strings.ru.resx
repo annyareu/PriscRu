@@ -5301,6 +5301,9 @@ Shift+Enter — перенос строки
   <data name="Editor_UnlockOriginal" xml:space="preserve">
     <value>Открепить исходное изображение (по умолчанию)</value>
   </data>
+  <data name="Editor_RegionCover" xml:space="preserve">
+    <value>Фон выреза</value>
+  </data>
   <data name="Eraser_Part" xml:space="preserve">
     <value>Фрагмент</value>
   </data>
@@ -5328,6 +5331,12 @@ Shift+Enter — перенос строки
   <data name="Eraser_Square" xml:space="preserve">
     <value>Квадрат</value>
   </data>
+  <data name="Editor_Eraser_BarDescription" xml:space="preserve">
+    <value>Стирает части наложений и маски скрытия. Толщина, форма и шаг настраиваются в верхней панели. Исходный снимок сохраняется.</value>
+  </data>
+  <data name="Editor_Eraser_WidthBar" xml:space="preserve">
+    <value>Толщина&#10;ластика</value>
+  </data>
   <data name="Eraser_Description" xml:space="preserve">
     <value>Стирает часть наложения или маски скрытия. Правая кнопка: режим, толщина и форма. Исходный снимок сохраняется.</value>
   </data>
@@ -5354,4 +5363,46 @@ Shift+Enter — перенос строки
   <data name="ImagePreset_Rename" xml:space="preserve">
     <value>Переименовать «{0}»</value>
   </data>
+  <data name="RegionStyle_Background" xml:space="preserve">
+    <value>Фон…</value>
+  </data>
+  <data name="RegionStyle_Text" xml:space="preserve">
+    <value>Цвет текста…</value>
+  </data>
+  <data name="RegionStyle_Hint" xml:space="preserve">
+    <value>Щёлкни по фону образца. Цвет изменится, положение выбранного текста сохранится.</value>
+  </data>
+  <data name="RegionStyle_Uncertain" xml:space="preserve">
+    <value>Уточни выделение или выбери другой образец: картинка осталась прежней.</value>
+  </data>
+  <data name="RegionStyle_Protected" xml:space="preserve">
+    <value>Выбери видимую область одной картинки. Проверь перекрывающие слои и границы выделения.</value>
+  </data>
+  <data name="RegionStyle_Failed" xml:space="preserve">
+    <value>Изменение выполнить не удалось.</value>
+  </data>
+  <data name="EllipseForm_Caption" xml:space="preserve"><value>Форма</value></data>
+  <data name="EllipseForm_Full" xml:space="preserve"><value>Эллипс</value></data>
+  <data name="EllipseForm_HalfArc" xml:space="preserve"><value>Полудуга</value></data>
+  <data name="EllipseForm_QuarterArc" xml:space="preserve"><value>Четверть дуги</value></data>
+  <data name="EllipseForm_Tip" xml:space="preserve"><value>Открытая дуга. Направление меняется обычным поворотом фигуры.</value></data>
+  <data name="Shadow_RadiusTip" xml:space="preserve"><value>Радиус размытия тени в пикселях изображения. 0 выключает тень; 10 соответствует прежней тени.</value></data>
+  <data name="Stroke_ImagePixelsTip" xml:space="preserve"><value>Толщина линии в пикселях изображения</value></data>
+  <data name="Draw_Effects" xml:space="preserve"><value>Эффекты области</value></data>
+  <data name="Draw_Effects_Shade" xml:space="preserve"><value>Затемнить область</value></data>
+  <data name="Draw_Effects_Blur" xml:space="preserve"><value>Размыть в демонстрации</value></data>
+  <data name="Draw_Effects_BlurHelp" xml:space="preserve"><value>Обведите участок. В окне демонстрации Prisc он размыт. При показе всего экрана зрители увидят исходный экран с контуром.</value></data>
+  <data name="Draw_Effects_ShadeHelp" xml:space="preserve"><value>Полупрозрачная заливка. Текст под ней может оставаться читаемым.</value></data>
+  <data name="Draw_Effects_Opacity" xml:space="preserve"><value>Непрозрачность заливки</value></data>
+  <data name="Ui_SelectionMarkerSize" xml:space="preserve">
+    <value>Размер меток выделения</value>
+  </data>
+  <data name="Ui_SelectionMarkerSize_Description" xml:space="preserve">
+    <value>При 0 бело-синие точки скрыты. Стороны и углы по-прежнему можно тянуть мышью.</value>
+  </data>
+  <data name="ImgAngleTip" xml:space="preserve"><value>Поворачивает выбранный объект.</value></data>
+  <data name="ImgRadiusTip" xml:space="preserve"><value>Скругляет углы выбранного объекта.</value></data>
+  <data name="ImgFrameMenu" xml:space="preserve"><value>Оформление…</value></data>
+  <data name="ImgFrameBorder" xml:space="preserve"><value>Обводка</value></data>
+  <data name="ImgFrameGlow" xml:space="preserve"><value>Свечение</value></data>
 </root>

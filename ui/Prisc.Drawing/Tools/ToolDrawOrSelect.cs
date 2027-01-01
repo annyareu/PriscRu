@@ -17,7 +17,7 @@ namespace Prisc.Drawing.Tools
         private bool _completedByCommit;
         private readonly Func<GraphicBase, bool> _eligible;
 
-        internal bool HasDelegatedPress => _pointerGesture || _completedByCommit || _activatedExisting;
+        internal virtual bool HasDelegatedPress => _pointerGesture || _completedByCommit || _activatedExisting;
 
         protected ToolDrawOrSelect(Func<Cursor> cursorFn, SnapMode snapMode) : base(cursorFn, snapMode)
         {
@@ -35,13 +35,20 @@ namespace Prisc.Drawing.Tools
         // The text/note tool has one extra action: double-click opens the existing editor.
         protected virtual bool TryActivateExisting(DrawingCanvas canvas, GraphicBase graphic) => false;
 
-        private GraphicBase ExistingAt(DrawingCanvas canvas, Point point, out int handle)
+        protected virtual bool CanDelegateGraphic(DrawingCanvas canvas, GraphicBase graphic) => true;
+
+        protected virtual int RefineExistingHandle(DrawingCanvas canvas, GraphicBase graphic, Point point, int handle) => handle;
+
+        protected GraphicBase ExistingAt(DrawingCanvas canvas, Point point, out int handle)
         {
             // Do not search through an ineligible topmost body (e.g. image or locked object).
             // Only eligible selected handles may trump an overlapping body for this gesture.
             var hit = canvas.ToolPointer.MakeHitTest(canvas, point, out handle, includeLocked: true,
                 handleFilter: _eligible);
-            return IsEligible(hit) ? hit : null;
+            if (!IsEligible(hit) || !CanDelegateGraphic(canvas, hit))
+                return null;
+            handle = RefineExistingHandle(canvas, hit, point, handle);
+            return hit;
         }
 
         protected virtual void RefreshHover(DrawingCanvas canvas, Point point)

@@ -65,6 +65,7 @@
 
 mod commands;
 mod mirror;
+mod local_areas;
 mod obscure;
 mod status;
 mod ui;

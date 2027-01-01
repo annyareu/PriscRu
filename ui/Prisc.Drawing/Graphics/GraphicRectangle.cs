@@ -196,11 +196,22 @@ namespace Prisc.Drawing.Graphics
             if (ShowsHandles)
             {
                 var rotated = UnapplyRotation(point);
+                // Tiny annotation masks can fit between two old 12-DIP hit boxes. Prefer
+                // the nearest centre when they overlap so the middle of a side remains
+                // reachable. Image crop's asymmetric bracket geometry keeps its own priority.
+                int best = -1;
+                double bestDistance = double.PositiveInfinity;
                 for (int i = 1; i <= HandleCount; i++)
                 {
-                    if (GetHandleRectangle(i, uiscale).Contains(rotated))
-                        return i;
+                    var hit = GetHandleRectangle(i, uiscale);
+                    if (!hit.Contains(rotated)) continue;
+                    if (this is GraphicImage { Editing: true }) return i;
+                    var delta = hit.Center - rotated;
+                    var distance = delta.X * delta.X + delta.Y * delta.Y;
+                    if (distance == 0) return i;
+                    if (distance < bestDistance) { bestDistance = distance; best = i; }
                 }
+                if (best > 0) return best;
             }
 
             if (Contains(point))

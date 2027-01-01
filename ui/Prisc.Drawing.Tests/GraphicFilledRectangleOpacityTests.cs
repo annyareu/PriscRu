@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Prisc.Drawing.Graphics;
 using Xunit;
 
@@ -19,6 +20,7 @@ public class GraphicFilledRectangleOpacityTests
         var mask = new GraphicFilledRectangle(Colors.Black, new Rect(0, 0, 12, 12)) { FillOpacityPercent = 50 };
         canvas.GraphicsList.Add(mask);
         using var bitmap = canvas.GraphicsList.DrawGraphicsToBitmap(null);
+        if (Environment.GetEnvironmentVariable("PRISC_R085_SHADE_PNG") is { } path) bitmap.Save(path, PngBitmapEncoderOptions.Default);
         var pixels = new byte[20 * 20 * 4];
         var pin = GCHandle.Alloc(pixels, GCHandleType.Pinned);
         try { bitmap.CopyPixels(new PixelRect(0, 0, 20, 20), pin.AddrOfPinnedObject(), pixels.Length, 80); }

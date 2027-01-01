@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -21,11 +22,12 @@ public class PartialEraserTests
     {
         public readonly DrawingCanvas Canvas;
         public readonly Window Window;
-        public Fixture(bool overlay, params GraphicBase[] graphics)
+        public Fixture(bool overlay, params GraphicBase[] graphics) : this(overlay, false, graphics) { }
+        public Fixture(bool overlay, bool editorAll, params GraphicBase[] graphics)
         {
             SettingsRoot.Current ??= new SettingsRoot();
-            Canvas = new DrawingCanvas { IsOverlayMode = overlay, Tool = ToolType.None };
-            Canvas.ToolEraser.WholeObjectsForTest = false;
+            Canvas = new DrawingCanvas { IsOverlayMode = overlay, EditorUsesAllOverlayEraser=editorAll, Tool = ToolType.None };
+            if(!editorAll) Canvas.ToolEraser.WholeObjectsForTest = false;
             foreach (var g in graphics) Canvas.GraphicsList.Add(g);
             Canvas.AddCommandToHistory(false);
             Canvas.Tool = ToolType.Eraser;
@@ -376,6 +378,90 @@ public class PartialEraserTests
         }
     }
 
+    // The screenshot host must choose all-overlays even if the user's old saved value
+    // requested single-fragment or whole-object erasing. Neither old mode is rewritten.
+    [AvaloniaTheory] [InlineData(false,false,false)] [InlineData(true,false,true)] [InlineData(false,true,true)]
+    public void EditorEraserStartsOnOriginalSweepsTwoIndependentCrossedBrushesWithoutEmptyMasks(bool oldWhole,bool oldAll,bool square)
+    {
+        using var mode=new AllMode(6,square);
+        var settings=SettingsRoot.Current.Editor;
+        var old=(settings.EraserWholeObjects,settings.EraserAllOverlays);
+        settings.EraserWholeObjects=oldWhole;settings.EraserAllOverlays=oldAll;
+        var path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".png");
+        try {
+            using(var pixels=new SKBitmap(300,240)) {
+                pixels.Erase(SKColors.White);
+                using var data=pixels.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(path,data.ToArray());
+            }
+            var original=new GraphicImage(path,new Rect(0,0,300,240),default);
+            var baseline=File.ReadAllBytes(path);
+            var a=new GraphicBrush(Colors.Red,14,new Point(60,70),BrushInkStyle.Solid);
+            a.AddSample(new Point(190,190),30,.1);a.EndStroke();
+            var b=new GraphicBrush(Colors.Blue,14,new Point(190,70),BrushInkStyle.Solid);
+            b.AddSample(new Point(60,190),30,.1);b.EndStroke();
+            var empty=new GraphicRectangle(Colors.Green,3,new Rect(50,50,175,160)){DropShadowEffect=false};
+            // Both the reference empty box and one untouched original click stay unchanged.
+            // Horizontal sweep starts/ends INSIDE the outline, crosses both brushes between
+            // the two input events (no position ever lands on the ink itself).
+            var lockShape=new GraphicFilledRectangle(Colors.Yellow,new Rect(100,110,15,35)){Locked=true,DropShadowEffect=false};
+            var hidden=new GraphicFilledRectangle(Colors.Brown,new Rect(145,110,15,40)){Hidden=true,DropShadowEffect=false};
+            var cover=GraphicFilledRectangle.CreateRegionCover(Colors.Black,new Rect(180,120,18,18));
+            using var f=new Fixture(false,true,original,a,b,empty,lockShape,hidden,cover);
+            f.Canvas.ApplyOriginalImageLock(original,false);
+            var history=0;f.Canvas.HistoryAppended+=(_,_)=>history++;
+            var initial=GraphicsSerializer.SerializeToUtf8Bytes(f.Canvas.GraphicsList.Select(g=>g).ToArray());
+            var originalAndCover=GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[]{original,cover});
+            Assert.True(f.Canvas.ToolEraser.AllOverlays);
+            f.Stroke(new Point(74,125),new Point(74,125)); // empty inside the frame
+            Assert.All(f.Canvas.GraphicsList,g=>Assert.Null(g.EraseStrokes));Assert.Equal(0,history);
+            Assert.Equal(SKColors.Blue,Pixel(f.Canvas,125,130));
+            void Proof(string name)
+            {
+                if(oldWhole || oldAll || Environment.GetEnvironmentVariable("PRISC_ERASER_PROOF_DIR") is not {Length:>0} directory)return;
+                using var bitmap=f.Canvas.GraphicsList.DrawGraphicsToBitmap(null);
+                using var file=File.Create(Path.Combine(directory,name+".png"));
+                bitmap.Save(file,PngBitmapEncoderOptions.Default);
+            }
+            Proof("crossed-before");
+            var pointer=f.Down(new Point(72,130));
+            Assert.Equal(0,history);Assert.Null(a.EraseStrokes);Assert.Null(b.EraseStrokes);
+            f.Move(pointer,new Point(210,130));
+            Assert.Single(a.EraseStrokes);Assert.Single(b.EraseStrokes);
+            Assert.Equal(SKColors.White,Pixel(f.Canvas,125,130));
+            Assert.Equal(SKColors.Yellow,Pixel(f.Canvas,107,130));Assert.Equal(SKColors.Black,Pixel(f.Canvas,187,130));
+            Assert.Equal(0,history);
+            f.Up(pointer,new Point(210,130));Assert.Equal(1,history);
+            Proof("crossed-after");
+            Assert.Equal(7,f.Canvas.GraphicsList.Count);
+            foreach(var untouched in new GraphicBase[]{original,empty,lockShape,hidden,cover})Assert.Null(untouched.EraseStrokes);
+            Assert.Equal(originalAndCover,GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[]{original,cover}));
+            Assert.Equal(baseline,File.ReadAllBytes(path));Assert.False(original.Locked);
+            var after=GraphicsSerializer.SerializeToUtf8Bytes(f.Canvas.GraphicsList.Select(g=>g).ToArray());
+            f.Stroke(new Point(72,130),new Point(210,130));Assert.Equal(1,history);
+            Assert.Equal(after,GraphicsSerializer.SerializeToUtf8Bytes(f.Canvas.GraphicsList.Select(g=>g).ToArray()));
+            f.Canvas.Undo();Assert.Equal(initial,GraphicsSerializer.SerializeToUtf8Bytes(f.Canvas.GraphicsList.Select(g=>g).ToArray()));
+            f.Canvas.Redo();Assert.Equal(after,GraphicsSerializer.SerializeToUtf8Bytes(f.Canvas.GraphicsList.Select(g=>g).ToArray()));
+            Assert.Equal(oldWhole,settings.EraserWholeObjects);Assert.Equal(oldAll,settings.EraserAllOverlays);
+        } finally {
+            (settings.EraserWholeObjects,settings.EraserAllOverlays)=old;
+            File.Delete(path);
+        }
+    }
+
+    [AvaloniaTheory] [InlineData(true,false)] [InlineData(false,true)] [InlineData(false,false)]
+    public void EraserHostScopeKeepsScreenDrawingLegacyPreference(bool whole,bool all)
+    {
+        var settings=SettingsRoot.Current.Editor;var saved=(settings.EraserWholeObjects,settings.EraserAllOverlays);
+        try {
+            settings.EraserWholeObjects=whole;settings.EraserAllOverlays=all;
+            var canvas=new DrawingCanvas{EditorUsesAllOverlayEraser=true,IsOverlayMode=true};
+            Assert.Equal(!whole&&all,canvas.ToolEraser.AllOverlays);
+            canvas.IsOverlayMode=false;
+            Assert.True(canvas.ToolEraser.AllOverlays);
+            Assert.Equal(whole,settings.EraserWholeObjects);Assert.Equal(all,settings.EraserAllOverlays);
+        }finally{(settings.EraserWholeObjects,settings.EraserAllOverlays)=saved;}
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -390,5 +476,154 @@ public class PartialEraserTests
         f.Stroke(new Point(80,80),new Point(80,80));
         Assert.Single(shape.EraseStrokes);
         Assert.Equal(saved,GraphicsSerializer.SerializeToUtf8Bytes(f.Canvas.GraphicsList.Select(g=>g).ToArray()));
+    }
+
+    [AvaloniaTheory] [InlineData(.5,false)] [InlineData(1,true)] [InlineData(2,false)]
+    public void ActualHoverFootprintTracksRealShapeZoomAndHidesOutsideExport(double zoom,bool square)
+    {
+        using var mode=new AllMode(40,square);
+        using var f=new Fixture(false,true,Base());
+        f.Canvas.ContentScale=zoom;
+        f.Canvas.ContentOffset=new Point(20,20);
+        Dispatcher.UIThread.RunJobs();
+        var p=new Point(65,65);
+        Point Root(Point q)=>f.Canvas.TranslatePoint(q,f.Window).Value;
+        var source=f.Canvas.Children[0];
+        var pointer=new Pointer(49,PointerType.Mouse,true);
+        void At(Point q) => source.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent,source,pointer,
+            f.Window,Root(q),75,new PointerPointProperties(RawInputModifiers.None,PointerUpdateKind.Other),KeyModifiers.None));
+        byte[] Pixels() {
+            Dispatcher.UIThread.RunJobs();
+            using var frame=f.Window.CaptureRenderedFrame();
+            using var memory=new MemoryStream();frame.Save(memory,PngBitmapEncoderOptions.Default);
+            return memory.ToArray();
+        }
+        byte[] before=Pixels();
+        At(p);
+        var nib=f.Canvas.EraserFootprintNow.Value;
+        Assert.Equal(square,nib.Square); Assert.Equal(40,nib.Box.Width);
+        Assert.Equal(65,nib.Box.Center.X,5);Assert.Equal(65,nib.Box.Center.Y,5);
+        var right=Root(p+new Vector(20,0));var center=Root(p);
+        Assert.Equal(20*zoom,right.X-center.X,5);
+        byte[] after=Pixels();
+        using var pixelsBefore=SKBitmap.Decode(before);
+        using var pixelsAfter=SKBitmap.Decode(after);
+        bool Changed(Point spot) {
+            for(int y=(int)spot.Y-1;y<=(int)spot.Y+1;y++)
+                for(int x=(int)spot.X-1;x<=(int)spot.X+1;x++)
+                    if(pixelsBefore.GetPixel(x,y)!=pixelsAfter.GetPixel(x,y))return true;
+            return false;
+        }
+        Assert.True(Changed(right)); Assert.False(Changed(center));
+        Assert.Equal(square,Changed(Root(p+new Vector(19.5,19.5))));
+        var capture=Environment.GetEnvironmentVariable("PRISC_ERASER_PROOF");
+        if(!string.IsNullOrEmpty(capture)){
+            Directory.CreateDirectory(capture);
+            File.WriteAllBytes(Path.Combine(capture,$"cursor-{zoom:0.0}-{square}.png"),after);
+        }
+        Assert.Equal(SKColors.Blue,Pixel(f.Canvas,85,65));
+        SettingsRoot.Current.Editor.EraserWidth=512;
+        Assert.Equal(512,f.Canvas.EraserFootprintNow.Value.Box.Width);
+        SettingsRoot.Current.Editor.EraserSquare=!square;
+        Assert.Equal(!square,f.Canvas.EraserFootprintNow.Value.Square);
+        f.Canvas.Tool=ToolType.Pointer;Assert.Null(f.Canvas.EraserFootprintNow);
+        f.Canvas.Tool=ToolType.Eraser;Assert.Equal(512,SettingsRoot.Current.Editor.EraserWidth);
+        SettingsRoot.Current.Editor.EraserSquare=true;
+        SettingsRoot.Current.Editor.EraserWidth=1;
+        At(new Point(42.8,87.1));Assert.Equal(new Rect(42,87,1,1),f.Canvas.EraserFootprintNow.Value.Box);
+        f.Canvas.RaiseEvent(new PointerEventArgs(InputElement.PointerExitedEvent,f.Canvas,pointer,
+            f.Window,Root(p),80,new PointerPointProperties(0,PointerUpdateKind.Other),0));
+        Assert.Null(f.Canvas.EraserFootprintNow);
+    }
+
+    [AvaloniaTheory] [InlineData(true)] [InlineData(false)]
+    public void ActualRegionCutOrCopyCreatesEditableImage_EraserStartsOutsideAndRestoresWithoutTouchingFiles(bool cut)
+    {
+        using var mode=new AllMode(6,true);
+        var dir=Directory.CreateTempSubdirectory("prisc-real-region-eraser");
+        string source=Path.Combine(dir.FullName,"original.png"), piece=Path.Combine(dir.FullName,"piece.png");
+        try {
+            using(var bitmap=new SKBitmap(200,160)){
+                bitmap.Erase(SKColors.White);
+                for(int y=40;y<90;y++) for(int x=40;x<110;x++)bitmap.SetPixel(x,y,SKColors.Red);
+                using var data=bitmap.Encode(SKEncodedImageFormat.Png,100);File.WriteAllBytes(source,data.ToArray());
+            }
+            var original=new GraphicImage(source,new Rect(0,0,200,160),default){DropShadowEffect=false};
+            using var f=new Fixture(false,true,original);
+            var originalData=File.ReadAllBytes(source);f.Canvas.ApplyOriginalImageLock(original,false);
+            f.Canvas.Tool=ToolType.ImageRegion; f.Canvas.SetImageRegion(new Rect(40,40,70,50),true);
+            Assert.True(f.Canvas.ApplyImageRegion(piece,cut,Colors.White));
+            var image=Assert.IsType<GraphicImage>(f.Canvas.GraphicsList.Last());
+            var pieceData=File.ReadAllBytes(piece);
+            image.DropShadowEffect=false;
+            image.Move(60,40);
+            f.Canvas.AddCommandToHistory(false);f.Canvas.Tool=ToolType.Eraser;
+            byte[] Snapshot()=>GraphicsSerializer.SerializeToUtf8Bytes(f.Canvas.GraphicsList.Select(g=>g).ToArray());
+            var before=Snapshot();
+            Assert.Equal(SKColors.Red,Pixel(f.Canvas,130,109));
+            f.Stroke(new Point(130,70),new Point(130,136));
+            var stroke=Assert.Single(image.EraseStrokes);Assert.Equal(6,stroke.Width);
+            Assert.Null(original.EraseStrokes);Assert.Equal(SKColors.White,Pixel(f.Canvas,130,109));
+            Assert.Equal(SKColors.Red,Pixel(f.Canvas,145,109));
+            var after=Snapshot();f.Canvas.Undo();Assert.Equal(before,Snapshot());
+            f.Canvas.Redo();Assert.Equal(after,Snapshot());
+            Assert.Equal(originalData,File.ReadAllBytes(source));Assert.Equal(pieceData,File.ReadAllBytes(piece));
+            if(cut) Assert.Null(f.Canvas.GraphicsList.OfType<GraphicFilledRectangle>().Single().EraseStrokes);
+        }finally{dir.Delete(true);}
+    }
+
+    [AvaloniaFact]
+    public void FootprintFollowsKeyboardStep_UsesActiveNibUntilReleaseThenReturnsToPhysicalPointer()
+    {
+        using var mode=new AllMode(8,true);
+        using var f=new Fixture(false,true,Base());
+        f.Canvas.ContentScale=1; f.Canvas.ContentOffset=default;
+        var start=new Point(150,90);
+        var pointer=f.Down(start);
+        var settings=SettingsRoot.Current.Editor;
+        int previousStep=settings.KeyboardStrokeStep;
+        try {
+            settings.KeyboardStrokeStep=7;
+            Assert.True(f.Canvas.TryStepStroke(Key.Right,KeyModifiers.Shift));
+            Assert.Equal(157,f.Canvas.EraserFootprintNow.Value.Box.Center.X,5);
+            settings.EraserWidth=20;settings.EraserSquare=false;
+            Assert.True(f.Canvas.EraserFootprintNow.Value.Square);
+            Assert.Equal(8,f.Canvas.EraserFootprintNow.Value.Box.Width);
+            f.Up(pointer,start);
+            Assert.Equal(start.X,f.Canvas.EraserFootprintNow.Value.Box.Center.X,5);
+            Assert.False(f.Canvas.EraserFootprintNow.Value.Square);
+            Assert.Equal(20,f.Canvas.EraserFootprintNow.Value.Box.Width);
+        }finally{settings.KeyboardStrokeStep=previousStep;}
+    }
+
+    [AvaloniaTheory] [InlineData(true)] [InlineData(false)]
+    public void Actual512PixelNibAt2xDrawsBeyondTheOperatingSystemCursorLimit(bool square)
+    {
+        using var mode=new AllMode(512,square);
+        using var f=new Fixture(false,true,Base());
+        f.Window.Width=1160;f.Window.Height=320;
+        Dispatcher.UIThread.RunJobs();f.Canvas.ContentScale=2;f.Canvas.ContentOffset=default;
+        var source=f.Canvas.Children[0];
+        var p=new Point(280,70);
+        Point Root(Point q)=>f.Canvas.TranslatePoint(q,f.Window).Value;
+        byte[] Frame() {
+            Dispatcher.UIThread.RunJobs();
+            using var frame=f.Window.CaptureRenderedFrame();
+            using var stream=new MemoryStream();frame.Save(stream,PngBitmapEncoderOptions.Default);return stream.ToArray();
+        }
+        using var before=SKBitmap.Decode(Frame());
+        source.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent,source,new Pointer(81,PointerType.Mouse,true),
+            f.Window,Root(p),99,new PointerPointProperties(0,PointerUpdateKind.Other),0));
+        using var after=SKBitmap.Decode(Frame());
+        var at=Root(p+new Vector(256,0));var centre=Root(p);
+        Assert.Equal(512,at.X-centre.X,5);Assert.True(at.X>0 && at.X<after.Width);
+        bool ChangedNear(Point q){
+            for(int y=(int)q.Y-1;y<=(int)q.Y+1;y++)
+                for(int x=(int)q.X-1;x<=(int)q.X+1;x++)
+                    if(before.GetPixel(x,y)!=after.GetPixel(x,y))return true;
+            return false;
+        }
+        Assert.True(ChangedNear(at));
+        Assert.False(ChangedNear(centre+new Vector(126,0)));
     }
 }

@@ -65,6 +65,9 @@ namespace Prisc.UI.DrawOnScreen
         private readonly TrayButton _clickThrough;
         private readonly TrayButton _hide;
         private readonly TrayButton _keys;
+        private readonly TrayButton _effects;
+        private readonly Slider _shadeSlider;
+        private readonly TextBlock _shadeNumber;
         private readonly List<(ToolType Tool, TrayButton Button)> _tools = new();
 
         // the primary lane's tiles, the ones whose keys are hinted, in strip order
@@ -183,6 +186,26 @@ namespace Prisc.UI.DrawOnScreen
                 primary.Children.Add(button);
             }
 
+            _effects = new TrayButton { Glyph = new TrayGlyph("screen-effects", new[] {
+                "M4,12 L6,12 M11,12 L13,12 M18,12 L20,12" }, strokeWidth: 3) };
+            _effects.Click += (_, _) =>
+            {
+                var menu = new MenuFlyout();
+                foreach (var t in new[] { ToolType.FilledRectangle, ToolType.Pixelate })
+                {
+                    var item = new MenuItem { Header = Loc.T(t == ToolType.Pixelate
+                        ? "Draw_Effects_Blur" : "Draw_Effects_Shade"),
+                        ToggleType = MenuItemToggleType.Radio,
+                        IsChecked = _controller.State.IsToolLit(t),
+                        IsEnabled = t != ToolType.Pixelate || _controller.CanMirrorBlur };
+                    ToolTip.SetTip(item, Loc.T(t == ToolType.Pixelate ? "Draw_Effects_BlurHelp" : "Draw_Effects_ShadeHelp"));
+                    item.Click += (_, _) => _controller.PickTool(t);
+                    menu.Items.Add(item);
+                }
+                OpenToolStyleMenu(_effects, menu);
+            };
+            primary.Children.Add(_effects);
+
             // ---- secondary lane: colours | sizes | keys · undo · clear · close ----
             // the mockup's 2 px between neighbouring colours and sizes; the ways out sit 4 px apart,
             // which ApplyAxisMargins tops up
@@ -227,6 +250,14 @@ namespace Prisc.UI.DrawOnScreen
                 _sizes.Add(size);
                 secondary.Children.Add(size);
             }
+
+            _shadeSlider = new Slider { Minimum=0, Maximum=100, TickFrequency=1, IsSnapToTickEnabled=true, Width=110 };
+            _shadeNumber = new TextBlock { VerticalAlignment=VerticalAlignment.Center, MinWidth=24 };
+            _shadeSlider.PropertyChanged += (_, e) => { if (e.Property==Slider.ValueProperty &&
+                (int)Math.Round(_shadeSlider.Value) != _controller.State.ShadeOpacity)
+                    _controller.SetShadeOpacity((int)Math.Round(_shadeSlider.Value)); };
+            foreach (var c in new Control[] { _shadeSlider, _shadeNumber })
+            { TrayZonePanel.SetZone(c, TrayZone.Center); secondary.Children.Add(c); }
 
             if (SettingsRoot.Current?.Editor is { } editor)
             {
@@ -400,7 +431,7 @@ namespace Prisc.UI.DrawOnScreen
             e.Handled = true;
         }
 
-        private bool OwnsStepFieldKeys() => _stepField?.IsKeyboardFocusWithin == true &&
+        private bool OwnsStepFieldKeys() => _shadeSlider?.IsKeyboardFocusWithin == true || _stepField?.IsKeyboardFocusWithin == true &&
             (_controller is not DrawOnScreenSession session || !session.HasCapturedStroke);
 
         private void OnPreviewKeyUp(object sender, KeyEventArgs e)
@@ -490,6 +521,19 @@ namespace Prisc.UI.DrawOnScreen
                 SetLabel(_sizes[i], DrawPalette.Sizes[i].Key, DrawHotkeys.Size(i));
             }
 
+            _effects.IsActive = state.IsDrawing && state.EffectiveTool is ToolType.Pixelate or ToolType.FilledRectangle;
+            ToolTip.SetTip(_effects, Loc.T("Draw_Effects"));
+            AutomationProperties.SetName(_effects, Loc.T("Draw_Effects"));
+            bool shade = state.IsDrawing && state.EffectiveTool == ToolType.FilledRectangle;
+            _shadeSlider.IsVisible = _shadeNumber.IsVisible = shade;
+            _shadeSlider.Value = state.ShadeOpacity;
+            _shadeNumber.Text = state.ShadeOpacity.ToString(System.Globalization.CultureInfo.CurrentCulture);
+            AutomationProperties.SetName(_shadeSlider, Loc.T("Draw_Effects_Opacity"));
+            ToolTip.SetTip(_shadeSlider, Loc.T("Draw_Effects_Opacity"));
+            foreach (var size in _sizes) size.IsVisible = !shade;
+            // Black translucent fill uses opacity; the usual ink colours are independent.
+            foreach (var swatch in _swatches) swatch.IsVisible = !shade;
+            _customColor.IsVisible = !shade;
             if (_stepField != null)
                 _stepField.IsVisible = state.IsDrawing && KeyboardStrokeStepField.Applies(state.EffectiveTool);
             _undo.IsEnabled = _controller.CanUndo;
@@ -514,6 +558,10 @@ namespace Prisc.UI.DrawOnScreen
         private void ApplyAxisMargins()
         {
             var horizontal = Tray.Orientation == Orientation.Horizontal;
+            // Keep the 110-DIP track along the strip rather than widening a vertical dock.
+            _shadeSlider.Orientation = Tray.Orientation;
+            _shadeSlider.Width = horizontal ? 110 : double.NaN;
+            _shadeSlider.Height = horizontal ? double.NaN : 110;
             _emblem.Margin = horizontal ? new Thickness(-2, 0, 2, 0) : new Thickness(0, -2, 0, 2);
             _swatches[0].Margin = horizontal ? new Thickness(2, 0, 0, 0) : new Thickness(0, 2, 0, 0);
 

@@ -629,7 +629,8 @@ namespace Prisc.UI.Config
                 if (GetFirstAttributeOrDefault<SpinnerStepAttribute>(pd) is { } step)
                     numeric.Step = step.Step;
 
-                return new PreferredWidthBox(160, SimpleControlBinding(numeric, pd, ScrollableUrsaSpinner.ValueProperty,
+                var width = _obj is SettingsEditor && pd.Name == nameof(SettingsEditor.SelectionMarkerSize) ? 80 : 160;
+                return new PreferredWidthBox(width, SimpleControlBinding(numeric, pd, ScrollableUrsaSpinner.ValueProperty,
                     new NumericTypeConverter(nullMeansZero: resolutionCap)));
             }
 

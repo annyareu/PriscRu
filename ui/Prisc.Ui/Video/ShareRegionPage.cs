@@ -329,6 +329,7 @@ namespace Prisc.UI
 
             // the same entry point as the tray item and hotkey: opens the drawing toolbar, or brings an
             // open one forward and replays its glow burst so the click visibly lands.
+            DrawOnScreen.MirrorBlurOutput.Bind(this, areas => _driver?.SetBlurAreas(areas) == true);
             _toolbar.DrawClicked += (s, e) => DrawOnScreen.DrawOnScreenSession.Toggle();
             // The toolbar has no clock of its own and this page deliberately does not grow one: an
             // elapsed timer would need a DispatcherTimer whose only job is to say how long a thing
@@ -1346,6 +1347,7 @@ namespace Prisc.UI
         private void Close()
         {
             _closing = true;
+            DrawOnScreen.MirrorBlurOutput.Unbind(this);
 
             // First, before the driver goes: this stops both timers, drops the pending move and
             // closes the overlay without writing a single command — the process is on its way out

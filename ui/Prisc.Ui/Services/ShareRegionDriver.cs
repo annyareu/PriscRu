@@ -324,6 +324,15 @@ namespace Prisc.UI
                 ? new ShareRegionCommand.Obscure(mode, (uint)Math.Clamp(strength, 1, 100))
                 : new ShareRegionCommand.Obscure(mode == ShareRegionObscureMode.Hide ? mode : ShareRegionObscureMode.None, null);
 
+        /// <summary>Send the committed local regions to the same helper that draws the public mirror.
+        /// The return value reports transport only, not a received frame.</summary>
+        public bool SetBlurAreas(ShareRegionRect[] areas)
+        {
+            HelperClient<ShareRegionEvent, ShareRegionCommand> client;
+            lock (_sync) client = _client;
+            return client != null && client.Send(new ShareRegionCommand.BlurAreas(areas));
+        }
+
         /// <summary>
         /// Moves/resizes the shared area without disturbing the mirror window, which is what keeps
         /// the meeting app's share alive (a new process would hand it a window handle nobody is

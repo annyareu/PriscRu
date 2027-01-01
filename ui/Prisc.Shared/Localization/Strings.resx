@@ -5301,6 +5301,9 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
   <data name="Editor_UnlockOriginal" xml:space="preserve">
     <value>Unlock original image (default)</value>
   </data>
+  <data name="Editor_RegionCover" xml:space="preserve">
+    <value>Region cover</value>
+  </data>
   <data name="Eraser_Part" xml:space="preserve">
     <value>Erase part</value>
   </data>
@@ -5328,6 +5331,12 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
   <data name="Eraser_Square" xml:space="preserve">
     <value>Square</value>
   </data>
+  <data name="Editor_Eraser_BarDescription" xml:space="preserve">
+    <value>Erase parts of annotations and obscuring effects. Set the width, shape and step in the bar above. The original image stays intact.</value>
+  </data>
+  <data name="Editor_Eraser_WidthBar" xml:space="preserve">
+    <value>Eraser&#10;width</value>
+  </data>
   <data name="Eraser_Description" xml:space="preserve">
     <value>Erase parts of annotations and obscuring effects. Right-click for mode, width and shape. The original image stays intact.</value>
   </data>
@@ -5354,4 +5363,46 @@ Enable Prisc under Privacy &amp; Security → Screen &amp; System Audio Recordin
   <data name="ImagePreset_Rename" xml:space="preserve">
     <value>Rename {0}</value>
   </data>
+  <data name="RegionStyle_Background" xml:space="preserve">
+    <value>Background…</value>
+  </data>
+  <data name="RegionStyle_Text" xml:space="preserve">
+    <value>Text colour…</value>
+  </data>
+  <data name="RegionStyle_Hint" xml:space="preserve">
+    <value>Click the background of a reference card. Its colour will be used without moving the selected text.</value>
+  </data>
+  <data name="RegionStyle_Uncertain" xml:space="preserve">
+    <value>Could not confidently identify this text or card. The picture is unchanged.</value>
+  </data>
+  <data name="RegionStyle_Protected" xml:space="preserve">
+    <value>Select a visible area of one image. Layers, effects or changed selection can protect these pixels.</value>
+  </data>
+  <data name="RegionStyle_Failed" xml:space="preserve">
+    <value>The edit could not be completed.</value>
+  </data>
+  <data name="EllipseForm_Caption" xml:space="preserve"><value>Ellipse form</value></data>
+  <data name="EllipseForm_Full" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="EllipseForm_HalfArc" xml:space="preserve"><value>Half arc</value></data>
+  <data name="EllipseForm_QuarterArc" xml:space="preserve"><value>Quarter arc</value></data>
+  <data name="EllipseForm_Tip" xml:space="preserve"><value>An open curve. Rotate it with the existing rotation handle.</value></data>
+  <data name="Shadow_RadiusTip" xml:space="preserve"><value>Shadow blur radius in image pixels. 0 turns it off; 10 matches the original shadow.</value></data>
+  <data name="Stroke_ImagePixelsTip" xml:space="preserve"><value>Line width in image pixels</value></data>
+  <data name="Draw_Effects" xml:space="preserve"><value>Area effects</value></data>
+  <data name="Draw_Effects_Shade" xml:space="preserve"><value>Dim area</value></data>
+  <data name="Draw_Effects_Blur" xml:space="preserve"><value>Blur in shared window</value></data>
+  <data name="Draw_Effects_BlurHelp" xml:space="preserve"><value>Drag an area to blur it in the Prisc mirror. If you share your entire desktop, viewers see the original desktop with its outline.</value></data>
+  <data name="Draw_Effects_ShadeHelp" xml:space="preserve"><value>Translucent fill. Text underneath may remain readable.</value></data>
+  <data name="Draw_Effects_Opacity" xml:space="preserve"><value>Fill opacity</value></data>
+  <data name="Ui_SelectionMarkerSize" xml:space="preserve">
+    <value>Selection marker size</value>
+  </data>
+  <data name="Ui_SelectionMarkerSize_Description" xml:space="preserve">
+    <value>Set to 0 to hide the blue and white markers. Drag the sides and corners as usual.</value>
+  </data>
+  <data name="ImgAngleTip" xml:space="preserve"><value>Rotates the selected object.</value></data>
+  <data name="ImgRadiusTip" xml:space="preserve"><value>Rounds the corners of the selected object.</value></data>
+  <data name="ImgFrameMenu" xml:space="preserve"><value>Frame…</value></data>
+  <data name="ImgFrameBorder" xml:space="preserve"><value>Border</value></data>
+  <data name="ImgFrameGlow" xml:space="preserve"><value>Glow</value></data>
 </root>

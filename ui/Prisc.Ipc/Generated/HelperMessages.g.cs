@@ -700,6 +700,7 @@ namespace Prisc.Ipc
     /// <summary>What <c>share_region</c> helpers read.</summary>
     public abstract record ShareRegionCommand
     {
+        public sealed record BlurAreas(IReadOnlyList<ShareRegionRect> Areas) : ShareRegionCommand;
         public sealed record Move(ShareRegionRect Region) : ShareRegionCommand;
         public sealed record Obscure(ShareRegionObscureMode Mode, uint? Strength) : ShareRegionCommand;
     }
@@ -858,6 +859,20 @@ namespace Prisc.Ipc
             var utf8 = Encoding.UTF8.GetBytes(line);
             switch (IpcJson.ReadType(utf8))
             {
+                case "blur_areas":
+                {
+                    var r = IpcJson.Open(utf8);
+                    IReadOnlyList<ShareRegionRect> _areas = Array.Empty<ShareRegionRect>();
+                    while (IpcJson.NextProperty(ref r, out var name))
+                    {
+                        switch (name)
+                        {
+                            case "areas": _areas = IpcJson.ReadList<ShareRegionRect>(ref r, ReadShareRegionRect); break;
+                            default: r.Skip(); break;
+                        }
+                    }
+                    return new ShareRegionCommand.BlurAreas(_areas);
+                }
                 case "move":
                 {
                     var r = IpcJson.Open(utf8);
@@ -897,6 +912,10 @@ namespace Prisc.Ipc
         {
             switch (value)
             {
+                case ShareRegionCommand.BlurAreas m:
+                    w.WriteString("type", "blur_areas");
+                    w.WritePropertyName("areas"); w.WriteStartArray(); foreach (var item in m.Areas ?? Array.Empty<ShareRegionRect>()) { WriteShareRegionRect(w, item); } w.WriteEndArray();
+                    break;
                 case ShareRegionCommand.Move m:
                     w.WriteString("type", "move");
                     w.WritePropertyName("region"); WriteShareRegionRect(w, m.Region);
@@ -1549,7 +1568,7 @@ namespace Prisc.Ipc
             isTerminal: e => e is RecorderEvent.Done || e is RecorderEvent.Cameras || e is IIpcError { Fatal: true });
 
         public static readonly HelperSpec<ShareRegionEvent, ShareRegionCommand> ShareRegion = new(
-            catalog: "share_region", catalogHash: "4deb85278e2a6028", quitGrace: TimeSpan.FromMilliseconds(5000),
+            catalog: "share_region", catalogHash: "34fcffd694203f2d", quitGrace: TimeSpan.FromMilliseconds(5000),
             decode: ShareRegionCodec.DecodeEvent, encode: ShareRegionCodec.EncodeCommand,
             encodeEvent: ShareRegionCodec.EncodeEvent, decodeCommand: ShareRegionCodec.DecodeCommand,
             isTerminal: e => e is ShareRegionEvent.Done || e is IIpcError { Fatal: true });
@@ -1606,6 +1625,7 @@ namespace Prisc.Ipc
             new("share_region", "event status", """{"type":"status","fps":29.5}""", line => ShareRegionCodec.EncodeEvent(ShareRegionCodec.DecodeEvent(line))),
             new("share_region", "event done", """{"type":"done","result":"cancelled"}""", line => ShareRegionCodec.EncodeEvent(ShareRegionCodec.DecodeEvent(line))),
             new("share_region", "event error", """{"type":"error","code":"bad_command","message":"unknown command 'mvoe'","fatal":false}""", line => ShareRegionCodec.EncodeEvent(ShareRegionCodec.DecodeEvent(line))),
+            new("share_region", "command blur_areas", """{"type":"blur_areas","areas":[{"x":-4,"y":12,"w":50,"h":60}]}""", line => ShareRegionCodec.EncodeCommand(ShareRegionCodec.DecodeCommand(line))),
             new("share_region", "command move", """{"type":"move","region":{"x":100,"y":200,"w":640,"h":480}}""", line => ShareRegionCodec.EncodeCommand(ShareRegionCodec.DecodeCommand(line))),
             new("share_region", "command obscure", """{"type":"obscure","mode":"pixelate","strength":30}""", line => ShareRegionCodec.EncodeCommand(ShareRegionCodec.DecodeCommand(line))),
             new("job", "event progress", """{"type":"progress","percent":42}""", line => JobCodec.EncodeEvent(JobCodec.DecodeEvent(line))),

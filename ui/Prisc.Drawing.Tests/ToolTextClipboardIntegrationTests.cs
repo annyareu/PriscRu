@@ -146,7 +146,8 @@ namespace Prisc.Drawing.Tests
                     }
                 }
                 CheckLeftAnchor();
-                Assert.True(editor.Bounds.Width >= text.FontSize * 9);
+                Assert.InRange(editor.Bounds.Width,1,text.FontSize*2+2*text.Padding);
+                Assert.Equal(new Thickness(0),editor.BorderThickness);
                 window.KeyTextInput("Ж");
                 Dispatcher.UIThread.RunJobs();
                 CheckLeftAnchor();
@@ -163,7 +164,8 @@ namespace Prisc.Drawing.Tests
                 Press(window, Key.A, RawInputModifiers.Control, PhysicalKey.A, "a");
                 Press(window, Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, "");
                 CheckLeftAnchor();
-                Assert.True(editor.Bounds.Width >= text.FontSize * 9);
+                Assert.InRange(editor.Bounds.Width,1,text.FontSize*2+2*text.Padding);
+                Assert.Equal(new Thickness(0),editor.BorderThickness);
                 window.KeyTextInput("сохраняем");
                 Press(window, Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
                 Assert.False(canvas.IsTextEditing);
@@ -390,8 +392,8 @@ namespace Prisc.Drawing.Tests
                 Assert.Equal(1, VisibleLines(window, box));
                 var startingWidth = box.Bounds.Width;
                 var startingHeight = box.Bounds.Height;
-                Assert.True(startingWidth >= graphic.FontSize * 9);
-                Assert.True(startingHeight >= graphic.FontSize * 2);
+                Assert.InRange(startingWidth,1,graphic.FontSize*2+2*graphic.Padding);
+                Assert.InRange(startingHeight,1,graphic.FontSize*1.8+2*graphic.Padding);
                 Assert.Equal(0, graphic.WrapWidth);
 
                 // Test actual live dimensions, not only the model's zero WrapWidth:
@@ -401,8 +403,8 @@ namespace Prisc.Drawing.Tests
                 Assert.Equal("Ж", box.Text);
                 Assert.Equal(1, VisibleLines(window, box));
                 Assert.InRange(box.Bounds.Width, 1, graphic.FontSize * 3);
-                Assert.True(box.Bounds.Width < startingWidth / 2);
-                Assert.True(box.Bounds.Height < startingHeight);
+                Assert.True(box.Bounds.Width >= startingWidth);
+                Assert.InRange(Math.Abs(box.Bounds.Height-startingHeight),0,1);
                 Assert.Equal(0, graphic.WrapWidth);
                 Assert.DoesNotContain(canvas.Children.OfType<Border>(),
                     b => b.Name == "TextDraftHint" && b.IsVisible);
@@ -413,17 +415,9 @@ namespace Prisc.Drawing.Tests
                 Assert.Equal(1, VisibleLines(window, box));
                 Assert.InRange(Math.Abs(box.Bounds.Width - startingWidth), 0, 1);
                 Assert.InRange(Math.Abs(box.Bounds.Height - startingHeight), 0, 1);
-                var restoredHint = canvas.Children.OfType<Border>().SingleOrDefault(b => b.Name == "TextDraftHint");
-                if (placement == TextDraftHintPlacement.Off)
-                    Assert.Null(restoredHint);
-                else
-                {
-                    Assert.NotNull(restoredHint);
-                    Assert.True(restoredHint.IsVisible);
-                    var fieldMid = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), window).Value;
-                    var hintMid = restoredHint.TranslatePoint(new Point(restoredHint.Bounds.Width / 2, 0), window).Value;
-                    Assert.InRange(Math.Abs(fieldMid.X - hintMid.X), 0, 1);
-                }
+                Assert.DoesNotContain(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint" && b.IsVisible);
+                Assert.True(box.IsFocused);
+                Assert.Equal(new Thickness(0),box.BorderThickness);
 
                 const string first = "  Эта длинная строка mixed English не должна автоматически переноситься по краю начальной рамки";
                 foreach (var word in first.Split(' ').SkipLast(1))
@@ -471,7 +465,7 @@ namespace Prisc.Drawing.Tests
         }
 
         [AvaloniaFact]
-        public void RotatedAutoWidthText_ReeditAndClearCentersHintWithoutPersistingStarterWidth()
+        public void RotatedAutoWidthText_ReeditAndClearKeepsCompactCaretWithoutPersistingStarterWidth()
         {
             var previous = SettingsRoot.Current;
             SettingsRoot.Current = new SettingsRoot();
@@ -500,12 +494,10 @@ namespace Prisc.Drawing.Tests
                 Press(window, Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, "");
                 Assert.Equal("", box.Text);
                 Assert.Equal(1, VisibleLines(window, box));
-                var hint = Assert.Single(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint");
-                Assert.True(hint.IsVisible);
-                Assert.True(box.Bounds.Width >= graphic.FontSize * 9);
-                var fieldCenter = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), window).Value;
-                var hintCenter = hint.TranslatePoint(new Point(hint.Bounds.Width / 2, 0), window).Value;
-                Assert.InRange(Math.Abs(fieldCenter.X - hintCenter.X), 0, 1);
+                Assert.DoesNotContain(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint" && b.IsVisible);
+                Assert.InRange(box.Bounds.Width,1,graphic.FontSize*2+2*graphic.Padding);
+                Assert.True(box.IsFocused);
+                Assert.Equal(new Thickness(0),box.BorderThickness);
                 Assert.Equal(0, graphic.WrapWidth);
                 Press(window, Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, "");
                 Assert.Equal(original, graphic.Body);
@@ -621,21 +613,19 @@ namespace Prisc.Drawing.Tests
                 ClickCanvas(window, canvas, new Point(100, 120));
                 var graphic = Assert.IsType<GraphicText>(Assert.Single(canvas.GraphicsList));
                 var box = Assert.Single(canvas.Children.OfType<TextBox>());
-                var hint = Assert.Single(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint");
                 Assert.True(box.IsFocused);
                 Assert.Equal("", graphic.Body);
                 Assert.Equal("", box.Text);
-                Assert.True(box.MinWidth > graphic.FontSize * 8);
-                Assert.True(box.MinHeight >= graphic.FontSize * 2);
-                Assert.True(hint.IsVisible);
-                Assert.False(hint.IsHitTestVisible);
+                Assert.InRange(box.MinWidth,1,graphic.FontSize);
+                Assert.Equal(0d,box.MinHeight);
+                Assert.DoesNotContain(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint" && b.IsVisible);
 
                 const string first = "  Первая строка\nВторая строка  ";
                 await Paste(window, first, keyboardSymbol).ConfigureAwait(true);
                 Assert.True(canvas.IsTextEditing);
                 Assert.Equal(first, box.Text);
                 Assert.Equal(first, graphic.Body);
-                Assert.False(hint.IsVisible);
+                Assert.DoesNotContain(canvas.Children.OfType<Border>(), b => b.Name == "TextDraftHint" && b.IsVisible);
                 Press(window, Key.Enter, RawInputModifiers.Shift, PhysicalKey.Enter, "\r");
                 Assert.True(canvas.IsTextEditing);
                 Assert.EndsWith("\n", box.Text.Replace("\r\n", "\n"));

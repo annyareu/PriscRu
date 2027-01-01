@@ -13,6 +13,15 @@ namespace Prisc.Drawing.Tools
 
         protected override void MakeSelection(DrawingCanvas canvas, RegionShape selectedArea)
         {
+            if (canvas.IsOverlayMode)
+            {
+                if (canvas.AllowMirrorBlur && selectedArea.Bounds.Width >= 2 && selectedArea.Bounds.Height >= 2)
+                {
+                    canvas.GraphicsList.Add(new GraphicMirrorBlurRegion(selectedArea.Bounds));
+                    canvas.AddCommandToHistory(false);
+                }
+                return;
+            }
             var images = canvas.GraphicsList.OfType<GraphicImage>().ToArray();
             if (images.Any())
             {

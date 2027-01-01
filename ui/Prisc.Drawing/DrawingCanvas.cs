@@ -65,6 +65,9 @@ namespace Prisc.Drawing
         public static readonly StyledProperty<double> ObjectAngleProperty =
             AvaloniaProperty.Register<DrawingCanvas, double>(nameof(ObjectAngle), defaultBindingMode: BindingMode.TwoWay);
 
+        public static readonly StyledProperty<double> ObjectFrameWidthProperty = AvaloniaProperty.Register<DrawingCanvas, double>(nameof(ObjectFrameWidth), 0d, defaultBindingMode: BindingMode.TwoWay);
+        public static readonly StyledProperty<double> ObjectFrameGlowProperty = AvaloniaProperty.Register<DrawingCanvas, double>(nameof(ObjectFrameGlow), 0d, defaultBindingMode: BindingMode.TwoWay);
+        public static readonly StyledProperty<Color> ObjectFrameColorProperty = AvaloniaProperty.Register<DrawingCanvas, Color>(nameof(ObjectFrameColor), Colors.Black, defaultBindingMode: BindingMode.TwoWay);
         public static readonly StyledProperty<double> ObjectImageOpacityProperty =
             AvaloniaProperty.Register<DrawingCanvas, double>(nameof(ObjectImageOpacity), 100d, defaultBindingMode: BindingMode.TwoWay);
 
@@ -111,8 +114,25 @@ namespace Prisc.Drawing
         public static readonly StyledProperty<double> CornerRadiusProperty =
             AvaloniaProperty.Register<DrawingCanvas, double>(nameof(CornerRadius), 0d, defaultBindingMode: BindingMode.TwoWay);
 
+        public static readonly StyledProperty<double> ShapeShadowRadiusProperty =
+            AvaloniaProperty.Register<DrawingCanvas, double>(nameof(ShapeShadowRadius), AnnotationShadow.LegacyRadius, defaultBindingMode: BindingMode.TwoWay);
+
+        public double ShapeShadowRadius
+        {
+            get => GetValue(ShapeShadowRadiusProperty);
+            set => SetGroupStyleValue(ShapeShadowRadiusProperty, AnnotationShadow.Normalize(value));
+        }
+
         public static readonly StyledProperty<bool> ShapeShadowProperty =
             AvaloniaProperty.Register<DrawingCanvas, bool>(nameof(ShapeShadow), true, defaultBindingMode: BindingMode.TwoWay);
+
+        public static readonly StyledProperty<EllipseForm> ObjectEllipseFormProperty =
+            AvaloniaProperty.Register<DrawingCanvas, EllipseForm>(nameof(ObjectEllipseForm), EllipseForm.Full, defaultBindingMode: BindingMode.TwoWay);
+        public EllipseForm ObjectEllipseForm
+        {
+            get => GetValue(ObjectEllipseFormProperty);
+            set => SetGroupStyleValue(ObjectEllipseFormProperty, value);
+        }
 
         public static readonly StyledProperty<LineDashStyle> DashStyleProperty =
             AvaloniaProperty.Register<DrawingCanvas, LineDashStyle>(nameof(DashStyle), LineDashStyle.Solid,
@@ -178,6 +198,14 @@ namespace Prisc.Drawing
         public static readonly StyledProperty<bool> KeepDrawingToolSelectedProperty =
             AvaloniaProperty.Register<DrawingCanvas, bool>(nameof(KeepDrawingToolSelected));
 
+        public static readonly StyledProperty<int> SelectionMarkerSizeProperty =
+            AvaloniaProperty.Register<DrawingCanvas, int>(nameof(SelectionMarkerSize), SettingsEditor.DefaultSelectionMarkerSize);
+        public int SelectionMarkerSize
+        {
+            get => GetValue(SelectionMarkerSizeProperty);
+            set => SetValue(SelectionMarkerSizeProperty, value);
+        }
+
         public static readonly StyledProperty<ZoomSampling> ZoomSamplingProperty =
             AvaloniaProperty.Register<DrawingCanvas, ZoomSampling>(nameof(ZoomSampling));
 
@@ -219,6 +247,9 @@ namespace Prisc.Drawing
             set => SetValue(ObjectAngleProperty, value);
         }
 
+        public double ObjectFrameWidth { get => GetValue(ObjectFrameWidthProperty); set => SetValue(ObjectFrameWidthProperty,value); }
+        public double ObjectFrameGlow { get => GetValue(ObjectFrameGlowProperty); set => SetValue(ObjectFrameGlowProperty,value); }
+        public Color ObjectFrameColor { get => GetValue(ObjectFrameColorProperty); set => SetValue(ObjectFrameColorProperty,value); }
         public double ObjectImageOpacity
         {
             get => GetValue(ObjectImageOpacityProperty);
@@ -464,6 +495,10 @@ namespace Prisc.Drawing
             set => SetValue(IsOverlayModeProperty, value);
         }
 
+        /// <summary>The screenshot editor uses the all-overlays eraser exclusively.
+        /// Host choice; not a saved drawing preference. The screen-drawing host retains its own modes.</summary>
+        public bool EditorUsesAllOverlayEraser { get; set; }
+
         /// <summary>Image-editor repeat-draw preference. The host sets this from its settings
         /// (enabled by default in PriscRu); independent canvases retain the previous behaviour.
         /// Draw-on-screen is always sticky and does not consult the preference.</summary>
@@ -506,6 +541,10 @@ namespace Prisc.Drawing
         /// <summary>Only explicit user lock/unlock actions (including the layer panel).
         /// Restoring history or applying an external preference does not raise this event.</summary>
         public event Action<GraphicBase, bool> GraphicLockChangedByUser;
+
+        // The share mirror, not a transparent ink canvas, owns the live source pixels.
+        public bool AllowMirrorBlur { get; set; }
+        public double OverlayShadeOpacity { get; set; } = 50;
 
         /// <summary>True while a tool drag operation is in progress (EditorWindow guards on this).</summary>
         public bool IsToolDragActive => _isToolMouseDown;
@@ -579,6 +618,7 @@ namespace Prisc.Drawing
 
         // whether a text edit was open when the current press started (see OnPreviewPointerPressed)
         private bool _textEditingAtPress;
+        private bool _plainTextCommitAtPress;
 
         // SyncObjectState bindings (decision table #11/#12)
         private readonly List<IDisposable> _skillBindings = new List<IDisposable>();
@@ -654,7 +694,7 @@ namespace Prisc.Drawing
                 skills &= ~Skill.Fill;
 
             // These are per-object properties, never creation defaults.
-            return skills & ~(Skill.Angle | Skill.ImageOpacity);
+            return skills & ~(Skill.Angle | Skill.ImageOpacity | Skill.ImageFrame);
         }
 
         public DrawingCanvas()
@@ -692,7 +732,7 @@ namespace Prisc.Drawing
             ToolText = new ToolText();
             ToolPen = new ToolPen();
             ToolBrush = new ToolBrush();
-            ToolEraser = new ToolEraser();
+            ToolEraser = new ToolEraser(this);
 
             // the create lambdas close over this canvas, so a new graphic starts out with the
             // property-bar values for every skill its type declares
@@ -702,14 +742,14 @@ namespace Prisc.Drawing
                 {
                     CornerRadius = CornerRadius,
                     DashStyle = DashStyle,
-                    DropShadowEffect = IsOverlayMode || ShapeShadow,
+                    ShadowRadius = IsOverlayMode ? AnnotationShadow.LegacyRadius : ShapeShadowRadius,
                 },
                 (point, g) => g.MoveHandleTo(point, 5),
                 snapMode: SnapMode.Diagonal);
 
             var toolFilledRectangle = new ToolDraggable<GraphicFilledRectangle>(
                 () => CursorResources.Rect,
-                point => new GraphicFilledRectangle(ObjectColor, new Rect(point, new Size(1, 1)))
+                point => new GraphicFilledRectangle(IsOverlayMode ? Color.FromArgb((byte)Math.Round(Math.Clamp(OverlayShadeOpacity,0,100) * 255 / 100), 0, 0, 0) : ObjectColor, new Rect(point, new Size(1, 1)))
                 {
                     CornerRadius = CornerRadius,
                 },
@@ -720,28 +760,21 @@ namespace Prisc.Drawing
                 () => CursorResources.Ellipse,
                 point => new GraphicEllipse(ObjectColor, LineWidth, new Rect(point, new Size(1, 1)))
                 {
+                    Form = IsOverlayMode ? EllipseForm.Full : ObjectEllipseForm,
                     DashStyle = DashStyle,
-                    DropShadowEffect = IsOverlayMode || ShapeShadow,
+                    ShadowRadius = IsOverlayMode ? AnnotationShadow.LegacyRadius : ShapeShadowRadius,
                 },
                 (point, g) => g.MoveHandleTo(point, 5),
                 snapMode: SnapMode.Diagonal);
 
-            var toolLine = new ToolDraggable<GraphicLine>(
-                () => CursorResources.Line,
-                point => new GraphicLine(ObjectColor, LineWidth, point, point)
-                {
-                    DashStyle = DashStyle,
-                    DropShadowEffect = IsOverlayMode || ShapeShadow,
-                },
-                (point, g) => g.MoveHandleTo(point, 2),
-                snapMode: SnapMode.All);
+            LineTool = new ToolLine(this);
 
             var toolArrow = new ToolDraggable<GraphicArrow>(
                 () => CursorResources.Arrow,
                 point => new GraphicArrow(ObjectColor, LineWidth, point, point)
                 {
                     DashStyle = DashStyle,
-                    DropShadowEffect = IsOverlayMode || ShapeShadow,
+                    ShadowRadius = IsOverlayMode ? AnnotationShadow.LegacyRadius : ShapeShadowRadius,
                     HeadStyle = IsOverlayMode ? NewArrowHeadStyle : ObjectArrowHeadStyle,
                     HeadSizePercent = IsOverlayMode ? NewArrowHeadSizePercent : ObjectArrowHeadSizePercent,
                 },
@@ -752,7 +785,7 @@ namespace Prisc.Drawing
                 () => CursorResources.Measure,
                 point => new GraphicMeasure(ObjectColor, LineWidth, point, point, ObjectScale)
                 {
-                    DropShadowEffect = IsOverlayMode || ShapeShadow,
+                    ShadowRadius = IsOverlayMode ? AnnotationShadow.LegacyRadius : ShapeShadowRadius,
                 },
                 (point, g) => g.MoveHandleTo(point, 2),
                 snapMode: SnapMode.All);
@@ -770,7 +803,7 @@ namespace Prisc.Drawing
             _toolStore[ToolType.Rectangle] = Desc(ToolType.Rectangle, "Rectangle", toolRectangle);
             _toolStore[ToolType.FilledRectangle] = Desc(ToolType.FilledRectangle, "Filled Rectangle", toolFilledRectangle);
             _toolStore[ToolType.Ellipse] = Desc(ToolType.Ellipse, "Ellipse", toolEllipse);
-            _toolStore[ToolType.Line] = Desc(ToolType.Line, "Line", toolLine);
+            _toolStore[ToolType.Line] = Desc(ToolType.Line, "Line", LineTool);
             _toolStore[ToolType.Arrow] = Desc(ToolType.Arrow, "Arrow", toolArrow);
             // no entry for ToolType.PolyLine: the legacy pencil is gone (the pen and the brush
             // replaced it); the enum member only survives so saved toolbar orders still parse
@@ -999,10 +1032,17 @@ namespace Prisc.Drawing
                 ResyncToolSettings(); // a pinned geometry tool can edit a selected shape, a one-shot tool cannot
             else if (change.Property == IsOverlayModeProperty)
                 OnOverlayModeChanged(change.GetNewValue<bool>());
+            else if (change.Property == SelectionMarkerSizeProperty)
+                InvalidateArtwork(); // preference only, never document history
             else if (change.Property == ZoomSamplingProperty)
                 ApplyZoomSampling();
             else if (change.Property == SubjectNameProperty)
                 RefreshSubjectDisplayName(this, EventArgs.Empty);
+
+            if (LineTool is { HasPendingSelection: true } &&
+                (change.Property == ObjectColorProperty || change.Property == LineWidthProperty ||
+                 change.Property == DashStyleProperty || change.Property == ShapeShadowProperty))
+                InvalidateArtwork();
 
             // the brush and highlighter cursors are drawn at the stroke's on-screen size
             if ((change.Property == ContentScaleProperty || change.Property == LineWidthProperty)
@@ -1024,8 +1064,7 @@ namespace Prisc.Drawing
             if (_isToolMouseDown)
             {
                 bool wasKeyboardStroke = EndKeyboardStroke();
-                var wasDelegated = !IsOverlayMode && KeepDrawingToolSelected
-                    && CurrentTool.Instance is ToolDrawOrSelect { HasDelegatedPress: true };
+                var wasDelegated = !IsOverlayMode && CurrentTool.Instance is ToolDrawOrSelect { HasDelegatedPress: true };
                 var wasObscureTransform = CurrentTool.Instance == ToolPointer && ToolPointer.HasPendingObscureTransform;
                 bool wasRegionDraft = CurrentTool.Instance.HasPendingSelection;
                 // if there is an operation in progress while the tool changes, try to abort it
@@ -1066,6 +1105,7 @@ namespace Prisc.Drawing
             if(newValue==ToolType.Eraser) ToolEraser.PreferEffect(_obscureHandle?.EraserTarget);
             else ToolEraser.PreferEffect(null);
             CurrentTool = desc;
+            RefreshEraserFootprint();
             if (newValue != ToolType.Pointer && (IsOverlayMode || newValue is not (ToolType.Brush or ToolType.Highlighter)))
                 foreach (var brush in GraphicsList.SelectedItems.OfType<GraphicBrush>()) brush.EndTransformEditing();
             if (newValue is not (ToolType.Pointer or ToolType.None)) ClearObscureSelection();
@@ -1386,7 +1426,7 @@ namespace Prisc.Drawing
         /// unselected first (a hidden graphic is not canvas-interactive).</summary>
         public void ToggleHidden(GraphicBase g)
         {
-            if (g == null || !GraphicsList.Contains(g))
+            if (g == null || !GraphicsList.Contains(g) || g is GraphicFilledRectangle { IsRegionCover: true, Locked: true })
                 return;
 
             CommitPendingToolWork();
@@ -1410,6 +1450,7 @@ namespace Prisc.Drawing
             g.Locked = !g.Locked;
             GraphicLockChangedByUser?.Invoke(g, g.Locked);
             if (g is GraphicObscureHandle) _syncStateForced = true;
+            if (g is GraphicImage && g.IsSelected) ResyncToolSettings();
             AddCommandToHistory(false);
             GraphicsList.RequestValidation();
             if (g.IsSelected && !IsOverlayMode && KeepDrawingToolSelected && IsGeometryDrawingTool(Tool)
@@ -1424,7 +1465,9 @@ namespace Prisc.Drawing
         {
             if (image == null || !GraphicsList.Contains(image))
                 return;
+            var changed = image.IsSelected && (!image.IsOriginalSessionImage || image.Locked != locked);
             image.ApplyOriginalSessionLock(locked);
+            if (changed) ResyncToolSettings();
             GraphicsList.RequestValidation();
             RequeryCommands();
         }
@@ -1446,6 +1489,7 @@ namespace Prisc.Drawing
                 GraphicLockChangedByUser?.Invoke(g, locked);
             }
             if (selected.Any(g => g is GraphicObscureHandle)) _syncStateForced = true;
+            if (selected.Any(g => g is GraphicImage)) ResyncToolSettings();
             AddCommandToHistory(false);
             GraphicsList.RequestValidation();
             if (!IsOverlayMode && KeepDrawingToolSelected && IsGeometryDrawingTool(Tool) && SelectedCount > 1)
@@ -1465,6 +1509,13 @@ namespace Prisc.Drawing
             if (Tool == ToolType.Eraser && ToolEraser.AllOverlays) return;
             if (g == null || !GraphicsList.Contains(g))
                 return;
+            if (g is GraphicFilledRectangle { IsRegionCover: true } cover)
+            {
+                if (cover.Locked) return;
+                // A deliberate layer selection from another tool must edit this fill,
+                // not that tool's creation defaults.
+                if (Tool != ToolType.Pointer) Tool = ToolType.Pointer;
+            }
             if (g is not GraphicObscureHandle) ClearObscureSelection();
 
             if (additive)
@@ -1484,7 +1535,7 @@ namespace Prisc.Drawing
         /// </summary>
         public void MoveGraphicToIndex(GraphicBase g, int newIndex)
         {
-            if (g == null || !GraphicsList.Contains(g))
+            if (g == null || !GraphicsList.Contains(g) || g is GraphicFilledRectangle { IsRegionCover: true, Locked: true })
                 return;
 
             int currentIndex = GraphicsList.IndexOf(g);
@@ -1531,6 +1582,8 @@ namespace Prisc.Drawing
             bool wasChange = false;
             foreach (var g in targets)
             {
+                if (g is GraphicFilledRectangle { IsRegionCover: true, Locked: true })
+                    continue;
                 if (g is GraphicObscureHandle handle && ReferenceEquals(handle, _obscureHandle))
                 {
                     handle.RemoveEffect();
@@ -1705,7 +1758,7 @@ namespace Prisc.Drawing
             new(Skill.DashStyle, typeof(GraphicBase), _ => nameof(GraphicBase.DashStyle), nameof(SavedToolSettings.DashStyle)),
             new(Skill.ArrowHead, typeof(GraphicArrow), _ => nameof(GraphicArrow.HeadStyle), nameof(SavedToolSettings.ArrowHeadStyle)),
             new(Skill.ArrowHeadSize, typeof(GraphicArrow), _ => nameof(GraphicArrow.HeadSizePercent), nameof(SavedToolSettings.ArrowHeadSizePercent)),
-            new(Skill.Shadow, typeof(GraphicBase), _ => nameof(GraphicBase.DropShadowEffect), nameof(SavedToolSettings.DropShadowEffect)),
+            new(Skill.Shadow, typeof(GraphicBase), _ => nameof(GraphicBase.ShadowRadius), nameof(SavedToolSettings.ShadowRadius)),
             new(Skill.Font | Skill.FontFamily, typeof(GraphicText), _ => nameof(GraphicText.FontName), nameof(SavedToolSettings.FontFamily)),
             new(Skill.Font, typeof(GraphicText), _ => nameof(GraphicText.FontWeight), nameof(SavedToolSettings.FontWeight)),
             new(Skill.Font, typeof(GraphicText), _ => nameof(GraphicText.FontStretch), nameof(SavedToolSettings.FontStretch)),
@@ -1740,6 +1793,8 @@ namespace Prisc.Drawing
         {
             if (_toolStore == null)
                 return null;
+            // Line has two creation modes sharing one set of style defaults.
+            if (type == typeof(GraphicPolyline)) return ToolType.Line;
             foreach (var (tool, desc) in _toolStore)
                 if (desc.ObjectType == type)
                     return tool;
@@ -1764,7 +1819,8 @@ namespace Prisc.Drawing
             int changed = 0;
             foreach (var g in GraphicsList)
             {
-                if (ReferenceEquals(g, source) || g.GetType() != source.GetType())
+                if (ReferenceEquals(g, source) || g.GetType() != source.GetType() ||
+                    g is GraphicFilledRectangle { IsRegionCover: true })
                     continue;
 
                 bool any = false;
@@ -1923,6 +1979,8 @@ namespace Prisc.Drawing
             // ClipToBounds provides the viewport clip), same as the old graphic visuals.
             _artworkView.Measure(Size.Infinity);
             _artworkView.Arrange(new Rect(finalSize));
+            _eraserFootprint?.Measure(Size.Infinity);
+            _eraserFootprint?.Arrange(new Rect(finalSize));
 
 #if DEBUG
             // final-design §A.3: Visual.Effect is never used again anywhere in the canvas tree
@@ -2217,9 +2275,11 @@ namespace Prisc.Drawing
                     AddSettingBinding(Skill.BlurRadius, BlurRadiusProperty, nameof(SavedToolSettings.BlurRadius));
                     AddSettingBinding(Skill.BlurFeather, BlurFeatherPercentProperty, nameof(SavedToolSettings.BlurFeatherPercent));
                     AddSettingBinding(Skill.Radius, CornerRadiusProperty, nameof(SavedToolSettings.CornerRadius));
+                    AddSettingBinding(Skill.EllipseShape, ObjectEllipseFormProperty, nameof(SavedToolSettings.EllipseShape));
                     AddSettingBinding(Skill.DashStyle, DashStyleProperty, nameof(SavedToolSettings.DashStyle));
                     AddSettingBinding(Skill.ArrowHead, ObjectArrowHeadStyleProperty, nameof(SavedToolSettings.ArrowHeadStyle));
                     AddSettingBinding(Skill.ArrowHeadSize, ObjectArrowHeadSizePercentProperty, nameof(SavedToolSettings.ArrowHeadSizePercent));
+                    AddSettingBinding(Skill.Shadow, ShapeShadowRadiusProperty, nameof(SavedToolSettings.ShadowRadius));
                     AddSettingBinding(Skill.Shadow, ShapeShadowProperty, nameof(SavedToolSettings.DropShadowEffect));
                     AddSettingBinding(Skill.ObscureMode, ObscureModeProperty, nameof(SavedToolSettings.ObscureMode));
 
@@ -2233,6 +2293,12 @@ namespace Prisc.Drawing
                     var obj = selected[0];
                     var attr = obj.GetType().GetCustomAttribute<GraphicDescAttribute>();
                     var skills = attr?.Skills ?? Skill.None;
+
+                    if (obj is GraphicImage gi && (gi.IsOriginalSessionImage || gi.Locked))
+                        skills &= ~Skill.ImageFrame; // decoration belongs to an editable insertion only
+
+                    if (obj is GraphicFilledRectangle { IsPolygonRegionCover: true })
+                        skills &= ~Skill.Radius; // corner rounding would corrupt the concave cut mask
 
                     // this is less than ideal. need to hide Cursor button if it was not captured.
                     if (obj is GraphicImage img && !img.HasCursor) skills &= ~Skill.Cursor;
@@ -2251,12 +2317,17 @@ namespace Prisc.Drawing
                     AddObjectBinding<GraphicText>(Skill.Fill, ObjectFillProperty, x => nameof(x.ObjectColor));
                     AddObjectBinding<GraphicBase>(Skill.Stroke, LineWidthProperty, x => nameof(x.LineWidth));
                     AddObjectBinding<GraphicRectangle>(Skill.Angle, ObjectAngleProperty, x => nameof(x.Angle));
+                    AddObjectBinding<GraphicImage>(Skill.ImageFrame, ObjectFrameWidthProperty, x => nameof(x.FrameWidth));
+                    AddObjectBinding<GraphicImage>(Skill.ImageFrame, ObjectFrameGlowProperty, x => nameof(x.FrameGlow));
+                    AddObjectBinding<GraphicImage>(Skill.ImageFrame, ObjectFrameColorProperty, x => nameof(x.FrameColor));
                     AddObjectBinding<GraphicImage>(Skill.ImageOpacity, ObjectImageOpacityProperty, x => nameof(x.OpacityPercent));
                     AddObjectBinding<GraphicFilledRectangle>(Skill.FillOpacity, ObjectFillOpacityProperty, x => nameof(x.FillOpacityPercent));
                     AddObjectBinding<GraphicRectangle>(Skill.Radius, CornerRadiusProperty, x => nameof(x.CornerRadius));
+                    AddObjectBinding<GraphicEllipse>(Skill.EllipseShape, ObjectEllipseFormProperty, x => nameof(x.Form));
                     AddObjectBinding<GraphicBase>(Skill.DashStyle, DashStyleProperty, x => nameof(x.DashStyle));
                     AddObjectBinding<GraphicArrow>(Skill.ArrowHead, ObjectArrowHeadStyleProperty, x => nameof(x.HeadStyle));
                     AddObjectBinding<GraphicArrow>(Skill.ArrowHeadSize, ObjectArrowHeadSizePercentProperty, x => nameof(x.HeadSizePercent));
+                    AddObjectBinding<GraphicBase>(Skill.Shadow, ShapeShadowRadiusProperty, x => nameof(x.ShadowRadius));
                     AddObjectBinding<GraphicBase>(Skill.Shadow, ShapeShadowProperty, x => nameof(x.DropShadowEffect));
                     AddObjectBinding<GraphicText>(Skill.Font, TextFontFamilyNameProperty, x => nameof(x.FontName));
                     AddObjectBinding<GraphicText>(Skill.Font, TextFontWeightProperty, x => nameof(x.FontWeight));
@@ -2280,11 +2351,12 @@ namespace Prisc.Drawing
                     }
 
                     SubjectType = "Selection";
-                    SubjectName = attr?.Name ?? "Unknown";
+                    SubjectName = obj is GraphicFilledRectangle { IsRegionCover: true } ? "Region cover" : attr?.Name ?? "Unknown";
                     SubjectSkill = skills;
                     // only graphics a tool draws: the style menu's actions are about making more
                     // of them look alike, which an image never is
-                    HasStyleSubject = (skills & StyleSkills) != Skill.None && ToolForGraphicType(obj.GetType()) != null;
+                    HasStyleSubject = (skills & StyleSkills) != Skill.None && ToolForGraphicType(obj.GetType()) != null &&
+                                      obj is not GraphicFilledRectangle { IsRegionCover: true };
                     HasMeasureSubject = obj is GraphicMeasure;
                 }
                 // if there are multiple objects selected
@@ -2337,6 +2409,7 @@ namespace Prisc.Drawing
             Add<GraphicBase, LineDashStyle>(Skill.DashStyle, DashStyleProperty, g => g.DashStyle, (g, v) => g.DashStyle = v);
             Add<GraphicArrow, ArrowHeadStyle>(Skill.ArrowHead, ObjectArrowHeadStyleProperty, g => g.HeadStyle, (g, v) => g.HeadStyle = v);
             Add<GraphicArrow, double>(Skill.ArrowHeadSize, ObjectArrowHeadSizePercentProperty, g => g.HeadSizePercent, (g, v) => g.HeadSizePercent = v);
+            Add<GraphicBase, double>(Skill.Shadow, ShapeShadowRadiusProperty, g => g.ShadowRadius, (g, v) => g.ShadowRadius = v);
             Add<GraphicBase, bool>(Skill.Shadow, ShapeShadowProperty, g => g.DropShadowEffect, (g, v) => g.DropShadowEffect = v);
             Add<GraphicMeasure, double>(Skill.Scale, ObjectScaleProperty, g => g.Scale, (g, v) => g.Scale = v);
             SubjectSkill = shown;
@@ -2452,6 +2525,7 @@ namespace Prisc.Drawing
         private void OnPreviewPointerPressed(object sender, PointerPressedEventArgs e)
         {
             _textEditingAtPress = IsTextEditing;
+            _plainTextCommitAtPress = HasOrdinaryPlainTextEdit;
         }
 
         protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -2461,11 +2535,12 @@ namespace Prisc.Drawing
             // the tunnel latch, or the edit is still open because nothing has focused away from
             // its TextBox yet (then our own Focus() below closes it)
             bool wasEditing = _textEditingAtPress || IsTextEditing;
-            _textEditingAtPress = false;
+            bool plainTextCommit = _plainTextCommitAtPress;
+            _textEditingAtPress = _plainTextCommitAtPress = false;
 
             this.Focus();
             // Commit the previous text before a rapid repeat press can create another one.
-            if (RepeatsDrawingTool && wasEditing && IsTextEditing)
+            if ((RepeatsDrawingTool || plainTextCommit) && wasEditing && IsTextEditing)
                 CommitTextEdit();
 
             var s = PointerState.From(e, this);
@@ -2475,6 +2550,7 @@ namespace Prisc.Drawing
                 s = MapKeyboardPointer(s);
             _lastPointerState = s;
             _lastPointerRoot = CanvasToRoot(s.Position);
+            TrackEraserPointer(_lastPointerRoot);
 
             // Re-seed the auto-repeat latch from the real modifier state at drag start. OnKeyDown /
             // OnKeyUp only observe keys routed through the canvas, so a Shift press or release that
@@ -2494,10 +2570,12 @@ namespace Prisc.Drawing
                     e.Handled = true;
                     return;
                 }
-                // overlay: a press that ended a text edit only commits it — with the text tool
-                // sticky, letting it through would open a new box on every commit click
-                if (IsOverlayMode && wasEditing)
+                // A plain-text edit exits to the selected object's frame on this click. A
+                // separate next click creates/selects the next object. Overlay already commits
+                // without passing this press through, and other annotations keep their policy.
+                if (plainTextCommit || IsOverlayMode && wasEditing)
                 {
+                    if (plainTextCommit) _skipCancelledRepeatRelease = true;
                     e.Handled = true;
                     return;
                 }
@@ -2508,7 +2586,8 @@ namespace Prisc.Drawing
                 if (e.ClickCount == 2 && !(IsOverlayMode && OverlayControlSelectionGesture) &&
                     (!RepeatsDrawingTool || Tool == ToolType.Pointer || Tool == ToolType.Pen)
                     && Tool != ToolType.Eraser && Tool != ToolType.ImageRegion
-                    && !(UsePolygonRegions && Tool == ToolType.Pixelate))
+                    && !(UsePolygonRegions && Tool == ToolType.Pixelate)
+                    && !(Tool == ToolType.Line && !IsOverlayMode && UseContinuousLine))
                 {
                     // on double click, execute GraphicBase.Activate().
                     // this allows GraphicText to launch an editor etc.
@@ -2544,7 +2623,8 @@ namespace Prisc.Drawing
                     _skipCancelledRepeatRelease = true;
                 if (wasDragging || !KeepDrawingToolSelected)
                     CurrentTool.Instance.OnMouseUp(this, s with { LeftPressed = false });
-                if (KeepDrawingToolSelected && CurrentTool.Instance is global::Prisc.Drawing.Tools.ToolPen)
+                if (KeepDrawingToolSelected && (CurrentTool.Instance is global::Prisc.Drawing.Tools.ToolPen
+                    || CurrentTool.Instance is ToolLine { HasPendingSelection: true }))
                     CurrentTool.Instance.CommitPending(this);
                 if (!KeepDrawingToolSelected)
                     Tool = ToolType.Pointer;
@@ -2567,6 +2647,12 @@ namespace Prisc.Drawing
             }
         }
 
+        protected override void OnPointerEntered(PointerEventArgs e)
+        {
+            base.OnPointerEntered(e);
+            TrackEraserPointer(CanvasToRoot(e.GetPosition(this)));
+        }
+
         protected override void OnPointerMoved(PointerEventArgs e)
         {
             base.OnPointerMoved(e);
@@ -2578,6 +2664,7 @@ namespace Prisc.Drawing
             s = MapKeyboardPointer(s);
             _lastPointerState = s;
             _lastPointerRoot = rawRoot;
+            TrackEraserPointer(rawRoot);
 
             if (!s.MiddlePressed && !s.RightPressed)
             {
@@ -2586,9 +2673,21 @@ namespace Prisc.Drawing
             }
         }
 
+        private bool HasOrdinaryPlainTextEdit => IsTextEditing && !IsOverlayMode &&
+            _toolStore.Values.Select(d => d.Instance).OfType<ToolText>().Any(t => t.IsEditingPlainText);
+
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
             base.OnPointerReleased(e);
+
+            // A native TextBox press/drag is handled by its TextPresenter, but its release
+            // can still bubble through this canvas. There is NO corresponding canvas press.
+            // Dispatching ToolText.OnMouseUp here would abort the live editor and roll back
+            // its selection. Only a genuine canvas-owned gesture (e.g. the first captured
+            // body press or creating a draft) may reach the canvas tool's mouse-up handler.
+            if (e.InitialPressMouseButton == MouseButton.Left && HasOrdinaryPlainTextEdit &&
+                !_isToolMouseDown && !IsMouseCaptured)
+                return;
 
             var s = PointerState.From(e, this);
             var rawRoot = CanvasToRoot(s.Position);
@@ -2597,6 +2696,7 @@ namespace Prisc.Drawing
                 s = MapKeyboardPointer(s);
             _lastPointerState = s;
             _lastPointerRoot = rawRoot;
+            TrackEraserPointer(rawRoot);
 
             if (e.InitialPressMouseButton == MouseButton.Left)
             {
@@ -2617,6 +2717,7 @@ namespace Prisc.Drawing
         protected override void OnPointerExited(PointerEventArgs e)
         {
             base.OnPointerExited(e);
+            TrackEraserPointer(null);
             SetHoveredGraphic(null);
             CurrentTool.Instance?.OnMouseLeave(this);
         }
@@ -2940,6 +3041,14 @@ namespace Prisc.Drawing
             if (CurrentTool.Instance.OnKeyDown(this, key))
                 return true;
 
+            if (key == Key.F2 && !IsOverlayMode && !IsTextEditing && !IsToolDragActive &&
+                SelectedCount == 1 && GraphicsList.SelectedItems[0] is GraphicText text &&
+                text.GetType() == typeof(GraphicText) && !text.Locked && !text.Hidden)
+            {
+                text.Activate(this);
+                return true;
+            }
+
             // Enter confirms an image's crop and Escape cancels it, leaving the image selected.
             // Mid-drag, Escape keeps its usual abort-the-gesture path.
             if ((key == Key.Enter || key == Key.Escape) && !IsToolDragActive && SelectedCount == 1
@@ -3131,6 +3240,7 @@ namespace Prisc.Drawing
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
+            _eraserPointerRoot = null;
             Loc.CultureChanged -= RefreshSubjectDisplayName;
             base.OnDetachedFromVisualTree(e);
             // teardown flush (final-design §B.6): a debounced scrub tail must not die with the
@@ -3161,6 +3271,7 @@ namespace Prisc.Drawing
 
         public void UpdateClickableSurface()
         {
+            _eraserFootprint?.InvalidateVisual();
             if (_scaleTransform2 == null)
                 return;
 

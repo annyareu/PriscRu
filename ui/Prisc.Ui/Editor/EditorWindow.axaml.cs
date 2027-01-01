@@ -172,6 +172,7 @@ namespace Prisc.UI
             drawingCanvas.KeepDrawingToolSelected = _settings.Editor.KeepDrawingToolSelected;
             drawingCanvas.NewBrushStyle = _settings.Editor.BrushStyle;
             drawingCanvas.UsePolygonRegions = _settings.Editor.UsePolygonRegions;
+            drawingCanvas.UseContinuousLine = _settings.Editor.UseContinuousLine;
             drawingCanvas.HandleColor = AppStyles.AccentColor;
             drawingCanvas.StateUpdated += drawingCanvas_StateUpdated;
             drawingCanvas.GraphicLockChangedByUser += (graphic, locked) => {
@@ -336,6 +337,7 @@ namespace Prisc.UI
                 CommandDeleteSelection.Text = Loc.T("Ui_Delete_e2d0a549");
                 SyncEditActionTips();
                 RefreshRegionFormField();
+                _refreshLineModeField?.Invoke();
                 SyncSelectionLockButton();
                 CommandUpload.Text = Loc.T("Ui_Upload_0b13e21c");
                 RebuildToolStrip();
@@ -964,8 +966,11 @@ namespace Prisc.UI
             // deselect it, Space pan).
             if (saveMenu.HandleKey(e))
                 return;
-            if (_brushStyleMenu != null)
-                return; // the popup owns its navigation and Escape
+            if (e.Key == Key.Escape && _regionAppearance?.CancelIfActive() == true)
+            {
+                e.Handled = true;
+                return;
+            }
 
             // An open mini color picker owns Escape and Enter, and neither may reach the canvas
             // underneath (Escape cancels the in-progress drawing operation). Checked ahead of the
@@ -1093,6 +1098,14 @@ namespace Prisc.UI
                 if (!isRepeat)
                     DeleteEditorSelection();
                 e.Handled = true;
+                return;
+            }
+
+            // F2 edits the one selected text annotation, never a property field or a
+            // background editor. The existing text-focus gate above leaves its keys alone.
+            if (e.Key == Key.F2) {
+                if (!isRepeat && HasEditorCommandKeyboardFocus && drawingCanvas.HandleToolKey(e.Key))
+                    e.Handled = true;
                 return;
             }
 
@@ -1235,8 +1248,7 @@ namespace Prisc.UI
             new ToolRegistryEntry { Tool = ToolType.Highlighter, DisplayName = "Highlighter", Shortcut = Key.H, IconKey = "IconToolHighlighter", DemoName = "highlighter",
                 Description = "Press and drag to mark over text or detail with translucent ink, flat-tipped like a marker. Stroke in the bar above sets its height." },
             new ToolRegistryEntry { Tool = ToolType.Eraser, DisplayName = "Eraser", Shortcut = Key.X, IconKey = "IconToolEraser",
-                Description = "Erase parts of annotations and obscuring effects. Right-click for mode, width and shape. The original image stays intact.",
-                Bullets = new[] { "To erase a specific overlapping effect, select it with the pointer (Alt cycles effects), then use Erase part." } },
+                Description = "Erase parts of annotations and obscuring effects. Set the width, shape and step in the bar above. The original image stays intact." },
             new ToolRegistryEntry { Tool = ToolType.Count, DisplayName = "Step Count", Shortcut = Key.C, IconKey = "IconToolNumericCount", DemoName = "count",
                 Description = "Click to drop the next numbered step. Drag before letting go to pull an arrow out of it." },
             new ToolRegistryEntry { Tool = ToolType.Text, DisplayName = "Text", Shortcut = Key.T, IconKey = "IconToolText", DemoName = "text",
@@ -1340,7 +1352,7 @@ namespace Prisc.UI
         protected override bool AllowMicaInLightTheme => true;
 
         // The legacy flat fill the compact bars have always been painted with.
-        private static readonly IBrush CompactChromeBrush = new SolidColorBrush(Color.FromRgb(0x53, 0x53, 0x53));
+        private static readonly IBrush CompactChromeBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0x53, 0x53, 0x53));
 
         // Holds the modern chrome's Foreground binding so switching back to Compact can drop it —
         // a plain assignment would sit underneath a live binding and never show.
@@ -1360,6 +1372,11 @@ namespace Prisc.UI
                 drawingCanvas.NewBrushStyle = _settings.Editor.BrushStyle;
             if (e.PropertyName is null or nameof(SettingsEditor.LockOriginalImage))
                 ApplyOriginalImageLockPreference();
+            if (e.PropertyName is null or nameof(SettingsEditor.UseContinuousLine))
+            {
+                drawingCanvas.UseContinuousLine = _settings.Editor.UseContinuousLine;
+                _refreshLineModeField?.Invoke();
+            }
             if (e.PropertyName is null or nameof(SettingsEditor.UsePolygonRegions))
             {
                 drawingCanvas.UsePolygonRegions = _settings.Editor.UsePolygonRegions;
@@ -1518,7 +1535,7 @@ namespace Prisc.UI
                     Description = entry.Description,
                     Bullets = entry.Tool switch
                     {
-                        ToolType.Brush => new[] { Loc.T("Ink_Straight_Tip"), Loc.T("Brush_Style_Tip"), Loc.T("BrushTransform_Tip") },
+                        ToolType.Brush => new[] { Loc.T("Ink_Straight_Tip"), Loc.T("BrushTransform_Tip") },
                         ToolType.Highlighter => new[] { Loc.T("Ink_Straight_Tip"), Loc.T("BrushTransform_Tip") },
                         _ => entry.Bullets,
                     },
@@ -1531,55 +1548,7 @@ namespace Prisc.UI
             button.Bind(ToggleButton.IsCheckedProperty, CompiledBinding.Create<DrawingCanvas, ToolType>(c => c.Tool,
                 source: drawingCanvas, mode: BindingMode.OneWay, converter: new ToolTypeConverter(), converterParameter: name));
 
-            if (entry.Tool is ToolType.Brush or ToolType.Eraser)
-                button.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
-                {
-                    if (e.GetCurrentPoint(button).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed)
-                        return;
-                    e.Handled = true;
-                    if (entry.Tool == ToolType.Eraser) OpenEraserMenu(button);
-                    else OpenBrushStyleMenu(button);
-                }, RoutingStrategies.Tunnel);
             return button;
-        }
-
-        private void OpenEraserMenu(Control anchor)
-        {
-            _brushStyleMenu?.Hide();
-            var menu = EraserMenu.Create(_settings.Editor, () =>
-            {
-                if (drawingCanvas.IsToolDragActive) return;
-                SelectTool(ToolType.Eraser, toggleIfActive: false);
-                TrySaveSettings();
-            });
-            menu.Placement = PlacementMode.RightEdgeAlignedTop;
-            _brushStyleMenu = menu;
-            menu.Closed += (_, _) => { if (ReferenceEquals(_brushStyleMenu, menu)) _brushStyleMenu = null; };
-            try { menu.ShowAt(anchor); }
-            catch { _brushStyleMenu = null; throw; }
-        }
-
-        private MenuFlyout _brushStyleMenu;
-        private void OpenBrushStyleMenu(Control anchor)
-        {
-            _brushStyleMenu?.Hide();
-            var menu = BrushStyleMenu.Create(_settings.Editor.BrushStyle, style =>
-            {
-                if (drawingCanvas.IsToolDragActive)
-                    return;
-                _settings.Editor.BrushStyle = style;
-                SelectTool(ToolType.Brush, toggleIfActive: false);
-                TrySaveSettings();
-            });
-            menu.Placement = PlacementMode.RightEdgeAlignedTop;
-            _brushStyleMenu = menu;
-            menu.Closed += (_, _) =>
-            {
-                if (ReferenceEquals(_brushStyleMenu, menu))
-                    _brushStyleMenu = null;
-            };
-            try { menu.ShowAt(anchor); }
-            catch { _brushStyleMenu = null; throw; }
         }
 
         private Geometry FindIconGeometry(string key)
@@ -2321,7 +2290,7 @@ namespace Prisc.UI
                 return;
             if (TryExecuteTextEditAction(ActiveTextEditBox(), Key.C) || drawingCanvas.IsTextEditing)
                 return;
-            // The persistent Copy-preset button still copies the whole artwork/graphics.
+            // The persistent Copy button exports the selected graphics, or the document if nothing is selected.
             // A selected raster region has its own existing Copy button and Ctrl+C route.
             await CopyCommandImpl();
         }
@@ -2388,7 +2357,7 @@ namespace Prisc.UI
 
         private void DeleteEditorSelection()
         {
-            if (!HasClipboardKeyboardFocus || drawingCanvas.IsToolDragActive)
+            if (!HasEditorCommandKeyboardFocus || drawingCanvas.IsToolDragActive)
                 return;
             if (TryExecuteTextEditAction(ActiveTextEditBox(), Key.Delete))
                 return;
@@ -2404,7 +2373,7 @@ namespace Prisc.UI
         }
 
         /// <summary>
-        /// Copy: the canvas (or the selection's graphics, for pasting back into an editor) goes on
+        /// Copy: only the selected objects, or the whole canvas when nothing is selected, go on
         /// the clipboard through the Copy preset (<see cref="SettingsEditor.DefaultCopyPresetId"/>).
         /// The default, a full-size PNG, is the plain image it always was. Any other preset puts
         /// its result there instead — resized, size-limited, flattened for JPEG — and also the
@@ -2429,14 +2398,17 @@ namespace Prisc.UI
             Bitmap bitmap = null;
             string pendingCopyFile = null;
             try {
-                bitmap = drawingCanvas.DrawGraphicsToBitmap();
+                bool selectedOnly = drawingCanvas.SelectedCount > 0;
+                var graphics = drawingCanvas.GraphicsList.GetGraphicList(selectedOnly);
+                bitmap = selectedOnly ? GraphicCollection.RenderClipboardSelection(graphics) : drawingCanvas.DrawGraphicsToBitmap();
                 if (bitmap == null)
                     return false;
-                UpdatePreview(bitmap);
-                var graphics = drawingCanvas.GraphicsList.GetGraphicList(drawingCanvas.SelectedCount > 0);
+                // Recent must keep showing the entire document, even after copying a small arrow.
+                if (!selectedOnly)
+                    UpdatePreview(bitmap);
                 var bytes = selectionBytes ?? GraphicsSerializer.SerializeToUtf8Bytes(graphics);
 
-                var preset = _settings.Editor.ResolveCopyPreset();
+                var preset = ChooseObjectCopyPreset(selectedOnly, graphics, _settings.Editor.ResolveCopyPreset());
                 if (preset.Format == ImageSaveFormat.Png && preset.IsPixelExact) {
                     if (!await ClipboardImpl.SetClipboardCanvasData(Clipboard, bitmap, bytes, clipboardAllowed))
                         return false;
@@ -2451,7 +2423,7 @@ namespace Prisc.UI
                 var fileName = ClipboardFileName(preset);
                 var progress = new Progress<double>(v => btnCopy.Progress = v);
 
-                var (png, file, result) = await Task.Run(() => {
+                var (png, file, result, exactSelection) = await Task.Run(() => {
                     using var source = pixels.ToSkBitmap();
                     var encoded = ImageSaveEncoder.Encode(source, preset, progress);
 
@@ -2460,13 +2432,16 @@ namespace Prisc.UI
                     using var decoded = ImageSaveEncoder.Decode(encoded.Data)
                                         ?? throw new InvalidOperationException(EditorText.T("Extra_EncodeReadbackFailed"));
                     var clipboardPng = ImageSaveEncoder.EncodePng(decoded);
+                    // Preserve full-size original selection pixels for Prisc even if a public JPEG
+                    // is downsampled or flattened and the source session is later removed.
+                    var exact = selectedOnly && !preset.IsPixelExact ? ImageSaveEncoder.EncodePng(source) : null;
                     var path = WriteClipboardFile(folder, fileName, encoded.Data);
-                    return (clipboardPng, path, encoded);
+                    return (clipboardPng, path, encoded, exact);
                 });
 
                 pendingCopyFile = file;
                 if (!await ClipboardImpl.SetClipboardCanvasData(Clipboard, StorageProvider, png, bytes, file,
-                    clipboardAllowed))
+                    clipboardAllowed, exactSelection))
                     return false;
                 pendingCopyFile = null; // now owned by a successful clipboard publication
                 PruneClipboardFiles(folder, file);
@@ -2489,6 +2464,12 @@ namespace Prisc.UI
                 bitmap?.Dispose();
             }
         }
+
+        internal static ImageSavePreset ChooseObjectCopyPreset(bool selected, GraphicBase[] graphics, ImageSavePreset configured)
+            // Keep the configured external preset for raster and mixed groups. Do not silently
+            // replace the user's preset for mixed artwork, whose format policy is still open.
+            => selected && graphics.Length > 0 && !graphics.Any(g => g is GraphicImage)
+                ? ImageSavePreset.MaximumQuality : configured;
 
         /// <summary>Where Copy keeps the file it puts on the clipboard: inside the session, so it
         /// lives exactly as long as the session does (the retention sweep and Delete remove it),
@@ -2658,7 +2639,7 @@ namespace Prisc.UI
             Bitmap clipBitmap = null;
 
             try {
-                (clipBitmap, clipGraphics) = await ClipboardImpl.GetClipboardCanvasData(Clipboard, clipboardAllowed);
+                (clipBitmap, clipGraphics) = await ClipboardImpl.GetClipboardCanvasData(Clipboard, clipboardAllowed, preferExactSelection: true);
             } catch {; }
 
             if (!clipboardAllowed()) {
@@ -2935,13 +2916,29 @@ namespace Prisc.UI
         private void InitStyleFields()
         {
             var at = PropertiesBar.Children.IndexOf(canvasBackgroundItem) + 1;
+            PropertiesBar.Children.Insert(at++, BuildLineModeField(drawingCanvas, _settings.Editor,
+                TrySaveSettings, out _refreshLineModeField));
             foreach (var item in BuildPropertyBarFields(drawingCanvas, _settings.Editor, OpenColorPicker))
                 PropertiesBar.Children.Insert(at++, item);
+            var eraserFields = new ImageEditorEraserFields(_settings.Editor, TrySaveSettings);
+            void UpdateEraserFields()
+            {
+                foreach (var item in eraserFields.Groups)
+                    item.IsVisible = drawingCanvas.Tool == ToolType.Eraser;
+            }
+            UpdateEraserFields();
+            drawingCanvas.PropertyChanged += (_, e) => { if (e.Property == DrawingCanvas.ToolProperty) UpdateEraserFields(); };
             var step = new KeyboardStrokeStepField(_settings.Editor, TrySaveSettings);
             void UpdateStep() => step.IsVisible = KeyboardStrokeStepField.Applies(drawingCanvas.Tool);
             UpdateStep();
             drawingCanvas.PropertyChanged += (_, e) => { if (e.Property == DrawingCanvas.ToolProperty) UpdateStep(); };
-            PropertiesBar.Children.Insert(at, step);
+            // The step belongs before the shadow even when the groups wrap. Locate the
+            // actual field rather than depending on its ordinal or localized caption.
+            var shadow = PropertiesBar.Children.FirstOrDefault(c => c.Classes.Contains("editorShadowField"));
+            var insertBeforeShadow = shadow == null ? at : PropertiesBar.Children.IndexOf(shadow);
+            foreach (var group in eraserFields.Groups)
+                PropertiesBar.Children.Insert(insertBeforeShadow++, group);
+            PropertiesBar.Children.Insert(insertBeforeShadow, step);
 
             // One existing parameter per group. Only the image editor relocates these existing
             // controls: the settings dialog and the shared field factory keep their normal layout.

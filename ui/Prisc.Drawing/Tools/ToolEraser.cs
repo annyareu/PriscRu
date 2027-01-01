@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Prisc.Config;
 using Avalonia;
+using Avalonia.Input;
 using Prisc.Drawing.Graphics;
 
 namespace Prisc.Drawing.Tools
@@ -43,10 +44,14 @@ namespace Prisc.Drawing.Tools
             _preferredEffect = WholeObjects || AllOverlays ? null : target;
         private readonly List<Point> _worldPoints = new();
         private readonly Dictionary<GraphicBase, (EraseStroke[] Original, EraseMask.Frame Frame)> _allTargets = new();
-        internal bool AllOverlays => !WholeObjects && SettingsRoot.Current?.Editor?.EraserAllOverlays == true;
+        private readonly DrawingCanvas _canvas;
+        private bool EditorAllOverlays => _canvas.EditorUsesAllOverlayEraser && !_canvas.IsOverlayMode;
+        internal bool AllOverlays => EditorAllOverlays ||
+            (!WholeObjects && SettingsRoot.Current?.Editor?.EraserAllOverlays == true);
 
         internal bool? WholeObjectsForTest { get; set; }
-        private bool WholeObjects => WholeObjectsForTest ?? SettingsRoot.Current?.Editor?.EraserWholeObjects == true;
+        private bool WholeObjects => !EditorAllOverlays &&
+            (WholeObjectsForTest ?? SettingsRoot.Current?.Editor?.EraserWholeObjects == true);
 
         // Don't tunnel through visible locked, unsupported, or privacy-mask layers, even if an
         // annotation underneath would otherwise be eligible. A stroke owns its first target.
@@ -99,7 +104,18 @@ namespace Prisc.Drawing.Tools
         // The narrowest square nib is one artwork pixel, regardless of display zoom.
         // Center that nib on the pixel grid, so an integer pointer coordinate does not
         // spread an opaque one-pixel deletion across four neighboring pixels.
-        private Point BrushPoint(Point point) => _square && _width == 1
+        private static double ConfiguredWidth {
+            get {
+                var value=SettingsRoot.Current?.Editor?.EraserWidth??24;
+                return double.IsFinite(value)?Math.Clamp(value,1,512):24;
+            }
+        }
+        internal (double Width,bool Square) FootprintNib => _gestureActive ? (_width,_square) :
+            (ConfiguredWidth,SettingsRoot.Current?.Editor?.EraserSquare==true);
+        private static readonly Lazy<Cursor> ScreenTipCursor = new(() => new Cursor(StandardCursorType.None));
+
+        private Point BrushPoint(Point point) => NibCenter(point, _width, _square);
+        internal static Point NibCenter(Point point, double width, bool square) => square && width == 1
             ? new Point(Math.Floor(point.X)+0.5,Math.Floor(point.Y)+0.5) : point;
 
         private void AddAllPoint(DrawingCanvas canvas, Point point)
@@ -182,15 +198,17 @@ namespace Prisc.Drawing.Tools
         }
 
 
-        public ToolEraser() : base(() => CursorResources.Eraser, SnapMode.None)
-        { }
+        public ToolEraser(DrawingCanvas canvas) : base(() => CursorResources.Eraser, SnapMode.None)
+        {
+            _canvas = canvas;
+        }
 
         internal override Point? KeyboardStrokeTip => _gestureActive && _partialGesture
             ? _downPt : null;
 
         public override void SetCursor(DrawingCanvas canvas)
         {
-            canvas.Cursor = CursorFn();
+            canvas.Cursor = EditorAllOverlays ? ScreenTipCursor.Value : CursorFn();
             if(WholeObjects || AllOverlays) _preferredEffect=null;
             // whatever the previous tool left selected would otherwise keep its handles while the
             // eraser hovers around it
@@ -212,11 +230,9 @@ namespace Prisc.Drawing.Tools
             _gestureActive = true;
             _partialGesture = !WholeObjects;
             _downPt = s.Position;
-            var target = VisibleTarget(canvas, _downPt);
             _allGesture = AllOverlays;
             _square = SettingsRoot.Current?.Editor?.EraserSquare == true;
-            double configured=SettingsRoot.Current?.Editor?.EraserWidth??24;
-            _width=double.IsFinite(configured)?Math.Clamp(configured,1,512):24;
+            _width=ConfiguredWidth;
             _worldPoints.Clear();
             if (_allGesture)
             {
@@ -225,6 +241,8 @@ namespace Prisc.Drawing.Tools
                 AddAllPoint(canvas,_downPt);
                 return;
             }
+            // Only legacy single-target modes need a topmost object at the press.
+            var target = VisibleTarget(canvas, _downPt);
             if (_partialGesture)
             {
                 var effect=_preferredEffect;

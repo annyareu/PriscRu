@@ -104,6 +104,7 @@ namespace Prisc.Drawing
                 Pointer = _capturedPointer, Args = null };
             CurrentTool.Instance.StepStroke(this, input);
             _artworkView.InvalidateVisual();
+            RefreshEraserFootprint();
             return true;
         }
 
@@ -116,6 +117,7 @@ namespace Prisc.Drawing
             _keyboardPoint = point;
             if (!s.Modifiers.HasFlag(KeyModifiers.Shift)) _keyboardOwnsShift = false;
             _artworkView.InvalidateVisual();
+            RefreshEraserFootprint();
             return s with { Position = point, Args = null,
                 Modifiers = _keyboardOwnsShift ? s.Modifiers & ~KeyModifiers.Shift : s.Modifiers };
         }
@@ -181,6 +183,7 @@ namespace Prisc.Drawing
             RequeryCommands();
             _keyboardOwnsShift = false;
             _artworkView.InvalidateVisual();
+            RefreshEraserFootprint();
             return true;
         }
     }

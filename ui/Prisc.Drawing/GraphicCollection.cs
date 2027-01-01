@@ -438,6 +438,30 @@ namespace Prisc.Drawing
             return DrawGraphicsRegionToBitmap(bounds, background);
         }
 
+        /// <summary>Export only the supplied objects, in their existing z-order, against transparency.
+        /// Never crop the composited document: a second layer can occupy the same coordinates.</summary>
+        public static Bitmap RenderClipboardSelection(IReadOnlyList<GraphicBase> selected)
+        {
+            Rect bounds = default;
+            bool first = true;
+            foreach (var graphic in selected)
+            {
+                if (graphic is GraphicSelectionRectangle || graphic.Hidden)
+                    continue;
+                var item = graphic.Bounds;
+                if (graphic.DropShadowEffect)
+                    item = item.Inflate(SceneRenderer.ShadowPad(graphic.LineWidth, graphic.ShadowRadius) + 2);
+                bounds = first ? item : bounds.Union(item);
+                first = false;
+            }
+            if (first || bounds.Width <= 0 || bounds.Height <= 0)
+                return null;
+            var left = Math.Floor(bounds.Left);
+            var top = Math.Floor(bounds.Top);
+            var snapped = new Rect(left, top, Math.Ceiling(bounds.Right) - left, Math.Ceiling(bounds.Bottom) - top);
+            return DrawGraphicsRegionToBitmap(selected, snapped, null);
+        }
+
         /// <summary>Render a pixel-aligned subregion of the document without selection chrome.
         /// Shares the exact export scene, preserving composite artwork and alpha.</summary>
         internal Bitmap DrawGraphicsRegionToBitmap(Rect bounds, IBrush background) =>

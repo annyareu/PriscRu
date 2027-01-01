@@ -28,8 +28,9 @@ public sealed class ObscureEraserRoutingTests
         private readonly bool _all,_square,_whole;
         private readonly double _width;
         private ulong _time=1;
-        public Scene(bool all,bool square=false)
+        public Scene(bool all,bool square=false,bool editorAll=false)
         {
+            Canvas.EditorUsesAllOverlayEraser=editorAll;
             _all=_settings.EraserAllOverlays;_square=_settings.EraserSquare;_whole=_settings.EraserWholeObjects;
             _width=_settings.EraserWidth;
             _settings.EraserAllOverlays=all;_settings.EraserSquare=square;
@@ -101,12 +102,16 @@ public sealed class ObscureEraserRoutingTests
     }
 
     [AvaloniaTheory]
-    [InlineData(false,ObscureMode.Mosaic)]
-    [InlineData(true,ObscureMode.Blur)]
-    [InlineData(false,ObscureMode.Solid)]
-    public void ActualAllOverlayStroke_PreviewOneCommitEffectsAndInkAndPlainInsert_ProtectionUndoReload(bool square,ObscureMode mode)
+    [InlineData(false,ObscureMode.Mosaic,false)]
+    [InlineData(true,ObscureMode.Blur,false)]
+    [InlineData(false,ObscureMode.Solid,false)]
+    [InlineData(false,ObscureMode.Mosaic,true)]
+    [InlineData(true,ObscureMode.Blur,true)]
+    [InlineData(false,ObscureMode.Solid,true)]
+    public void ActualAllOverlayStroke_PreviewOneCommitEffectsAndInkAndPlainInsert_ProtectionUndoReload(bool square,ObscureMode mode,bool editorAll)
     {
-        using var s=new Scene(all:true,square);
+        using var s=new Scene(all:!editorAll,square,editorAll);
+        if(editorAll) SettingsRoot.Current.Editor.EraserWholeObjects=true;
         var inserted=s.Make("effect.png",new Rect(108,40,120,125),160);
         var plain=s.Make("plain.png",new Rect(260,50,45,95));
         var hidden=s.Make("hidden.png",new Rect(45,40,95,120));hidden.Hidden=true;

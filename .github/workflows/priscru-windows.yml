@@ -246,6 +246,14 @@ jobs:
           dotnet test ui/Prisc.VideoSDK.Tests/Prisc.VideoSDK.Tests.csproj -c Release --nologo --filter "FullyQualifiedName~AddText_accepts_localized_sample|FullyQualifiedName~KeystrokeStyleTests|FullyQualifiedName~KeyboardLayoutTests|FullyQualifiedName~LiveKeystrokesTests|FullyQualifiedName~RecorderPlumbingTests|FullyQualifiedName~Closing_player_releases_video_and_audio_file_handles|FullyQualifiedName~Closing_provider_releases_native_reader_without_waiting_for_full_waveform|FullyQualifiedName~AudioSilenceCancellationTests" --logger "trx;LogFileName=video-locale.trx" --results-directory test-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # Disposable hosted runner only; no real user, account, or user clipboard is involved.
+      - name: Verify externally readable selected arrow (PNG and CF_DIB)
+        shell: pwsh
+        run: |
+          $env:PRISC_INTEROP_REQUIRED = '1'
+          $env:PRISC_INTEROP_PATH = (Resolve-Path native/prisc_interop.dll).Path
+          ./tools/verification/windows_selection_clipboard.ps1
+
       - name: Upload Windows test logs
         if: always()
         uses: actions/upload-artifact@v7

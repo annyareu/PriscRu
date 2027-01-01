@@ -322,24 +322,34 @@ namespace Prisc.Ui.Tests
             try
             {
                 root.Show(); Pump();
-                var toggle = items.SelectMany(i => i.Children).OfType<CheckBox>().Single();
-                var box = (StackPanel)toggle.Parent;
-                Assert.Equal(shadow, toggle.Content);
+                var box = items[Array.FindIndex(ToolStyleFields.All.ToArray(), f => f.Skill == Skill.Shadow)];
+                var radius = box.Children.OfType<ThemedSpinner>().Single();
+                Assert.Equal(shadow, Avalonia.Automation.AutomationProperties.GetName(radius));
+                Assert.Equal("", radius.Suffix);
                 Assert.True(box.IsVisible);
-                Assert.True(toggle.IsChecked);
-                var index = Array.IndexOf(items, box);
-                Assert.Equal(Skill.DashStyle, ToolStyleFields.All[index - 1].Skill);
-                var pt = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), root).Value;
-                root.MouseDown(pt, MouseButton.Left); root.MouseUp(pt, MouseButton.Left); Pump();
-                Assert.False(toggle.IsChecked);
+                Assert.Equal(10, radius.Value);
+                var shadowEntry=radius.GetVisualDescendants().OfType<TextBox>()
+                    .Single(c=>c.Name=="PART_TextBox" && c.IsEffectivelyVisible);
+                Assert.True(shadowEntry.Focus()); shadowEntry.SelectAll(); root.KeyTextInput("21");
+                root.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "");
+                root.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, ""); Pump();
+                Assert.Equal(21, editor.GetToolSettings(ToolType.Rectangle).ShadowRadius);
+                root.KeyPress(Key.Up, RawInputModifiers.None, PhysicalKey.ArrowUp, "");
+                root.KeyRelease(Key.Up, RawInputModifiers.None, PhysicalKey.ArrowUp, ""); Pump();
+                Assert.Equal(22,editor.GetToolSettings(ToolType.Rectangle).ShadowRadius);
+                shadowEntry.SelectAll(); root.KeyTextInput("0");
+                root.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "");
+                root.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, ""); Pump();
                 Assert.False(editor.GetToolSettings(ToolType.Rectangle).DropShadowEffect);
                 canvas.Tool = ToolType.Ellipse;
-                Assert.True(toggle.IsChecked);
+                Assert.Equal(10, radius.Value);
                 canvas.Tool = ToolType.FilledRectangle;
                 Assert.False(box.IsVisible);
 
                 canvas.Tool = ToolType.Brush;
-                var pickerRow = items.Single(i => i.IsVisible && i.Children.OfType<TextBlock>().Any(t => t.Text == type));
+                var pickerRow = items.Single(i => i.IsVisible && i.Children.OfType<ThemedDropDown>()
+                    .Any(d => Avalonia.Automation.AutomationProperties.GetName(d) == type));
+                Assert.Empty(pickerRow.Children.OfType<TextBlock>());
                 var picker = pickerRow.Children.OfType<ThemedDropDown>().Single();
                 Assert.Equal(BrushInkStyle.Solid, picker.SelectedItem);
                 Assert.Equal(solid, CompactDropDown.DropdownDisplay(picker.SelectedItem));
@@ -374,8 +384,8 @@ namespace Prisc.Ui.Tests
                     Pump();
                 }
                 Expand(ToolType.Rectangle);
-                Assert.False(config.GetVisualDescendants().OfType<CheckBox>().Single(c =>
-                    Avalonia.Automation.AutomationProperties.GetName(c) == shadow).IsChecked);
+                Assert.Equal(0d, config.GetVisualDescendants().OfType<ThemedSpinner>().Single(c =>
+                    Avalonia.Automation.AutomationProperties.GetName(c) == shadow).Value);
                 Expand(ToolType.Brush);
                 var sharedPicker = config.GetVisualDescendants().OfType<ThemedDropDown>()
                     .Single(d => d.ItemsSource.Cast<object>().Any(v => v is BrushInkStyle));

@@ -325,7 +325,7 @@ namespace Prisc.Drawing.Tests
             Assert.Equal(new[]
             {
                 "GraphicArrow", "GraphicBrush", "GraphicCount", "GraphicEllipse", "GraphicFilledRectangle",
-                "GraphicHighlighter", "GraphicImage", "GraphicLine", "GraphicMeasure", "GraphicPath", "GraphicRectangle",
+                "GraphicHighlighter", "GraphicImage", "GraphicLine", "GraphicMeasure", "GraphicMirrorBlurRegion", "GraphicPath", "GraphicPolyline", "GraphicRectangle",
                 "GraphicStickyNote", "GraphicText",
             }, concrete);
         }

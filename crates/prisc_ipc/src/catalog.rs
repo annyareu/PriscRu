@@ -677,6 +677,8 @@ ipc_catalog! {
             sample r#"{"type":"done","result":"cancelled"}"#;
     }
     commands {
+        BlurAreas { areas: Vec<Rect> }
+            sample r#"{"type":"blur_areas","areas":[{"x":-4,"y":12,"w":50,"h":60}]}"#;
         Move { region: Rect }
             sample r#"{"type":"move","region":{"x":100,"y":200,"w":640,"h":480}}"#;
         Obscure { mode: ObscureMode, strength: Option<u32> }

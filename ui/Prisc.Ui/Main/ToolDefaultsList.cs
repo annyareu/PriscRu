@@ -534,6 +534,8 @@ namespace Prisc.UI.Config
                         return Prisc.Localization.Loc.T("SettingsExtra_fb36ca752d11", s.Get(StyleValue.CornerRadius));
                     case Skill.FillOpacity:
                         return $"{s.Get(StyleValue.FillOpacity):0}%";
+                    case Skill.EllipseShape:
+                        return UiCorrectionText.EnumLabel((Prisc.Drawing.Graphics.EllipseForm)s.Get(StyleValue.EllipseShape));
                     case Skill.DashStyle:
                         return UiCorrectionText.EnumLabel((LineDashStyle)s.Get(StyleValue.DashStyle)).ToLowerInvariant();
                     case Skill.ArrowHead:
@@ -541,7 +543,7 @@ namespace Prisc.UI.Config
                     case Skill.ArrowHeadSize:
                         return $"{Loc.Translate(field.Label)}: {s.Get(StyleValue.ArrowHeadSize):0}%";
                     case Skill.Shadow:
-                        return Loc.T(s.Get(StyleValue.Shadow) is true ? "Shape_Shadow_On" : "Shape_Shadow_Off");
+                        return s.Get(StyleValue.Shadow) is double v && v > 0 ? $"{Loc.Translate(field.Label)}: {v:0}" : Loc.T("Shape_Shadow_Off");
                     case Skill.BrushStyle:
                         return UiCorrectionText.EnumLabel((BrushInkStyle)s.Get(StyleValue.BrushStyle));
                     case Skill.ObscureMode:

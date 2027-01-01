@@ -99,10 +99,9 @@ namespace Prisc.Drawing.Tools
                 if (g.Hidden)
                     continue;
 
-                // A region cut leaves painted pixels, not another selectable rectangle. The
-                // opaque fill also masks bodies underneath it at that point, just as a cut
-                // into a flat screenshot would. Keep any already-found foreground body.
-                if (g is GraphicFilledRectangle { IsRegionCover: true } cover)
+                // A locked cut fill masks underlying hit-tests but cannot itself catch a
+                // canvas click. Explicit unlocking in Layers makes it a normal editable layer.
+                if (g is GraphicFilledRectangle { IsRegionCover: true, Locked: true } cover)
                 {
                     if (cover.Contains(point))
                         break;
@@ -452,6 +451,14 @@ namespace Prisc.Drawing.Tools
             if (_brushTransformDrag != null && _handleGrabbedObject is GraphicBrush && drawingCanvas.IsMouseCaptured &&
                 GraphicLine.Distance(s.Position, RootToCanvas(drawingCanvas, _lastPointRoot)) > 1e-8)
                 OnMouseMove(drawingCanvas, s with { LeftPressed = true });
+            // Plain text's existing width/corner/spacing/rotation handles also own a
+            // final release sample, even if a quick gesture supplied no PointerMoved.
+            // Replay only that latched handle, preserving the existing clamp, transform,
+            // anchor and one-history-step behavior. Notes, counts and overlay are unchanged.
+            if (!drawingCanvas.IsOverlayMode && _selectMode == SelectionMode.HandleDrag &&
+                _handleGrabbedObject?.GetType() == typeof(GraphicText) && drawingCanvas.IsMouseCaptured &&
+                GraphicLine.Distance(s.Position, RootToCanvas(drawingCanvas, _lastPointRoot)) > 1e-8)
+                OnMouseMove(drawingCanvas, s with { LeftPressed = true });
             // Use the paper-side snapshot while it is still live.
             if (_notePaperResize != null && _handleGrabbedObject is GraphicStickyNote note &&
                 drawingCanvas.IsMouseCaptured && GraphicLine.Distance(s.Position, RootToCanvas(drawingCanvas, _lastPointRoot)) > 1e-8)
@@ -591,7 +598,7 @@ namespace Prisc.Drawing.Tools
             var result = new List<GraphicBase>();
             foreach (var g in list)
             {
-                if (g is GraphicSelectionRectangle or GraphicFilledRectangle { IsRegionCover: true })
+                if (g is GraphicSelectionRectangle)
                     continue;
 
                 // hidden and locked graphics are excluded from marquee selection

@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -135,6 +136,92 @@ namespace Prisc.Drawing.Tests
             }
 
             return (buffer[0], buffer[1], buffer[2], buffer[3]);
+        }
+
+        [AvaloniaFact]
+        public void ImageFrame_AffectsOnlySelectedImage_AndRoundTripsUndo()
+        {
+            var dir = Directory.CreateTempSubdirectory();
+            try
+            {
+                var path = Path.Combine(dir.FullName,"img.png"); WriteSeamPng(path,60,40,60);
+                var canvas = new DrawingCanvas { Tool=ToolType.Pointer };
+                var selected=new GraphicImage(path,new Rect(0,0,60,40),default);
+                var other=new GraphicImage(path,new Rect(70,0,60,40),default);
+                canvas.GraphicsList.Add(selected); canvas.GraphicsList.Add(other); canvas.AddCommandToHistory(false);
+                var before=GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[] {selected});
+                canvas.SetPanelSelection(selected,false);
+                Assert.Same(selected,Assert.Single(canvas.GraphicsList.SelectedItems));
+                Assert.True(canvas.SubjectSkill.HasFlag(Skill.ImageFrame));
+                canvas.ObjectFrameColor=Colors.Lime; canvas.ObjectFrameWidth=4; canvas.ObjectFrameGlow=9;
+                Assert.Equal(0d,other.FrameWidth); Assert.Equal(0d,other.FrameGlow); Assert.Equal(Colors.Black,other.FrameColor);
+                var bytes=GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[]{selected});
+                var saved=Assert.IsType<GraphicImage>(Assert.Single(GraphicsSerializer.DeserializeFromUtf8Bytes(bytes)));
+                Assert.Equal(Colors.Lime,saved.FrameColor); Assert.Equal(4d,saved.FrameWidth); Assert.Equal(9d,saved.FrameGlow);
+                canvas.Undo(); Assert.Equal(0d,((GraphicImage)canvas.GraphicsList[0]).FrameGlow); canvas.Redo();
+                selected=(GraphicImage)canvas.GraphicsList[0]; Assert.Equal(9d,selected.FrameGlow);
+                selected.FrameColor=Colors.Black; selected.FrameWidth=0; selected.FrameGlow=0;
+                Assert.Equal(before,GraphicsSerializer.SerializeToUtf8Bytes(new GraphicBase[]{selected}));
+            }
+            finally { dir.Delete(true); }
+        }
+
+        [AvaloniaFact]
+        public void ImageFrame_OnlyEditableInsertionsExposeIt_LockAndOriginalAndCutBackingStayUnchanged()
+        {
+            var dir=Directory.CreateTempSubdirectory();
+            try
+            {
+                var path=Path.Combine(dir.FullName,"img.png"); WriteSeamPng(path,60,40,60);
+                var canvas=new DrawingCanvas{Tool=ToolType.Pointer};
+                var original=new GraphicImage(path,new Rect(0,0,60,40),default);
+                var inserted=new GraphicImage(path,new Rect(30,0,60,40),default);
+                canvas.GraphicsList.Add(original); canvas.GraphicsList.Add(inserted);
+                canvas.ApplyOriginalImageLock(original,false);
+                canvas.SetPanelSelection(original,false); Assert.Same(original,Assert.Single(canvas.GraphicsList.SelectedItems)); Assert.False(canvas.SubjectSkill.HasFlag(Skill.ImageFrame));
+                canvas.SetPanelSelection(inserted,false); Assert.Same(inserted,Assert.Single(canvas.GraphicsList.SelectedItems)); Assert.True(canvas.SubjectSkill.HasFlag(Skill.ImageFrame));
+                canvas.ToggleLocked(inserted); Assert.False(canvas.SubjectSkill.HasFlag(Skill.ImageFrame));
+                canvas.ObjectFrameGlow=17; Assert.Equal(0d,inserted.FrameGlow);
+                canvas.ToggleLocked(inserted); Assert.True(canvas.SubjectSkill.HasFlag(Skill.ImageFrame));
+                Assert.False(typeof(GraphicFilledRectangle).GetCustomAttributes(typeof(GraphicDescAttribute),false).Cast<GraphicDescAttribute>().Single().Skills.HasFlag(Skill.ImageFrame));
+            }
+            finally { dir.Delete(true); }
+        }
+
+        [AvaloniaFact]
+        public void ImageFrame_ExportsRoundedBorderAndExternalGlow_OffRestoresSource()
+        {
+            var dir=Directory.CreateTempSubdirectory();
+            try
+            {
+                var path=Path.Combine(dir.FullName,"img.png"); WriteSeamPng(path,60,40,60);
+                var source=File.ReadAllBytes(path);
+                var canvas=new DrawingCanvas {Tool=ToolType.None};
+                var img=new GraphicImage(path,new Rect(0,0,60,40),default){CornerRadius=9,FrameColor=Colors.Lime,FrameWidth=4};
+                canvas.GraphicsList.Add(img);
+                using(var b=canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent))
+                {
+                    Assert.Equal(255,ExportPixel(b,30,1).G); Assert.Equal(0,ExportPixel(b,30,1).R);
+                    Assert.Equal(255,ExportPixel(b,30,20).R); Assert.Equal(0,ExportPixel(b,0,0).A);
+                }
+                img.FrameWidth=0; img.FrameGlow=12;
+                var pad=(int)(-img.Bounds.Left);
+                Assert.True(pad>=12);
+                using(var b=canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent))
+                {
+                    // export origin is ContentBounds.TopLeft, including the halo.
+                    var halo=ExportPixel(b,pad+30,pad-2); Assert.InRange((int)halo.A,1,254);
+                    Assert.True(halo.G>halo.R); Assert.Equal(255,ExportPixel(b,pad+30,pad+20).R);
+                }
+                img.OpacityPercent=0;
+                using(var b=canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent))
+                    Assert.Equal(0, ExportPixel(b,pad+30,pad-2).A);
+                img.FrameGlow=0; img.OpacityPercent=100;
+                using(var b=canvas.GraphicsList.DrawGraphicsToBitmap(Brushes.Transparent))
+                    Assert.Equal(255,ExportPixel(b,30,1).R);
+                Assert.Equal(source,File.ReadAllBytes(path));
+            }
+            finally {dir.Delete(true);}
         }
 
         [AvaloniaFact]

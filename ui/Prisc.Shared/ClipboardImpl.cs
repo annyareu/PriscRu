@@ -27,6 +27,8 @@ public static class ClipboardImpl
     // every platform (macOS rejects a pasteboard item carrying a malformed type), and clipboard
     // contents are transient so there is no older-build wire format to preserve.
     private const string CANVAS_CLIPBOARD_FORMAT = "com.prisc.canvas-graphics";
+    private const string EXACT_SELECTION_FORMAT = "com.prisc.selection-png";
+    private static readonly DataFormat<byte[]> exactSelectionDataFormat = DataFormat.CreateBytesPlatformFormat(EXACT_SELECTION_FORMAT);
     private static readonly string PNG_CLIPBOARD_FORMAT = OperatingSystem.IsMacOS() ? "public.png" : "image/png";
 
     // These stay "Platform" (rather than "Application") formats so the identifier reaches the OS
@@ -53,10 +55,12 @@ public static class ClipboardImpl
 
     [SupportedOSPlatform("windows")]
     private static readonly ClipboardFormat<byte[]> canvasFormat;
+    private static readonly ClipboardFormat<byte[]> exactSelectionFormat;
 
     static ClipboardImpl()
     {
         if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) {
+            exactSelectionFormat = ClipboardFormat.CreateCustomFormat(EXACT_SELECTION_FORMAT, new global::Clowd.Clipboard.Formats.BytesDataConverter());
             canvasFormat = ClipboardFormat.CreateCustomFormat(CANVAS_CLIPBOARD_FORMAT, new global::Clowd.Clipboard.Formats.BytesDataConverter());
         }
     }
@@ -119,7 +123,7 @@ public static class ClipboardImpl
     /// <param name="clipboard">The clipboard of a live top-level; unused on Windows.</param>
     /// <param name="storage">Resolves <paramref name="filePath"/> off Windows; unused on Windows.</param>
     public static async Task<bool> SetClipboardCanvasData(IClipboard clipboard, IStorageProvider storage, byte[] pngBytes,
-        byte[] canvasData, string filePath, Func<bool> canAccess = null)
+        byte[] canvasData, string filePath, Func<bool> canAccess = null, byte[] exactSelectionPng = null)
     {
         if (!Permitted(canAccess))
             return false;
@@ -134,6 +138,8 @@ public static class ClipboardImpl
             try {
                 handle.SetImage(gdi);
                 handle.SetFormat(canvasFormat, canvasData);
+                if (exactSelectionPng != null)
+                    handle.SetFormat(exactSelectionFormat, exactSelectionPng);
                 if (!String.IsNullOrEmpty(filePath))
                     handle.SetFileDropList(new[] { filePath });
                 return true;
@@ -146,6 +152,8 @@ public static class ClipboardImpl
         var item = new DataTransferItem();
         item.Set(pngDataFormat, pngBytes);
         item.Set(canvasDataFormat, canvasData);
+        if (exactSelectionPng != null)
+            item.Set(exactSelectionDataFormat, exactSelectionPng);
         if (!String.IsNullOrEmpty(filePath) && storage != null) {
             var file = await storage.TryGetFileFromPathAsync(filePath).ConfigureAwait(canAccess != null);
             if (file != null)
@@ -203,7 +211,7 @@ public static class ClipboardImpl
         return (true, bitmap, bitmap == null ? text(handle) : null);
     }
 
-    public static async Task<(AvaBitmap bitmap, byte[] canvasData)> GetClipboardCanvasData(IClipboard clipboard, Func<bool> canAccess = null)
+    public static async Task<(AvaBitmap bitmap, byte[] canvasData)> GetClipboardCanvasData(IClipboard clipboard, Func<bool> canAccess = null, bool preferExactSelection = false)
     {
         if (!Permitted(canAccess))
             return (null, null);
@@ -221,7 +229,11 @@ public static class ClipboardImpl
             } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
 
             try {
-                if (Permitted(canAccess))
+                if (preferExactSelection && Permitted(canAccess) && handle.ContainsFormat(exactSelectionFormat))
+                    clipImage = DecodeExactSelection(handle.GetFormatBytes(exactSelectionFormat));
+            } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+            try {
+                if (clipImage == null && Permitted(canAccess))
                     clipImage = ReadWindowsBitmap(handle);
             } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
 
@@ -243,7 +255,11 @@ public static class ClipboardImpl
                     // Fetch the bitmap even when private JSON is present; its validity (including
                     // referenced files) is checked by the receiving editor, which may need fallback.
                     try {
-                        if (data.Contains(DataFormat.Bitmap) && Permitted(canAccess))
+                        if (preferExactSelection && Permitted(canAccess) && data.Contains(exactSelectionDataFormat))
+                            clipImage = DecodeExactSelection(await data.TryGetValueAsync(exactSelectionDataFormat).ConfigureAwait(canAccess != null));
+                    } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                    try {
+                        if (clipImage == null && data.Contains(DataFormat.Bitmap) && Permitted(canAccess))
                             clipImage = await data.TryGetValueAsync(DataFormat.Bitmap).ConfigureAwait(canAccess != null);
                     } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
                 }
@@ -251,6 +267,13 @@ public static class ClipboardImpl
 
             return (clipImage, clipGraphics);
         }
+    }
+
+    private static AvaBitmap DecodeExactSelection(byte[] png)
+    {
+        if (png == null || png.Length == 0) return null;
+        using var stream = new MemoryStream(png, writable: false);
+        return new AvaBitmap(stream);
     }
 
     public static async Task<bool> SetClipboardImage(IClipboard clipboard, byte[] pngBytes, Func<bool> canAccess = null)

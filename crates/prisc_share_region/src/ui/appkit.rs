@@ -909,6 +909,7 @@ fn on_command_tick() {
             // or a dead stdout. Never returns.
             Command::Quit => with_app(|app| app.events.quit()),
             Command::Move(region) => apply_move(region),
+            Command::BlurAreas(areas) => crate::local_areas::replace(areas),
             Command::Obscure(mode) => {
                 with_app(|app| app.events.set_obscure(mode));
                 // The ack carries the mode that was actually stored, read back

@@ -92,7 +92,7 @@ namespace Prisc.Ui.Tests
         }
 
         [AvaloniaFact]
-        public void TextAndEraserTooltipsMatchTheActualClickAnchorAndEraserModes()
+        public void TextAndEraserTooltipsMatchTheActualClickAnchorAndTopFields()
         {
             IncludeApplicationResources();
             var entries = (Array)typeof(EditorWindow).GetField("ToolRegistry",
@@ -105,7 +105,7 @@ namespace Prisc.Ui.Tests
             UnderCulture("ru-RU",() =>
             {
                 Assert.Contains("середину левого края",Description(ToolType.Text));
-                Assert.Equal(Loc.T("Eraser_Description"),Description(ToolType.Eraser));
+                Assert.Equal(Loc.T("Editor_Eraser_BarDescription"),Description(ToolType.Eraser));
                 Assert.Contains("форма",Description(ToolType.Eraser));
                 Assert.Contains("маски скрытия",Description(ToolType.Eraser));
                 Assert.Contains("Исходный снимок",Description(ToolType.Eraser));
@@ -113,7 +113,7 @@ namespace Prisc.Ui.Tests
             UnderCulture("en-US",() =>
             {
                 Assert.Contains("midpoint of the left edge",Description(ToolType.Text));
-                Assert.Equal(Loc.T("Eraser_Description"),Description(ToolType.Eraser));
+                Assert.Equal(Loc.T("Editor_Eraser_BarDescription"),Description(ToolType.Eraser));
                 Assert.Contains("shape",Description(ToolType.Eraser));
                 Assert.Contains("obscuring effects",Description(ToolType.Eraser));
                 Assert.Contains("original image",Description(ToolType.Eraser));

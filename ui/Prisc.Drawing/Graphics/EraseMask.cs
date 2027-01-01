@@ -34,7 +34,7 @@ namespace Prisc.Drawing.Graphics
         // Intentionally explicit allow-list. A screenshot, inserted bitmap, embedded redaction,
         // cut-region cover, text, note, number and other special objects are NOT partial targets.
         internal static bool SupportsOriginalPartial(GraphicBase g) => g is GraphicBrush ||
-            g.GetType() == typeof(GraphicLine) || g.GetType() == typeof(GraphicArrow) ||
+            g.GetType() == typeof(GraphicLine) || g.GetType() == typeof(GraphicArrow) || g is GraphicPolyline ||
             g.GetType() == typeof(GraphicRectangle) || g.GetType() == typeof(GraphicEllipse) ||
             g is GraphicFilledRectangle { IsRegionCover: false };
 
@@ -63,7 +63,7 @@ namespace Prisc.Drawing.Graphics
                 return new Frame(Matrix.CreateRotation(Math.Atan2(delta.Y, delta.X)) *
                     Matrix.CreateTranslation(line.LineStart.X, line.LineStart.Y), len, len);
             }
-            if (g is GraphicPath)
+            if (g is GraphicPath or GraphicPolyline)
             {
                 var bounds = g.Bounds;
                 return new Frame(Matrix.CreateTranslation(bounds.Left, bounds.Top),

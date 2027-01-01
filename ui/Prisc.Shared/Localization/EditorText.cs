@@ -36,6 +36,7 @@ namespace Prisc.Localization
             "Unknown" => T("Extra_Unknown"),
             "Multiple" => T("Extra_Multiple"),
             "Path" => T("Extra_Path"),
+            "Polyline" => T("Extra_LineModePolyline"),
             "Tool" => T("Extra_Tool"),
             _ => Loc.Translate(neutralName),
         };
